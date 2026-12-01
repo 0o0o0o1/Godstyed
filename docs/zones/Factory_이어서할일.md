@@ -1144,5 +1144,6 @@
 - 번역: ko.tsv 에 5줄(Level/Awaken to unlock/per level 제목 대소문자판, Downgrade=하락, Drop here=여기에 놓기) → LanguageData 재생성, Studio LanguageData 에는 같은 자리에 5줄만 삽입 (⚠ Studio LanguageData 가 저장소보다 약 2만 바이트 큼 — 전에 Studio 에만 넣은 줄이 있는 듯, 맞춰야 함).
 - 확인(마을 PC 플레이): 강화 창 열림, 무기 클릭 → 대상에 올라감, 확률·피해·재료 0/3(빨강)·비용·망치 꺼짐·안내 "재료가 부족합니다" 정상, 번역 정상. 망치로 실제 강화·끌어다 놓기·툴팁(아직 예전 도트 TransplantTooltip)·휴대폰은 확인 안 함.
 - 사용자 지시: **모든 UI 는 비율로, 어떤 기기든 호환** → 지금 방식(설계 좌표 + ScreenFit UIScale 로 화면에 맞춰 통째로 확대·축소)이 맞는지 확인 받는 중. 휴대폰(iPhone 749x323)에서는 배율 약 0.59 라 글자가 작아 터치 배치가 따로 필요할 수 있음.
+- (같은 날) 사용자: 아래로 눌린 느낌 → 창을 메뉴 줄 아래 영역이 아니라 **화면 전체 가운데**로 (ScreenGui IgnoreGuiInset, `ForgeUI.window` 안 fit: 높이는 화면 − 메뉴 줄×2 기준, 열 때마다 다시 맞춤). PC 플레이: 위·아래 여백 73.9 / 73.9px, 배율 1.10, 끌어다 놓기 정상. 사용자 확정: UI 는 이 방식(설계 좌표 + 화면 맞춤 UIScale)으로.
 - 남은 일: 나머지 탭(제작·각성·흡수·이식·분해) G1 로, 툴팁 G1, 휴대폰 배치, 탭 사이 오가면 아직 새/옛 모양이 섞여 보임.
 - 게시 필요: **Controllers** (BlacksmithController 의 ForgeUI·TargetPanelG1·EnhanceView) · **Shared** (LanguageData).
