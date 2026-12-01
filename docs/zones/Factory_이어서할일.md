@@ -1112,5 +1112,6 @@
   - Studio MCP 클릭 도구는 마우스를 옮기며 바로 눌러 첫 클릭이 '끌기'로 잡힐 때가 있음(도구 문제, 실제 마우스는 아님).
 - 아직 확인 안 함: 레이드 안전 주머니·전리품 줄(레이드 맵에서), 실제 휴대폰 터치(누르면 메뉴 + 툴팁).
 - (같은 날, 사용자 "시안이랑 너무 다르고 캐릭터 자리도 없다") 원인: COMPACT 를 모듈 로드 때 카메라 크기(아직 작음)로 골라 **PC 에서도 작은 배치**(캐릭터 없음)가 나왔음. 수정: COMPACT = 터치 기기만. 작은 배치에도 캐릭터 자리 유지(952x410: 벨트 148 · 캐릭터 220x384 · 가방 560). 캐릭터 자리에 시안처럼 어두운 바탕 + 얇은 테두리 + 아래 따뜻한 빛. 바닥줄을 시안 순서로(왼쪽 재화, 오른쪽 안내). PC 플레이 배치 값 확인(1384x778, 캐릭터 332,94 300x580). 화면 캡처 재확인은 못 함(빈 Studio 시작 창이 가림).
+- (같은 날) 시안과 화면 비교: 칸·패널 빛이 원형이 아니라 아래→위 직선으로 그려졌음 — `Enum.UIGradientType` 는 없는 이름(pcall 실패 → 직선 대체). 정확한 이름 **`Enum.GradientType`**(Linear·Radial·Conical·Elliptical) → Elliptical 로 고침. 캐릭터 발밑 그림자 막대도 같은 원인, 함께 고쳐짐. PC 플레이 캡처로 시안과 같은 배치·질감 확인.
 - 저장소에는 인벤토리 모듈 원본이 아직 없음(Studio 가 기준).
 - 게시 필요: **Controllers** (InventoryController·InventoryView·InventoryModel·DragDrop·TutorialController) · **Shared** (LanguageData).
