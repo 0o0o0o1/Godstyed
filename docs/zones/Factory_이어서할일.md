@@ -1131,3 +1131,18 @@
 - 확인: iPhone 17 Pro 시뮬레이터 플레이 — 배율 0.79 → **0.89**, 칸 화면 크기 약 63 → 86px, 퀵슬롯 아래 끝 315/323(안 잘림), 메뉴 버튼과 장비 제목 안 겹침, 오류 없음. 실제 휴대폰·다른 비율(태블릿, 좁은 폰)은 확인 못 함.
 - (같은 날) 사용자: 분류 칩을 PC·휴대폰 모두 전체·무기·방어구·성유물·재료·보급품 순으로, 방어구 추가 → 순서는 이미 이랬고 방어구 칩이 `hideEmpty`(방어구 0개면 숨김)라 안 보였음 → 항상 보이게. 확인: PC·iPhone 시뮬 플레이에서 6개 칩 순서대로 한 줄에 들어감(방어구 0 은 흐리게).
 - 게시 필요: **Controllers** (InventoryView).
+
+### 대장장이 G1 디자인 — 진행 중 (2026-12-02)
+- 사용자: PC 환경 작업 시작, 대장장이도 가방과 같은 컨셉으로. 결정: **가운데 창 하나**, **틀 + 강화 먼저**(나머지 탭 하나씩), **사각형 탭**, 창 크게, 도트 에셋 전부 코드로, 빨강 빼고 중립색, 무기 칸 80px 3열.
+- **백업**: `ServerStorage.Backup.BlacksmithController_BeforeG1` (컨트롤러 + 하위 모듈 통째).
+- 주의: `TransplantCards`(도트 창 틀·부품)는 상인(Buy/Sell)·성유물(Socket/Expand/Exchange/Merge/Dismantle)·파티·설정·업그레이드·도감 창도 씀 → **고치지 않고** 새 모듈을 옆에 만듦.
+- 새 모듈 (마을 `StarterPlayerScripts.Controllers.BlacksmithController`):
+  - `ForgeUI`: G1 부품(가방 InventoryView 의 색·글꼴·TEXT_SCALE 1.18·칸 모양 복사). 창 틀 `UI.window`(제목·사각 탭 96x34·재화·닫기, ScreenGui 이름·Window 이름 그대로 → 튜토리얼/HudSlide 호환), `slot`(dimmed·equipped E·caption), `card`, `caption`, `bar`, `hammer`. 창 **1180x550**, `BOTTOM_SPACE 0`(대장장이 열면 HUD 숨기므로).
+  - `TargetPanelG1`: 예전 `TargetPanel` 을 물려받아(놓기·끌기·두 번 누르기 그대로) 창·무기 목록(80px 3열)·대상 카드·끌기 안내만 새로 그림. 배치 상수 X 332/W 824, TOP_Y 80, TOP_H 112, HINT_Y 400, FOOT_Y 434.
+  - `EnhanceView` 새로 씀: 대상 카드 | 확률 카드(성공/실패/하락 막대), 강화 단계 20칸 + 등급 색 줄, 피해 카드(61 → 73) | 재료 카드(보유/필요), 안내, 비용 카드 + 망치(각성 상한이면 각성 버튼).
+- (같은 날) 사용자: "여백이 너무 많다", "대장장이 자체를 크게" → 창 높이 676 → 550, 카드 높이 내용에 맞춤, 화면 아래 비움 없앰. PC(1717x694) 배율 1.2.
+- 번역: ko.tsv 에 5줄(Level/Awaken to unlock/per level 제목 대소문자판, Downgrade=하락, Drop here=여기에 놓기) → LanguageData 재생성, Studio LanguageData 에는 같은 자리에 5줄만 삽입 (⚠ Studio LanguageData 가 저장소보다 약 2만 바이트 큼 — 전에 Studio 에만 넣은 줄이 있는 듯, 맞춰야 함).
+- 확인(마을 PC 플레이): 강화 창 열림, 무기 클릭 → 대상에 올라감, 확률·피해·재료 0/3(빨강)·비용·망치 꺼짐·안내 "재료가 부족합니다" 정상, 번역 정상. 망치로 실제 강화·끌어다 놓기·툴팁(아직 예전 도트 TransplantTooltip)·휴대폰은 확인 안 함.
+- 사용자 지시: **모든 UI 는 비율로, 어떤 기기든 호환** → 지금 방식(설계 좌표 + ScreenFit UIScale 로 화면에 맞춰 통째로 확대·축소)이 맞는지 확인 받는 중. 휴대폰(iPhone 749x323)에서는 배율 약 0.59 라 글자가 작아 터치 배치가 따로 필요할 수 있음.
+- 남은 일: 나머지 탭(제작·각성·흡수·이식·분해) G1 로, 툴팁 G1, 휴대폰 배치, 탭 사이 오가면 아직 새/옛 모양이 섞여 보임.
+- 게시 필요: **Controllers** (BlacksmithController 의 ForgeUI·TargetPanelG1·EnhanceView) · **Shared** (LanguageData).

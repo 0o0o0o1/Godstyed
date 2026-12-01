@@ -330,6 +330,11 @@
 - | LEVEL  +%d / +%d | 강화 단계  +%d / +%d
 - | AWAKEN TO UNLOCK +%d | 각성하면 +%d 해금
 - | +%d%%  PER LEVEL | 단계당  +%d%%
+- | Level  +%d / +%d | 강화 단계  +%d / +%d
+- | Awaken to unlock +%d | 각성하면 +%d 해금
+- | +%d%%  per level | 단계당  +%d%%
+- | Downgrade | 하락
+- | Drop here | 여기에 놓기
 - | Max Level | 최대 단계
 - | %s limit +%d. Awaken to raise it. | %s 한도 +%d. 각성하면 한도가 오릅니다.
 - | Max level reached. | 최대 단계에 도달했습니다.
