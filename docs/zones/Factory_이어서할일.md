@@ -1115,3 +1115,8 @@
 - (같은 날) 시안과 화면 비교: 칸·패널 빛이 원형이 아니라 아래→위 직선으로 그려졌음 — `Enum.UIGradientType` 는 없는 이름(pcall 실패 → 직선 대체). 정확한 이름 **`Enum.GradientType`**(Linear·Radial·Conical·Elliptical) → Elliptical 로 고침. 캐릭터 발밑 그림자 막대도 같은 원인, 함께 고쳐짐. PC 플레이 캡처로 시안과 같은 배치·질감 확인.
 - 저장소에는 인벤토리 모듈 원본이 아직 없음(Studio 가 기준).
 - 게시 필요: **Controllers** (InventoryController·InventoryView·InventoryModel·DragDrop·TutorialController) · **Shared** (LanguageData).
+
+### 인벤토리 배치 이어 붙이기·가방 키우기 — 진행 중 (2026-12-01)
+- 사용자: 좌우가 유기적으로 이어지게, 캐릭터를 3D 뷰어처럼(모델링 보듯) 돌려 보게, 가방 창·칸 크기 키우기.
+- **한 것 (마을 Studio InventoryView, 플레이 확인 안 함)**: 창 전체 한 장 바탕판 `_buildShell` (양옆 짙고 가운데 무대는 옅은 가로 그라데이션 + 위아래가 흐려지는 경계선). 벨트·가방 패널·캐릭터 자리의 개별 배경/테두리 제거. 배치 PC: 벨트 0~176(안쪽 폭 `RAIL_IN`), 캐릭터 무대 176~704, 가방 704~1384(폭 680), 가방 칸 80→**96px**(간격 106), 벨트 무기 칸 200·방어구 110·소켓 26·퀵슬롯 72. 작은 배치(터치)는 벨트 148·가방 560·칸 80 그대로.
+- **남은 일**: 3D 뷰어 (위아래 기울이기, 휠/핀치 확대 + 확대 시 상체로 초점, 놓으면 관성, 두 번 클릭 원위치, 발밑 받침대 Part, 대기 애니메이션 — RenderStepped 로 창 열려 있을 때만), 안내 글자 바꾸고 ko.tsv·LanguageData 에 번역 추가, Studio 플레이로 화면 확인(툴팁 위치·스크롤·작은 배치), 게시 필요 Controllers.
