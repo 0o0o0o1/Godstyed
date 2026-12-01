@@ -203,6 +203,18 @@ local SOURCE = [==[
 - | Escape to secure | 탈출해야 확보됩니다
 - | Empty | 비어 있음
 - | EMPTY  %d | 빈 칸  %d
+- | Quick Slots | 퀵슬롯
+- | Drag here | 끌어다 놓기
+- | Drag to rotate | 끌어서 돌리기
+- | Safe Pouch | 안전 주머니
+- | Open Chest | 상자 열기
+- | Hover: info  ·  Click: actions | 올리기: 정보  ·  클릭: 메뉴
+- | Click for actions  ·  Drag onto the weapon slot to equip | 클릭: 메뉴  ·  왼쪽 무기 칸에 끌어다 놓으면 장착
+- | Click for actions  ·  Drag onto the armor slot to equip | 클릭: 메뉴  ·  왼쪽 방어구 칸에 끌어다 놓으면 장착
+- | Relics are socketed at the blacksmith | 성유물 장착은 대장장이에게서
+- | Click for actions  ·  Use with keys 1-4 | 클릭: 메뉴  ·  1~4 키로 사용
+- | Drag to move  ·  Drag outside to drop | 끌어서 옮기기  ·  창 밖으로 끌면 버리기
+- | Click to unequip | 클릭: 장착 해제
 - | Drop Item | 아이템 버리기
 - | %s (You have %d) | %s (보유 %d)
 - | LV x%.2f | 레벨 x%.2f

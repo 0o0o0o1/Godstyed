@@ -1094,3 +1094,16 @@
 - 원인: `Controllers.RaidArrivalController` 가 `SkipPrompt.show()` 직후 HUD 숨기기(`hideGui`)로 PlayerGui 의 ScreenGui 를 전부 끄는데, 이름 예외가 LoadingScreen·RaidArrival 뿐이라 방금 띄운 `SkipPrompt` 도 꺼짐 → 버튼·안내가 안 보이고 눌리지 않음.
 - 수정(마을): hideGui 예외에 `"SkipPrompt"` 추가. 게시: **Controllers**. (마을은 레이드 맵이 아니라 도착 연출이 안 돌아서 게시 후 공장/상가에서 확인 필요)
 - (같은 날) 사용자: "SKIP 버튼 오른쪽이 잘림" → 원인: 버튼이 CanvasGroup 오른쪽 끝에 붙어 있어 바깥 테두리(UIStroke Border 1.5)가 CanvasGroup 에 잘림. `Shared.UI.SkipPrompt` 버튼 위치 x −4, 안내·막대 −98 → −102. 마을 플레이 측정: 버튼 오른쪽 끝이 그룹 끝보다 2.8px 안쪽(HUD 배율 0.7). 게시: **Shared** + **Controllers**(위 수정).
+
+### 인벤토리 화면 새로 만듦 — G1 디자인 (2026-12-01)
+- 사용자: 지금 가방 화면 문제 분석 → 시안 여러 개(아티팩트 캔버스 https://claude.ai/artifact/2WLKJLCfhXZYwWXvWfR1WE , A~G1) → **G1(D1 배치 + C 디자인)** 확정 → "기존 UI 백업하고 이걸로 구현".
+- **백업**: `ServerStorage.Backup.InventoryController_BeforeG1` (InventoryController 와 하위 모듈 7개 통째). 되돌리려면 이걸 Controllers 안 InventoryController 와 바꾸면 됨.
+- **새 InventoryView** (마을, `StarterPlayerScripts.Controllers.InventoryController.InventoryView`): 설계 1384x778 + ScreenFit. 왼쪽 장비 벨트(무기 WeaponPanel·방어구·성유물 소켓 **최대 5칸**·퀵슬롯 2x2), 가운데 **내 캐릭터 미리보기**(ViewportFrame, 열 때 캐릭터 복제, 끌어서 회전), 오른쪽 가방(분류 칩 전체/무기/방어구(있을 때)/성유물/재료/보급품, 6열 80px 칸, 확장 가능한 잠긴 칸 1줄, 레이드 안전 주머니·전리품 줄). 코드로만 그림(이미지 에셋 없음): 어두운 중립 패널 + 뼈색 글자, 등급은 테두리색·은은한 빛 + 아래 점 개수.
+  - **마우스 올림 툴팁**: 큰 아이콘 머리, 이름·등급·등급 마름모, 피해 + 장착 무기와 차이(▲/▼), 고유 특성·특성·방어구 능력 카드, 속성 줄, 설명, 조작 안내. 무기는 왼쪽에 "장착 중" 비교 카드.
+  - **클릭 메뉴**(정보 패널 대신, 이름 `Info`, 버튼 `Action1..`): DetailBuilder 동작 + 가방 칸은 "버리기"(드롭 확인 창). 메뉴 밖을 누르면 닫힘. 터치 기기는 누르면 메뉴 + 툴팁.
+  - HUD 퀵슬롯 바·가방 버튼은 이전 그대로.
+- 같이 고친 것: `InventoryModel` (detailFor = 칸별 툴팁 정보, equipSockets = 장착 무기 소켓 5칸, 뷰모델에 selection), `InventoryController` (getDetail·onClearSelection 콜백, "drop" 동작, askDrop 로 정리), `DragDrop` (놓을 칸 표시를 이미지 대신 테두리선 `{stroke=}` 지원), `TutorialController` (Bag·WeaponPanel 을 하위 전체에서 찾게). DetailCards·InventoryWidgets 는 남겨 둠(HUD 퀵슬롯이 Widgets 사용).
+- 번역: `ko.tsv` UI.Inventory 에 12줄(퀵슬롯·끌어서 돌리기·툴팁 안내 등) → LanguageData 재생성, Studio LanguageData 에도 같은 줄 삽입.
+- 확인(마을 Studio 플레이, 화면 캡처): 창·캐릭터·칸 30 + 잠긴 칸 6, 툴팁 + 비교 카드, 클릭 메뉴(장착/버리기), 메뉴 밖 클릭 닫힘. 콘솔 오류 없음. **장착·버리기 실제 실행, 끌어다 놓기, 레이드 안전 주머니 줄, 휴대폰 화면은 아직 확인 안 함.**
+- 저장소에는 인벤토리 모듈 원본이 아직 없음(Studio 가 기준).
+- 게시 필요: **Controllers** (InventoryController·InventoryView·InventoryModel·DragDrop·TutorialController) · **Shared** (LanguageData).
