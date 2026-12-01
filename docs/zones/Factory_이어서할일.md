@@ -1104,6 +1104,12 @@
   - HUD 퀵슬롯 바·가방 버튼은 이전 그대로.
 - 같이 고친 것: `InventoryModel` (detailFor = 칸별 툴팁 정보, equipSockets = 장착 무기 소켓 5칸, 뷰모델에 selection), `InventoryController` (getDetail·onClearSelection 콜백, "drop" 동작, askDrop 로 정리), `DragDrop` (놓을 칸 표시를 이미지 대신 테두리선 `{stroke=}` 지원), `TutorialController` (Bag·WeaponPanel 을 하위 전체에서 찾게). DetailCards·InventoryWidgets 는 남겨 둠(HUD 퀵슬롯이 Widgets 사용).
 - 번역: `ko.tsv` UI.Inventory 에 12줄(퀵슬롯·끌어서 돌리기·툴팁 안내 등) → LanguageData 재생성, Studio LanguageData 에도 같은 줄 삽입.
-- 확인(마을 Studio 플레이, 화면 캡처): 창·캐릭터·칸 30 + 잠긴 칸 6, 툴팁 + 비교 카드, 클릭 메뉴(장착/버리기), 메뉴 밖 클릭 닫힘. 콘솔 오류 없음. **장착·버리기 실제 실행, 끌어다 놓기, 레이드 안전 주머니 줄, 휴대폰 화면은 아직 확인 안 함.**
+- 확인(마을 Studio 플레이, 화면 캡처): 창·캐릭터·칸 30 + 잠긴 칸 6, 툴팁 + 비교 카드, 클릭 메뉴(장착/버리기), 메뉴 밖 클릭 닫힘. 콘솔 오류 없음.
+- 추가 확인·수정(같은 날): 끌어다 놓기(붕대 3→21→3 원위치), 메뉴로 장착(톱날검 장착 → 카람빗 다시 장착, 원상태), 버리기 확인 창 → 취소(덕트 테이프 101 그대로) 모두 정상.
+  - 고침: 끌어다 놓거나 메뉴로 장착한 뒤 클릭 메뉴가 저절로 열림(예전 정보 패널용 pendingSelection) → 컨트롤러에서 선택 해제.
+  - 고침: 메뉴를 연 같은 클릭의 손 떼기를 "바깥 클릭"으로 보고 바로 닫던 문제 → 메뉴가 열려 있을 때 시작된 누름만 닫기.
+  - 휴대폰(iPhone 17 Pro 가로 750x381): 큰 배치는 0.5배라 글자 6~7px → **작은 화면 배치(COMPACT)** 추가: 터치 기기 또는 화면 높이 560 미만이면 캐릭터 미리보기 빼고 장비 벨트 + 가방만 724x410 (배율 약 0.79), 비교 카드 대신 툴팁 안 ▲/▼ 만. 시뮬레이터 확인 후 기본 화면으로 되돌림.
+  - Studio MCP 클릭 도구는 마우스를 옮기며 바로 눌러 첫 클릭이 '끌기'로 잡힐 때가 있음(도구 문제, 실제 마우스는 아님).
+- 아직 확인 안 함: 레이드 안전 주머니·전리품 줄(레이드 맵에서), 실제 휴대폰 터치(누르면 메뉴 + 툴팁).
 - 저장소에는 인벤토리 모듈 원본이 아직 없음(Studio 가 기준).
 - 게시 필요: **Controllers** (InventoryController·InventoryView·InventoryModel·DragDrop·TutorialController) · **Shared** (LanguageData).
