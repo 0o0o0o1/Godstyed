@@ -266,6 +266,15 @@
         "petal_a": "138477262254617",
         "petal_b": "101725452154625"
       }
+    },
+    "RelicReveal": {
+      "_note": "성유물 뽑기 연출 (scripts/vfx_relic_reveal.py, numpy+Pillow). Open Cloud Decal(그룹) 업로드 → childOperations 이미지 ID. 2026-12-02",
+      "BurstSheet": "rbxassetid://95399912583066",
+      "BurstSheet_decal": "124773614376776",
+      "Rays": "rbxassetid://79967315530124",
+      "Rays_decal": "73969005462804",
+      "Glow": "rbxassetid://79164915667275",
+      "Glow_decal": "92277181137590"
     }
   },
   "SpearIcons": {
