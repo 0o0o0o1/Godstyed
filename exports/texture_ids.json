@@ -351,12 +351,19 @@
     }
   },
   "TwoHandedLightRelicIcons": {
-    "_note": "양손 경량 성유물 아이콘 v2 (2026-12-02, 사용자: 칸에 꽉 차 보이게 → ortho 2.2→2.0, 잘리던 반짝이 하나 옮김). scripts/twohandedlight_relic_icons.py. 모두 Approved",
-    "relic_flash_slash": "rbxassetid://123616799943676",
-    "relic_crescent_slash": "rbxassetid://96685999533127",
-    "relic_triple_slash": "rbxassetid://70711967744527",
-    "relic_blade_tempest": "rbxassetid://135845647324285",
-    "relic_phantom_edge": "rbxassetid://123649458338287",
+    "_note": "양손 경량 성유물 아이콘 v3 (2026-12-02, 사용자: 기존 성유물 비석 130318329623590 그대로 + 룬 대신 v2 무늬). scripts/twohandedlight_relic_v3.py. 모두 Approved. Decal 137918588150018/106539625932567/100213100011529/104035002251109/93247046798293",
+    "relic_flash_slash": "rbxassetid://109242783329029",
+    "relic_crescent_slash": "rbxassetid://70520338689600",
+    "relic_triple_slash": "rbxassetid://139721825768458",
+    "relic_blade_tempest": "rbxassetid://73873230904670",
+    "relic_phantom_edge": "rbxassetid://129455877751942",
+    "_v2": {
+      "relic_flash_slash": "rbxassetid://123616799943676",
+      "relic_crescent_slash": "rbxassetid://96685999533127",
+      "relic_triple_slash": "rbxassetid://70711967744527",
+      "relic_blade_tempest": "rbxassetid://135845647324285",
+      "relic_phantom_edge": "rbxassetid://123649458338287"
+    },
     "_v1": {
       "relic_flash_slash": "rbxassetid://113746294132591",
       "relic_crescent_slash": "rbxassetid://100595735478126",

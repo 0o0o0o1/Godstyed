@@ -14,6 +14,13 @@ from mathutils import Vector
 
 OUT = r"D:\god\exports\icons"
 SIZE = 512
+# v3 (2026-12-02 사용자): 비석은 기존 성유물 그림(130318329623590)을 그대로 쓰고 무늬만 바꿈 →
+#   환경 변수 RELIC_GLYPH_ONLY=1 이면 비석·반짝이 없이 무늬만 1024 로 렌더 (exports/icons/glyph/Glyph_<id>.png),
+#   합성은 scripts/twohandedlight_relic_v3.py
+GLYPH_ONLY = os.environ.get("RELIC_GLYPH_ONLY") == "1"
+if GLYPH_ONLY:
+    OUT = os.path.join(OUT, "glyph")
+    SIZE = 1024
 os.makedirs(OUT, exist_ok=True)
 BLUE = (0.22, 0.52, 1.0, 1)
 BLUE_SOFT = (0.66, 0.82, 1.0, 1)
@@ -287,10 +294,12 @@ def rune(strokes, scale=1.0, power=1.0, taper=False, width=1.0):
         s = [(p[0] * scale, p[1] * scale) for p in s]
         if taper:
             s = resample(s)
+        # v3(무늬만)은 기존 성유물 룬처럼 흰 심을 굵게
+        kc, km, kh = (2.4, 1.5, 1.2) if GLYPH_ONLY else (1.0, 1.0, 1.0)
         strip(s, 0.2 * width, 0.09, wide, taper)
-        strip(s, 0.11 * width, 0.095, halo, taper)
-        strip(s, 0.055 * width, 0.1, mid, taper)
-        strip(s, 0.022 * width, 0.105, core, taper)
+        strip(s, 0.11 * width * kh, 0.095, halo, taper)
+        strip(s, 0.055 * width * km, 0.1, mid, taper)
+        strip(s, 0.022 * width * kc, 0.105, core, taper)
 
 
 def dot(x, y, r, power=1.0):
@@ -326,6 +335,8 @@ def diamonds(positions):
 
 def render(name):
     sc = bpy.context.scene
+    if GLYPH_ONLY:
+        name = name.replace("Relic_", "Glyph_")
     path = os.path.join(OUT, name + ".png")
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
@@ -346,6 +357,8 @@ def gl(points, s=1.0):
 
 def base():
     clear()
+    if GLYPH_ONLY:
+        return
     stone()
     diamonds(SPARKS)
 
