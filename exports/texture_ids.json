@@ -364,5 +364,12 @@
       "relic_blade_tempest": "rbxassetid://89281789340508",
       "relic_phantom_edge": "rbxassetid://79340100392944"
     }
+  },
+  "DaggerSkillIcons": {
+    "_note": "단검 스킬 아이콘 (흰 단색 기호, scripts/dagger_skill_icons.py, 2026-12-02). Approved",
+    "shadow_step": "rbxassetid://82516037277562",
+    "blade_whirl": "rbxassetid://117821788769856",
+    "shadow_chain": "rbxassetid://74663098564628",
+    "vanish": "rbxassetid://114625423340771"
   }
 }

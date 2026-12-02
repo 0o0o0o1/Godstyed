@@ -717,6 +717,7 @@ Story.Absorb.Waiting | ABSORB tab: your equipped weapon first, then the level 4 
 Story.Absorb.TurnIn.1 | Enhancement, trait, level, all on one weapon. That's how we fight the gods. | 강화, 특성, 레벨이 전부 한 무기에 남았지? 그게 우리가 신에게 맞서는 방법이야.
 Story.Absorb.TurnIn.2 | Here's an awakening stone for what comes next. I'll teach you that another time. | 다음을 위한 각성석이야. 그건 다음에 알려줄게.
 Story.Absorb.TurnIn.3 | Now go see the Relic Keeper. Something's waiting for you there. | 이제 성유물 관리인을 찾아가 봐. 너를 기다리는 게 있을 거야.
+- | Relic quest ready. Talk to the Relic Keeper. | 성유물 퀘스트 준비 완료. 성유물 관리인에게 말을 걸어 보세요.
 - | Added to your bag. | 가방에 넣었습니다.
 - | Your bag is full. Placed in an extra slot. | 가방이 가득 차서 초과 칸에 넣었습니다.
 - | Relic received! | 성유물을 받았습니다!
