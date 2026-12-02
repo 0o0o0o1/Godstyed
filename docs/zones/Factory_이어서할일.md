@@ -1187,6 +1187,7 @@
 - 사용자: 보상 XP·골드·아이템을 글자 대신 이미지로. XP 아이콘은 없어서 Blender 로 새로 만듦 → 여러 안(매끈한 구슬·녹슨 계급장) 뒤 **첫 안(초록 도트 동전 + "XP" 도트 글자)으로 결정**.
 - XP 아이콘: `scripts/xp_icon.py` (명령줄 Blender, 64칸 도트 → 512px) → 그룹 Decal 129715312254329 → 이미지 **rbxassetid://87630663884899** (Approved, `texture_ids.json` CurrencyIcons.xp).
 - `Controllers.StoryQuestController.RewardCard` (새 자식 모듈): 대화가 닫힌 뒤 화면 위쪽 가운데에 제목(STEP COMPLETE / STORY COMPLETE / RELIC RECEIVED) + 붉은 줄 + 동그라미 칸(아이콘·+수·이름) 줄. 순서 XP → 골드(UITheme Gold_Icon) → 아이템 → 무기(Lv). 칸이 0.08초 간격으로 튀어나오고 3.2초 뒤 사라짐, 여러 번이면 차례로. 크기 ScreenFit.hud + 화면 폭 92% 넘으면 더 줄임. 2장 뽑기 연출에서 보여 준 성유물은 뺌. 보여 줄 칸이 없으면 예전 글자 배너.
-- 확인: 플레이 중 카드 생성·자리(화면 위 가운데, 4칸 폭 410px)·오류 없음은 숫자로만 확인. **Studio 화면 캡처가 검게 나와(Studio 창이 뒤에 있는 듯) 눈으로는 아직 못 봄** — 다음에 Studio 를 앞에 두고 플레이 → Client 에서 `require(PlayerScripts.Controllers.StoryQuestController.RewardCard).show("Step complete!", {xp=200, gold=120, items={{id="scrap_metal",amount=50}}})` → 캡처.
+- 확인(화면): Studio 를 앞에 두고 플레이 → Client 에서 `require(PlayerScripts.Controllers.StoryQuestController.RewardCard).show("Step complete!", {xp=200, gold=120, items={{id="scrap_metal",amount=50},{id="duct_tape",amount=25}}})` → 컴퓨터 사용 캡처로 확인. "단계 완료!" 번역, XP·골드·고철·덕트 테이프 아이콘·수·이름 정상. 밝은 맵 위에서 이름이 흐려서 뒤에 양끝이 사라지는 어두운 띠 + 칸 바탕 진하게 + 이름 글자 밝게/14 로 고침. (Studio MCP screen_capture 는 GUI 가 안 찍히고 창이 뒤면 검게 나옴 → computer-use 로 Roblox Studio 창 캡처)
+- 실제 보고 흐름(대장장이 대화 → 카드)은 아직 안 돌려 봄 (호출 연결만 코드로 확인).
 - 게시 필요: **Controllers**(StoryQuestController + RewardCard 새로).
 
