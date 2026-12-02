@@ -9,6 +9,8 @@
 -- 캐릭터 속성: Stealthed(클라이언트가 보고 숨김) / StealthSpeedMult(Movement·AttackSlow 가 이동 속도에 곱함)
 -- 연출은 setHandler 로 Skill 서비스가 보냄 ("decoy" = 분신 사라짐, "end" = 은신 끝)
 
+local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 멈추는 시간: os.clock·task.wait/delay 를 가린다
+local os, task = GameClock.os, GameClock.task
 local Players = game:GetService("Players")
 
 export type Entry = {

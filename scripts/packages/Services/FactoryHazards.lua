@@ -12,12 +12,14 @@
 -- 피해는 적 기본 공격과 같은 방식: Humanoid:TakeDamage(피해 × DamageTaken(캐릭터)), LastHitBy 기록 (ForceField 면 막힘)
 -- 원본: 저장소 scripts/packages/Services/FactoryHazards.lua (패키지 코드는 마을 place 에서만 수정, CLAUDE.md)
 
+local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 멈추는 시간: os.clock·task.wait/delay 를 가린다
+local os, task = GameClock.os, GameClock.task
 local FactoryHazards = {}
 
 local function run()
 	local Players = game:GetService("Players")
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
-	local TweenService = game:GetService("TweenService")
+	local TweenService = GameClock.TweenService
 
 	local HEAT_RADIUS = 14
 	local MAX_STACKS = 10

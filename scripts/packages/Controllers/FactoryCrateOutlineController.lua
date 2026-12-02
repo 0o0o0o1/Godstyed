@@ -6,6 +6,8 @@
 -- 원본: 저장소 scripts/packages/Controllers/FactoryCrateOutlineController.lua (패키지 코드는 마을 place 에서만 수정, CLAUDE.md)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameClock = require(ReplicatedStorage.Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 멈추는 시간 (FadeEnd 는 서버 FactoryRaid 의 serverNow 기준)
+local os, task = GameClock.os, GameClock.task
 local PlaceConfig = require(ReplicatedStorage:WaitForChild("Shared").Config.PlaceConfig)
 
 local FactoryCrateOutlineController = {}
@@ -89,7 +91,7 @@ local function run()
 	end
 
 	local function blinkOn(fadeEnd: number): (boolean, boolean)
-		local left = fadeEnd - workspace:GetServerTimeNow()
+		local left = fadeEnd - GameClock.serverNow()
 		local fast = left <= FAST_BLINK
 		local period = if fast then FAST_PERIOD else SLOW_PERIOD
 		return (left % period) > period * 0.4, fast -- 60% 켜짐 / 40% 꺼짐

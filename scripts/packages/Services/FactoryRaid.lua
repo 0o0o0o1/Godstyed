@@ -13,6 +13,8 @@
 -- 등급은 상자 모델 속성 CrateTier / CrateTierColor + 태그 "TierCrate" → 클라이언트 FactoryCrateOutline 이 테두리 빛을 그린다.
 -- 원본: 저장소 scripts/packages/Services/FactoryRaid.lua (패키지 코드는 마을 place 에서만 수정, CLAUDE.md)
 
+local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 멈추는 시간: os.clock·task.wait/delay 를 가린다
+local os, task = GameClock.os, GameClock.task
 local FactoryRaid = {}
 
 local function run()
@@ -302,7 +304,7 @@ local function run()
 				end
 			end
 			-- 상자 깜빡임·틱 소리는 클라이언트(FactoryCrateOutline)가 이 시각을 보고 직접 맞춤 (서버 시각 기준)
-			local fadeEnd = workspace:GetServerTimeNow() + SR.WARNING_TIME
+			local fadeEnd = GameClock.serverNow() + SR.WARNING_TIME -- 클라(FactoryCrateOutlineController)도 serverNow 기준
 			for _, c in crates do
 				if c.Parent then
 					c:SetAttribute("FadeEnd", fadeEnd)

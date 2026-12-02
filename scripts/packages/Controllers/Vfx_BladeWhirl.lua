@@ -20,6 +20,8 @@
 -- 판정·피해·타격 시각은 서버(Skill 서비스 whirlHits)가 정한다. 이 모듈은 보이는 것과 내 캐릭터 회전만.
 -- payload.timeScale 이면 개발 명령 /fx 미리보기 (몸 회전·모션 없이, 맞음 연출은 타 시각마다 앞에 하나씩).
 
+local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 멈추는 시간
+local os, task = GameClock.os, GameClock.task
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

@@ -8,12 +8,14 @@
 -- 원본: 저장소 scripts/packages/Controllers/FactoryMonsterSoundController.lua (패키지 코드는 마을 place 에서만 수정, CLAUDE.md)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameClock = require(ReplicatedStorage.Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 몸 소리도 새로 내지 않음
+local os, task = GameClock.os, GameClock.task
 local PlaceConfig = require(ReplicatedStorage:WaitForChild("Shared").Config.PlaceConfig)
 
 local FactoryMonsterSoundController = {}
 
 local function run()
-	local RunService = game:GetService("RunService")
+	local RunService = GameClock.RunService
 	local SOUNDS = require(ReplicatedStorage.Shared.Config.SoundConfig).FACTORY_MONSTERS
 	local EnemyDatabase = require(ReplicatedStorage.Shared.Data.EnemyDatabase)
 	if not SOUNDS then

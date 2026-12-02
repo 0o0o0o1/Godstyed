@@ -9,11 +9,13 @@
 --   끝 "end"           몸이 다시 보임, 내 화면 효과 거둠
 -- 숨김은 화면마다 LocalTransparencyModifier (매 프레임 다시 적용: 카메라 스크립트가 내 몸 값을 바꾸는 것을 덮음)
 
+local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 멈추는 시간 (은신 화면·지속도 멈춤)
+local os, task = GameClock.os, GameClock.task
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
+local RunService = GameClock.RunService
+local TweenService = GameClock.TweenService
 
 local Skills = require(ReplicatedStorage.Shared.Data.Skills)
 local PartyUtil = require(ReplicatedStorage.Shared.Util.PartyUtil)

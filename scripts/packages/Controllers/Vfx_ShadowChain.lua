@@ -13,9 +13,11 @@
 -- 판정·대상·자리는 서버(Skill 서비스 chainHits)가 정한다. 이 모듈은 보이는 것과 내 캐릭터 이동만.
 -- payload.timeScale 이면 개발 명령 /fx 미리보기 (몸 숨김·이동 없이, 앞쪽에 가짜 대상 자리로 이어서 재생).
 
+local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 멈추는 시간
+local os, task = GameClock.os, GameClock.task
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
+local RunService = GameClock.RunService
 
 local T = require(ReplicatedStorage.Shared.Config.VfxConfig).TEXTURES :: any
 local Skills = require(ReplicatedStorage.Shared.Data.Skills)
