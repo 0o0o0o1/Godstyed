@@ -1183,3 +1183,10 @@
 - 시험(마을 Studio 플레이): craft 단계, 재료 0 → 고철 50·테이프 25·진주 지급 → 네일 배트 제작 거절(문장 확인) → 초보자의 검+진주 제작 성공, 재료 0·ready → 보고 → 고철 50·테이프 25 돌아옴, transplant 단계로. 오류 없음. 뒤에 1장 done·재료/골드 되돌림(2장 상태 그대로). **테스트로 만든 초보자의 검 1자루와 XP 200 은 Studio 저장 데이터에 남음**. 클라 Craft 탭은 다른 레시피를 그대로 보여 주고 누르면 거절 문장만 뜸(잠금 표시 없음), 보상 창 표시는 눈으로 확인 안 함(코드상 items 를 그림).
 - 게시 필요: **Shared**(StoryQuestConfig·LanguageData), **Services**(StoryQuest·Blacksmith) — 위 GameClock 게시와 같이.
 
+### 스토리 퀘스트 보상 카드 (아이콘) + XP 아이콘 (2026-12-02)
+- 사용자: 보상 XP·골드·아이템을 글자 대신 이미지로. XP 아이콘은 없어서 Blender 로 새로 만듦 → 여러 안(매끈한 구슬·녹슨 계급장) 뒤 **첫 안(초록 도트 동전 + "XP" 도트 글자)으로 결정**.
+- XP 아이콘: `scripts/xp_icon.py` (명령줄 Blender, 64칸 도트 → 512px) → 그룹 Decal 129715312254329 → 이미지 **rbxassetid://87630663884899** (Approved, `texture_ids.json` CurrencyIcons.xp).
+- `Controllers.StoryQuestController.RewardCard` (새 자식 모듈): 대화가 닫힌 뒤 화면 위쪽 가운데에 제목(STEP COMPLETE / STORY COMPLETE / RELIC RECEIVED) + 붉은 줄 + 동그라미 칸(아이콘·+수·이름) 줄. 순서 XP → 골드(UITheme Gold_Icon) → 아이템 → 무기(Lv). 칸이 0.08초 간격으로 튀어나오고 3.2초 뒤 사라짐, 여러 번이면 차례로. 크기 ScreenFit.hud + 화면 폭 92% 넘으면 더 줄임. 2장 뽑기 연출에서 보여 준 성유물은 뺌. 보여 줄 칸이 없으면 예전 글자 배너.
+- 확인: 플레이 중 카드 생성·자리(화면 위 가운데, 4칸 폭 410px)·오류 없음은 숫자로만 확인. **Studio 화면 캡처가 검게 나와(Studio 창이 뒤에 있는 듯) 눈으로는 아직 못 봄** — 다음에 Studio 를 앞에 두고 플레이 → Client 에서 `require(PlayerScripts.Controllers.StoryQuestController.RewardCard).show("Step complete!", {xp=200, gold=120, items={{id="scrap_metal",amount=50}}})` → 캡처.
+- 게시 필요: **Controllers**(StoryQuestController + RewardCard 새로).
+

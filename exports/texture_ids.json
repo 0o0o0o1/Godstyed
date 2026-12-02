@@ -378,5 +378,9 @@
     "blade_whirl": "rbxassetid://117821788769856",
     "shadow_chain": "rbxassetid://74663098564628",
     "vanish": "rbxassetid://114625423340771"
+  },
+  "CurrencyIcons": {
+    "_note": "XP 아이콘 (초록 도트 동전 + XP 글자, scripts/xp_icon.py, 2026-12-02, Decal 129715312254329). Approved. 골드·크리스탈은 Shared.Config.UITheme.CurrencyIcons",
+    "xp": "rbxassetid://87630663884899"
   }
 }
