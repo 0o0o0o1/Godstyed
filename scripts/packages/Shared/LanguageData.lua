@@ -1140,6 +1140,7 @@ Traits.AttackUp.Description | +{value}% damage. | 피해 +{value}%.
 - | Absorb an item with a higher item level. | 아이템 레벨이 더 높은 아이템을 흡수하세요.
 - | That recipe does not exist. | 그 제작법은 없습니다.
 - | You have not learned this blueprint yet. | 아직 이 설계도를 배우지 않았습니다.
+- | Finish the Blacksmith's lesson first: craft a Novice's Sword. | 대장장이 수업부터 끝내세요: 초보자의 검을 제작하세요.
 - | Pearls can only be used on weapons. | 진주는 무기에만 쓸 수 있습니다.
 - | That pearl cannot be used. | 그 진주는 쓸 수 없습니다.
 - | You do not have that pearl. | 그 진주가 없습니다.

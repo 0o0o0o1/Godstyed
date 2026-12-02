@@ -1175,3 +1175,11 @@
 - 남은 것/주의: 새 시간 코드를 짤 때 전투에 영향을 주는 모듈은 같은 줄로 가릴 것(안 가린 모듈과 os.clock 값을 주고받으면 어긋남). 사망 화면 부활 카운트다운 UI(DeathFxController)·LootController 떨어지는 궤적·UI 트윈은 안 가림. 맵 장식 파티클·소리도 같이 멈춤(전체 정지 연출). 두 번째 클라이언트로는 아직 안 봄.
 - 게시 필요(**셋을 같이**, 특히 Shared 먼저 — 80여 모듈이 Shared.Util.GameClock 을 require 하므로 Shared 없이 Services/Controllers 만 게시되면 레이드 place 가 시작 때 오류): **Shared**(Util.GameClock), **Services**(GamePause 새로, BossEvent 외 위 목록), **Controllers**(GamePauseController 새로, 위 목록). `TEST_COOLDOWN = 1` 은 그대로.
 
+### 대장장이 퀘스트 '진주로 무기 제작' 재료 돌려주기 (2026-12-02)
+- 사용자: 제작 단계에서 쓴 재료를 퀘스트 보상으로 그대로 돌려줄 것. 결정: **보고할 때 보상으로**(보상 창에 표시), **재료만**(골드·진주는 안 돌려줌), 이 단계 중에는 **초보자의 검만 제작 가능**.
+- `Shared.Config.StoryQuestConfig`: craft 단계에 `weapon = "novice's_sword"`, `needs`·보고 보상 `items` 를 CraftConfig 의 그 레시피 재료(지금 고철 50·덕트테이프 25)에서 만듦 → 레시피를 고치면 같이 바뀜.
+- `Services.Blacksmith`: `Blacksmith.addCraftGuard(fn(player, 무기 id) -> 거절 문장?)` 추가(제작 검사 전에 부름), craft onAction info 에 `weapon` 추가.
+- `Services.StoryQuest`: craft 단계 중(ready 전)에 다른 무기 제작 거절("Finish the Blacksmith's lesson first: craft a Novice's Sword.", 한국어 LanguageData 한 줄 추가 — 저장소 원본도 고침). 완료 판정 = 진주로 특성 붙은 **초보자의 검** 제작.
+- 시험(마을 Studio 플레이): craft 단계, 재료 0 → 고철 50·테이프 25·진주 지급 → 네일 배트 제작 거절(문장 확인) → 초보자의 검+진주 제작 성공, 재료 0·ready → 보고 → 고철 50·테이프 25 돌아옴, transplant 단계로. 오류 없음. 뒤에 1장 done·재료/골드 되돌림(2장 상태 그대로). **테스트로 만든 초보자의 검 1자루와 XP 200 은 Studio 저장 데이터에 남음**. 클라 Craft 탭은 다른 레시피를 그대로 보여 주고 누르면 거절 문장만 뜸(잠금 표시 없음), 보상 창 표시는 눈으로 확인 안 함(코드상 items 를 그림).
+- 게시 필요: **Shared**(StoryQuestConfig·LanguageData), **Services**(StoryQuest·Blacksmith) — 위 GameClock 게시와 같이.
+
