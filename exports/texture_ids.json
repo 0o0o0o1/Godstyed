@@ -344,5 +344,13 @@
       "Stall20S": "72248832180500",
       "Stall20B": "139143300450977"
     }
+  },
+  "TwoHandedLightRelicIcons": {
+    "_note": "양손 경량 성유물 아이콘 (scripts/twohandedlight_relic_icons.py, 3D 시안 docs/relic_design/*_3d.html). 같은 비석 + 스킬별 무늬, 흰+파랑. Open Cloud Decal(그룹) → 이미지 ID. 2026-12-02 Approved",
+    "relic_flash_slash": "rbxassetid://113746294132591",
+    "relic_crescent_slash": "rbxassetid://100595735478126",
+    "relic_triple_slash": "rbxassetid://89327307866821",
+    "relic_blade_tempest": "rbxassetid://89281789340508",
+    "relic_phantom_edge": "rbxassetid://79340100392944"
   }
 }
