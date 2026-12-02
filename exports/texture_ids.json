@@ -346,11 +346,18 @@
     }
   },
   "TwoHandedLightRelicIcons": {
-    "_note": "양손 경량 성유물 아이콘 (scripts/twohandedlight_relic_icons.py, 3D 시안 docs/relic_design/*_3d.html). 같은 비석 + 스킬별 무늬, 흰+파랑. Open Cloud Decal(그룹) → 이미지 ID. 2026-12-02 Approved",
-    "relic_flash_slash": "rbxassetid://113746294132591",
-    "relic_crescent_slash": "rbxassetid://100595735478126",
-    "relic_triple_slash": "rbxassetid://89327307866821",
-    "relic_blade_tempest": "rbxassetid://89281789340508",
-    "relic_phantom_edge": "rbxassetid://79340100392944"
+    "_note": "양손 경량 성유물 아이콘 v2 (2026-12-02, 사용자: 칸에 꽉 차 보이게 → ortho 2.2→2.0, 잘리던 반짝이 하나 옮김). scripts/twohandedlight_relic_icons.py. 모두 Approved",
+    "relic_flash_slash": "rbxassetid://123616799943676",
+    "relic_crescent_slash": "rbxassetid://96685999533127",
+    "relic_triple_slash": "rbxassetid://70711967744527",
+    "relic_blade_tempest": "rbxassetid://135845647324285",
+    "relic_phantom_edge": "rbxassetid://123649458338287",
+    "_v1": {
+      "relic_flash_slash": "rbxassetid://113746294132591",
+      "relic_crescent_slash": "rbxassetid://100595735478126",
+      "relic_triple_slash": "rbxassetid://89327307866821",
+      "relic_blade_tempest": "rbxassetid://89281789340508",
+      "relic_phantom_edge": "rbxassetid://79340100392944"
+    }
   }
 }

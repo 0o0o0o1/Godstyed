@@ -52,7 +52,7 @@ def setup():
     sc.view_settings.view_transform = "Standard"
     cam_data = bpy.data.cameras.new("Cam")
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = 2.2
+    cam_data.ortho_scale = 2.0  # 2.2 → 2.0: 가방 칸에 꽉 차 보이게 (사용자 2026-12-02)
     cam = bpy.data.objects.new("Cam", cam_data)
     cam.location = (0, 0, 6)
     sc.collection.objects.link(cam)
@@ -332,7 +332,7 @@ def render(name):
     print("relic icon:", path)
 
 
-SPARKS = [(-0.66, 0.52, 0.07), (0.68, 0.32, 0.055), (-0.64, -0.46, 0.05), (0.66, -0.58, 0.07), (0.5, 0.82, 0.045), (-0.42, -0.9, 0.045)]
+SPARKS = [(-0.66, 0.52, 0.07), (0.68, 0.32, 0.055), (-0.64, -0.46, 0.05), (0.66, -0.58, 0.07), (0.5, 0.82, 0.045), (-0.7, 0.08, 0.04)]  # 왼쪽 아래 것이 화면 범위 2.0 에서 잘려서 옮김
 
 
 def g(x, y, s=1.0):
