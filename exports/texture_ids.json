@@ -274,7 +274,12 @@
       "Rays": "rbxassetid://79967315530124",
       "Rays_decal": "73969005462804",
       "Glow": "rbxassetid://79164915667275",
-      "Glow_decal": "92277181137590"
+      "Glow_decal": "92277181137590",
+      "Aura": "rbxassetid://134148667941310",
+      "Aura_decal": "101017865392040",
+      "BurstSoft": "rbxassetid://87714091709860",
+      "BurstSoft_decal": "114440961569448",
+      "_note2": "2026-12-02 사용자: 뒤 빛줄기가 AI 같다 → Rays·BurstSheet 대신 Aura(카드 둘레 피어오르는 루프)·BurstSoft(빛줄기 없는 터짐). python scripts/vfx_relic_reveal.py v2"
     }
   },
   "SpearIcons": {
