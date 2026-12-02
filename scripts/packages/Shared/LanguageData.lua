@@ -605,6 +605,7 @@ local SOURCE = [==[
 - | Press Buy | 구매를 누르세요
 - | Select the bandage | 붕대를 고르세요
 - | Click an item to store it | 아이템을 눌러 보관하세요
+- | Drag the bandage to a quickslot | 붕대를 퀵슬롯으로 끌어다 놓으세요
 - | 3 new contracts every day | 매일 새 의뢰 3개
 - | Claim rewards here when done | 완료하면 여기서 보상을 받으세요
 - | Press Enter | 입장을 누르세요
@@ -632,6 +633,14 @@ Tutorial.Buy.Title | Buy a bandage | 붕대를 사세요
 Tutorial.Buy.Text | The merchant sells supplies. Buy a Bandage to heal during raids. | 상인은 보급품을 팝니다. 레이드 중 회복할 붕대를 사세요.
 Tutorial.Storage.Title | Put an item in storage | 보관함에 아이템을 넣으세요
 Tutorial.Storage.Text | Loot found in a raid is lost if you die before escaping. Storage keeps things safe. | 레이드에서 얻은 전리품은 탈출 전에 죽으면 잃습니다. 보관함에 두면 안전합니다.
+Tutorial.Bandage.Title | Equip the bandage | 붕대를 장착하세요
+Tutorial.Bandage.Text | Open your bag and drag the Bandage into a quickslot. In a raid, press its number key to heal. | 가방을 열고 붕대를 퀵슬롯으로 끌어다 놓으세요. 레이드에서 그 칸의 숫자 키를 누르면 회복합니다.
+Tutorial.Bandage.TouchText | Open your bag and drag the Bandage into a quickslot. In a raid, tap it to heal. | 가방을 열고 붕대를 퀵슬롯으로 끌어다 놓으세요. 레이드에서 그 칸을 누르면 회복합니다.
+Tutorial.ShopKill.Title | Defeat the monsters at the lit shop | 불이 켜진 가게 앞의 몬스터를 처치하세요
+Tutorial.ShopKill.Text | A shop near you has opened. Defeat the monsters in front of it. Press Q to dash out of their swings. | 가까운 가게의 셔터가 올라갔습니다. 가게 앞의 몬스터를 처치하세요. 공격이 날아오면 Q로 대시해 피하세요.
+Tutorial.ShopCrate.Title | Search a crate inside the shop | 가게 안 상자를 뒤지세요
+Tutorial.ShopCrate.Text | Go inside the lit shop and hold E on a crate to search it. | 불이 켜진 가게로 들어가 상자 앞에서 E를 길게 누르면 뒤질 수 있습니다.
+Tutorial.ShopCrate.TouchText | Go inside the lit shop and hold the Search button on a crate. | 불이 켜진 가게로 들어가 상자의 뒤지기 버튼을 길게 누르세요.
 Tutorial.Board.Title | Check the contract board | 의뢰 게시판을 확인하세요
 Tutorial.Board.Text | Contracts change every day and pay extra rewards. Progress counts on its own. | 의뢰는 매일 바뀌고 추가 보상을 줍니다. 진행도는 저절로 올라갑니다.
 Tutorial.Depart.Title | Head out on a raid | 레이드에 출발하세요
