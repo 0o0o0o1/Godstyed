@@ -1,6 +1,6 @@
 # 스토리 퀘스트 2장 — 성유물 NPC (기획안, 2026-12-02)
 
-> 상태: **기획 확정(2026-12-02).** 다음: 구현 (마을 place). 코드는 아직 안 고침.
+> 상태: **구현 완료(2026-12-02, 마을 place) — 패키지 게시 대기.** 구현 기록은 맨 아래 10장.
 > 대상: 마을 place "신이 머물렀다"(133122559439695). 패키지 코드 수정 규칙은 CLAUDE.md 를 따른다 (마을에서만 수정, 게시는 사용자).
 
 ## 1. 지금 있는 것 (Studio 마을 place 조사)
@@ -125,3 +125,18 @@
 - 중복 금지 범위: **이 퀘스트 지급만** (합성·보스 상자·드롭·조각 교환 규칙은 그대로). 마지막 대사에 "같은 성유물 2개 → 합성" 안내 넣음.
 - 22개를 다 가진 유저: **성유물 조각 60개**로 대신.
 - 가방이 찼을 때: **초과 칸**(4-1). 초과 칸은 개수 제한이 없음 — `addItemForced` 가 마지막 칸 뒤에 필요한 만큼 새 칸을 만듦 → "초과 칸이 없어서 못 받는" 경우는 없음.
+
+## 10. 구현 기록 (2026-12-02, 마을 place 패키지 코드)
+
+- 백업: `ServerStorage.Backup.StoryChapter2_Before` (StoryQuestConfig·StoryQuest·Relic·Skill·StoryQuestController·RelicController 고치기 전).
+- **Shared `Config.StoryQuestConfig`**: `CHAPTERS = { 1장, 2장 }`. 맨 위 필드는 1장 것 그대로(예전 코드 호환). 장마다 QUEST_ID·SECTION·NPC_ATTRIBUTE/NPC_VALUE·READY_TEXT·READY_BANNER. 2장 = NPC 속성 `RelicKeeper == true`(Workspace 안 고침), UNLOCK_AFTER 1, RELIC_POOL(양손 경량 6개), ALL_OWNED_SHARDS 60, INTRO_ALL_OWNED, 단계 expand(offerReward 신혈석 1 + 1000 골드, 보상 XP 150)·socket(XP 150, 골드 100)·skill(XP 200, 골드 150, 보스 상자·합성 안내). 1장 Done 문구·흡수 turnIn 3번째 줄 = 관리인에게 가라.
+- **Services `StoryQuest`**: 장별 state(`states[player][c]`), 저장 섹션 story / story2(`relic` = 준 성유물 id 또는 "shards"), 속성 StoryStep / Story2Step. `pickRelic`(가방·초과 칸·소켓·보관함, 티어 무시 → 풀 → 전체 → 조각), `mergeReward`(보고 보상 + 다음 단계 offerReward), `onStepEvent`. 리모트 "get" 은 `{ [장] = 화면 데이터 }`. 디버그 `StoryDebug` 마지막 인자 = 장 번호, `"event"` 추가.
+- **Services `Relic`**: `Relic.onAction(fn)` — 요청 성공 때 (player, action, 첫 인자).
+- **Services `Skill`**: `Skill.onCast(fn)` — 쿨다운·대상 검사를 지나 시전이 확정될 때 (충전 스킬은 충전 시작).
+- **Controllers `StoryQuestController`**: 장별 데이터·패널(QuestTracker id story1/story2)·머리 위 표시(StoryMarker / StoryMarker2)·대화창 이름/직함·배너("Relic received!"). NPC 못 찾으면 5초에 한 번만 다시 찾음(레이드 맵에서 매 프레임 전체 검색 안 함). 대화 중 HUD 숨기기는 대장간·성유물 창이 열려 있으면 안 함.
+- **Controllers `RelicController`**: `RelicController.isOpen()`.
+- **Shared `Data.LanguageData`**: 2장 번역 줄 + 1장 Done/TurnIn.3. 저장소 `scripts/lang/ko.tsv` 에도 `## Story` 구역 전체(Studio 에만 있던 1장 줄 포함)를 넣고 재생성. (Studio 에는 예전 Done 줄이 `Story.DoneOld` 로 남아 있음 — 쓰지 않음)
+- 플레이 확인 (사용자 계정, 끝나고 되돌림): 1장 done 으로 바꾸자 2장 unlocked → 관리인에게 말 걸기 → 대사 6줄, 대화창 이름 "성유물 관리인", 머리 위 `!`, 보상 = 신혈석 1 + 1000 골드 + (계정이 성유물 22개를 다 가져서) 조각 60. 소켓이 이미 있는 계정이라 expand 는 받자마자 ready. skill 단계에서 실제 SkillCast → ready. Relic.onAction 은 실제 교환 요청으로 불림 확인. 오류 없음.
+  - 되돌림: 1장 scrap·2장 intro, 신혈석 1·골드 1000·교환한 패링 1 회수(조각 60 은 교환에 씀). 시험 중 돌창 1번 소켓의 그림자 발걸음(단검용)을 뺐다가 무기 종류 검사로 다시 못 끼워서 서버 스크립트로 원래대로 되돌림.
+  - 확인 못 한 것: 새 계정에서 양손 경량 성유물이 뽑히는 경로(이 계정은 다 가짐), 보고(turnIn) 대사·XP(계정 XP 를 안 바꾸려고 생략 — 1장과 같은 코드), 휴대폰 화면, 관리인 원 안에서 대화할 때 창과 겹침.
+- **게시할 패키지: Shared · Services · Controllers** (수정 표시 띄움, 기준 버전 Shared v195 · Services v115 · Controllers v167).

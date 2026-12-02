@@ -660,6 +660,108 @@ Tutorial.Ping.Text | Open the map and click an exit to ping it. Hold to choose o
 Tutorial.Ping.TouchText | Open the map and tap an exit to ping it. Hold to choose other pings. Your party sees your pings. | 지도를 열고 탈출구를 누르면 핑이 찍힙니다. 누르고 있으면 다른 핑을 고를 수 있습니다. 핑은 파티원에게 보입니다.
 Tutorial.Retry.Title | Escape a raid | 레이드에서 탈출하기
 Tutorial.Retry.Text | Head out again. Reach an exit alive to finish the tutorial. | 다시 출발하세요. 살아서 출구에 도착하면 튜토리얼이 끝납니다.
+## Story
+- | Talk | 대화하기
+- | FORGE MASTER | 대장간 주인
+- | NEXT | 다음
+- | STORY  %d/%d | 스토리  %d/%d
+- | %s  %d / %d | %s  %d / %d
+- | Return to the Blacksmith | 대장장이에게 돌아가기
+- | The Blacksmith's Lessons | 대장장이의 무기 개조 수업
+- | Tutorial skipped. | 튜토리얼을 건너뛰었습니다.
+- | Tutorial already finished. | 이미 끝난 튜토리얼입니다.
+- | CHAPTER %d  ·  %d/%d | %d장  ·  %d/%d
+- | Click to continue | 클릭해서 계속
+- | Tap to continue | 눌러서 계속
+- | Step complete! | 단계 완료!
+- | Story complete! | 스토리 완료!
+- | Objective complete! Return to the Blacksmith. | 목표 달성! 대장장이에게 돌아가세요.
+- | +%d XP | 경험치 +%d
+- | +%d Gold | 골드 +%d
+- | +1 %s (Lv %d) | %s +1 (Lv %d)
+- | CLICK YOUR WEAPON | 무기를 클릭하세요
+- | CLICK YOUR EQUIPPED WEAPON | 장착한 무기를 클릭하세요
+- | CLICK THE HAMMER TWICE | 망치를 두 번 누르세요
+- | WEAPONS TAB | 무기 탭
+- | ADD THE PEARL | 진주를 넣으세요
+- | YOU NEED A GODSCAR PEARL | 신흔 진주가 필요합니다
+- | NOW THE WEAPON WITH THE TRAIT | 이제 특성이 있는 무기를 클릭하세요
+- | CLICK THE TRAIT | 특성을 클릭하세요
+- | CLICK A SLOT | 칸을 클릭하세요
+- | NOW THE LEVEL 4 SWORD | 이제 4레벨 검을 클릭하세요
+- | ENHANCE TAB | 강화 탭
+- | CRAFT TAB | 제작 탭
+- | TRANSPLANT TAB | 이식 탭
+- | ABSORB TAB | 흡수 탭
+Story.Intro.1 | Hey! I run the forge here. | 안녕! 나는 여기 대장간을 맡고 있어.
+Story.Intro.2 | You want help getting used to this world? Sure! | 이 세상에 적응할 수 있게 도와달라고? 좋아!
+Story.Intro.3 | We found a way to fight the gods: we rework our weapons. I'll teach you how, one step at a time! | 우리는 무기를 개조해서 신에게 대항하는 방법을 찾아냈어. 이제부터 하나씩 너에게 무기를 개조하는 방법을 알려줄게!
+Story.NotYet | Hey there, newcomer. Finish learning the basics first, then come talk to me. | 어이, 신입. 기본부터 다 배우고 나서 다시 말 걸어 줘.
+Story.Done | Go see the Relic Keeper. I've taught you all I can for now. | 성유물 관리인에게 가 봐. 지금 내가 알려줄 수 있는 건 다 알려줬어.
+Story.Scrap.Title | Collect 5 Scrap Metal | 고철 5개를 모으세요
+Story.Scrap.Text | Monsters in the Shop District drop Scrap Metal. Bring 5 back to the Blacksmith. | 상가 거리의 몬스터가 고철을 떨굽니다. 5개를 모아 대장장이에게 가져가세요.
+Story.Scrap.Offer | First, materials. Bring me 5 Scrap Metal from the Shop District. | 먼저 재료부터. 상가 거리에서 고철 5개를 모아 와.
+Story.Scrap.Waiting | Monsters in the Shop District drop Scrap Metal. Bring me 5. | 상가 거리 몬스터들이 고철을 떨구거든. 5개만 모아 와.
+Story.Scrap.TurnIn | That's plenty. Keep it, you'll need it at the forge. | 이 정도면 충분해. 가지고 있어, 대장간에서 쓸 거야.
+Story.Enhance.Title | Enhance a weapon | 무기를 강화하세요
+Story.Enhance.Text | Step into the forge. On the ENHANCE tab, pick your weapon and enhance it. | 대장간에 들어가세요. 강화 탭에서 무기를 골라 강화하세요.
+Story.Enhance.Offer | Now take it to the forge right here and enhance your weapon once. | 이제 바로 여기 대장간에서 무기를 한 번 강화해 봐.
+Story.Enhance.Waiting | Step into the forge, pick your weapon on the ENHANCE tab and hit it. | 대장간에 들어가서 강화 탭에서 무기를 고르고 두드려 봐.
+Story.Enhance.TurnIn.1 | Feel the difference? Here, take this pearl. | 달라진 게 느껴져? 자, 이 진주를 받아.
+Story.Enhance.TurnIn.2 | Put it in when you craft, and the new weapon comes out with a trait. | 제작할 때 넣으면 새 무기에 특성이 붙어 나와.
+Story.Craft.Title | Craft a weapon with a pearl | 진주를 넣어 무기를 제작하세요
+Story.Craft.Text | On the CRAFT tab, put the Godscar Pearl in the pearl slot and craft a weapon. | 제작 탭에서 신흔 진주를 진주 칸에 넣고 무기를 제작하세요.
+Story.Craft.Offer | A Novice's Sword takes 50 Scrap Metal and 25 Duct Tape. Gather them and craft one with the pearl. | 초보자의 검은 고철 50개와 덕트 테이프 25개가 들어. 모아서 진주를 넣고 하나 만들어 봐.
+Story.Craft.Waiting | 50 Scrap Metal, 25 Duct Tape, and the pearl in the pearl slot. Then craft. | 고철 50개, 덕트 테이프 25개, 그리고 진주 칸에 진주. 그다음에 제작해.
+Story.Craft.TurnIn | It came out with a trait. But you don't have to use that weapon. | 특성이 붙어서 나왔네. 그런데 그 무기를 꼭 쓸 필요는 없어.
+Story.Transplant.Title | Transplant a trait to your weapon | 특성을 내 무기로 이식하세요
+Story.Transplant.Text | On the TRANSPLANT tab, put your equipped weapon in RECEIVER and the new one in DONOR, then move the trait. | 이식 탭에서 장착한 무기는 받는 쪽(RECEIVER), 새 무기는 주는 쪽(DONOR)에 넣고 특성을 옮기세요.
+Story.Transplant.Offer | Move that trait onto the weapon you're holding. The forge's TRANSPLANT tab does it. | 그 특성을 네가 들고 있는 무기로 옮겨. 대장간 이식 탭에서 할 수 있어.
+Story.Transplant.Waiting | Your equipped weapon goes in RECEIVER, the new one in DONOR. Then move the trait. | 장착한 무기는 받는 쪽, 새 무기는 주는 쪽. 그다음 특성을 옮겨.
+Story.Transplant.TurnIn | Now your weapon has both an enhancement and a trait. | 이제 네 무기는 강화도 특성도 다 갖었어.
+Story.Level.Title | Reach level 5 | 5레벨을 달성하세요
+Story.Level.Text | Raids are the fastest way to grow. Come back to the Blacksmith at level 5. | 레이드가 가장 빠르게 강해지는 방법입니다. 5레벨이 되면 대장장이에게 돌아오세요.
+Story.Level.Offer | Get a bit stronger. Come back when you reach level 5. | 조금 더 강해져서 와. 5레벨이 되면 다시 와.
+Story.Level.Waiting | Raids are the fastest way to grow. Come back at level 5. | 강해지는 데는 레이드가 제일 빨라. 5레벨이 되면 다시 와.
+Story.Level.TurnIn | There you are. Take this level 4 sword. | 왔구나. 이 4레벨 검을 받아.
+Story.Absorb.Title | Absorb the level 4 sword | 4레벨 검을 흡수하세요
+Story.Absorb.Text | On the ABSORB tab, choose your equipped weapon, then feed it the level 4 sword. | 흡수 탭에서 장착한 무기를 고르고, 4레벨 검을 먹이세요.
+Story.Absorb.Offer | Don't switch to it. Feed it to your weapon on the ABSORB tab, and your weapon takes its level. | 그걸로 갈아타지 마. 흡수 탭에서 네 무기에 먹이면 네 무기가 그 레벨을 받아.
+Story.Absorb.Waiting | ABSORB tab: your equipped weapon first, then the level 4 sword to feed it. | 흡수 탭: 먼저 장착한 무기, 그다음 먹일 4레벨 검.
+Story.Absorb.TurnIn.1 | Enhancement, trait, level, all on one weapon. That's how we fight the gods. | 강화, 특성, 레벨이 전부 한 무기에 남았지? 그게 우리가 신에게 맞서는 방법이야.
+Story.Absorb.TurnIn.2 | Here's an awakening stone for what comes next. I'll teach you that another time. | 다음을 위한 각성석이야. 그건 다음에 알려줄게.
+Story.Absorb.TurnIn.3 | Now go see the Relic Keeper. Something's waiting for you there. | 이제 성유물 관리인을 찾아가 봐. 너를 기다리는 게 있을 거야.
+- | Relic received! | 성유물을 받았습니다!
+- | Return to the Relic Keeper | 성유물 관리인에게 돌아가기
+- | Objective complete! Return to the Relic Keeper. | 목표 달성! 성유물 관리인에게 돌아가세요.
+- | The Relic Keeper's Gift | 성유물 관리인의 선물
+- | Relic Keeper | 성유물 관리인
+- | Keeper of Relics | 유물을 지키는 자
+Story2.Intro.1 | So, the blacksmith sent you. Come closer. | 대장장이가 자네를 보냈군. 가까이 오게.
+Story2.Intro.2 | When a god falls, pieces of its body remain. We call them relics. | 신이 쓰러지면 그 몸의 조각이 남는다네. 우리는 그것을 성유물이라 부르지.
+Story2.Intro.3 | Each relic holds one of the god's powers. Set it in your weapon's socket, and that power becomes your skill. | 성유물마다 신의 힘이 하나씩 깃들어 있네. 무기의 소켓에 끼우면 그 힘이 자네의 스킬이 되지.
+Story2.Intro.4 | But each relic answers only to certain weapons. Take this one. It is yours now. | 다만 성유물은 저마다 응하는 무기가 정해져 있네. 이것을 받게. 이제 자네 것일세.
+Story2.IntroAllOwned | But you already carry every relic I know of. Take these shards instead. | 허나 자네는 내가 아는 성유물을 이미 모두 지니고 있군. 대신 이 조각들을 받게.
+Story2.NotYet | The blacksmith still has lessons for you. Finish them, then come back to me. | 대장장이에게 아직 배울 것이 남았네. 그 가르침을 마치고 다시 오게.
+Story2.Done | May the god's power guide your blade. | 신의 힘이 자네의 칼날을 이끌기를.
+Story2.Expand.Title | Open a socket on your weapon | 무기의 소켓을 여세요
+Story2.Expand.Text | Stand in the red circle by the Relic Keeper. On the EXPAND tab, open your weapon's first socket. | 성유물 관리인 앞 붉은 원 안에 서세요. 확장 탭에서 무기의 첫 소켓을 여세요.
+Story2.Expand.Offer.1 | A relic needs a socket to rest in, and your weapon has none yet. | 성유물이 깃들려면 소켓이 있어야 하네. 자네 무기엔 아직 없군.
+Story2.Expand.Offer.2 | Opening one takes a Bloodstone and gold. This once, I will provide them. Step into the circle and open it. | 소켓을 여는 데는 신혈석과 골드가 드네. 이번만은 내가 내어 주지. 원 안으로 들어와 열어 보게.
+Story2.Expand.Waiting | Step into the red circle and open a socket on the EXPAND tab. | 붉은 원 안으로 들어와 확장 탭에서 소켓을 열게.
+Story2.Expand.TurnIn | Good. Now your weapon can hold a relic. | 좋네. 이제 자네 무기가 성유물을 품을 수 있네.
+Story2.Socket.Title | Set the relic in your weapon | 무기에 성유물을 끼우세요
+Story2.Socket.Text | On the SOCKET tab, pick your weapon and click the relic to set it. | 소켓 탭에서 무기를 고르고 성유물을 눌러 끼우세요.
+Story2.Socket.Offer | Now set the relic I gave you into that socket. | 이제 내가 준 성유물을 그 소켓에 끼우게.
+Story2.Socket.Waiting | On the SOCKET tab, choose your weapon, then the relic. | 소켓 탭에서 무기를 고르고, 그다음 성유물을 고르게.
+Story2.Socket.TurnIn | It has taken hold. Can you feel it? | 자리를 잡았군. 느껴지는가?
+Story2.Skill.Title | Use the relic's skill | 성유물 스킬을 사용하세요
+Story2.Skill.Text | Hold the weapon with the relic and press the skill key shown on your skill bar. The training dummy will do. | 성유물을 끼운 무기를 들고 스킬 칸에 표시된 키를 누르세요. 훈련용 허수아비에 써도 됩니다.
+Story2.Skill.Offer | Now call on its power. Hold that weapon and use the skill once. | 이제 그 힘을 불러 보게. 그 무기를 들고 스킬을 한 번 써 보게.
+Story2.Skill.Waiting | Hold the weapon with the relic and press its skill key. | 성유물을 끼운 무기를 들고 스킬 키를 누르게.
+Story2.Skill.TurnIn.1 | That is a god's power, now in your hands. | 그것이 신의 힘일세. 이제 자네 손에 있네.
+Story2.Skill.TurnIn.2 | If you want more relics, defeat bosses. They sometimes leave behind a Relic Chest. Open it from your bag, and a relic comes out. | 성유물을 더 얻고 싶다면 보스를 쓰러뜨리게. 보스는 가끔 성유물 상자를 남기지. 가방에서 열면 성유물이 하나 나온다네.
+Story2.Skill.TurnIn.3 | Bring me two of the same relic, and I will merge them into a stronger one. Those you don't need can be broken into shards. | 같은 성유물 두 개를 가져오면 더 강한 하나로 합쳐 주겠네. 필요 없는 것은 부숴서 조각으로 만들 수 있네.
 
 ## UI.Loading
 - | Your bag is only secured once you extract. | 가방 속 물건은 탈출해야만 확보됩니다.
