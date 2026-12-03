@@ -1244,3 +1244,11 @@
 - 피격 강조: 숫자 크기 대신 붉게 번쩍 + 2~6px 튀어올랐다 내려옴. 회복 강조(사용자가 넣은 onHealthHeal)도 같은 방식으로 초록. `set` 은 숫자·색을 먼저 바꾸고 띠를 움직임(띠가 부르는 번쩍임이 색을 덮지 않게).
 - 확인(마을 플레이 화면): 가득 127|☣|127, 25% 때 32 붉게 + 127 은 빈 칸 위에서도 테두리로 읽힘. 처음 자리(297/375)는 엠블럼 동그라미에 붙어서 10px 씩 밖으로 옮김.
 - 게시 필요: **Controllers**(HealthBarView).
+
+### 체력 숫자 다시: 바 위 왼쪽 끝 작은 한 줄 (2026-12-03)
+- 사용자: 엠블럼 양옆 금색 2배 숫자 "너무 별로" → 제안 A(바 위 왼쪽 끝 `127/127` 작게) 선택.
+- 새 도트 글자 0~9·/: `scripts/hud_hp_digits.py`(5x7 글자 + 거의 검정 테두리 1칸 = 7x9, 몸통 흰색이라 ImageColor3 로 색, 4배 PNG) → `upload_image`(로컬 http.server 로 띄워 올림). ID 는 `exports/texture_ids.json` 의 `hud_hp_digits`.
+- `Controllers.StatsController.HealthBarView`: `HP_NUM`(glyphs·scale 2·advance 6·x 40·y -2·color 245,232,205·maxColor 170,150,135·lowRatio 0.3·maxGlyphs 13) + `mountHpLine` — 한 줄 "현재/최대", 현재만 밝게(30% 미만 붉게), "/"·최대는 흐리게. 피격·회복 번쩍임은 현재 숫자만, 줄 전체가 살짝 튀어오름. 엠블럼 양옆 버전 코드는 없앰.
+- 위치 확인(수치): 글자 화면 높이 약 15px, 아래 끝이 체력 관 위쪽보다 6px 위, 왼쪽 마개 안쪽부터 시작.
+- **⚠ 확인 못 함: 올린 글자 이미지가 Roblox 심사 대기**(GetProductInfo 이름 `####`, PreloadAsync Failure, 약 4분 기다려도 그대로) → 지금은 숫자가 안 보임. 심사가 끝나면 플레이를 다시 시작해 화면 확인할 것. 거절되면 다시 올리거나 글자 모양 조정.
+- 게시 필요: **Controllers**(HealthBarView) — 단, 이미지 심사 통과 확인 뒤에 게시(안 그러면 숫자가 빈 칸).
