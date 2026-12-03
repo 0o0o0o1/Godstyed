@@ -1211,3 +1211,12 @@
   - extract 단계: 캐릭터 TutorialDamageMult = 0. 일반 적 2마리 옆 8초 동안 피해 0번, 속성을 잠깐 빼자 5초에 6번 맞음 → 무적 동작 확인.
   - 시험 계정은 "done" 으로 되돌림. (첫 시도에서 적 3마리에게 죽어 재시작함 — 공격력 5 라도 3마리가 계속 치면 Lv18 체력 127 이 약 25초에 죽음. 신규 캐릭터는 체력이 더 낮을 수 있으니 필요하면 적 수·공격력 조정)
 - 게시 필요: **Shared**(TutorialConfig·ShopRaidConfig·DamageTaken·LanguageData), **Services**(Enemy·ShopRaid·Tutorial), **Controllers**(TutorialController) — 위 GameClock 게시와 같이.
+
+### 피격 소리에 뼈 소리 추가 (2026-12-03)
+- 사용자 요청: "공격 받았을 때 사운드" → 후보를 듣고 조합 중 **2번(뼈 부러짐)** 선택.
+- `Shared.Config.HurtFeedbackConfig`: `SOUND.BONE` 추가 (Pro Sound Effects "Bone Cracks 29" `9113543052`, volume 1, `startAt = 0.44` — 가장 센 순간이 0.46초라 앞을 건너뛰어 타격음과 같이 터지게), `VOICE` 에 `delay = 0.05`.
+- `Controllers.HurtFeedbackController`: `playOnce` 가 `startAt`(TimePosition)·`delay` 지원, `playHurtSound` 가 IMPACT → BONE → VOICE(+큰 피해면 HEAVY) 순, 미리 받기 목록에 BONE.
+- 확인(마을 Studio 플레이, 서버에서 체력 10% 깎음): 타격음·뼈(0.44초부터)·신음(0.06초 뒤) 순서대로 재생.
+- 후보 고를 때 쓴 것 (피크 위치는 플레이 중 PlaybackLoudness 로 잰 값): 뼈 Bone Cracks 15/16/29 = `9113542645`/`9113542694`/`9113543052` (피크 0.41/0.70/0.47초), 몸 타격 Boxing Hits 1 `9113575294`(0.13초), 살 Gooshy Grab 1 `9114631768`(0.83초), 금속 Metal Impact 5 `9116670016`, 비명 Male Scream 16 `9125652949`, 숨 Death Gasp 10 `9114030316`, 오케스트라 쿵 `9039931704`(APM). Creator Store 에서 설명형 검색은 다른 게임 소리 복사본이 많아 라이선스 소리는 "<제목> Courtesy of Pro Sound Effects" 꼴로 찾음.
+- 임시 미리듣기(`SoundService._HurtSoundPreview`, `StarterPlayerScripts._HurtComboPreview`)는 지움.
+- 게시 필요: **Shared**(HurtFeedbackConfig), **Controllers**(HurtFeedbackController).
