@@ -1220,3 +1220,10 @@
 - 후보 고를 때 쓴 것 (피크 위치는 플레이 중 PlaybackLoudness 로 잰 값): 뼈 Bone Cracks 15/16/29 = `9113542645`/`9113542694`/`9113543052` (피크 0.41/0.70/0.47초), 몸 타격 Boxing Hits 1 `9113575294`(0.13초), 살 Gooshy Grab 1 `9114631768`(0.83초), 금속 Metal Impact 5 `9116670016`, 비명 Male Scream 16 `9125652949`, 숨 Death Gasp 10 `9114030316`, 오케스트라 쿵 `9039931704`(APM). Creator Store 에서 설명형 검색은 다른 게임 소리 복사본이 많아 라이선스 소리는 "<제목> Courtesy of Pro Sound Effects" 꼴로 찾음.
 - 임시 미리듣기(`SoundService._HurtSoundPreview`, `StarterPlayerScripts._HurtComboPreview`)는 지움.
 - 게시 필요: **Shared**(HurtFeedbackConfig), **Controllers**(HurtFeedbackController).
+
+### 큰 피해 때 비네트 하양 → 빨강 + 체력바 잔상 색 (2026-12-03)
+- 사용자 요청: 체력바에서 깎인 부분이 잘 보이게 + 맞을 때 화면 하얀 번쩍임 다음 빨강.
+- **비네트(적용함)** `Shared.Config.HurtFeedbackConfig.VIGNETTE`: `whiteColor`(255,245,235)·`whitePeak` 0.25·`whiteTime` 0.05·`whiteToRed` 0.08·`whiteGap` 0.5. `Controllers.HurtFeedbackController.flashVignette(k, heavy)`: 큰 피해(받은 피해 ≥ 최대 체력 × `SOUND.HEAVY_RATIO` 0.2 — 묵직한 쿵 소리와 같은 기준)면 같은 가장자리 비네트를 하얗게 → 빨강. 0.5초 안에 또 크게 맞으면 하양 없이 빨강만(연타 번쩍임 방지). 작은 피해는 예전처럼 빨강만.
+- 확인(마을 플레이, 서버에서 25%·8% 깎음, 비네트 색·투명도를 프레임마다 기록): 25% → 0~0.05초 흰색(투명도 0.25), 0.13초에 빨강(170,9,14), 그 뒤 사라짐. 8% → 빨강만. 0.05초라 화면 캡처로는 못 잡음 — 느낌은 사용자 플레이 확인 필요.
+- **체력바 잔상(보류)**: 플레이에서 잔상을 늘여 찍어 보니 잔상(HPB_Trail_V3 `120993649301862`)이 채움(HPB_Fill_V3)과 거의 같은 탁한 빨강이라 깎인 양이 안 보임. 결정: 잔상을 밝은 주황 + 맞는 순간 잠깐 하양. ImageColor3 는 어둡게만 해서 **잔상 그림을 흰색판으로 새로 올려야 함**. 그런데 이 이미지는 이 계정 소유가 아니라(인벤토리 검색 0개, `CreateEditableImageAsync` "no permission") 읽어서 바꿀 수 없음 → **원본 PNG 필요**(저장소·exports 에 없음). 받으면: 알파 그대로 RGB 흰색 → 업로드 → `HealthBarView` BARS.Health.trail 교체 + trail ImageLabel 에 ImageColor3 주황(예: 255,170,60), `HIT` 깜빡임을 하양→주황으로.
+- 게시 필요: **Shared**(HurtFeedbackConfig), **Controllers**(HurtFeedbackController) — 위 뼈 소리와 같이.
