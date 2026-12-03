@@ -1262,3 +1262,12 @@
 - 내 화면만: 0.0s 경험치 링 꽉 찬 채 번쩍 후 0부터 · 0.1s LV 배지 튀어오르며 새 숫자 · 0.15~2.0s 화면 위 가운데 배너(LEVEL UP + LV 10 → 11, 오늘 만든 도트 숫자 그림체, 금빛 줄 좌우로 펼쳐짐) · (선택) 가장자리 아주 옅은 금빛 0.5초.
 - 예외: 여러 레벨 한 번에 → 효과 한 번, 배너 "LV 10 → 12" / 보스 등장 일시정지 중이면 끝난 뒤 / 휴대폰은 불씨 수 줄임. 싸움 방해 금지(화면 안 가림·흔들림 없음·2초 안).
 - 사운드 맞출 자리(다음 단계): 0.0s 낮은 울림, 0.1s 배지 짧고 밝은 소리, 0.1~1.2s 불씨 반짝 꼬리.
+
+### 레벨업 이펙트·소리 — 진행 중 (2026-12-04)
+- **소리 = 사용자 선택 "B"**: Rewards Level Up - Next Tier `134821092416328`(Los Calientes Studio, 출처 확인 불가 개인 업로드) 원본(0.55) + 같은 소리 반 속도(0.5, 한 옥타브 낮고 2배 길게). 내 레벨업은 SoundService(위치 없음), 남의 것은 그 발밑에서 0.6배. 고르기까지: 라이선스 라이브러리 길이 2~3초 소리(APM 스팅 등) → "레벨업 용도 아님" → 레벨업 이름 소리 18개 측정(2초 넘는 건 1개) → 8번을 섞은 조합 5개 중 B.
+- **이펙트** 새 `Controllers.LevelUpFxController` (원본 `scripts/packages/Controllers/LevelUpFxController.lua`): 플레이어 속성 Level 이 올라가면(처음 값·내려감 무시) 그 캐릭터에. 0.0 금빛 충격파 고리(LevelUpRing 8x8, 0.6초, 반지름 6, SurfaceGui Brightness 2) + **도넛 연기**(LevelUpSmoke 8x8, 1.2초, 따뜻한 잿빛) + 발밑 불씨 26 + 0.05 금빛 빛 / 0.1~1.2 몸 둘레 나선 불씨 3줄기(Rate 55, 크기 0.34)·재 10 / 0.1~1.0 금빛 Highlight. 남의 레벨업 0.7배, 휴대폰 불씨 0.6배. 테스트: `require(PlayerScripts.Controllers.LevelUpFxController).play(캐릭터, true, 0.12)` (마지막 = 느리게).
+- 시트 `scripts/vfx_levelup.py`: build_ring(발광, 17초) / build_ember / **build_smoke**(볼륨 토러스 — 관 단면을 따라 노이즈가 굴러 소용돌이 고리, 프레임당 ~14초 → `.blend` 저장 후 명령줄 4개 병렬, `pack_sheet`). ID → texture_ids.json `VFX.LevelUp`.
+- 화면 확인(computer-use, 7배 느리게): ① 고리 v2 판 안이 크림색으로 차 "부침개" → v3 꼬리 옅게 ② 공용 연기 고리(VfxKit.smokeRing 금빛)는 따로 떨어진 가닥이 흩어져 사용자 "담배 연기 도넛처럼 이어지게" → 도넛 연기로 교체. **도넛 연기·소리는 아직 게임 화면 확인 전.**
+- **⚠ 남은 일**: Studio 의 LevelUpFxController 는 연기 ID 가 `SMOKE_ID` 자리표시 → 저장소 원본처럼 `127535842436726` 로 바꿀 것(Studio 연결이 끊겨 못 바꿈). 그다음 화면 확인 → 내 화면 배너·LV 배지 연출(기획대로) → 게시.
+- **임시 미리듣기** `StarterPlayerScripts._LevelUpSoundPreview`(오른쪽 버튼) 아직 있음 → 지울 것 (패키지 밖이라 패키지 게시엔 안 들어가지만 place 게시하면 들어감).
+- 도넛 연기 렌더 중 사용자가 멈춘 적 있음 → 빠진 프레임만 다시 렌더해 64장 채움.

@@ -280,6 +280,13 @@
       "BurstSoft": "rbxassetid://87714091709860",
       "BurstSoft_decal": "114440961569448",
       "_note2": "2026-12-02 사용자: 뒤 빛줄기가 AI 같다 → Rays·BurstSheet 대신 Aura(카드 둘레 피어오르는 루프)·BurstSoft(빛줄기 없는 터짐). python scripts/vfx_relic_reveal.py v2"
+    },
+    "LevelUp": {
+      "_note": "레벨업 이펙트 (scripts/vfx_levelup.py, 명령줄 Blender, 그룹 597081155 소유 Open Cloud 업로드). Controllers.LevelUpFxController 가 씀. 2026-12-04",
+      "Ring": "rbxassetid://131025345436263",
+      "_ring_v2": "100897520814534 (안쪽 꼬리가 진해 판 안이 크림색 — 폐기)",
+      "Ember": "rbxassetid://135073716157347",
+      "Smoke": "rbxassetid://127535842436726"
     }
   },
   "SpearIcons": {
