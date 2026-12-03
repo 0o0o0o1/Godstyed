@@ -1250,5 +1250,7 @@
 - 새 도트 글자 0~9·/: `scripts/hud_hp_digits.py`(5x7 글자 + 거의 검정 테두리 1칸 = 7x9, 몸통 흰색이라 ImageColor3 로 색, 4배 PNG) → `upload_image`(로컬 http.server 로 띄워 올림). ID 는 `exports/texture_ids.json` 의 `hud_hp_digits`.
 - `Controllers.StatsController.HealthBarView`: `HP_NUM`(glyphs·scale 2·advance 6·x 40·y -2·color 245,232,205·maxColor 170,150,135·lowRatio 0.3·maxGlyphs 13) + `mountHpLine` — 한 줄 "현재/최대", 현재만 밝게(30% 미만 붉게), "/"·최대는 흐리게. 피격·회복 번쩍임은 현재 숫자만, 줄 전체가 살짝 튀어오름. 엠블럼 양옆 버전 코드는 없앰.
 - 위치 확인(수치): 글자 화면 높이 약 15px, 아래 끝이 체력 관 위쪽보다 6px 위, 왼쪽 마개 안쪽부터 시작.
-- **⚠ 확인 못 함: 올린 글자 이미지가 Roblox 심사 대기**(GetProductInfo 이름 `####`, PreloadAsync Failure, 약 4분 기다려도 그대로) → 지금은 숫자가 안 보임. 심사가 끝나면 플레이를 다시 시작해 화면 확인할 것. 거절되면 다시 올리거나 글자 모양 조정.
-- 게시 필요: **Controllers**(HealthBarView) — 단, 이미지 심사 통과 확인 뒤에 게시(안 그러면 숫자가 빈 칸).
+- **안 보이던 원인 = 이미지 주인**: 심사는 통과(Approved)했는데 `upload_image` 가 **개인 계정(userId 11895492913)** 소유로 올려서, **그룹(597081155) 소유인 이 게임에서는 로드 안 됨**(IsLoaded false). 사용자가 올린 HPB_Trail_White 는 그룹 소유라 됨. → Open Cloud `POST /assets/v1/assets` 에 `creationContext.creator.groupId = 597081155` 로 11개 다시 올림(바로 Approved) → 새 ID 로 교체. **앞으로 이 게임용 이미지는 그룹 소유로 올릴 것** (`upload_image` 말고 open_cloud_invoke + files).
+- 처음 쓰는 숫자(예: 32 의 3)가 그림을 받는 동안 빈칸으로 보여서, `mountHpLine` 에서 글자 11개를 PreloadAsync 로 미리 받음.
+- 확인(마을 플레이 화면): 가득일 때 바 위 왼쪽 끝 `127/127`(현재 미색·/와 최대 흐리게), 25% 때 `32/127` 에서 32 붉게.
+- 게시 필요: **Controllers**(HealthBarView).
