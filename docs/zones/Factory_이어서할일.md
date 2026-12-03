@@ -1227,3 +1227,13 @@
 - 확인(마을 플레이, 서버에서 25%·8% 깎음, 비네트 색·투명도를 프레임마다 기록): 25% → 0~0.05초 흰색(투명도 0.25), 0.13초에 빨강(170,9,14), 그 뒤 사라짐. 8% → 빨강만. 0.05초라 화면 캡처로는 못 잡음 — 느낌은 사용자 플레이 확인 필요.
 - **체력바 잔상(보류)**: 플레이에서 잔상을 늘여 찍어 보니 잔상(HPB_Trail_V3 `120993649301862`)이 채움(HPB_Fill_V3)과 거의 같은 탁한 빨강이라 깎인 양이 안 보임. 결정: 잔상을 밝은 주황 + 맞는 순간 잠깐 하양. ImageColor3 는 어둡게만 해서 **잔상 그림을 흰색판으로 새로 올려야 함**. 그런데 이 이미지는 이 계정 소유가 아니라(인벤토리 검색 0개, `CreateEditableImageAsync` "no permission") 읽어서 바꿀 수 없음 → **원본 PNG 필요**(저장소·exports 에 없음). 받으면: 알파 그대로 RGB 흰색 → 업로드 → `HealthBarView` BARS.Health.trail 교체 + trail ImageLabel 에 ImageColor3 주황(예: 255,170,60), `HIT` 깜빡임을 하양→주황으로.
 - 게시 필요: **Shared**(HurtFeedbackConfig), **Controllers**(HurtFeedbackController) — 위 뼈 소리와 같이.
+
+### 큰 피해 소리 새로 — "5B 한번에 · 여운 조금" (2026-12-03)
+- 사용자 요청: 큰 피해 맞았을 때 소리 새로. 조합 8개(쿵 타이밍 맞춤·몸 박살·깊은 붐·저음 울림·흙바닥 묵직·귀 멍해짐·비명 강타)를 버튼으로 들려 줌 → "흙바닥 묵직" 선택, 다만 "여러 소리를 한번에" → 꼬리를 자른 5A/5B/5C 중 **5B** 적용.
+- 찾은 문제: 예전 큰 피해 쿵(Deep Impacts 7 `9114036511`)은 가장 센 순간이 0.19초라 타격보다 한 박자 늦게 들렸음 → 없앰.
+- `Shared.Config.HurtFeedbackConfig.SOUND`: `HEAVY` → **`HEAVY_LAYERS`** (큰 피해면 IMPACT·BONE·VOICE 대신 이 층들만 재생). 타격 BodyHit-2(먹먹, 볼륨 0.35~0.7, startAt 0.04) · 뼈 Bone Cracks 29 `9113543052`(1, startAt 0.45) · 뼈 Bone Cracks 16 `9113542694`(0.8, startAt 0.68) · 흙바닥 Cinder Block Impact Falling To Dirt 13 `9113806729`(0.8, startAt 0.17) · 신음 VGE25(0.9, startAt 0.08, 지연 없음). 뼈 둘·흙바닥은 `cutAt = 0.3`, `fadeOut = 0.25` 로 꼬리 자름(튀는 쿵쿵·이어지는 우두둑 때문에 여러 번 맞는 것처럼 들렸음). 피크는 모두 재생 0.03초 안.
+- `Controllers.HurtFeedbackController`: `playOnce` 에 `cutAt/fadeOut`, `layerVolume`(minVolume/maxVolume 이면 피해 세기 k 비례), `playHurtSound` 가 큰 피해면 HEAVY_LAYERS, 아니면 IMPACT·BONE·VOICE. 미리 받기는 두 목록의 id 를 중복 없이.
+- 확인(마을 플레이, 서버에서 25%·8%): 25% → 5층이 같은 프레임에 재생, 뼈·흙바닥은 끝에 볼륨 0 으로 줄어듦. 8% → 타격·뼈·신음(0.07초 뒤) 3층.
+- 버린 후보(필요하면): Body Impact 4 `9113525643`(피크 0.13), Deep Hits Big Reverberant Boom 1/2 `9125484700`/`9125484367`(0.13), APM Sub Boom 01 `1837830050`(0.06), APM Deep Boom 09 `1837830248`(0.09), Body Fall Master 28 `9113475819`(0.28), 3000Hz 사인 `86001633676200`(일반 사용자 업로드 — 이명용으로 쓰려면 직접 만들어 올릴 것).
+- 임시 미리듣기 스크립트 `StarterPlayerScripts._HurtComboPreview` 지움.
+- 게시 필요: **Shared**(HurtFeedbackConfig), **Controllers**(HurtFeedbackController) — 오늘 뼈 소리·비네트 하양과 같이.
