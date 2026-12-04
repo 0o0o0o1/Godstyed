@@ -1339,4 +1339,5 @@
   - 빛기둥: 160 스터드에선 지붕 위로 뚜렷. 918 스터드에선 상가 대기(Atmosphere Density 0.5, Haze 1.68)에 묻혀 가는 회색 선 → 빔 밝기(Haze 2·Glow 3·Core 4) + 카메라 거리 150 부터 폭을 키움(최대 4배). 먼 곳 표시는 원래 핑이 맡음.
   - 시험 주의: 상가는 StreamingEnabled → 카메라만 멀리 옮기면 그 근처 맵이 안 불러와짐. 캐릭터를 옮겨서 볼 것. BillboardGui 빛기둥(안개 무시)도 시험했으나 안 그려져서 뺌.
   - 게시할 패키지: **Assets · Controllers** (Controllers 는 빛기둥 밝기·폭 수정분).
+- **게시 안 되던 문제 (2026-12-04)**: 사용자 "둘 다 최신이래" → 마을 사본은 게시본과 달랐지만(Rift 밝기 수정·ShutterShards) 수정 표시가 안 떠 있었음. Source 에 줄바꿈을 남기고 SetWaypoint, ShutterShards 를 다시 넣고 속성 `Source` 추가 → Assets·Controllers 아이콘 노란 점 + "패키지에 게시" 메뉴 확인 (CLAUDE.md 규칙에 적음).
 - 남은 것: Assets 게시 뒤 상가에서 셔터 조각 메시 확인, 빛기둥 밝기 수정분 상가 확인 (마을 계단 난간 걸림은 마을 테스트 자리 탓이라 그대로).

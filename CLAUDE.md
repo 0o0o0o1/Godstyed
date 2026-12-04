@@ -19,6 +19,8 @@ Roblox Studio(MCP) + Blender(MCP)로 포스트 아포칼립스 맵 존을 만드
 ## Roblox 패키지 스크립트 수정 규칙 (2026-11-21 사용자 지시)
 - 패키지 코드는 **마을 플레이스(Godstayed, 133122559439695)에서만** 수정하고, 게시는 사용자가 직접 한다.
 - 수정은 `multi_edit` 으로 하고, 끝나면 `execute_luau` 로 Source 를 한 번 다시 써서(내용 + `"\n"` 후 원래 내용) 패키지 수정 표시를 띄운다.
+  - **2026-12-04: 이것만으로는 수정 표시가 안 떠 사용자가 "최신이라 게시가 안 된다"고 함.** 고친 방법: Source 를 `원래 내용.."\n"` 으로 **남겨 두고** 같은 실행에서 `ChangeHistoryService:SetWaypoint("...")`. 스크립트가 아닌 것(예: Assets 에 MCP 로 넣은 모델)은 `Parent=nil` 후 다시 넣고 속성 하나 바꾼 뒤 SetWaypoint. 탐색기 아이콘에 노란 점이 생기고 오른쪽 클릭에 "패키지에 게시"가 보이면 됨 (computer-use 로 확인 가능, 게시는 누르지 않음).
+  - 게시됐는지는 Open Cloud `GET /assets/v1/assets/<패키지ID>/versions?maxPageSize=2` 로 최신 버전 시각을 보고, 내용은 `InsertService:LoadAsset(<패키지ID>)` 로 받아 비교.
 - 그 스크립트 탭이 Studio 에 열려 있으면 Source 수정이 되돌아가고, "자동 업데이트 비활성화" 확인 창이 뜨면 Studio 가 응답하지 않으니 사용자에게 확인을 눌러 달라고 한다.
 - 작업이 끝나면 게시할 패키지 이름을 알려 준다.
 - **코드 실행 시 불러오기 (2026-11-27)**: 각 place 의 서버/클라 `Main`(원본 `scripts/start/ServerMain.lua`·`ClientMain.lua`)이 서버 시작 때 코드 패키지 최신 게시 버전을 `InsertService:LoadAsset` 으로 받는다 → 코드 수정은 **패키지 게시만** 하면 모든 place 의 새 서버에 반영 (place 재게시 불필요, 맵을 바꿀 때만 place 게시). Studio 에서는 **마을만** 받지 않음(편집 사본으로 시험, 받으려면 Main 속성 ForceLiveCode) — 다른 place 는 Studio 플레이에서도 최신 게시본을 받으니, 마을에서 고친 것은 게시해야 다른 맵 테스트에 나온다. 새 place 를 만들면 이 두 Main 을 넣는다.
