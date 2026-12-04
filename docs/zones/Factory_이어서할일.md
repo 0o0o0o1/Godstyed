@@ -1271,5 +1271,17 @@
 - (2026-12-04) Studio 다시 열어 확인: 오늘 수정 모두 남아 있음. 연기 ID 를 `127535842436726`(Approved)로 바꿈, 임시 미리듣기 `_LevelUpSoundPreview` 지움.
 - 실제 흐름 확인(서버에서 Level 47→48→47): 효과 폴더 1번 + 소리 2겹(속도 1, 0.5) 재생, 내려갈 때는 안 남.
 - 도넛 연기 화면 확인(사용자가 Studio 창을 앞으로 띄운 뒤 computer-use, 8배 느리게): 금빛 고리 아래로 한 줄로 이어진 따뜻한 잿빛 연기 고리가 퍼지며 옅어짐, 나선 불씨·몸 테두리 정상. (MCP screen_capture 는 창이 뒤면 3D 가 검게 나옴 → 창을 앞으로 띄워 달라고 할 것)
-- 남은 일: 내 화면 배너(LEVEL UP / LV 10 → 11)·LV 배지 튀어오름 연출(기획대로).
+- ~~남은 일: 내 화면 배너·LV 배지 튀어오름 연출~~ → 아래 "레벨업 내 화면 연출" 절에서 완료.
 - 도넛 연기 렌더 중 사용자가 멈춘 적 있음 → 빠진 프레임만 다시 렌더해 64장 채움.
+
+### 레벨업 내 화면 연출 (배너·LV 배지·경험치 링) — 완료 (2026-12-04)
+- **배너** 새 `StatsController.LevelUpBanner`(ModuleScript, 저장소 원본 없음): 화면 위 가운데(세로 11%, 알림 배너 22% 보다 위) `LEVEL UP`(금빛 255,196,96 도트, 점 3px — 사용자 선택 "작게") / 금줄(2px 금빛 + 1px 어두운 그림자, 양끝 흐림, 가운데서 좌우로 펼쳐짐) / `LV 45 → 46`(점 2px = 체력 숫자 크기, LV 흐린 색·숫자 미색·화살표 금빛). 배경 띠 없음, 입력 안 막음, ScreenFit.hud 로 화면 높이 비율.
+  시간표: 0.15 글자 내려오며 나타남 / 0.2~0.55 금줄 / 0.3 LV 줄 / 0.5~0.9 글자 위로 밝은 빛 왼→오 / 1.55~2.0 사라짐. 보이는 중 또 오르면 오른쪽 숫자만 바꾸고 1.2초 더.
+- **HUD** (`HealthBarView` 의 mountLevel 이 {set, hold, levelUp} 을 돌려줌): 0.0 경험치 링 꽉 참 → 0.08 꺼짐 → 0.13 켜짐(번쩍) → 0.4까지 사라짐 → 0.45 부터 한 칸 0.025초씩 새 진행도까지 / 0.1 LV 글자 묶음(LevelText 틀)이 새 숫자로 바뀌며 5px 튀었다 Back 으로 내려옴. 연출 중 서버 `LevelUpdate` 값은 기억만 했다가 끝에 넣음. 배지 숫자 칸은 다시 만들지 않고 그림만 바꿈(새로 만들면 한두 프레임 비어 보였음).
+- **트리거** `StatsController`: 플레이어 속성 `Level` 이 오를 때(처음 값·내려감 무시, LevelUpFxController 와 같은 규칙) `hud.holdLevel()` → `GameClock.waitWhilePaused()` → `hud.levelUp(새 레벨)` + `LevelUpBanner.play(이전, 새)`. 보스 일시정지 중 더 오르면 합침. 예전 `Banner.show("LEVEL UP!  LV n")` 는 지움.
+- **글자** `scripts/hud_hp_digits.py` 에 L·E·V·U·P·→(arrow) 추가, 그룹 597081155 소유 Open Cloud 업로드 → `texture_ids.json` `hud_hp_digits`. **assetType 은 꼭 `Image`** (Decal 로 올리면 ImageLabel 에서 "Asset type does not match" 로 안 보임 — 처음 올린 Decal ID 는 버림). HealthBarView `HP_NUM.glyphs` 에 넣고 `HealthBarView.GLYPHS` 로 배너가 같이 씀 (`→` 는 키 `">"`).
+- **처음 그릴 때 빈칸**: PreloadAsync 만으로는 첫 레벨업 때 배너 "LE EL U"·체력 "2 /2" 처럼 한두 프레임 비어 보였음 → 도트 글자·LV 숫자마다 1x1·98% 투명 칸을 HUD 에 늘 둠(GlyphWarm) → 새 플레이 첫 레벨업에서 글자 다 같이 나옴 확인.
+- 화면 확인(computer-use + MCP video_capture 프레임 분석): 45→46 배너 전 과정, 48→50 여러 레벨 한 번에 `LV 48 → 50` 한 번만, 링 번쩍→비움→60%까지 차오름, LV 46 튀어오름.
+- 시험 방법: MCP `execute_luau` 는 플러그인 쪽이라 `require(Services.Level)` 가 게임과 다른 사본(getLevel nil) → ServerScriptService 에 임시 Script 를 넣어 속성 `Plan="set:45"`/`"xp:49000"` 로 3초 뒤 실행. 최대 레벨 50 (51 은 안 올라감). 시험 뒤 레벨 47 로 되돌림 (setLevel 이라 경험치는 0 이 됨).
+- 게시 필요: **Controllers** 패키지 (StatsController·HealthBarView·새 LevelUpBanner).
+- 남은 일(따로): LevelUpFxController 는 보스 등장 일시정지 중이면 소리가 바로 나고 이펙트는 멈췄다 이어짐 — 배너·HUD 처럼 풀린 뒤로 미룰지 결정 필요.
