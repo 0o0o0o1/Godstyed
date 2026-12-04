@@ -1366,3 +1366,11 @@
 - `Vfx.BladeWhirl`: 발밑 빛 원·꽃잎 플립북 2장(모듈 안에만 적힌 이미지) 스스로 미리 받기. 저장소 `scripts/packages/Controllers/Vfx_BladeWhirl.lua` 도 같이 고침.
 - 새 연출 이미지는 VfxConfig 에 넣으면 자동으로 미리 받음. 모듈 안에 따로 적으면 그 모듈이 스스로 받아야 함.
 - 수정 표시 띄움. 게시할 패키지: **Controllers**.
+
+## 스킬 말고도 늦던 것 미리 받기 (2026-12-04, 마을 place 패키지 코드)
+- 조사: 코드에 적힌 ID 421개 중 마을 접속 15초 뒤(인트로) 받아진 건 176개. 늦던 것 = 가방 창 그림, 아이템 아이콘(재료·설계도·방어구·성유물·무기), 상태 효과 아이콘, 소리(상자·셔터·엘리베이터·발소리·출발 트럭·적 몸 소리), 전투·이동·드롭·피격 설정, 대장간 이식 카드 그림.
+  - 그대로 둔 것: 배경음악(재생하며 받음), 보스 등장·레이드·로딩 설정(다른 맵 전용), 인트로에 가려 아직 안 그려진 HUD 아이콘.
+- 새 `Controllers.AssetPreloadController` (init → task.spawn): 위 목록을 Decal/Sound/Animation 에 담아 PreloadAsync, 실패한 것은 3초 뒤 한 번 더. 글자 ID 종류는 필드 이름으로 정함(소리 설정·volume·이름에 sound → Sound, anim → Animation, 나머지 그림). Sound 는 지우지 않고 들고 있음.
+- 마을 플레이 확인: 가방 그림 24·아이템 아이콘 80·소리 설정 41·상태 효과 7·Combat 35·Movement 12·Drop 3·HurtFeedback 9·Enemy 10·대장간 카드 7 모두 Success.
+- 모듈 안 지역 상수(RewardCard XP 아이콘, RelicReveal 빛 등)는 안 들어감 — 필요하면 그 모듈이 스스로 받게.
+- 수정 표시 띄움. 게시할 패키지: **Controllers** (새 모듈이라 게시해야 다른 place 에도 들어감).
