@@ -287,6 +287,13 @@
       "_ring_v2": "100897520814534 (안쪽 꼬리가 진해 판 안이 크림색 — 폐기)",
       "Ember": "rbxassetid://135073716157347",
       "Smoke": "rbxassetid://127535842436726"
+    },
+    "BossRift": {
+      "_note": "셔터 갑각 등장 차원 균열 플립북 4x4 (칸 256, scripts/vfx_boss_rift.py, 명령줄 Blender, 그룹 597081155 Open Cloud 업로드 → Decal 의 이미지 ID). Controllers.BossEventController.Rift 가 씀. 2026-12-04",
+      "Open": "rbxassetid://129940164269876",
+      "_open_decal": "105869733471896",
+      "Loop": "rbxassetid://90237700173969",
+      "_loop_decal": "104487439922058"
     }
   },
   "SpearIcons": {
