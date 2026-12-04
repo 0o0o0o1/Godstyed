@@ -1350,3 +1350,10 @@
 - 이어서 사용자 "세로로 열리게": 동그라미들이 메뉴 버튼 **아래로 세로** 펼쳐짐 (틀 너비 SIZE, 높이 SIZE+24+5칸). 마우스 올릴 때 이름은 동그라미 왼쪽. 메뉴가 화면 아래쪽 절반에 있으면(터치 배치) 위로.
   - 펼칠 방향은 그려진 자리 대신 틀의 제자리(FitPosition)로 계산 — 접속 직후 HUD 가 밀려나 있는 동안 계산하면 위로 펼쳐지던 문제.
 - 수정 표시 띄움 (Source 줄바꿈 + SetWaypoint). 게시할 패키지: **Shared**.
+
+## 튜토리얼 완료 보상을 이미지 카드로 (2026-12-04, 마을 place 패키지 코드)
+- 사용자: "튜토리얼 완료 보상도 퀘스트 완료 보상처럼 문자 말고 이미지로".
+- `Controllers.StoryQuestController.RewardCard`: 크리스탈 칸 추가 (순서 XP → 크리스탈 → 골드 → 아이템 → 무기, 아이콘·글자색 UITheme.PixelUI.CurrencyIcons/CurrencyText.crystal).
+- `Controllers.TutorialController` showEventBanner "complete": 글자 배너 두 줄 대신 `RewardCard.show("Tutorial complete!", { crystal, gold, items })` (TutorialConfig.REWARD 그대로). 카드를 못 띄우면 예전 배너.
+- 마을 플레이에서 카드만 띄워 확인: "튜토리얼 완료!" + 크리스탈 +50 · 골드 +150 · 붕대 x5 아이콘. 실제 튜토리얼 완료 흐름(레이드 탈출 → 마을 지급)은 안 돌려 봄.
+- 수정 표시 띄움. 게시할 패키지: **Controllers**.
