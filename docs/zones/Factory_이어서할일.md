@@ -1315,4 +1315,10 @@
   - Shared `Data.Enemies.ShopDistrict` shutterback `animations.roar` 추가. Controllers `BossEventController.Rift`: `animations.roar` 가 있으면 그걸 제 속도(1)로, 없으면 예전처럼 공격 동작 0.8배. 마커 "Roar" 에 화면 흔들림(trauma 0.5). HERO+0.05 시작이라 끝(9.95)이 DONE(10.0) 안.
   - 확인: 마을 Studio 플레이 + BossEventDebug start shutterback 영상 — 히어로 샷에서 웅크림 → 두 팔 벌림 → 떨림 보임, 오류 없음. 머리 젖힘은 로우 앵글이라 잘 안 보임(필요하면 키움). 숨 고르기는 연출 복귀 뒤라 화면엔 거의 안 나옴.
   - 게시할 패키지: **Shared · Controllers** (수정 표시 완료, 1·2단계와 합쳐 Shared · Services · Controllers).
-- 남은 것: ② 샷 앞쪽에 마을 계단 난간이 걸림(마을 테스트 자리 탓) / 상가 실제 골목 가림은 게시 후 확인 / 셔터 조각 메쉬 / 빛기둥 / 포효 소리(마커 "Roar" 에 붙이면 됨) / 틈 속 결이 가까이서 조금 얼룩덜룩(원하면 셰이더 다듬기).
+- **포효 소리 (2026-12-04, 게시 대기)**: 사용자 "기계음 + 진짜 포효 섞어서" (기계음만은 이상함) → 미리듣기 버튼 E~H 중 **G = 괴수+사자 겹 포효 + 쇠 비명 + 톱니** 선택. 모두 Pro Sound Effects (다른 게임에서 뜯은 음원은 저작권 때문에 뺌).
+  - Shared `BossEventConfig.PROFILES.shutterback.sounds` 에 roarGear(Ships Wheel 래칫 9119077404, 7.33, start 0.3) · roarLion(Lion Roar Cu 4 9116296342, 7.68, start 1.1) · roarBeast(Giant Crab Monster Roar 9113980319, 7.78, start 0.15) · roarScreech(Metal Screech 11 9116824995, 7.83, start 2.9) · roarBoom(Boom Impact 9125404320, 7.83). 속도 0.65~0.85 로 낮춤, 9.4 부터 0.6초 페이드(lb.gui 가 DONE 10.0 에 지워짐).
+  - 새 필드 `start` = 음원 안 시작 위치 → Controllers `Rift` 소리 재생에서 TimePosition 으로 씀. 시작 위치는 GetWaveformAsync 0.1초 칸으로 잰 포효가 터지는 곳.
+  - 확인: 마을 Studio 플레이에서 연출 소리 재생 시각 기록 → 7.32 톱니 / 7.69 사자 / 7.77 괴수 / 7.83 쇠 비명·쿵 (애니 마커 Roar 7.83 과 맞음), 오류 없음. **배경음악과 섞인 크기는 귀로 확인 안 함.**
+  - 미리듣기 버튼은 플레이 중 클라 PlayerGui 에만 만들어 place 에 안 남음. 주의: 인트로(Intro) 화면이 다른 ScreenGui 를 다 꺼서 Enabled 를 다시 켜야 보이고, ScrollingFrame 안 버튼에 UIAspectRatioConstraint + 높이 0 이면 안 보임 → 높이를 비율로.
+  - 게시할 패키지: **Shared · Controllers**.
+- 남은 것: ② 샷 앞쪽에 마을 계단 난간이 걸림(마을 테스트 자리 탓) / 상가 실제 골목 가림은 게시 후 확인 / 셔터 조각 메쉬 / 빛기둥 / 틈 속 결이 가까이서 조금 얼룩덜룩(원하면 셰이더 다듬기).
