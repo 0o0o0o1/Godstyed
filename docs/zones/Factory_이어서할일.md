@@ -1357,3 +1357,12 @@
 - `Controllers.TutorialController` showEventBanner "complete": 글자 배너 두 줄 대신 `RewardCard.show("Tutorial complete!", { crystal, gold, items })` (TutorialConfig.REWARD 그대로). 카드를 못 띄우면 예전 배너.
 - 마을 플레이에서 카드만 띄워 확인: "튜토리얼 완료!" + 크리스탈 +50 · 골드 +150 · 붕대 x5 아이콘. 실제 튜토리얼 완료 흐름(레이드 탈출 → 마을 지급)은 안 돌려 봄.
 - 수정 표시 띄움. 게시할 패키지: **Controllers**.
+
+## 스킬 VFX 이미지 미리 받기 (2026-12-04, 마을 place 패키지 코드)
+- 사용자: "게임에서 처음 쓴 스킬은 VFX 가 제대로 안 나옴, 이미지 로드 문제 같은데 시작할 때 미리 받을 수 있나".
+- 원인: 연출 모듈 24개 중 이미지를 미리 받는 건 7개(TripleSlash·BladeTempest·PhantomEdge·LeapStrike·SpearSweep·GodSpear·ShadowChain)뿐. 나머지는 처음 쓸 때 받는 동안 비어 보임. VfxConfig 이미지 53개는 아무도 한꺼번에 받지 않았음.
+- `Controllers.SkillController` init: 접속 때 한 번에 PreloadAsync — VfxConfig 의 모든 이미지(Decal 에 담아서), VfxKit.SMOKE, 연출 모듈 아래 키트(WhirlKit 등), ReplicatedStorage.Assets.Vfx. 실패한 것은 3초 뒤 한 번 더.
+  - 글자 ID 로 넘겼을 때 접속 직후 15개(Holy*·Fs* 등)가 Failure 로 끝난 적 있어 Decal 에 담아 넘기게 바꿈. 바꾼 뒤 플레이: 시작 3초 안에 58개 모두 Success (단, Studio 캐시가 이미 데운 상태라 처음 받는 상황은 완전히 재현 못 함).
+- `Vfx.BladeWhirl`: 발밑 빛 원·꽃잎 플립북 2장(모듈 안에만 적힌 이미지) 스스로 미리 받기. 저장소 `scripts/packages/Controllers/Vfx_BladeWhirl.lua` 도 같이 고침.
+- 새 연출 이미지는 VfxConfig 에 넣으면 자동으로 미리 받음. 모듈 안에 따로 적으면 그 모듈이 스스로 받아야 함.
+- 수정 표시 띄움. 게시할 패키지: **Controllers**.

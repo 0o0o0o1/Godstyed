@@ -61,6 +61,16 @@ local SLASHES: { SlashSpec } = {
 local FINISH_FLASH = 1.0
 -- 꽃잎 플립북 4x4 (16칸 = 기울어진 축으로 한 바퀴, 반복 재생). a = 끝이 둥근 잎, b = 가늘고 뾰족한 잎. 색이 들어 있어 Color 흰색
 local PETALS = { "rbxassetid://79525251161536", "rbxassetid://78183119470395" }
+-- 처음 쓸 때 비어 보이지 않게 미리 받기 (2026-12-04, 키트는 SkillController 가 같이 받음)
+task.spawn(pcall, function()
+	local list = {}
+	for _, id in { GROUND_IMAGE, PETALS[1], PETALS[2] } do
+		local d = Instance.new("Decal")
+		d.Texture = id
+		table.insert(list, d)
+	end
+	game:GetService("ContentProvider"):PreloadAsync(list)
+end)
 local PETAL_LIFE = 2.0 -- 꽃잎이 다 사라질 때까지 (연출 폴더 수명에 더함, 가장 긴 꽃잎 수명 1.6 + 여유)
 -- 꽃잎 투명도: 절반쯤부터 서서히 옅어져 끝에 사라짐 (사용자: 뚝 사라짐 → 70% 까지 불투명했다가 크기까지 0 으로 줄어 터지듯 사라졌음)
 -- 3차 (사용자 "너무 오래 남음, 확 뿌려지고 샥 사라지게"): 수명을 1초 남짓으로 줄이고, 뒤 절반에 빠르지만 부드럽게 사라짐
