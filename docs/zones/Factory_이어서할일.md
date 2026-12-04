@@ -1294,5 +1294,13 @@
 - 시험(마을 Studio 플레이, BossEventDebug start foreman): t 3.7 → 곡 위치 14.1 (= 10.4 + t) 재생, 볼륨 0.8, Music 묶음 0 → t 15.8 active 뒤 0.04 → 17.9 0.78 → 19.9 1.00, 곡은 끝나고 지워짐. 오류 없음. **웅장한지·효과음과의 크기 균형은 귀로 확인 안 함** (볼륨 0.8, 효과음 0.7~1.4).
 - 저장소에 이 세 스크립트 원본은 없음(Studio 에만). 게시 필요: **Shared**(BossEventConfig), **Controllers**(BossEventController·MusicController).
 
-### 보스 등장 연출 개선 기획 (2026-12-04, 기획만 — 결정 대기)
-- 사용자: "셔터갑각 보스연출이 너무 유치" → roblox-camera 스킬 설치, 기획안 `docs/보스등장연출_개선_계획서.md` (진단 6가지, 샷 6개 표, 카메라 리그 BindToRenderStep Last·Spherecast 가림 검사·트라우마 흔들림, 셔터 갑각 전용 출현, 자막 삭제·이름 카드). 10장 질문 답 받으면 구현. 코드는 아직 안 고침.
+### 보스 등장 연출 개선 — 셔터 갑각 "차원 균열" (2026-12-04, 1단계 구현 — 게시 대기)
+- 사용자: "셔터갑각 보스연출이 너무 유치" → roblox-camera 스킬 설치 → "기존 구성 따라갈 필요 없어" → **차원 균열 버전** 결정. 기획안 `docs/보스등장연출_개선_계획서.md`.
+- **1단계 구현 (마을 place, 저장소 원본 없음)**:
+  - `Shared.Config.BossEventConfig`: `PROFILES.shutterback` (style="rift", 시간표 CUT 1.6/BURST 2.5/RISE 3.8/HERO 7.2/TITLE 7.5/BACK 9.2/DONE 10.0, 음악 Hell Ride 16.8초부터, 효과음), `profileFor(id)`·`longestDone()`, 속성 `BossEventId`·`BossEventFace`. 프로필 없는 보스(Foreman 등)는 기존 하늘의 눈 그대로.
+  - `Services.BossEvent`: 프로필 T 사용, rift 면 8방향 레이캐스트로 트인 쪽(+가까운 플레이어 쪽) 골라 보스가 그쪽을 보게.
+  - `Controllers.BossEventController` + 새 모듈 `BossEventController.Rift`: 화면 찢김 근사(카메라 튐·UI 줄무늬·캐릭터 잔상) → 하드 컷, 녹슨 셔터 슬랫 균열이 벌어지고 터짐 → 보스가 균열에서 걸어 나옴(서버 최종 CFrame 에 정확히 도착) → 로우 앵글 히어로 + 이름 카드(Oswald 글자 간격 좁혀짐) → 복귀. 카메라 BindToRenderStep Last, 트라우마 흔들림, 샷마다 Spherecast 로 양쪽 × 높이(0/6/12/20) 후보 중 안 막힌 자리(막히면 가장 멀리 트인 자리). 모든 종료 경로에서 정리.
+  - `Controllers.MusicController`: 연출 동안 배경음악 내리고 4초에 걸쳐 복구. `Controllers.BossBarController`: 연출 중 보스 체력바 숨김.
+- 확인: 마을 Studio 플레이 + `ServerStorage.BossEventDebug:Invoke("start","shutterback")` 영상 캡처로 전 구간 확인. 히어로 샷이 마을 도착 계단 난간에 막혀 보스 코앞까지 당겨지던 것 → 높이 후보 추가로 해결.
+- 게시할 패키지: **Shared · Services · Controllers** (패키지 수정 표시 완료).
+- 남은 것: ② 샷 앞쪽에 마을 계단 난간이 걸림(마을 테스트 자리 탓, 상가에선 다를 수 있음) / 상가 실제 골목 가림은 게시 후 확인 / 2단계 균열 Blender 플립북·셔터 조각 메쉬 / 3단계 포효 애니메이션(지금은 공격 동작 임시)·빛기둥.
