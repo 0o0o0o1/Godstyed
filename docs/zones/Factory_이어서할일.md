@@ -1374,3 +1374,12 @@
 - 마을 플레이 확인: 가방 그림 24·아이템 아이콘 80·소리 설정 41·상태 효과 7·Combat 35·Movement 12·Drop 3·HurtFeedback 9·Enemy 10·대장간 카드 7 모두 Success.
 - 모듈 안 지역 상수(RewardCard XP 아이콘, RelicReveal 빛 등)는 안 들어감 — 필요하면 그 모듈이 스스로 받게.
 - 수정 표시 띄움. 게시할 패키지: **Controllers** (새 모듈이라 게시해야 다른 place 에도 들어감).
+
+## 보상 알림 아이콘 카드로 통일 (2026-12-04, 마을 place 패키지 코드)
+- 사용자: "의뢰나 퀘스트 문구로 알려주는 모든 보상 시스템을 통일, 아이콘으로".
+- 공용 카드 = `Controllers.StoryQuestController.RewardCard` (자리는 그대로, 다른 컨트롤러는 script.Parent.StoryQuestController.RewardCard 로 찾음). 쓰는 곳:
+  - 스토리 퀘스트 (원래), 튜토리얼 완료 (앞서), **의뢰 보상 받기** `ContractsController.onClaim`: 받기 전에 data.list[index].reward 기억 → "Contract complete!" 카드 (XP·크리스탈·골드·등급 추가 아이템), **성유물 상자** `RelicChestController`: 연출 끝난 뒤 "You found X!" 배너 → "Relic received!" 카드 (성유물 아이콘). 카드를 못 띄우면 모두 예전 글자 배너.
+  - 도감 크리스탈 받기는 창 안 자체 연출이라 그대로 (글자 배너 없음).
+- `Shared.Data.LanguageData`: "Contract complete!" → "의뢰 완료!" 추가.
+- 마을 플레이에서 카드 화면 확인 (의뢰: XP +120·크리스탈 +5·골드 +75·붕대 x2 / 성유물: 사슬 갈고리 x1). 실제 게시판 받기·상자 열기 흐름은 안 돌려 봄.
+- 수정 표시 띄움. 게시할 패키지: **Controllers · Shared**.
