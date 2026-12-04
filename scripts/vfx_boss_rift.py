@@ -170,9 +170,9 @@ def _rift_material():
     q = noise(mul(u, 0.09), mul(v, 0.07), tz, tw, scale=1.0, detail=3.0, rough=0.5)
     wu = add(u, mul(m("SUBTRACT", q, 0.5), 14.0))
     wv = add(v, mul(m("SUBTRACT", q, 0.5), 10.0))
-    f = noise(mul(wu, 0.2), mul(wv, 0.13), mul(tz, 1.6), mul(tw, 1.6), scale=1.0, detail=7.0, rough=0.62)
+    f = noise(mul(wu, 0.2), mul(wv, 0.13), mul(tz, 1.6), mul(tw, 1.6), scale=1.0, detail=3.0, rough=0.45)  # 2026-12-04 detail 7→3: 가까이서 얼룩덜룩
     depth = m("MAXIMUM", m("SUBTRACT", 0.0, d), 0.0)  # 가장자리에서 안쪽으로 스터드
-    ridge = m("SUBTRACT", 1.0, smooth(m("ABSOLUTE", m("SUBTRACT", f, 0.5)), 0.0, 0.045))
+    ridge = m("SUBTRACT", 1.0, smooth(m("ABSOLUTE", m("SUBTRACT", f, 0.5)), 0.0, 0.07))  # 결 폭 넓고 부드럽게
     core_glow = m("EXPONENT", mul(add(mul(du, du, 1.0 / 14.0), mul(v, v, 1.0 / 70.0)), -1.0))
     deep = smooth(depth, 0.6, 4.0)
     swirl = m("POWER", smooth(f, 0.35, 0.8), 2.0)

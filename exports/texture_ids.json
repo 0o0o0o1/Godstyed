@@ -290,10 +290,11 @@
     },
     "BossRift": {
       "_note": "셔터 갑각 등장 차원 균열 플립북 4x4 (칸 256, scripts/vfx_boss_rift.py, 명령줄 Blender, 그룹 597081155 Open Cloud 업로드 → Decal 의 이미지 ID). Controllers.BossEventController.Rift 가 씀. 2026-12-04",
-      "Open": "rbxassetid://129940164269876",
-      "_open_decal": "105869733471896",
-      "Loop": "rbxassetid://90237700173969",
-      "_loop_decal": "104487439922058"
+      "Open": "rbxassetid://85008142258770",
+      "_open_decal": "133596047740189",
+      "Loop": "rbxassetid://119604113768735",
+      "_loop_decal": "129406970064924",
+      "_v1": "2026-12-04 첫 판: Open 129940164269876 (decal 105869733471896) / Loop 90237700173969 (decal 104487439922058). v2 = 틈 속 결 detail 7→3, 결 폭 0.045→0.07"
     }
   },
   "SpearIcons": {
