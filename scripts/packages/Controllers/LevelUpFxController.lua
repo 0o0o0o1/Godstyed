@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local VfxKit = require(script.Parent.SkillController.VfxKit)
+local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 보스 등장 일시정지 중이면 풀린 뒤에 (배너·HUD 연출과 같이)
 
 local LevelUpFxController = {}
 
@@ -253,6 +254,7 @@ end
 
 local function watch(player: Player)
 	local last = player:GetAttribute("Level")
+	local waiting = false
 	player:GetAttributeChangedSignal("Level"):Connect(function()
 		local now = player:GetAttribute("Level")
 		local before = last
@@ -260,10 +262,18 @@ local function watch(player: Player)
 		if type(before) ~= "number" or type(now) ~= "number" or now <= before then
 			return -- 처음 값(접속·장소 이동) 또는 내려감(개발용 설정)은 무시
 		end
-		local character = player.Character
-		if character then
-			playAt(character, player == Players.LocalPlayer)
+		if waiting then
+			return -- 일시정지가 풀리길 기다리는 중에 또 오름: 한 번으로 합침
 		end
+		waiting = true
+		task.spawn(function()
+			GameClock.waitWhilePaused() -- 보스 등장 일시정지 중이면 풀린 뒤에 소리·이펙트 (2026-12-04)
+			waiting = false
+			local character = player.Character
+			if character and player.Parent then
+				playAt(character, player == Players.LocalPlayer)
+			end
+		end)
 	end)
 end
 

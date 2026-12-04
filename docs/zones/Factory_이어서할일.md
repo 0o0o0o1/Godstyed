@@ -1284,4 +1284,4 @@
 - 화면 확인(computer-use + MCP video_capture 프레임 분석): 45→46 배너 전 과정, 48→50 여러 레벨 한 번에 `LV 48 → 50` 한 번만, 링 번쩍→비움→60%까지 차오름, LV 46 튀어오름.
 - 시험 방법: MCP `execute_luau` 는 플러그인 쪽이라 `require(Services.Level)` 가 게임과 다른 사본(getLevel nil) → ServerScriptService 에 임시 Script 를 넣어 속성 `Plan="set:45"`/`"xp:49000"` 로 3초 뒤 실행. 최대 레벨 50 (51 은 안 올라감). 시험 뒤 레벨 47 로 되돌림 (setLevel 이라 경험치는 0 이 됨).
 - 게시 필요: **Controllers** 패키지 (StatsController·HealthBarView·새 LevelUpBanner).
-- 남은 일(따로): LevelUpFxController 는 보스 등장 일시정지 중이면 소리가 바로 나고 이펙트는 멈췄다 이어짐 — 배너·HUD 처럼 풀린 뒤로 미룰지 결정 필요.
+- (2026-12-04 사용자 지시) **캐릭터 이펙트·소리도 일시정지가 풀린 뒤로**: `LevelUpFxController.watch` 가 `GameClock.waitWhilePaused()` 뒤에 playAt, 기다리는 중 또 오르면 한 번으로 합침 (저장소 원본도 같이 고침). 확인: 서버에서 GameClock.pause 중 45→46→47 → 멈춘 동안 이펙트·배너 없음, resume 순간 이펙트 1번 + 배너 `LV 45 → 47`. 게시 필요: **Controllers**.
