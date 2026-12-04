@@ -1285,3 +1285,11 @@
 - 시험 방법: MCP `execute_luau` 는 플러그인 쪽이라 `require(Services.Level)` 가 게임과 다른 사본(getLevel nil) → ServerScriptService 에 임시 Script 를 넣어 속성 `Plan="set:45"`/`"xp:49000"` 로 3초 뒤 실행. 최대 레벨 50 (51 은 안 올라감). 시험 뒤 레벨 47 로 되돌림 (setLevel 이라 경험치는 0 이 됨).
 - 게시 필요: **Controllers** 패키지 (StatsController·HealthBarView·새 LevelUpBanner).
 - (2026-12-04 사용자 지시) **캐릭터 이펙트·소리도 일시정지가 풀린 뒤로**: `LevelUpFxController.watch` 가 `GameClock.waitWhilePaused()` 뒤에 playAt, 기다리는 중 또 오르면 한 번으로 합침 (저장소 원본도 같이 고침). 확인: 서버에서 GameClock.pause 중 45→46→47 → 멈춘 동안 이펙트·배너 없음, resume 순간 이펙트 1번 + 배너 `LV 45 → 47`. 게시 필요: **Controllers**.
+
+### 보스 등장 연출 음악 (2026-12-04, 마을 place 수정 — 게시 대기)
+- 사용자: "보스 등장 애니메이션 때 웅장한 노래". 결정(사용자): **APM "Hell Ride (30s)" 1838626054** (30초, 후보 Hero's Requiem 1848136503 · Spirit Of Fire 30 (a) 1840764751 · For Honor And Glory E 9038841123 모두 로드 Success), **상가·공장 같은 곡**.
+- Shared `Config.BossEventConfig.MUSIC = { id, volume 0.8, start 10.5, at 0, fadeIn 1.2 }`. 곡 RMS(GetWaveformAsync, 0.25초 창)로 보니 처음부터 꽉 찬 곡, 10~10.5초 악절 경계, 26.5초 마지막 타격 뒤 30초까지 여운 → 10.5초부터 틀면 마지막 타격이 연출 끝(DONE 15.6) 무렵, 여운은 연출 뒤 저절로 끝남.
+- Controllers `BossEventController.runCinematic`: SoundService 에 `BossEventMusic`(2D) — 연출 at 초에 TimePosition = start + 늦은 만큼, 볼륨 페이드 인, 곡이 끝나면(또는 40초 뒤) 지움. init 에서 미리 받기. 일시정지(GamePause)는 SoundService 를 안 건드려 그대로 들림.
+- Controllers `MusicController`: `runCinematicHold` — Workspace BossEventState emerging/active 이고 BossEventStart 기준 −(LEAD+1)~DONE 동안 재생 목록 묶음(Music SoundGroup) 0 으로, 끝나면 4초에 걸쳐 1 로(보스전 곡이 켜졌거나 보스가 range 안이면 되돌리지 않고 runBoss 에 맡김). 연출 중엔 보스전 곡 시작 안 함. /boss 는 어느 장소에서나 돌아서 장소 조건 없이 돎.
+- 시험(마을 Studio 플레이, BossEventDebug start foreman): t 3.7 → 곡 위치 14.1 (= 10.4 + t) 재생, 볼륨 0.8, Music 묶음 0 → t 15.8 active 뒤 0.04 → 17.9 0.78 → 19.9 1.00, 곡은 끝나고 지워짐. 오류 없음. **웅장한지·효과음과의 크기 균형은 귀로 확인 안 함** (볼륨 0.8, 효과음 0.7~1.4).
+- 저장소에 이 세 스크립트 원본은 없음(Studio 에만). 게시 필요: **Shared**(BossEventConfig), **Controllers**(BossEventController·MusicController).
