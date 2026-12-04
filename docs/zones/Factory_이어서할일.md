@@ -1293,3 +1293,6 @@
 - Controllers `MusicController`: `runCinematicHold` — Workspace BossEventState emerging/active 이고 BossEventStart 기준 −(LEAD+1)~DONE 동안 재생 목록 묶음(Music SoundGroup) 0 으로, 끝나면 4초에 걸쳐 1 로(보스전 곡이 켜졌거나 보스가 range 안이면 되돌리지 않고 runBoss 에 맡김). 연출 중엔 보스전 곡 시작 안 함. /boss 는 어느 장소에서나 돌아서 장소 조건 없이 돎.
 - 시험(마을 Studio 플레이, BossEventDebug start foreman): t 3.7 → 곡 위치 14.1 (= 10.4 + t) 재생, 볼륨 0.8, Music 묶음 0 → t 15.8 active 뒤 0.04 → 17.9 0.78 → 19.9 1.00, 곡은 끝나고 지워짐. 오류 없음. **웅장한지·효과음과의 크기 균형은 귀로 확인 안 함** (볼륨 0.8, 효과음 0.7~1.4).
 - 저장소에 이 세 스크립트 원본은 없음(Studio 에만). 게시 필요: **Shared**(BossEventConfig), **Controllers**(BossEventController·MusicController).
+
+### 보스 등장 연출 개선 기획 (2026-12-04, 기획만 — 결정 대기)
+- 사용자: "셔터갑각 보스연출이 너무 유치" → roblox-camera 스킬 설치, 기획안 `docs/보스등장연출_개선_계획서.md` (진단 6가지, 샷 6개 표, 카메라 리그 BindToRenderStep Last·Spherecast 가림 검사·트라우마 흔들림, 셔터 갑각 전용 출현, 자막 삭제·이름 카드). 10장 질문 답 받으면 구현. 코드는 아직 안 고침.
