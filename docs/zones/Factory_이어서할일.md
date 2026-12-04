@@ -1321,4 +1321,10 @@
   - 확인: 마을 Studio 플레이에서 연출 소리 재생 시각 기록 → 7.32 톱니 / 7.69 사자 / 7.77 괴수 / 7.83 쇠 비명·쿵 (애니 마커 Roar 7.83 과 맞음), 오류 없음. **배경음악과 섞인 크기는 귀로 확인 안 함.**
   - 미리듣기 버튼은 플레이 중 클라 PlayerGui 에만 만들어 place 에 안 남음. 주의: 인트로(Intro) 화면이 다른 ScreenGui 를 다 꺼서 Enabled 를 다시 켜야 보이고, ScrollingFrame 안 버튼에 UIAspectRatioConstraint + 높이 0 이면 안 보임 → 높이를 비율로.
   - 게시할 패키지: **Shared · Controllers**.
-- 남은 것: ② 샷 앞쪽에 마을 계단 난간이 걸림(마을 테스트 자리 탓) / 상가 실제 골목 가림은 게시 후 확인 / 셔터 조각 메쉬 / 빛기둥 / 틈 속 결이 가까이서 조금 얼룩덜룩(원하면 셰이더 다듬기).
+- **셔터 조각 메시 (2026-12-04, 게시 대기)**: 사용자 "휘고 찢긴 판 + 자잘한 쇠조각". Blender MCP 가 연결 안 돼 명령줄 Blender(`D:lender.exe -b --factory-startup`)로 `scripts/shutter_shards_build.py` 실행 → `exports/ShutterShards.fbx` → 그룹 모델 **86181378510438** → `ReplicatedStorage.Assets.Vfx.ShutterShards` (PackageLink 지움).
+  - 조각 13개: 닫힌 판 SlatA·SlatB(롤 셔터 골판 단면 + 잔 찌그러짐, 1364 tris) / 터질 때 바꿔 끼우는 SlatBent(활처럼 휘고 꺾임)·SlatFolded(V 접힘·구김)·SlatTorn(반쯤 찢겨 끝이 들쭉날쭉·말림)·SlatTwisted(비틀림) / Rail(C 채널+볼트)·Housing(둥근 셔터 통+끝판+리벳)·BottomBar(손잡이·자물쇠 고리) / Scrap1~3·Bolt.
+  - 메시 기준: 판 폭 18.86 × 한 장 1.4625 (RIFT_SIZE 23x30), 앞면 -Z = 균열 cf 앞, 레일 입 -X (왼쪽 레일은 Z 축 180°). UV 1 = 10 스터드 상자 투영. 재질 = 상가 맵 셔터 `Shop_Shutter_GreyRust*` (CorrodedMetal, 색 150,148,142 ±밝기, 틀은 118,116,112).
+  - Controllers `BossEventController.Rift`: `shard()` 로 복제(템플릿 없으면 예전 Part 셔터). 판은 SlatA/B 번갈아, 틀도 메시. BURST 때 판 80% 를 휜 판 4종 중 하나로 바꿔 끼움(섬광에 가려짐, 찢긴 판은 남은 끝을 원래 자리에 맞춤, 반은 뒤집음) + 쇠조각·볼트 28개가 판보다 빠르게 돌며 튐 (1.8초 뒤 지움).
+  - 확인: 마을 Studio 편집에서 조립해 앞·옆 확인(골판·볼트·재질 무늬 보임), 플레이 + BossEventDebug start shutterback 영상 — 닫힌 셔터가 메시로 보이고 터질 때 휜 판·레일이 날아감, 오류 없음. 쇠조각은 작아서 영상에선 불꽃 사이로 조금만 보임.
+  - 게시할 패키지: **Assets · Controllers**.
+- 남은 것: ② 샷 앞쪽에 마을 계단 난간이 걸림(마을 테스트 자리 탓) / 상가 실제 골목 가림은 게시 후 확인 / 빛기둥 / 틈 속 결이 가까이서 조금 얼룩덜룩(원하면 셰이더 다듬기).
