@@ -1309,4 +1309,10 @@
   - 보스가 틈에서 나오게: 판 뒤 부위는 LocalTransparencyModifier 로 숨김(판을 지나며 나타남), 출발 = 최종 자리 −(RIFT_BACK+10), 처음 1초에 몸 앞이 뚫고 나옴. 분홍·하늘 잔상·궤도 잔해(DimensionFxController, 모델 밖 복제)는 모델 속성 `FxHidden`(클라 로컬)으로 숨김 → 몸 중심이 판을 넘으면 켬. **DimensionFxController 도 수정**.
   - 확인: 마을 Studio 영상 캡처 — 터짐 순간부터 틈 보임, 가까운 샷에서 눈·가슴 빛 → 팔 → 몸 순으로 걸어 나옴, 판 뒤 잔상 없음.
 - 게시할 패키지(1·2단계 합쳐): **Shared · Services · Controllers**.
-- 남은 것: ② 샷 앞쪽에 마을 계단 난간이 걸림(마을 테스트 자리 탓) / 상가 실제 골목 가림은 게시 후 확인 / 셔터 조각 메쉬 / 3단계 포효 애니메이션(지금은 공격 동작 임시)·빛기둥 / 틈 속 결이 가까이서 조금 얼룩덜룩(원하면 셰이더 다듬기).
+- **3단계 포효 애니메이션 (2026-12-04, 게시 대기)**: 사용자 "가장 자연스럽게" → 젖혀 울부짖기.
+  - `scripts/shutterback_roar_anim.py` (anim_kit, `--lua` 로 Studio 미리보기 표 출력) → `exports/anims/ShutterbackRoar.rbxmx` → Open Cloud Animation 그룹 업로드 **107576761415774** (Approved). 2.7초: 0.40 웅크림 → **0.58 마커 "Roar"** 가슴 내밀며 젖히고 두 팔 벌림 → 0.75~1.65 상체·머리·팔 잘게 떨며 더 젖힘 → 1.75 "RoarEnd" → 2.25 숨 고르며 숙임 → 2.70 쉬는 자세. 리그 축: +X = 뒤로 젖힘/팔 앞으로, 왼팔(거대 너클) 바깥 = -Z.
+  - 키 포즈 확인: 편집 모드는 Motor6D.Transform 을 안 그려서 `Workspace.Dev.Shutterback_AnimRig` 의 C0 에 잠시 곱해 스크린샷 → 원래 C0 로 되돌림(불일치 0).
+  - Shared `Data.Enemies.ShopDistrict` shutterback `animations.roar` 추가. Controllers `BossEventController.Rift`: `animations.roar` 가 있으면 그걸 제 속도(1)로, 없으면 예전처럼 공격 동작 0.8배. 마커 "Roar" 에 화면 흔들림(trauma 0.5). HERO+0.05 시작이라 끝(9.95)이 DONE(10.0) 안.
+  - 확인: 마을 Studio 플레이 + BossEventDebug start shutterback 영상 — 히어로 샷에서 웅크림 → 두 팔 벌림 → 떨림 보임, 오류 없음. 머리 젖힘은 로우 앵글이라 잘 안 보임(필요하면 키움). 숨 고르기는 연출 복귀 뒤라 화면엔 거의 안 나옴.
+  - 게시할 패키지: **Shared · Controllers** (수정 표시 완료, 1·2단계와 합쳐 Shared · Services · Controllers).
+- 남은 것: ② 샷 앞쪽에 마을 계단 난간이 걸림(마을 테스트 자리 탓) / 상가 실제 골목 가림은 게시 후 확인 / 셔터 조각 메쉬 / 빛기둥 / 포효 소리(마커 "Roar" 에 붙이면 됨) / 틈 속 결이 가까이서 조금 얼룩덜룩(원하면 셰이더 다듬기).
