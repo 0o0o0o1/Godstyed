@@ -1,6 +1,14 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-9. 약국 (2026-12-08, **블록아웃 완료 — 다음: 사용자 확인 → Blender**)
+## 0-9. 약국 (2026-12-09, **Blender → Studio 1차 배치 — 창고 선반 방향 고쳐 다시 올릴 것, place 저장 안 함**)
+- **Blender** `scripts/pharmacy_build.py` — 재현: hospital_props·map_overgrowth·coplanar_check·pharmacy_build 순서로 exec → `build_pharmacy(21)` → `grow_pharmacy(91, 6)` → `export_pharmacy()` (`exports/Pharmacy.fbx`·`_centers.json`·`_cols.txt`). 약 9.4k 삼각형 + 덩굴 잎 197. 텍스처 `scripts/pharmacy_textures.py` → `exports/textures/pharmacy/` (sign "약국" 간판 띠, blade 돌출 간판 십자, products 약 상자 8×8 아틀라스 — 전부 TextureID 용).
+  - 껍데기 = 병원과 같은 칸 격자 (add/cut). 남동 깎은 벽(출입문)만 돌린 상자 (`chamfer()`), 양끝은 남·동 벽 속, 위는 지붕 속.
+  - 블록아웃과 바뀐 점 없음 (계산대·창고·진열대·셔터·간판 자리 그대로). 출입문 = 유리문 2짝 (왼쪽 유리 없이 바깥으로 70° 열림), 뒷문 철문 창고 안으로 100° 열림, 늘어진 천장등 1, 남쪽 두 창·동쪽 큰 창 깨짐(틀에 조각), 동쪽 작은 창 온전(충돌 있음).
+  - 검사: `check_coplanar(["Pharmacy"])` HIDDEN 0, SAME 은 소품 속 작은 면(≤0.09, 대부분 금속 선반 다리·서랍 레일). 바닥 어지름은 `blocked()` 로 진열대 밑·벽 가까이·깎은 벽 바깥 피함.
+  - ⚠ 첫 판은 창고 북쪽 선반 2개가 yaw −90 이라 남북으로 놓여 북쪽 벽을 0.35 뚫음 → 스크립트는 yaw 0 으로 고침, **다시 빌드·내보내기·올리기 필요** (Blender 가 BVH 겹침 조사 중 MCP 연결이 끊겨서 못 함).
+- **Studio 1차** `Workspace.Pharmacy` (그룹 에셋 **73023145413904**, PackageLink 지움). CFrame = 원점 (−402, 0.45, −80) + `Pharmacy_centers.json`. 재질: ext = 병원 `HospitalMain_Rubble` SA(시청 돔 콘크리트, 맵 상가와 같은 것) 복사, trim = `HospitalMain_F5_trim` SA, plaster/floor/ceil/roof = 병원 F1/F5 SA, sign/blade/prod = TextureID 98413080558082 / 95742971076450 / 75656451536274, 나머지 기본 재질+색. 충돌 `Pharmacy.Collision` 63 (격자 상자 + 깎은 벽 3 (Y 45°) + 소품 + 온전한 창). 블록아웃은 `ServerStorage.Blockouts` 로 옮김.
+  - 길 찾기: 보도 → 진열대 사이·계산대 뒤·남쪽 통로, 안 → 창고 → 뒷문 → 진입로, 보도 → 병원 경사로, 천막 → 경사로 성공. "보도 → 창고 (−410, −92)" 는 목표점이 상자 더미 충돌 속이라 실패(경로 문제 아님).
+  - 확인 캡처: 바깥(간판 "약국" 보임, 셔터·깨진 창), 안(진열대·약장·계산대·바닥 약 상자·천장 텍스) 좋음. 바깥벽 SA 가 어둡게 보임 — 사용자 의견 받을 것.
 - 조사: 자리 표시 `[보조] 약국` (−414, −72) 56×40 은 진입로 동쪽 팔 ArmE (x −438..−424) 를 침범. 빈 보도 = ArmE 동쪽 x −424 ~ 옆길 연석 x −365, 병원 정면 z −110 ~ 큰길 연석 z −40 (윗면 ≈0.45). 병원 바깥 잔해 경사로 = 중심 (−388.7, 8.7, −135), 폭 24 (z −147..−123), 땅 쪽 끝 x ≈ −370 → **동쪽 x −383..−365 띠를 경사로 가는 길로 비움.**
 - 결정(사용자): **1층 길모퉁이 약국** · **약탈당함** (건물은 서 있음, 진열창 깨짐, 셔터 반쯤 내려와 찌그러짐, 진열대 넘어짐, 약 상자 흩어짐, 약장 문 열림).
 - **블록아웃** `Workspace.Pharmacy_Blockout` (회색 Part 49, 충돌 있음, place 저장 안 함). 자리 표시는 투명으로 숨김.
