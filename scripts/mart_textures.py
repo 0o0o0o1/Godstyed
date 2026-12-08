@@ -41,6 +41,29 @@ def sign():
     os.makedirs(OUT, exist_ok=True); im.save(os.path.join(OUT, "sign.png")); print("sign")
 
 
+def pylon():
+    """주차장 기둥 간판 1024×512 (판 16×8). 위 2/3 바랜 붉은 판 + 카트 + "SUPER"/"MARKET", 아래 크림 띠 "PARKING · OPEN 24H"."""
+    rng = np.random.default_rng(44)
+    W, H = 1024, 512
+    im = Image.new("RGB", (W, H), (150, 52, 38))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W - 1, H - 1], outline=(110, 36, 28), width=14)
+    c = (238, 228, 204)
+    d.line([(60, 46), (96, 46), (122, 140), (236, 140)], fill=c, width=12)
+    d.polygon([(102, 64), (258, 64), (240, 124), (116, 124)], outline=c, width=10)
+    for x in (140, 220):
+        d.ellipse([x - 14, 150, x + 14, 178], fill=c)
+    f = ImageFont.truetype(FONT_B, 150)
+    spaced(d, "SUPER", f, 300, W - 50, 200, c)
+    im2 = Image.new("RGB", (W, 180), (150, 52, 38)); d2 = ImageDraw.Draw(im2)
+    spaced(d2, "MARKET", ImageFont.truetype(FONT_B, 140), 90, W - 90, 180, c)
+    im.paste(im2.crop((14, 0, W - 14, 180)), (14, 190))
+    d.rectangle([14, 384, W - 15, H - 15], fill=(226, 218, 196))
+    spaced(d, "PARKING   OPEN 24H", ImageFont.truetype(FONT_B, 72), 60, W - 60, 2 * 384 + 112, (60, 40, 34))
+    im = weather(im, rng, streak=0.55, dirt=0.4, fade=0.3)
+    im.save(os.path.join(OUT, "pylon.png")); print("pylon")
+
+
 AISLES = ["BAKERY", "SNACKS", "DRINKS", "CANNED", "PASTA", "CEREAL", "HOUSEHOLD", "FROZEN"]
 
 

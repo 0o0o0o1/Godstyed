@@ -1,10 +1,21 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-12. 마트 주차장 (2026-12-09, **블록아웃 — place 저장 안 함**)
+## 0-12. 마트 주차장 (2026-12-09, **완성·Studio 배치 — place 저장 안 함**)
 - 조사: 마트 앞 x 365..673 × z 40..200 = 빈 보도 (윗면 0.5) + 가장자리 풀뿐. 자리 표시 `[보조] 마트 주차장` 230×130 (518, 118). 맵 길가 차 = `CityRoadNetwork.RoadDressing.StreetProps` 의 Car_Sedan(26.7×8.3×11.4)·Car_Hatch(21.7×8.4×11)·Car_Truck(27.5×10.6×11.6) — 길이 = 피벗 X 축, 피벗 = 바닥, Paint 만 충돌.
 - 결정(사용자): **버려진 차 많이** · 기둥 간판 · 카트 보관소·가로등 · 풀·금 간 바닥.
 - **블록아웃** `Workspace.MartParking_Blockout`: 아스팔트 x 403..633, z 48..190 (윗면 0.7), 북쪽 입구 2 (x 440..470, 568..598). 주차칸 14×30 — 행 A z 48..78, 통로 78..102, 행 B 102..131, 섬 131..135 (가로등 4), 행 C 135..164, 통로 164..188, 앞 보도 188..200. 북쪽 가장자리 가로등 3, 기둥 간판 (412, 46) 높이 36, 카트 보관소 3. 맵 차 복제 21대 (칸에 45%, 통로에 비뚤게 2, 뒤집힌 해치백 1). 길 찾기: 큰길 → 서·동 출입문, 큰길 → 매장 통로 성공.
-- 다음: 사용자 확인 → Blender (아스팔트 금·풀·바랜 선·연석 섬·가로등·카트 보관소·기둥 간판 "SUPERMARKET"), 차는 맵 것 그대로 (탄 차는 색만 어둡게).
+- **바닥·가로등·차 = 맵 것** (Blender 아님, 맵 결 맞추기): `Workspace.MartParking`
+  - Ground: 아스팔트 Part (Asphalt + `Road_AsphaltOld1`, 도로 색) x 403..633, z 48..186 윗면 0.7 + 북쪽 입구 2. 앞 보도(z 186..200)는 원래 보도 (마트 바깥 카트가 묻히지 않게).
+  - Lines: 맵 `LineWorn` 복제 129 (주차칸 선, 끊기고 바램, 투명 0.35~0.65, 바닥 0.7 + 0.025).
+  - Dressing: 맵 `Road_CrackLarge` 20·`Road_Pothole` 7·`Road_HeavedSlab_A/B/C` 각 2 (B 는 원본 피벗이 위에 있어 따로 내림)·`Road_GutterDebris` 5·`AsphaltPatch` 9·`Foliage_GrassClump` 108 (섬 흙·금 옆·가장자리). 맵 조각은 도로 윗면 0 기준 → +0.7. 차·충돌·가로등 자리 피함.
+  - Lamps: 맵 `StreetLamp` 6 (섬 위 3 + 북쪽 보도 3, 하나 7° 기욺) + `StreetLampFallen` 1 (섬 셋째 자리).
+  - Cars: 블록아웃 차 21대 그대로 옮김. 탄 차 3 (유리·등 지움, Paint = Metal + `Car_PaintWeathered` 짙은 색, 안·테 검게). 뒤집힌 해치백 바닥 0.69 확인.
+- **Blender** `scripts/martlot_build.py` (맵에 없는 것만): 기둥 간판 (판 16×8, y 24..32, 두 면 `pylon` 텍스처 "SUPER MARKET / PARKING OPEN 24H", H형 기둥 2·콘크리트 받침·볼트·사다리·발판), 연석 섬 2 (z 131..135 월드, 가운데 틈 x 511..525, 흙 윗면 1.1), 차 멈춤턱 (칸마다, 15% 없음·15% 비뚤·10% 두 동강, 쇠말뚝 머리), 카트 보관소 3 (철 파이프 6×20 + 빨간 판 + 마트 카트 3~5 겹쳐 꽂힘). 재현: hospital_props·map_overgrowth·coplanar_check·pharmacy_build·cafe_build·mart_build·martlot_build exec → `build_lot(81)` → `export_lot()` (`exports/MartLot.fbx`·`_centers.json`·`_cols.txt`). 약 5.9천 삼각형 / 메시 7. 겹침 검사: 카트 속 작은 면(0.06 이하)만. 텍스처 `python scripts/mart_textures.py pylon`.
+  - Studio `MartParking.Props` (그룹 에셋 **134275331543258**), 원점 (518, 0.5, 119) + centers. 재질: conc Concrete (맵 연석 색), dirt Mud + `Road_MudDark`, steel Metal + `OfficeF_Stainless`, pylon TextureID (`texture_ids.json` Mart.pylon). 충돌 `MartParking.Collision` 8 (간판 기둥 2·판, 섬 2, 보관소 3).
+- 블록아웃은 `ServerStorage.Blockouts`, 자리 표시 `[보조] 마트 주차장` 숨김.
+- 길 찾기(반지름 2, 점프 가능) 성공: 큰길 서·동 입구 → 마트 서·동 문, 큰길 → 매장 통로, 서쪽 보도 → 섬 틈 → 앞 보도, 앞 보도 동 → 주차장 서쪽, 통로 → 카트 보관소. 입구는 맵 연석(윗면 1.0) 을 넘어감 (점프 가능이라 통과).
+- 확인 캡처 (큰길에서): 기둥 간판 글자 바르게 읽힘, 떠 있던 들뜬 판 2 고침.
+- 다음: 사용자 확인 → place 저장.
 
 ## 0-11. 대형 마트 (2026-12-09, **완성 — place 저장 버전 156**)
 - 순서(사용자): 약국 끝 → 카페는 다른 세션이 만듦 → **마트** 시작. 몬스터 = 창고 거한(StockroomBrute, 모델 약 3.9×5.5×1.4).
