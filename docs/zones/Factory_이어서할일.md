@@ -1396,3 +1396,13 @@
 - 적용 단계: 같은 함수라 마을 단계, 상가 입구→몬스터(처치), 상자, 탈출구 모두.
 - **상가맵·공장(레이드) 에서는 게시 후 확인 필요** (가게 상자·탈출구 목적지에서 길이 잘 나오는지).
 - 수정 표시 띄움. 게시할 패키지: **Controllers**.
+
+## 팀원 거리 · 보스 거리 표시 계산 통일 (2026-12-08, 마을 place 패키지 코드)
+- 사용자: "파티 팀원 거리와 보스 거리 표시 계산이 달라 불편". 결정(사용자): **팀원 방식으로 통일** (스터드 그대로 m).
+- 전: 팀원(`PartyMarkerController`) = 내 몸 → 팀원 몸 중심 3D 거리, 스터드 그대로 반올림 `%dm`. 보스 핑(`BossEventController`) = 내 몸 → 보스 머리 위 표시점(머리+5, 없으면 BossEventLive+18) 3D 거리를 **÷3.57** (같은 거리에서 약 3.6배 작게 나왔음).
+- 새 공용 모듈 **`Shared.Util.DistanceText`** (원본 `scripts/packages/Shared/DistanceText.lua`): `value(from, to)` = 3D 거리 반올림, `format(from, to)` = `"%dm"`. 대상은 몸 중심(HumanoidRootPart)을 넘긴다.
+  - `PartyMarkerController`: `DistanceText.format(from, e.position)` (기준점은 전과 같음 — 내 루트, 없으면 카메라).
+  - `BossEventController`: 새 `bossBody()` = 보스 모델 HumanoidRootPart, 없으면 BossEventLive. 핑 아이콘 위치(`bossPoint`)와 가까우면 숨기는 거리(PING_SHOW/HIDE)는 그대로.
+- 핑·탈출구·튜토리얼 화살표의 `%dm` 도 이미 스터드 그대로라 숫자 크기가 같음 (공용 모듈로 옮기지는 않음).
+- 마을 플레이 확인: 클라이언트에서 보스 이벤트 속성을 150 스터드 옆에 띄움 → 보스 핑 `150m`, 같은 점에 공용 함수 `150m` (예전 식이면 약 42m). 컨트롤러 시작 오류 없음. 팀원 표시는 혼자라 화면으로는 못 봄(같은 함수를 씀).
+- 수정 표시 띄움. 게시할 패키지: **Shared · Controllers**.
