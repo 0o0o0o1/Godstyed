@@ -285,7 +285,7 @@ def canopies(PA, A, rng):
 def dock_outside(PA, A, rng):
     """하역장 앞판 (x −24..44, z 60..72, 윗면 0.3) + 볼라드 + 범퍼."""
     lbox(PA, {"-u": "trim", "+u": "trim", "-y": None, "+y": "floor", "-w": None, "+w": "trim"},
-         [(x, y, z) for x in (-24.0, 44.0) for y in (0.0, FT) for z in (Z1, 72.0)])
+         [(x, y, z) for x in (-24.0, 44.0) for y in (0.0, FT - 0.08) for z in (Z1, 72.0)])   # 문턱(FT) 보다 살짝 낮게 — 면 겹침 방지
     for x in (-20.0, 40.0):
         Mb = tf(x, 70.5, 0, FT - 0.05)
         A.cyl("red", Mb, (0, 0, 0), (0, 0, 3.6), 0.45, 10)
@@ -389,12 +389,12 @@ def dock_shutters(PA, A, rng):
     for k, (a, b) in enumerate(DOCK):
         lb_side(PA, "S", a - 0.6, b + 0.6, DOCK_H + 0.1, DOCK_H + 1.9, -2.6, -1.0, "metal", skip=("+w",))     # 감김 상자 (벽에 붙음)
         for u in (a - 0.35, b + 0.05):
-            lb_side(PA, "S", u, u + 0.3, FT, DOCK_H + 0.1, -1.4, -1.0, "metal", skip=("+w", "-y"))            # 레일
+            lb_side(PA, "S", u, u + 0.3, FT, DOCK_H + 0.1, -1.48, -1.0, "metal", skip=("+w", "-y"))            # 레일
         bottom = (FT - 0.05, 6.5, DOCK_H - 0.6)[k]
         y = bottom; i = 0
         while y < DOCK_H - 0.02:
             t = min(0.6, DOCK_H - y)
-            dw = 0.04 if i % 2 else 0.0
+            dw = 0.08 if i % 2 else 0.0
             lb_side(PA, "S", a - 0.15, b + 0.15, y, y + t + 0.05, -1.32 - dw, -1.14 - dw, "shutter")
             y += t; i += 1
         if k == 2:   # 떨어진 셔터 판 (찌그러짐: 두 판이 꺾임)
@@ -532,12 +532,12 @@ def checkout(PA, A, M, rng, L=10.0):
 def cooler(PA, A, M, rng, L=48.0, H=7.0, D=5.0, loot=0.6):
     """벽 냉장 진열장 (앞 = +y). 받침·뒤판·윗덮개·끝판·칸막이·선반 3단·우유팩."""
     pbox(PA, "steel", M, (0, 0, 0.9), (L, D, 1.8), bottom=False)
-    pbox(PA, "steel", M, (0, -D / 2 + 0.3, (1.75 + H) / 2), (L, 0.6, H - 1.75))
+    pbox(PA, "steel", M, (0, -D / 2 + 0.4, (1.75 + H) / 2), (L - 0.1, 0.6, H - 1.75))
     pbox(PA, "steel", M, (0, -0.25, H - 0.45), (L, 3.5, 0.8))
     pbox(PA, "lamp", M, (0, 0.9, H - 0.95), (L - 0.8, 0.3, 0.08))
     pbox(PA, "red", M, (0, D / 2 + 0.03, 1.2), (L - 0.2, 0.06, 0.4))
     for sx in (-1, 1):
-        pbox(PA, "steel", M, (sx * (L / 2 - 0.1), 0, (H + 0.05) / 2), (0.3, D + 0.1, H + 0.05), bottom=False)
+        pbox(PA, "steel", M, (sx * (L / 2 - 0.05), 0, (H + 0.05) / 2), (0.3, D + 0.3, H + 0.05), bottom=False)
     n = max(1, int(round(L / 8.0)))
     for k in range(1, n):
         x = -L / 2 + k * L / n
@@ -576,7 +576,7 @@ def produce_table(PA, A, M, rng, L=10.0, Wd=6.0):
 
 def cart(PA, A, M, rng, tip=0.0):
     if tip:
-        M = M @ Matrix.Translation((0, 1.0, 0)) @ Matrix.Rotation(math.radians(tip), 4, 'X') @ Matrix.Translation((0, -1.0, 0))
+        M = M @ Matrix.Translation((0, 0, 0.92)) @ Matrix.Rotation(math.radians(tip), 4, 'X')   # 옆으로 누움: 옆 난간이 바닥에
     for sx in (-1.2, 1.2):
         for sy in (-0.75, 0.75):
             A.box("dark", M, (sx, sy, 0.25), (0.45, 0.15, 0.5), bottom=False)
@@ -585,7 +585,7 @@ def cart(PA, A, M, rng, tip=0.0):
         A.box("metal", M, (-0.1, sy, 3.0), (2.8, 0.08, 0.08))
         A.box("metal", M, (-0.1, sy, 2.3), (2.8, 0.06, 0.06))
         for sx in (-1.45, 1.25):
-            A.box("metal", M, (sx, sy, 2.3), (0.08, 0.08, 1.4))
+            A.box("metal", M, (sx, sy, 2.3), (0.1, 0.1, 1.4))
     for sx in (-1.45, 1.25):
         A.box("metal", M, (sx, 0, 3.0), (0.08, 1.5, 0.08))
         A.box("metal", M, (sx, 0, 1.6), (0.08, 1.5, 0.06))
@@ -639,7 +639,7 @@ def rack(PA, A, M, rng, L=52.0, H=14.0, D=3.4, levels=(4.8, 9.3, 13.8), loot=0.4
             pbox(PA, "rack", M, (x, 0, z), (0.12, D - 0.3, 0.12))
     for z in levels:
         for sy in (-1, 1):
-            pbox(PA, "rack", M, (0, sy * (D / 2 - 0.15), z - 0.25), (L - 0.1, 0.18, 0.5))
+            pbox(PA, "rack", M, (0, sy * (D / 2 - 0.15), z - 0.25), (L - 0.3, 0.18, 0.5))
     for lv in (0.0,) + tuple(levels):
         hmax = 3.6 if lv < levels[-1] else 4.4
         for k in range(nb):
@@ -849,9 +849,9 @@ def props(PA, PG, PR, A, rng):
     P_(PA, A, produce_table, 95.0, -20.0, 0)
     # 카트: 입구 안 줄, 바깥 모음, 흩어진 것
     for k in range(4):
-        P_(PA, A, cart, -84.0 + k * 1.1, -54.0, 0, collide=(k == 0))
+        P_(PA, A, cart, -84.0 + k * 1.1, -54.0 + k * 0.07, 0, y=FT + k * 0.06, collide=(k == 0))   # 겹쳐 꽂힌 카트: 면이 겹치지 않게 조금씩 비킴
     for k in range(5):
-        P_(PA, A, cart, 78.0 + k * 1.1, -71.0, 0, y=0.0, collide=(k == 0))
+        P_(PA, A, cart, 78.0 + k * 1.1, -71.0 + k * 0.07, 0, y=k * 0.06, collide=(k == 0))
     for (x, z, yaw, tip) in ((-10.0, -30.0, 35, 0), (22.0, -52.0, 160, 0), (60.0, -30.0, 80, 90), (-60.0, -50.0, 200, 90), (100.0, -50.0, 20, 0), (-30.0, -80.0, 120, 90)):
         P_(PA, A, cart, x, z, yaw, y=(FT if z > Z0 else 0.0), tip=tip)
     # ===== 창고 =====
@@ -859,16 +859,18 @@ def props(PA, PG, PR, A, rng):
         P_(PR, A, rack_, x, z, 0, L=L)
     # 쓰러진 랙: 남쪽 아래 모서리(z 41.5)를 축으로 북쪽으로 41.5° 기울어 첫 줄 랙(z 27..30)에 기댐
     th = 41.5
-    Mr = tf(-6.0, 41.5, 0, FT) @ Matrix.Rotation(math.radians(-th), 4, 'X') @ Matrix.Translation((0, 1.7, 0))
+    # 북쪽 발(z 38.1)이 바닥에 닿고 남쪽 발이 들림 (처음 식은 남쪽 발을 축으로 해서 북쪽 발이 바닥 아래 2.25 로 파고들었음 → 그만큼 평행 이동)
+    Mr = tf(-6.0, 41.5 - 0.853, 0, FT + 2.253) @ Matrix.Rotation(math.radians(-th), 4, 'X') @ Matrix.Translation((0, 1.7, 0))
     rack(PR, A, Mr, rng, L=50.0, loot=0.85)
     R = rotm(("X", -th))
-    c_loc = Vector((-6.0, FT, 41.5)) + R @ Vector((0, 7.0, -1.7))
+    c_loc = Vector((-6.0, FT, 38.1)) + R @ Vector((0, 7.0, 1.7))
     TILTS.append(W(tuple(c_loc)) + (50.0, 14.0, 3.4) + tuple(R[r][q] for r in range(3) for q in range(3)))
     foot(FT, -6.0, 36.0, 50.0, 11.0)
     for _ in range(18):     # 쏟아진 상자
         x, z = rng.uniform(-30, 18), rng.uniform(42.5, 47.5)
-        M = tf(x, z, rng.uniform(0, 360), FT - 0.02) @ Matrix.Rotation(math.radians(rng.choice((0, 90))), 4, 'X')
-        pbox(PR, "box", M, (0, 0, 0.5), (rng.uniform(1.0, 1.8), rng.uniform(0.9, 1.3), 1.0), bottom=True)
+        rot = rng.choice((0, 90)); sx_, sy_ = rng.uniform(1.0, 1.8), rng.uniform(0.9, 1.3)
+        M = tf(x, z, rng.uniform(0, 360), FT - 0.02) @ Matrix.Translation((0, 0, (sy_ / 2 - 0.5) if rot else 0.0)) @ Matrix.Rotation(math.radians(rot), 4, 'X')
+        pbox(PR, "box", M, (0, 0, 0.5 if not rot else 0.0), (sx_, sy_, 1.0), bottom=True)
     # 사무실 아래: 팔레트 더미, 압축기, 지게
     for (x, z) in ((-110.0, 47.0), (-110.0, 53.0), (-104.0, 47.0), (-72.0, 29.0), (-72.0, 33.0)):
         M = tf(x, z, rng.uniform(-4, 4), FT)
