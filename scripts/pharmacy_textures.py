@@ -2,7 +2,7 @@
 # → exports/textures/pharmacy/*.png (색만, MeshPart TextureID 로 씀 — 의료 천막 십자에서 SurfaceAppearance 가 안 보였음).
 # sign: 간판 띠 앞면 1024×128 (26×3 스터드 → 가로 늘임 약 1.0). 짙은 초록 판 + 흰 원 안 초록 십자 + 흰 "PHARMACY" (한글 없음), 녹물·바램.
 # blade: 모서리 돌출 간판 512×512 — 흰 판 + 초록 십자, 때·금.
-# products: 약 상자 아틀라스 1024 = 8×8 칸. 칸마다 다른 상자 앞면(색 띠·알약 그림·글씨 줄 — 실제 상표 없음).
+# products: 약 상자 아틀라스 1024 = 8×8 칸. 칸마다 다른 상자 앞면(색 띠·알약 그림·영어 글씨 줄 — 한글·실제 상표 없음).
 #   마지막 줄(행 7)은 단색 칸 8개 = 상자 옆·위·뒷면용 (UV 를 칸 가운데 한 점에 모음).
 import os, sys
 import numpy as np
@@ -99,7 +99,7 @@ def products():
     d = ImageDraw.Draw(im)
     f = ImageFont.truetype(FONT_B, 18); fs = ImageFont.truetype(FONT, 12)
     pal = [(214, 52, 48), (40, 96, 180), (44, 150, 90), (236, 170, 40), (120, 70, 160), (30, 160, 170), (230, 110, 40), (60, 60, 70)]
-    names = ["감기약", "해열제", "소화제", "진통제", "파스", "연고", "비타민", "밴드", "소독약", "위장약", "기침약", "멀미약", "영양제", "안약", "붕대", "두통약"]
+    names = ["COLD", "FEVER", "DIGEST", "PAIN", "PATCH", "CREAM", "VITA C", "BANDS", "CLEAN", "STOMA", "COUGH", "TRAVEL", "MULTI", "EYE", "GAUZE", "HEAD"]   # 한글 없음 (2026-12-09 사용자 지시), 실제 상표 없음
     for r in range(C - 1):
         for c in range(C):
             x0, y0 = c * cs, r * cs
