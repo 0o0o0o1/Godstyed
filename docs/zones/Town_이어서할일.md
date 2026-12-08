@@ -1,6 +1,13 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-8. 응급 의료 천막 (2026-12-08, **Blender 완성 — 다음: Studio 가져오기**)
+## 0-8. 응급 의료 천막 (2026-12-08, **Studio 배치 완료 — place 저장 안 함, 사용자 확인 후 저장**)
+- **Studio** `Workspace.MedTent` (그룹 에셋 **123154617035593**, PackageLink 지움). 메시마다 CFrame = 원점 (−637, 0.45, −72.5) + `exports/MedTent_centers.json`, 회전 없음, 메시 충돌 전부 끔.
+  - 재질: 천 A·B·통로·모래주머니 = 광장 `ReliefTent_canvas` SA 복사 (직접 만든 canvas 텍스처는 올렸지만 Studio 에서 4 스터드마다 얼룩 반복이 보여 안 씀), 뼈대 = `ReliefTent_metal` SA 복사, 십자 = MeshPart **TextureID** 92543989473872 + 색 (205,200,186) (SurfaceAppearance 로는 안 보였음), 소품 = 병원 Props 와 같은 기본 재질+색 (olive Metal, cot Fabric, tank/red SmoothPlastic, Rope Fabric 추가), 덩굴 잎 TextureID 77669247244330 / 줄기 Wood + Tree_Bark.
+  - 충돌 `MedTent.Collision`: 소품 상자 `PropBox` 28 (`MedTent_cols.txt`) + 블록아웃의 천·옆벽·끝벽·무너진 천·통로 지붕·기둥 Part 88 복사(`Shell_*`, 투명). 뼈대는 충돌 없음.
+  - 블록아웃은 `ServerStorage.Blockouts.MedTent_Blockout` 으로 옮김. 자리 표시 `[보조] 응급 의료 천막` 지움.
+  - 길 찾기(반지름 1.5, 점프 없음) 7개 성공: 남쪽 보도 → A 북쪽 끝(A 안 곧게), A → 통로 → B (z −80..−77, 통로로 지남), 본관 앞 → A·B 북문, B → 남쪽 보도, 남쪽 보도 → 진입로 옆, A 안 남→북. **플레이 테스트 안 함.**
+  - 확인 캡처: 바깥·A 안 — 침대·칸막이·등 보임, 십자 보임. 남은 것: B 찢어진 자리 젖혀진 천 조각이 하늘색으로 밝게 보임(작음, 다음에 볼 것).
+  - Blender 검사: 천 ↔ 뼈대·소품 BVH 겹침 0. `check_coplanar(["MedTent"])` SAME 은 소품 안 작은 면(넓이 ≤0.06, 같은 재질 metal/olive), HIDDEN 은 줄 1 (0.06).
 - **Blender** `scripts/medtent_build.py` — 재현: hospital_props·map_overgrowth·coplanar_check·medtent_build 순서로 exec → `build_medtent(12)` → `grow_medtent2(81, 9)` → `export_medtent()` (`exports/MedTent.fbx`·`_centers.json`·`_cols.txt`). 45.6k 삼각형(천 A 14.9k, B 13.5k, 뼈대 9.1k, 소품), 덩굴 잎 474. 소품 충돌 상자 28 (천막 껍데기 충돌은 블록아웃 Part 를 씀). 텍스처 `scripts/medtent_textures.py` (canvas 올리브 천 8×8 스터드, cross 빨간 십자 알파) → `exports/textures/medtent/`. **아직 Studio 에 안 넣음.**
 - **블록아웃** `Workspace.MedTent_Blockout` (회색 Part 302, 충돌 있음, **place 저장 안 함**). 바닥 y 0.45(보도 윗면). 아치 = 옆벽 높이 3 + 반지름 12 반원(8 조각, 꼭대기 y 15.45), 뼈대 5.5 간격. 자리 표시 `[보조] 응급 의료 천막` 은 투명으로 숨김.
   - `TentA_Standing` cx −656 (x −668..−644), z −100..−45. 북쪽 끝 문 8×8, 남쪽 끝 입구 10×8, 동쪽 통로 문 z −80..−66 (옆벽 + 아래 아치 2조각 뺌, 높이 약 11).
