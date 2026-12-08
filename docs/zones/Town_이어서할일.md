@@ -88,7 +88,7 @@
   - 러너 `scripts/map_bldg_ivy_ch.py` (설정 표 SITES): FS W104 D96 (북쪽 계단탑 포함, 본벽은 26 안쪽) ray_out·wall_tol·door_tol 30, H 53, 띠 22.5·36, seed 411 / DS W70 D125 H 84, 띠 19.9·39.9·59.9, wall_tol 16, **f 0.45 + LPS_SCALE 0.55** (높고 좁아 칸당 잎이 37 로 몰려서), seed 511 / BK 받침 위 GY 4.45, W140 D72 H 52, 띠 24, tmp_ground False, seed 611.
   - 결과(잎·칸당 평균/가운데/상위10%·땅): FS 7.5천 21.0/13/56/12%, DS 12.4천 23.5/16/58/9%, BK 11.5천 21.6/14/53 (시청 20.3/10/49/14%, 카페 21.4/15/52/13%). 잎 변 1.31·|Ny| 0.54~0.55.
   - 그룹 에셋 FS **123992985603080** · DS **77695721993646** · BK **102273585176790** → 각 건물 모델(`FireStationNE`, `DeptStore`, `PlazaBuildings`) 안에 `<키>_CH_I*_IvyLeaves/Stems` + `<키>_CH_G_Moss`. 위치 = centers 그대로(월드), 회전 없음. 재질은 카페 I1 잎·줄기·G_Moss 를 Clone + `ApplyMesh` (⚠ ApplyMesh 는 Size 를 안 바꿈 → Size = MeshSize 로 다시 맞춤, 잎 TextureID 다시 넣음). 옛 덩굴(잎·줄기)은 **`ServerStorage.FS_Ivy_Old`·`DS_Ivy_Old`·`BK_Ivy_Old`**, 옥상 `*_Moss` 는 그대로.
-  - 확인 캡처: 세 건물 모두 벽에 붙음, 소방서 차고 앞·BK 받침 위 이끼 정상. **place 저장 안 함.**
+  - 확인 캡처: 세 건물 모두 벽에 붙음, 소방서 차고 앞·BK 받침 위 이끼 정상. 사용자 "저장해줘" → **place 저장 버전 166** (그동안 저장 안 했던 카페 6차 덩굴·약국 벽·마트 주차장 등도 함께 저장됨).
 - **약국 바깥벽 밝게 (2026-12-09, 사용자 "조금 밝게")**: 공용 콘크리트 SA(125301297105006)는 텍스처 자체가 어두워 색으로 못 밝힘 → `Pharmacy_ext` 의 SA 빼고 Concrete + MV `Town_Plaster` + 색 (150,145,136) (병원 미장과 같은 맵 재질). 옛 SA ID 는 속성 `OldExtSA` 에 남김. 확인 캡처: 검정 → 중간 회색. **place 저장 안 함.**
 
 ## 0-9. 약국 (2026-12-09, **완성 — place 저장 버전 149** (간판·약 상자 한글 뺀 상태))
