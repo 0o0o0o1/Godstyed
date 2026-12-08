@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-9. 약국 (2026-12-09, **Studio 배치 완료 (2차, 선반 고침) — place 저장 안 함, 사용자 확인 후 저장**)
+## 0-9. 약국 (2026-12-09, **완성 — place 저장 버전 139**)
 - **Blender** `scripts/pharmacy_build.py` — 재현: hospital_props·map_overgrowth·coplanar_check·pharmacy_build 순서로 exec → `build_pharmacy(21)` → `grow_pharmacy(91, 6)` → `export_pharmacy()` (`exports/Pharmacy.fbx`·`_centers.json`·`_cols.txt`). 약 9.4k 삼각형 + 덩굴 잎 197. 텍스처 `scripts/pharmacy_textures.py` → `exports/textures/pharmacy/` (sign "약국" 간판 띠, blade 돌출 간판 십자, products 약 상자 8×8 아틀라스 — 전부 TextureID 용).
   - 껍데기 = 병원과 같은 칸 격자 (add/cut). 남동 깎은 벽(출입문)만 돌린 상자 (`chamfer()`), 양끝은 남·동 벽 속, 위는 지붕 속.
   - 블록아웃과 바뀐 점 없음 (계산대·창고·진열대·셔터·간판 자리 그대로). 출입문 = 유리문 2짝 (왼쪽 유리 없이 바깥으로 70° 열림), 뒷문 철문 창고 안으로 100° 열림, 늘어진 천장등 1, 남쪽 두 창·동쪽 큰 창 깨짐(틀에 조각), 동쪽 작은 창 온전(충돌 있음).
