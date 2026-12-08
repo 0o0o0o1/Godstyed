@@ -24,6 +24,15 @@
   - 충돌: 메시는 전부 CanCollide 꺼짐. `HospitalMain.Collision` 투명 Part 759 (상자 750 + 계단 경사 7 + 바깥 잔해 경사로·슬래브 경사로 2). 자료 `exports/HospitalMain_cols.txt` (Blender `colliders()` 로 다시 만들 수 있음).
   - Studio 확인 화면: 깜빡임·틈 안 보임. **플레이 테스트 통과 (2026-12-08)**: 바깥 잔해 경사로 → 2층, 떨어진 슬래브 → 3층, 서쪽 계단 1층 → 옥상, 동쪽 계단 1층 → 4층 모두 자동 이동으로 올라감.
   - **덩굴 추가 (사용자 "적당한 선에서 늘려줘")**: `Grower("HospitalMain_C", col, 123)` — 이끼 겹침 막으려고 A_Moss 원판(11점씩 중심+테)을 `g.mosses` 에 먼저 넣음. ivy_walls(16,(10,30)) · ivy_walls(10,(4,12),z_start=(32.5,33.5)) · ivy_hang(10,(63.5,65.5),(4,12)) · ivy_hang(8,(31.5,32.5),(2,6)) · moss_tops(40). 잎 2,262 추가(전체 5,340 → 7,602, 약 +40%). 따로 올린 그룹 에셋 **122023879357785** (`HospitalMain_Ivy2`) → 3개 MeshPart 를 `HospitalMain` 안으로 옮김. 위치 = 원점 + Blender 경계 중심 (−bx, bz, by) (B 잎으로 맞는지 확인함), 재질은 A 것 복사.
+  - **병원 전용 텍스처 + 안 소품 (2026-12-08, 사용자 "소품 다 만들고 병원 전용 텍스처도 만들어서 퀄리티를 높여줘, 너무 단순해")**
+    - 텍스처: `scripts/hospital_textures.py` (명령줄 python, `python scripts/hospital_textures.py [wall ceil floor ext roof]` → `exports/textures/hospital/*_{Color,Normal,Roughness}.png`, 1024, 이음매 없음). 벽 = 걸레받이(높이 1~1.5)·청록 아래 페인트(~5.2)·띠·크림 위, 물 흐른 자국·벗겨짐·곰팡이·금. 천장 = 2×4 텍스 + T바, 얼룩, 빠진 칸 2·깨진 칸 2. 바닥 = 2×2 비닐 타일(크림 + 초록 섞임), 깨진 모서리·때. 바깥 = 20×16 (창 한 칸) 흰 미장, 창 밑 빗물 자국·줄눈·떨어진 곳. 지붕 = 방수 시트 이음·덧댐·물웅덩이 자국. 그룹 소유 업로드, ID 는 `exports/texture_ids.json` "HospitalMain".
+    - 벽은 Studio 에서 보니 위쪽 회색 벗겨짐이 스티커처럼 보여서 위쪽(크림) 벗겨짐 줄이고 미장색을 크림 쪽으로, 금 색 연하게 → 다시 올림(`wall` 2판).
+    - 껍데기 다시 굽기: `hospital_main_build.py` 에 `HM_ceil`(천장 = 아래 보는 미장 면) 재질 추가, UV 크기 재질별 (su, sv) (바깥 20×16, 나머지 16). 벽 UV v = 높이/16 을 층마다 맞춤 → 걸레받이가 늘 바닥에. `build_hospital` 은 `HospitalMain_F*` 만 지움(덩굴·잔해 유지). 31 객체 29.1k 삼각형. 그룹 에셋 **102160224704083** (Shell2).
+    - 소품: `scripts/hospital_props.py` `build_props(seed=7)` → 컬렉션 `HospitalProps` (층×재질 47 객체, 소품 533개, 80.9k 삼각형). 병실(침대·협탁·링거대·커튼), 진료실·사무실(책상·의자·모니터·서류장), 수술실·창고·검사실(수술대·선반·카트·상자), 간호사실·기록실·린넨실, 로비(대기 의자 줄·접수대·휠체어·응급 칸 들것+커튼), 복도(휠체어·들것·카트), 바닥 종이·깨진 타일·유리 조각. 문 앞·복도 가운데는 비움(발자국 겹침 검사). 그룹 에셋 **111646710181561**.
+    - 소품 재질은 Roblox 기본 재질 + 색 (metal/paint Metal, fabric/sheet/curtain Fabric, wood, dark/seat/paper SmoothPlastic, glass 0.35 투명, box Cardboard, tile Concrete). curtain·sheet·paper 양면, paper·tile·glass 는 CanQuery·그림자 끔. 따로 텍스처 안 만듦(작은 물체라 기본 재질이 충분, 텍스처 수 절약).
+    - 겹침: `check_coplanar(["HospitalMain","HospitalProps"])` → HIDDEN 0, 껍데기와 맞닿은 면 0 (소품은 바닥에 0.03 박음). 남은 SAME 은 같은 색 천 매트리스 옆면끼리라 보이지 않음.
+    - 충돌: 소품마다 AABB(높이 0.92배) 투명 Part `PropBox` 478개를 `HospitalMain.Collision` 에 (`exports/HospitalProps_cols.txt`). 종이·유리 조각은 충돌 없음.
+    - Studio: `HospitalMain` 안 옛 `HospitalMain_F*` 지우고 Shell2 로 교체 + `HospitalMain.Props` 모델. 확인 캡처(병실·로비·바깥): 텍스처 방향 맞음(걸레받이 아래, 빗물 자국 창 밑으로), 깜빡임 없음. **플레이 이동 확인**: 로비 → 1층 병실·뒤쪽 사무실·동쪽 응급실, 계단 → 2층 병실 모두 도착. 전리품은 레이드 서비스가 뿌리므로 따로 안 놓음. **place 저장 안 함.**
 - 위치 표시: Studio `Workspace.BuildingPlanMarkers` (반투명 블록 + 이름표, 충돌 없음, **다 만들면 폴더째 지움**, place 저장 안 함). 표시 모두 건물과 안 겹침(차·나무·잔해 소품만 걸침 → 지을 때 치움).
 
 | 구분 | 건물 | 중심 (x, z) | 크기 | 높이·층 |

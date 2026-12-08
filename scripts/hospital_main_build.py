@@ -17,11 +17,14 @@ from mathutils import Vector, Matrix
 W, D, T, FH = 260.0, 130.0, 2.0, 16.0
 ORIGIN_WORLD = (-536.0, 0.5, -175.0)
 EXT, TRIM, SLAB, INT, STAIR, METAL, SIGN = 1, 2, 3, 4, 5, 6, 7
-FMATS = ["", "HM_ext", "HM_trim", "HM_floor", "HM_plaster", "HM_roof", "HM_metal", "HM_sign"]
+FMATS = ["", "HM_ext", "HM_trim", "HM_floor", "HM_plaster", "HM_roof", "HM_metal", "HM_sign", "HM_ceil"]
 F_EXT, F_TRIM, F_FLOOR, F_PLASTER, F_ROOF, F_METAL, F_SIGN = 1, 2, 3, 4, 5, 6, 7
-UVS = {"HM_ext": 9.0, "HM_trim": 10.0, "HM_floor": 9.0, "HM_plaster": 9.0, "HM_roof": 9.0, "HM_metal": 6.0, "HM_sign": 6.0}
+# UV 스터드/타일 (가로, 세로). 병원 전용 텍스처(scripts/hospital_textures.py)와 짝: 벽 세로 16 = 층 높이 → 걸레받이·띠가 층마다 같은 높이,
+# 바깥벽 가로 20 = 창 칸 (창 가운데 = u 0). 천장(실내 아래 보는 면)은 HM_ceil 로 따로 뗌.
+UVS = {"HM_ext": (20.0, 16.0), "HM_trim": (10.0, 10.0), "HM_floor": (16.0, 16.0), "HM_plaster": (16.0, 16.0), "HM_roof": (16.0, 16.0),
+       "HM_metal": (6.0, 6.0), "HM_sign": (6.0, 6.0), "HM_ceil": (16.0, 16.0)}
 RGB = {"HM_ext": (0.6, 0.6, 0.58), "HM_trim": (0.75, 0.74, 0.72), "HM_floor": (0.42, 0.42, 0.4), "HM_plaster": (0.82, 0.8, 0.76),
-       "HM_roof": (0.45, 0.45, 0.44), "HM_metal": (0.35, 0.36, 0.38), "HM_sign": (0.55, 0.12, 0.1)}
+       "HM_roof": (0.45, 0.45, 0.44), "HM_metal": (0.35, 0.36, 0.38), "HM_sign": (0.55, 0.12, 0.1), "HM_ceil": (0.85, 0.84, 0.8)}
 COLL = (196.0, W, 0.0, 52.0)          # 남동 모서리 무너짐 (lx0, lx1, lz0, lz1), 3층 바닥(y 32) 위
 CORES = [(14.0, 4), (220.0, 3)]       # (x, 몇 층까지 계단) — 서쪽은 옥상까지
 SIDE_WIN = [(6, 18), (24, 36), (44, 54), (62, 72), (76, 86), (92, 102), (111, 123)]
@@ -439,14 +442,17 @@ def build_hospital(seed=11):
     if col is None:
         col = bpy.data.collections.new("HospitalMain"); bpy.context.scene.collection.children.link(col)
     for o in list(col.objects):
-        bpy.data.objects.remove(o, do_unlink=True)
+        if o.name.startswith("HospitalMain_F"):                # 덩굴·잔해·철근은 그대로 둠
+            bpy.data.objects.remove(o, do_unlink=True)
     groups = {}
     for poly, nrm, fm, fl in polys:
+        if fm == F_PLASTER and nrm[1] < 0:
+            fm = 8                                             # 천장
         groups.setdefault((fl, fm), []).append((poly, nrm))
     tris = 0; obs = []
     for (fl, fm), lst in sorted(groups.items()):
         name = "HospitalMain_F%d_%s" % (fl + 1, FMATS[fm][3:])
-        mname = FMATS[fm]; s = UVS[mname]
+        mname = FMATS[fm]; su, sv = UVS[mname]
         bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap")
         vmap = {}
         def V(p):
@@ -471,7 +477,7 @@ def build_hospital(seed=11):
             for lp in f.loops:
                 c = lp.vert.co
                 u, v = (c.y, c.z) if ax == 0 else ((c.x, c.z) if ax == 1 else (c.x, c.y))
-                lp[uv].uv = (u / s, v / s)
+                lp[uv].uv = (u / su, v / sv)
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
         ob = bpy.data.objects.new(name, me); col.objects.link(ob)
         m = bpy.data.materials.get("M_" + mname) or bpy.data.materials.new("M_" + mname)
