@@ -21,7 +21,7 @@ FMATS = ["", "HM_ext", "HM_trim", "HM_floor", "HM_plaster", "HM_roof", "HM_metal
 F_EXT, F_TRIM, F_FLOOR, F_PLASTER, F_ROOF, F_METAL, F_SIGN = 1, 2, 3, 4, 5, 6, 7
 # UV 스터드/타일 (가로, 세로). 병원 전용 텍스처(scripts/hospital_textures.py)와 짝: 벽 세로 16 = 층 높이 → 걸레받이·띠가 층마다 같은 높이,
 # 바깥벽 가로 20 = 창 칸 (창 가운데 = u 0). 천장(실내 아래 보는 면)은 HM_ceil 로 따로 뗌.
-UVS = {"HM_ext": (20.0, 16.0), "HM_trim": (10.0, 10.0), "HM_floor": (16.0, 16.0), "HM_plaster": (16.0, 16.0), "HM_roof": (16.0, 16.0),
+UVS = {"HM_ext": (20.0, 16.0), "HM_trim": (10.0, 10.0), "HM_floor": (16.0, 16.0), "HM_plaster": (16.0, 16.0), "HM_roof": (32.0, 32.0),
        "HM_metal": (6.0, 6.0), "HM_sign": (6.0, 6.0), "HM_ceil": (16.0, 16.0)}
 RGB = {"HM_ext": (0.6, 0.6, 0.58), "HM_trim": (0.75, 0.74, 0.72), "HM_floor": (0.42, 0.42, 0.4), "HM_plaster": (0.82, 0.8, 0.76),
        "HM_roof": (0.45, 0.45, 0.44), "HM_metal": (0.35, 0.36, 0.38), "HM_sign": (0.55, 0.12, 0.1), "HM_ceil": (0.85, 0.84, 0.8)}

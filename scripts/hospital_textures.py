@@ -6,7 +6,7 @@
 #   ceil    천장       16×16. 2×4 흡음 타일 + T바, 빠진 타일·얼룩
 #   floor   바닥       16×16. 2×2 비닐 타일
 #   ext     바깥벽     가로 20 × 세로 16 (창 칸 = 20, 창 가운데 = u 0). 흰 외장, 창턱 아래 빗물 자국
-#   roof    지붕       16×16. 방수 시트 이음·덧댄 조각·물 고인 자국
+#   roof    지붕       32×32. 4 스터드 띠 방수 시트(띠마다 톤·끝 겹침 엇갈림)·덧댄 조각·물 자국 (반복 숨김)
 import sys, os
 import numpy as np
 from PIL import Image
@@ -296,31 +296,53 @@ def ext():
 
 # ---------- 지붕 ----------
 def roof():
+    """32×32 스터드/타일 (2026-12-08 사용자: 16 타일 반복이 티 남). 바닥 타일처럼 규칙 있는 구조(4 스터드 폭 방수 시트 띠,
+    띠마다 색 조금 다름, 끝 겹침 자리 엇갈림)로 반복을 숨기고, 눈에 띄는 얼룩·덧댐은 옅게."""
     rng = np.random.default_rng(71)
-    S = N / 16.0
-    y = np.repeat(np.arange(N)[:, None] / S, N, 1)
-    col = fill((84, 84, 82)) * (0.85 + 0.3 * fbm(200, 5, rng=rng))[..., None]
-    # 시트 이음 (3.2 스터드마다 겹친 턱)
-    fy = (y % 3.2)
-    seam = smooth(0.12, 0.0, fy)
-    h = 0.5 + 0.3 * seam + 0.06 * fbm(3, 3, rng=rng)
-    col = mix(col, col * 1.18, seam * 0.6)
-    # 덧댄 조각
-    pn = noise(160, rng=rng)
-    patch = smooth(0.73, 0.735, pn + 0.02 * noise(4, rng=rng))
-    col = mix(col, rgb((60, 60, 60)), patch * 0.8); h += 0.1 * patch
-    # 물 고였던 자국 (흰 테)
-    pd = fbm(220, 5, rng=rng)
-    ring = smooth(0.0, 0.012, np.abs(pd - 0.62)) < 0.5
-    col = mix(col, rgb((150, 148, 140)), ring * 0.55)
-    col = mix(col, col * 0.75, smooth(0.62, 0.7, pd) * 0.6)
-    # 자갈·먼지
-    grit = smooth(0.8, 0.9, noise(1.4, rng=rng))
-    col = mix(col, rgb((150, 140, 125)), grit * 0.6); h += 0.15 * grit
-    col = mix(col, rgb((110, 100, 86)), 0.35 * smooth(0.5, 0.8, fbm(90, 5, rng=rng)))
-    cr = cracks(6, rng=rng, length=(60, 200))
-    col = mix(col, col * 0.6, cr * 0.7); h -= 0.2 * cr
-    rough = 0.88 - 0.35 * smooth(0.62, 0.7, pd)
+    T = 32.0; S = N / T; W = 4.0                          # 타일 크기, 픽셀/스터드, 띠 폭
+    x = np.repeat(np.arange(N)[None, :] / S, N, 0); y = np.repeat(np.arange(N)[:, None] / S, N, 1)
+    strip = (y // W).astype(int); ny = int(T // W)
+    fy = y % W
+    # 띠마다 톤·끝 겹침 자리
+    tone = rng.uniform(0.96, 1.04, ny); warm = rng.uniform(-0.012, 0.012, ny)
+    col = fill((86, 86, 83)) * (tone[strip])[..., None]
+    col[..., 0] *= 1 + warm[strip]; col[..., 2] *= 1 - warm[strip]
+    col *= (0.94 + 0.12 * fbm(60, 5, rng=rng))[..., None]          # 얼룩 (작고 옅게 — 큰 덩어리는 반복이 보임)
+    h = 0.5 + 0.06 * fbm(3, 3, rng=rng)
+    # 띠 이음 (겹친 턱: 위쪽 가장자리 밝은 선 + 그 아래 그림자)
+    lap = smooth(0.14, 0.0, fy); shade = smooth(0.14, 0.4, fy) * smooth(0.7, 0.4, fy)
+    col = mix(col, col * 1.16, lap * 0.7); col = mix(col, col * 0.86, shade * 0.5); h += 0.35 * lap
+    # 끝 겹침 (띠마다 10~16 스터드 간격, 엇갈림)
+    endm = np.zeros((N, N))
+    for i in range(ny):
+        pos = rng.uniform(0, T); 
+        while True:
+            for ox in (-T, 0, T):
+                d = x - (pos + ox)
+                m = (strip == i)
+                endm = np.maximum(endm, m * smooth(0.12, 0.0, np.abs(d)))
+            pos += rng.uniform(10, 16)
+            if pos > T + rng.uniform(0, 4): break
+    col = mix(col, col * 1.14, endm * 0.6); h += 0.25 * endm
+    # 덧댄 조각 (띠에 맞춘 네모, 옅게)
+    pm = np.zeros((N, N))
+    for _ in range(3):
+        i = rng.integers(ny); cx = rng.uniform(0, T); w = rng.uniform(1.2, 3.0)
+        y0 = i * W + rng.uniform(0.3, 1.0); y1 = min((i + 1) * W - 0.3, y0 + rng.uniform(1.2, 2.6))
+        for ox in (-T, 0, T):
+            pm = np.maximum(pm, smooth(0.05, 0.0, np.abs(x - cx - ox) - w / 2) * smooth(0.05, 0.0, np.maximum(y0 - y, y - y1)))
+    col = mix(col, col * 0.93, pm * 0.6); h += 0.08 * pm
+    # 물 고였던 자리 (어두운 얼룩, 테 없이 부드럽게, 옅게)
+    pd = fbm(45, 5, rng=rng)
+    wet = smooth(0.55, 0.75, pd)                                  # 작은 젖은 자국 여럿 (큰 웅덩이 하나는 반복이 보임)
+    col = mix(col, col * 0.86, wet * 0.4)
+    # 자갈·먼지 (잘게, 고르게)
+    grit = smooth(0.82, 0.92, noise(1.2, rng=rng))
+    col = mix(col, rgb((140, 132, 118)), grit * 0.45); h += 0.12 * grit
+    col = mix(col, rgb((112, 104, 90)), 0.25 * smooth(0.5, 0.8, fbm(70, 5, rng=rng)))
+    cr = cracks(5, rng=rng, length=(40, 140))
+    col = mix(col, col * 0.75, cr * 0.5); h -= 0.15 * cr
+    rough = 0.88 - 0.3 * wet - 0.08 * pm
     save("roof", col, h, rough, 4.0)
 
 
