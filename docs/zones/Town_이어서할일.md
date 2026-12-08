@@ -84,7 +84,7 @@
   - 그룹 에셋 **94672009066960** (`exports/Cafe_IvyCH.fbx`) → `Cafe_I1·I2_IvyLeaves/Stems` + `Cafe_G_Moss`(땅 이끼, 병원 G_Moss 의 SA). 재질은 병원 I1 것 복사. 5차 덩굴 12개는 **`ServerStorage.Cafe_Ivy7_Old`**. **place 저장 안 함.**
 - **카페 덩굴 6차 2판 (2026-12-09, 사용자 "카페 덩굴은 다른 거 같아, 제대로")** — 원인: 카페는 낮아서(높이 35.5) 자동 비율 f 가 0.268 → 큰 덩어리 2개뿐, 가는 줄만 보임. 잎 면 방향은 다른 건물과 같음(EditableMesh 로 확인), 잎이 어두워 보인 건 해 반대쪽(그늘) 면이라서 — 소방서도 같은 방향에선 똑같이 어두움.
   - `scripts/cafe_ivy_ch.py` = 1판 러너에 `LPS_SCALE = 0.55` + `grow_site_ch(35.5, [16.6], 313, f=0.46)` (백화점과 같은 식). 잎 **약 7.7천** (1판 5.8천), 칸당 23.2/14/56, 땅 19%. 메시 I1·I2 + G_Moss (I3 없음).
-  - 그룹 에셋 **74362141314957** (`exports/Cafe_IvyCH2.fbx`) → `Workspace.Cafe` 의 `Cafe_I1/I2_IvyLeaves/Stems`·`Cafe_G_Moss` 에 `ApplyMesh` + Size 맞춤 + 잎 TextureID 다시, 위치 = 원점 (607, 0.5, −109) + `Cafe_IvyCH2_centers.json`. 1판은 **`ServerStorage.Cafe_IvyCH1_Old`**. **place 저장 안 함.**
+  - 그룹 에셋 **74362141314957** (`exports/Cafe_IvyCH2.fbx`) → `Workspace.Cafe` 의 `Cafe_I1/I2_IvyLeaves/Stems`·`Cafe_G_Moss` 에 `ApplyMesh` + Size 맞춤 + 잎 TextureID 다시, 위치 = 원점 (607, 0.5, −109) + `Cafe_IvyCH2_centers.json`. 1판은 **`ServerStorage.Cafe_IvyCH1_Old`**. 사용자 "저장해줘" → **place 저장 버전 167**.
 - **덩굴 6차 이어서 — FireStationNE·DeptStore·BK 도 같은 시청 결 (2026-12-09)** — 카페 다음 나머지 셋 끝:
   - 맵 건물이라 Blender 원본이 없음 → Studio 에서 메시를 EditableMesh 로 읽어 월드 좌표 OBJ 로 받음 (`exports/geo/FS·DS·BK.obj`, 받는 법은 `scripts/map_bldg_geo.py` 머리말 — Studio HTTP 는 막혀 있고, 오른쪽 클릭 메뉴는 캡처에 안 잡혀 "선택 항목 내보내기" 못 씀, `.obj로 내보내기` 는 place 전체라 안 씀).
   - `hospital_ivy_ch.py` `configure` 에 `door_tol`·`wall_tol`(면 선보다 깊은 벽 점 버림)·`tmp_ground`(받침 위 건물은 False) 추가 — 기본값은 예전과 같음(카페·병원 재현 그대로). `ivy_stats` 땅 비율은 GY 기준으로.
