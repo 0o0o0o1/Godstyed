@@ -1447,3 +1447,178 @@ def export_cafe(path=r"D:\god\exports\Cafe.fbx", centers=r"D:\god\exports\Cafe_c
     open(r"D:\god\exports\Cafe_cols.txt", "w").write(";".join(",".join("%g" % round(v, 3) for v in c) for c in PCOLS))
     open(r"D:\god\exports\Cafe_ramps.txt", "w").write(";".join(",".join("%g" % round(v, 3) for v in c) for c in RAMPS))
     return "%s, %d objects" % (path, len(objs))
+
+
+# ---- 덩굴 많이 (2026-12-09 사용자 "덩쿨 많이 추가") ----
+# grow_cafe 대신 씀: 같은 Grower 로 벽 타고 오르는 줄 + 난간·띠·계단실에서 늘어지는 줄 + 옥상·처마 이끼.
+# 덩굴·이끼 메시(Cafe_IvyLeaves/_IvyStems/_Moss)만 export_cafe_ivy() 로 따로 내보내 Studio 에서 바꿔 넣는다.
+def grow_cafe2(seed=58):
+    from mathutils.bvhtree import BVHTree
+    col = bpy.data.collections["Cafe"]
+    g = Grower("Cafe", col, seed)
+    rep = []
+    rep.append("walls %d" % g.ivy_walls(34, (5, 26), z_start=(0.5, 1.1)))          # 땅에서 2층·난간까지
+    rep.append("parapet %d" % g.ivy_hang(28, (PT - 0.3, PT + 0.2), (3, 15)))        # 난간에서 늘어짐
+    rep.append("band %d" % g.ivy_hang(12, (F2T + 0.2, F2T + 1.2), (2, 6)))          # 2층 띠에서 늘어짐
+    rep.append("hut %d" % g.ivy_hang(8, (HUT[4] - 0.6, HUT[4] - 0.1), (3, 8)))      # 옥상 계단실
+    rep.append("moss %d" % g.moss_tops(36, (1.0, 3.0), zmin=RT - 0.2))              # 옥상 바닥·난간 위
+    rep.append("moss_low %d" % g.moss_tops(14, (0.8, 2.0), zmin=F2T - 1.0))         # 처마·창턱·띠 위
+    rep.append(g.finish())
+    others = [o for o in col.objects if o.type == 'MESH' and not o.name.endswith(("_IvyLeaves", "_IvyStems", "_Moss"))]
+    trees = []
+    for o in others:
+        bm = bmesh.new(); bm.from_mesh(o.data); trees.append(BVHTree.FromBMesh(bm)); bm.free()
+    cut_ = []
+    for suf in ("_IvyLeaves", "_IvyStems", "_Moss"):
+        ob = bpy.data.objects.get("Cafe" + suf)
+        if ob is None:
+            continue
+        bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
+        t = BVHTree.FromBMesh(bm)
+        bad = set()
+        for tt in trees:
+            for i, j in t.overlap(tt):
+                bad.add(i)
+        if suf != "_Moss":
+            for f in bm.faces:                      # 창·문으로 들어가 건물 안에 생긴 잎·줄기
+                c = f.calc_center_median()
+                if -48.6 < -c.x < 48.6 and -50.6 < c.y < 50.6 and c.z < RB + 0.5:
+                    bad.add(f.index)
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in bad], context='FACES')
+        bm.to_mesh(ob.data); bm.free()
+        cut_.append("%s -%d" % (suf, len(bad)))
+    return " | ".join(rep) + " | cut " + ", ".join(cut_)
+
+
+def ivy_clumps(g, clumps, per=(6, 9), spread=4.0, max_h=(8, 30), z_start=(0.5, 1.1), down=False, cap=4800, tries=60):
+    """덩굴 덩어리: 벽 한 점을 고르고 그 둘레 ±spread 안에서 줄 여러 개를 키워 빽빽한 무더기로 (맵 옆 건물처럼).
+    down=True 면 z_start 높이에서 아래로 늘어뜨림. cap = 이 Grower 의 잎 상한 (MeshPart 삼각형 2만 = 잎 5천)."""
+    made = 0
+    cx, cy = (g.mn.x + g.mx.x) / 2, (g.mn.y + g.mx.y) / 2
+    far = max(g.mx.x - g.mn.x, g.mx.y - g.mn.y)
+    for _ in range(clumps * tries):
+        if made >= clumps or g.nleaf >= cap:
+            break
+        ang = g.rng.uniform(0, 2 * math.pi)
+        zs = g.rng.uniform(*z_start)
+        o = Vector((cx + math.cos(ang) * far, cy + math.sin(ang) * far, zs))
+        tgt = Vector((cx + g.rng.uniform(-0.45, 0.45) * (g.mx.x - g.mn.x), cy + g.rng.uniform(-0.45, 0.45) * (g.mx.y - g.mn.y), zs))
+        hit = g.tree.ray_cast(o, (tgt - o).normalized(), far * 2)
+        if hit[0] is None or abs(hit[1].z) > 0.3:
+            continue
+        n = hit[1].normalized(); t = Vector((0, 0, 1)).cross(n).normalized()
+        grown = 0
+        hmax = g.rng.uniform(*max_h)
+        for k in range(g.rng.randint(*per)):
+            if g.nleaf >= cap:
+                break
+            q = hit[0] + t * g.rng.uniform(-spread, spread) + Vector((0, 0, g.rng.uniform(0, 1.5) * (-1 if down else 1)))
+            h = g.tree.ray_cast(q + n * 1.0, -n, 2.0)
+            if h[0] is None or h[1].dot(n) < 0.9:
+                continue
+            if g.climb(h[0], h[1], hmax * g.rng.uniform(0.45, 1.0), down=down) >= 3:
+                grown += 1
+        if grown:
+            made += 1
+    return made
+
+
+def grow_cafe3(seed=58):
+    """덩굴 더 많이 (사용자 2차 "많이"): grow_cafe2 의 Cafe_* + 덩어리 Cafe_B_* · Cafe_C_* (메시당 잎 5천 이하)."""
+    from mathutils.bvhtree import BVHTree
+    col = bpy.data.collections["Cafe"]
+    rep = [grow_cafe2(seed)]
+    gb = Grower("Cafe_B", col, seed + 1)
+    rep.append("B walls %d" % ivy_clumps(gb, 16, (6, 9), 4.0, (10, 30)))
+    rep.append("B parapet %d" % ivy_clumps(gb, 10, (5, 8), 3.5, (6, 16), z_start=(PT - 0.3, PT + 0.2), down=True))
+    rep.append(gb.finish())
+    gc = Grower("Cafe_C", col, seed + 2)
+    rep.append("C walls %d" % ivy_clumps(gc, 16, (6, 9), 4.5, (8, 26)))
+    rep.append("C band %d" % ivy_clumps(gc, 8, (4, 7), 3.0, (3, 8), z_start=(F2T + 0.2, F2T + 1.2), down=True))
+    rep.append(gc.finish())
+    others = [o for o in col.objects if o.type == 'MESH' and not o.name.endswith(("_IvyLeaves", "_IvyStems", "_Moss"))]
+    trees = []
+    for o in others:
+        bm = bmesh.new(); bm.from_mesh(o.data); trees.append(BVHTree.FromBMesh(bm)); bm.free()
+    cut_ = []
+    for pre in ("Cafe_B", "Cafe_C"):
+        for suf in ("_IvyLeaves", "_IvyStems"):
+            ob = bpy.data.objects.get(pre + suf)
+            if ob is None:
+                continue
+            bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
+            t = BVHTree.FromBMesh(bm)
+            bad = set()
+            for tt in trees:
+                for i, j in t.overlap(tt):
+                    bad.add(i)
+            for f in bm.faces:
+                c = f.calc_center_median()
+                if -48.6 < -c.x < 48.6 and -50.6 < c.y < 50.6 and c.z < RB + 0.5:
+                    bad.add(f.index)
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in bad], context='FACES')
+            bm.to_mesh(ob.data); bm.free()
+            cut_.append("%s -%d" % (pre + suf, len(bad)))
+    return " || ".join(rep) + " | cut " + ", ".join(cut_)
+
+
+def grow_cafe4(seed=58):
+    """덩굴 3차 (사용자 "더 추가"): grow_cafe3 + 2층·난간까지 덮는 큰 덩어리 Cafe_D_* · 난간에서 늘어지는 덩어리 Cafe_E_*."""
+    from mathutils.bvhtree import BVHTree
+    col = bpy.data.collections["Cafe"]
+    rep = [grow_cafe3(seed)]
+    gd = Grower("Cafe_D", col, seed + 3)
+    rep.append("D walls %d" % ivy_clumps(gd, 14, (7, 10), 5.0, (20, 34)))
+    rep.append(gd.finish())
+    ge = Grower("Cafe_E", col, seed + 4)
+    rep.append("E parapet %d" % ivy_clumps(ge, 20, (6, 9), 4.5, (8, 22), z_start=(PT - 0.3, PT + 0.2), down=True))
+    rep.append("E hut %d" % ivy_clumps(ge, 4, (4, 6), 3.0, (4, 9), z_start=(HUT[4] - 0.6, HUT[4] - 0.1), down=True))
+    rep.append(ge.finish())
+    others = [o for o in col.objects if o.type == 'MESH' and not o.name.endswith(("_IvyLeaves", "_IvyStems", "_Moss"))]
+    trees = []
+    for o in others:
+        bm = bmesh.new(); bm.from_mesh(o.data); trees.append(BVHTree.FromBMesh(bm)); bm.free()
+    cut_ = []
+    for pre in ("Cafe_D", "Cafe_E"):
+        for suf in ("_IvyLeaves", "_IvyStems"):
+            ob = bpy.data.objects.get(pre + suf)
+            if ob is None:
+                continue
+            bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
+            t = BVHTree.FromBMesh(bm)
+            bad = set()
+            for tt in trees:
+                for i, j in t.overlap(tt):
+                    bad.add(i)
+            for f in bm.faces:
+                c = f.calc_center_median()
+                if -48.6 < -c.x < 48.6 and -50.6 < c.y < 50.6 and c.z < RB + 0.5:
+                    bad.add(f.index)
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in bad], context='FACES')
+            bm.to_mesh(ob.data); bm.free()
+            cut_.append("%s -%d" % (pre + suf, len(bad)))
+    return " || ".join(rep) + " | cut " + ", ".join(cut_)
+
+
+def export_cafe_ivy(path=r"D:\god\exports\Cafe_Ivy2.fbx", centers=r"D:\god\exports\Cafe_Ivy2_centers.json", prefixes=None):
+    import json
+    objs = [o for o in bpy.data.collections["Cafe"].objects if o.type == 'MESH' and o.name.endswith(("_IvyLeaves", "_IvyStems", "_Moss"))
+            and (prefixes is None or o.name.rsplit("_", 1)[0] in prefixes)]
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs:
+        o.hide_set(False); o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={"MESH"}, apply_unit_scale=True,
+                             apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+                             bake_space_transform=False, use_mesh_modifiers=True, use_triangles=True,
+                             mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
+    out = {}
+    for o in objs:
+        bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        mn = Vector((min(v.x for v in bb), min(v.y for v in bb), min(v.z for v in bb)))
+        mx = Vector((max(v.x for v in bb), max(v.y for v in bb), max(v.z for v in bb)))
+        c = (mn + mx) / 2
+        out[o.name] = [round(-c.x, 4), round(c.z, 4), round(c.y, 4)]
+        out[o.name + "_tris"] = sum(len(p.vertices) - 2 for p in o.data.polygons)
+    json.dump(out, open(centers, "w"), indent=1)
+    return "%s %s" % (path, out)
