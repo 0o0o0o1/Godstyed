@@ -50,6 +50,7 @@
   - 재현: 러너에서 build_cafe(31) → grow_cafe7(81) → `export_cafe_ivy(r"D:\god\exports\Cafe_Ivy7.fbx", r"D:\god\exports\Cafe_Ivy7_centers.json")`. 그룹 에셋 **134916520899800** (중간판 112238303924019·106237891451796·76799850331286 은 안 씀). 메시 이름은 4차와 같은 9개.
   - Studio: 4차 덩굴 9개는 **`ServerStorage.Cafe_Ivy5_Old`** 로 옮겨 둠(되돌리기용, 재질 원본). 새 것은 가져온 모델에서 **Clone** 해서 넣음 (⚠ 한 번은 꺼내 옮긴 메시가 나중에 통째로 사라졌음 — 원인 모름, Clone + PackageLink 지우고 SetWaypoint 하니 남음). 재질은 Old 의 잎(TextureID 77669247244330)·줄기·이끼 SA 복사, 위치 = 원점 + `Cafe_Ivy7_centers.json`.
   - 확인 캡처: 남동·북서 — 네 면 모두 처마에서 늘어진 줄·바닥에서 오른 줄이 고르게, 잎 사이 벽이 보임. **place 저장 안 함.**
+  - **무작위 세로 늘어짐 추가 (사용자 "군데군데 랜덤으로 수직으로 자유롭게 내려가는 덩굴 조금 더")**: grow_cafe7(81) 뒤 **`grow_cafe7e(91)`** → `Cafe_E_IvyLeaves/Stems` 만 더함 (기존 9개는 같은 seed 로 똑같이 나옴 확인). 시작점 무작위(`fs_strands`): 처마 18 (길이 6~28), 2층 띠 8 (4~13), 2층 벽 중간 8 (3~10, 바로 밑 막힌 자리 건너뜀). 잎 약 1천 장(+22%). 내보내기 `export_cafe_ivy(r"D:\god\exports\Cafe_Ivy7E.fbx", r"D:\god\exports\Cafe_Ivy7E_centers.json", prefixes=["Cafe_E"])`, 그룹 에셋 **115247815011555**, 위치 = 원점 + 중심 (잎 0.1229, 20.3955, −0.2537 / 줄기 0.1157, 20.4314, −0.2688). 카페 덩굴 메시 11개. **place 저장 안 함.**
 - **약국 바깥벽 밝게 (2026-12-09, 사용자 "조금 밝게")**: 공용 콘크리트 SA(125301297105006)는 텍스처 자체가 어두워 색으로 못 밝힘 → `Pharmacy_ext` 의 SA 빼고 Concrete + MV `Town_Plaster` + 색 (150,145,136) (병원 미장과 같은 맵 재질). 옛 SA ID 는 속성 `OldExtSA` 에 남김. 확인 캡처: 검정 → 중간 회색. **place 저장 안 함.**
 
 ## 0-9. 약국 (2026-12-09, **완성 — place 저장 버전 149** (간판·약 상자 한글 뺀 상태))

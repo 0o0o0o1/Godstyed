@@ -1983,3 +1983,19 @@ def grow_cafe7(seed=81):
     rep.append("leaf ok %d / %d" % (LEAF_TRY[1], LEAF_TRY[0]))
     rep.append("cut " + _cut_ivy(col, ("Cafe", "Cafe_B", "Cafe_C", "Cafe_D"), ("_IvyLeaves", "_IvyStems", "_Moss")))
     return " || ".join(rep)
+
+
+# ---- 덩굴 5차-3 (2026-12-09 사용자: "군데군데 랜덤으로 수직으로 자유롭게 내려가는 덩굴 조금 더") ----
+# grow_cafe7 결과는 그대로 두고 Cafe_E 만 더함. 시작점은 무작위(fs_strands), 처마·2층 띠·창 위에서 길이 제각각으로 늘어짐.
+def grow_cafe7e(seed=91):
+    col = bpy.data.collections["Cafe"]
+    for o in [o for o in col.objects if o.name.startswith("Cafe_E_")]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    ge = Grower("Cafe_E", col, seed)
+    rep = []
+    rep.append("E eave %d" % fs_strands(ge, 18, (1, 1), 0.0, (6, 28), z_start=(PT - 0.3, PT + 0.2), down=True, cap=4600))
+    rep.append("E band %d" % fs_strands(ge, 8, (1, 1), 0.0, (4, 13), z_start=(F2T + 0.2, F2T + 1.2), down=True, cap=4600, below=True))
+    rep.append("E mid %d" % fs_strands(ge, 8, (1, 1), 0.0, (3, 10), z_start=(F2B + 8.0, RB - 1.0), down=True, cap=4600, below=True))
+    rep.append(ge.finish())
+    rep.append("cut " + _cut_ivy(col, ("Cafe_E",)))
+    return " || ".join(rep)
