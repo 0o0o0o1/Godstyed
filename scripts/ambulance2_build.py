@@ -510,10 +510,12 @@ def build(asset, variant):
     cab(K, variant == "crashed")
     # 바퀴: 앞 1쌍, 뒤 2쌍(겹바퀴, 0.12 틈)
     for s in (1, -1):
-        fl = 0.55 if (variant == "crashed" and s > 0) else 0.0
+        # 찌그러진 차: 왼쪽 앞바퀴 펑크(0.3), 대각선 오른쪽 뒷바퀴는 하중이 빠져 0.25 처짐 → 네 바퀴가 다 땅에 닿음
+        fl = 0.3 if (variant == "crashed" and s > 0) else 0.0
+        droop = 0.25 if (variant == "crashed" and s < 0) else 0.0
         wheel(K, FAX, s * 3.85, WR, WR, 1.15, flat=fl)
-        wheel(K, RAX, s * 4.2, WR, WR, 0.95)
-        wheel(K, RAX, s * 3.13, WR, WR, 0.95)
+        wheel(K, RAX, s * 4.2, WR - droop, WR, 0.95)
+        wheel(K, RAX, s * 3.13, WR - droop, WR, 0.95)
         # 흙받이
         a, b = sorted((s * 3.6, s * 4.7))
         K.box("Trim", RAX - 2.55, RAX - 2.45, a, b, 0.9, 2.75)
