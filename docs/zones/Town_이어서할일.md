@@ -82,6 +82,13 @@
   - `scripts/hospital_ivy_ch.py` 를 건물 공통으로 바꿈: `configure(col, pfx, W, D, cx, cz, gy, nogo, canopy_floor, ray_out, door_check)` (설계 좌표 lx 0..W 동, lz 0..D 북·남쪽 면 0, ly 땅 0, Blender = (cx−lx, cz−lz, gy+ly)) → `grow_site_ch(H, bands, seed)` (병원 구성을 바깥벽 넓이 비율 f 로 줄임, 문·트인 곳 앞엔 덤불·늘어짐 안 둠) → `ivy_stats()` → `export_hospital_ivy(path, centers)`. 병원 `grow_hospital_ch` 는 그대로(재현 같음).
   - 카페: 러너에서 build_cafe(31) 뒤 map_overgrowth·hospital_ivy_ch exec → `configure("Cafe","Cafe",98,102,49,51,0,NG,None,8,True)` (NG = 남쪽 차양 4개 y 10.6~14 바깥 4.8, 정문·동문·북문·2층 북문 앞) → `grow_site_ch(35.5, [16.6], 311)`. 잎 **약 5.8천** (f 0.268), 잎 변 1.31·|Ny| 0.54·칸당 21.4·15·52·땅 13% (시청 20.3·10·49·14%). 삼각형 잎 2.3만 + 줄기 0.9만.
   - 그룹 에셋 **94672009066960** (`exports/Cafe_IvyCH.fbx`) → `Cafe_I1·I2_IvyLeaves/Stems` + `Cafe_G_Moss`(땅 이끼, 병원 G_Moss 의 SA). 재질은 병원 I1 것 복사. 5차 덩굴 12개는 **`ServerStorage.Cafe_Ivy7_Old`**. **place 저장 안 함.**
+- **덩굴 6차 이어서 — FireStationNE·DeptStore·BK 도 같은 시청 결 (2026-12-09)** — 카페 다음 나머지 셋 끝:
+  - 맵 건물이라 Blender 원본이 없음 → Studio 에서 메시를 EditableMesh 로 읽어 월드 좌표 OBJ 로 받음 (`exports/geo/FS·DS·BK.obj`, 받는 법은 `scripts/map_bldg_geo.py` 머리말 — Studio HTTP 는 막혀 있고, 오른쪽 클릭 메뉴는 캡처에 안 잡혀 "선택 항목 내보내기" 못 씀, `.obj로 내보내기` 는 place 전체라 안 씀).
+  - `hospital_ivy_ch.py` `configure` 에 `door_tol`·`wall_tol`(면 선보다 깊은 벽 점 버림)·`tmp_ground`(받침 위 건물은 False) 추가 — 기본값은 예전과 같음(카페·병원 재현 그대로). `ivy_stats` 땅 비율은 GY 기준으로.
+  - 러너 `scripts/map_bldg_ivy_ch.py` (설정 표 SITES): FS W104 D96 (북쪽 계단탑 포함, 본벽은 26 안쪽) ray_out·wall_tol·door_tol 30, H 53, 띠 22.5·36, seed 411 / DS W70 D125 H 84, 띠 19.9·39.9·59.9, wall_tol 16, **f 0.45 + LPS_SCALE 0.55** (높고 좁아 칸당 잎이 37 로 몰려서), seed 511 / BK 받침 위 GY 4.45, W140 D72 H 52, 띠 24, tmp_ground False, seed 611.
+  - 결과(잎·칸당 평균/가운데/상위10%·땅): FS 7.5천 21.0/13/56/12%, DS 12.4천 23.5/16/58/9%, BK 11.5천 21.6/14/53 (시청 20.3/10/49/14%, 카페 21.4/15/52/13%). 잎 변 1.31·|Ny| 0.54~0.55.
+  - 그룹 에셋 FS **123992985603080** · DS **77695721993646** · BK **102273585176790** → 각 건물 모델(`FireStationNE`, `DeptStore`, `PlazaBuildings`) 안에 `<키>_CH_I*_IvyLeaves/Stems` + `<키>_CH_G_Moss`. 위치 = centers 그대로(월드), 회전 없음. 재질은 카페 I1 잎·줄기·G_Moss 를 Clone + `ApplyMesh` (⚠ ApplyMesh 는 Size 를 안 바꿈 → Size = MeshSize 로 다시 맞춤, 잎 TextureID 다시 넣음). 옛 덩굴(잎·줄기)은 **`ServerStorage.FS_Ivy_Old`·`DS_Ivy_Old`·`BK_Ivy_Old`**, 옥상 `*_Moss` 는 그대로.
+  - 확인 캡처: 세 건물 모두 벽에 붙음, 소방서 차고 앞·BK 받침 위 이끼 정상. **place 저장 안 함.**
 - **약국 바깥벽 밝게 (2026-12-09, 사용자 "조금 밝게")**: 공용 콘크리트 SA(125301297105006)는 텍스처 자체가 어두워 색으로 못 밝힘 → `Pharmacy_ext` 의 SA 빼고 Concrete + MV `Town_Plaster` + 색 (150,145,136) (병원 미장과 같은 맵 재질). 옛 SA ID 는 속성 `OldExtSA` 에 남김. 확인 캡처: 검정 → 중간 회색. **place 저장 안 함.**
 
 ## 0-9. 약국 (2026-12-09, **완성 — place 저장 버전 149** (간판·약 상자 한글 뺀 상태))

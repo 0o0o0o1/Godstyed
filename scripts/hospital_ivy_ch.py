@@ -22,6 +22,9 @@ PFX = "HospitalMain"                 # 메시 이름 앞부분 (PFX_I1_IvyLeaves
 COL = "HospitalMain"
 RAY_OUT = 8.0                        # 벽 찾기: 바깥 몇 스터드에서 쏘는지 (들어간 면이 있는 건물은 크게)
 DOOR_CHECK = False                   # True: 덤불·늘어짐을 벽이 깊이 들어간 곳(문·트인 곳) 앞에 안 둠
+DOOR_TOL = 2.5                       # 문 판정: 벽 점이 설계 면 선에서 이만큼 넘게 들어가면 문·트인 곳
+WALL_TOL = None                      # 숫자면 wall_hit 가 면 선에서 이보다 깊은 점(문 안·건물 안)을 버림 (들어간 면이 있는 맵 건물용)
+TMP_GROUND = True                    # 임시 땅 판 (건물이 받침 위에 있으면 False — 받침 밖에 떠 버림)
 
 
 def B(lx, ly, lz):                    # 설계 → Blender
@@ -165,17 +168,21 @@ def wall_hit(g, lx, ly, lz, outward):
     hit = g.tree.ray_cast(o, d.normalized(), RAY_OUT * 2 + 8)
     if hit[0] is None or abs(hit[1].z) > 0.3:
         return None
+    if WALL_TOL is not None:
+        x, y, z = L(hit[0])
+        if (x - lx) * outward[0] + (z - lz) * outward[1] < -WALL_TOL:
+            return None
     return hit[0], hit[1].normalized()
 
 
-def solid_at(g, side, u, ly, tol=2.5):
+def solid_at(g, side, u, ly, tol=None):
     """그 자리 벽이 겉면 가까이에 있는지 (문·트인 곳이면 False)."""
     lx, lz, o, L_ = side_pt(side, u)
     h = wall_hit(g, lx, ly, lz, o)
     if h is None:
         return False
     x, y, z = L(h[0])
-    return abs((x - lx) * o[0] + (z - lz) * o[1]) <= tol
+    return abs((x - lx) * o[0] + (z - lz) * o[1]) <= (DOOR_TOL if tol is None else tol)
 
 
 SIDES = {"S": ((0, 0), (W_, 0), (0, -1)), "N": ((0, D_), (W_, D_), (0, 1)),
@@ -461,7 +468,7 @@ def ivy_stats():
             for pg in o.data.polygons:
                 c = pg.center
                 k = (int(c.x // 6), int(c.y // 6), int(c.z // 6)); bins[k] = bins.get(k, 0) + 1
-                if c.z < 2.5:
+                if c.z - GY < 2.5:
                     low += 1
     a = sorted(bins.values())
     return "leaves %d, leaf medEdge %.2f, |Ny| %.2f, stem medEdge %.2f, leafTris %d, stemTris %d | bins %d mean %.1f med %d p90 %d low %.0f%%" % (
@@ -493,11 +500,13 @@ def export_hospital_ivy(path=r"D:\god\exports\HospitalMain_IvyCH.fbx", centers=r
 
 
 # ================= 다른 건물에도 같은 결로 (2026-12-09 사용자: "cafe, FireStationNE, DeptStore, BK 방금 덩굴 모양대로") =================
-def configure(col, pfx, W, D, cx, cz, gy=0.0, nogo=(), canopy_floor=None, ray_out=8.0, door_check=True):
+def configure(col, pfx, W, D, cx, cz, gy=0.0, nogo=(), canopy_floor=None, ray_out=8.0, door_check=True,
+              door_tol=2.5, wall_tol=None, tmp_ground=True):
     """건물 설정. 설계 좌표 lx 0..W(동), lz 0..D(북, 남쪽 면 0), ly 땅 0. Blender = (cx − lx, cz − lz, gy + ly)."""
-    global W_, D_, CX, CZ, GY, PFX, COL, NOGO, CANOPY_FLOOR, RAY_OUT, DOOR_CHECK, SIDES, SIDES_LEN
+    global W_, D_, CX, CZ, GY, PFX, COL, NOGO, CANOPY_FLOOR, RAY_OUT, DOOR_CHECK, SIDES, SIDES_LEN, DOOR_TOL, WALL_TOL, TMP_GROUND
     W_, D_, CX, CZ, GY, PFX, COL = W, D, cx, cz, gy, pfx, col
     NOGO = list(nogo); CANOPY_FLOOR = canopy_floor; RAY_OUT = ray_out; DOOR_CHECK = door_check
+    DOOR_TOL = door_tol; WALL_TOL = wall_tol; TMP_GROUND = tmp_ground
     SIDES = {"S": ((0, 0), (W_, 0), (0, -1)), "N": ((0, D_), (W_, D_), (0, 1)),
              "W": ((0, 0), (0, D_), (-1, 0)), "E": ((W_, 0), (W_, D_), (1, 0))}
     SIDES_LEN = {"S": W_, "N": W_, "W": D_, "E": D_}
@@ -509,10 +518,11 @@ def grow_site_ch(H, bands, seed=301, f=None, old=()):
     col = bpy.data.collections[COL]
     for o in [o for o in col.objects if o.name.startswith((PFX + "_I", PFX + "_G_", PFX + "_TmpGround")) or o.name in old]:
         bpy.data.objects.remove(o, do_unlink=True)
-    me = bpy.data.meshes.new(PFX + "_TmpGround")
-    m = 20.0
-    vs = [B(-m, -0.05, -m), B(W_ + m, -0.05, -m), B(W_ + m, -0.05, D_ + m), B(-m, -0.05, D_ + m)]
-    me.from_pydata(vs, [], [(0, 1, 2, 3)]); ob = bpy.data.objects.new(PFX + "_TmpGround", me); col.objects.link(ob)
+    if TMP_GROUND:
+        me = bpy.data.meshes.new(PFX + "_TmpGround")
+        m = 20.0
+        vs = [B(-m, -0.05, -m), B(W_ + m, -0.05, -m), B(W_ + m, -0.05, D_ + m), B(-m, -0.05, D_ + m)]
+        me.from_pydata(vs, [], [(0, 1, 2, 3)]); ob = bpy.data.objects.new(PFX + "_TmpGround", me); col.objects.link(ob)
     TRY[0] = TRY[1] = 0
     P = Pool(col, seed)
     rng = random.Random(seed)
@@ -572,6 +582,7 @@ def grow_site_ch(H, bands, seed=301, f=None, old=()):
     cnt("gmoss", ground_moss(gm, n(70), random.Random(seed + 5)))
     res.append(gm.finish())
     _moss_atlas(PFX + "_G_Moss", seed + 6)
-    bpy.data.objects.remove(bpy.data.objects[PFX + "_TmpGround"], do_unlink=True)
+    if TMP_GROUND:
+        bpy.data.objects.remove(bpy.data.objects[PFX + "_TmpGround"], do_unlink=True)
     cut = cut_nogo(col)
     return "%s | leaf ok %d / %d | %s | cut %s" % (rep, TRY[1], TRY[0], " / ".join(res), cut)
