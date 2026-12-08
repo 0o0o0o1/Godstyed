@@ -238,9 +238,8 @@ def floor():
     col = np.where(cut[..., None], screed, col); h = np.where(cut, 0.1, h)
     lift = np.zeros((8, 8), bool); lift[3, 3] = True
     h = np.where(lift[tx, ty], h + 0.25 * fy / 2, h)
-    # 금
-    cr = cracks(3, rng=rng, length=(150, 400), branch=0.12)
-    col = mix(col, col * 0.5, cr * 0.8); h -= 0.25 * cr
+    # 금 — 2026-12-08 사용자 요청으로 그리지 않음 (rng 순서 유지용 호출만)
+    cracks(3, rng=rng, length=(150, 400), branch=0.12)
     # 먼지·때 (넓게 + 줄눈에 낀 것)
     dirt = fbm(180, 6, rng=rng)
     col = mix(col, rgb((96, 86, 70)), 0.45 * smooth(0.45, 0.8, dirt))
