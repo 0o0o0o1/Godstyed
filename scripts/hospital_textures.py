@@ -286,9 +286,8 @@ def ext():
     spall = smooth(0.745, 0.755, sn + 0.05 * noise(3, rng=rng))
     col = mix(col, rgb((128, 124, 116)) * (0.8 + 0.4 * fbm(8, 3, rng=rng))[..., None], spall)
     h -= 0.35 * spall
-    # 금
-    cr = cracks(4, rng=rng, length=(100, 300))
-    col = mix(col, col * 0.45, cr * 0.85); h -= 0.3 * cr
+    # 금 — 사용자 2026-12-08 "외관 벽 텍스처 균열 없애줘": 그리지 않음 (rng 순서는 그대로 두려고 만들기만 함)
+    cracks(4, rng=rng, length=(100, 300))
     # 이끼 낀 아래쪽 얼룩 (옅게)
     col = mix(col, rgb((92, 104, 72)), 0.3 * smooth(0.62, 0.8, fbm(50, 5, rng=rng)) * (smooth(3.0, 0.5, H) + 0.6 * streak))
     rough = 0.82 + 0.1 * streak - 0.05 * top

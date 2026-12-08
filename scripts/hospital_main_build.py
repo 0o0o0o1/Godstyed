@@ -32,6 +32,40 @@ SIDE_WIN = [(6, 18), (24, 36), (44, 54), (62, 72), (76, 86), (92, 102), (111, 12
 #   앞 방(lz 2..40): 2층 이상 x ≥ 180 (무너진 동쪽·잔해 경사로 입구)은 예전 그대로 둠. 방문(복도 벽 구멍)은 예전 것 전부 유지.
 FRONT_WALLS = [{40, 80}, {40, 100, 140, 180, 200, 220, 240}, {60, 100, 140, 180}, {40, 80, 140, 180}]
 BACK_WALLS = [{40, 80, 140, 180, 220}, {60, 100, 140, 200}, {40, 120, 160, 200}, {40, 100, 140, 180, 220}]
+# 방문 (2026-12-08 사용자 "한 방에 문 3개 → 큰 구멍 하나 또는 하나만, 어디는 왼쪽 어디는 오른쪽"):
+#   합친 방마다 L(왼쪽 끝) / R(오른쪽 끝) / M(가운데) 문 하나(폭 10) 또는 W(큰 구멍, 폭 14~22) 하나. 옆방과 같은 종류가 연달아 안 나오게.
+#   design 의 rng 와 따로인 난수라 바깥 모양은 그대로. 앞쪽 2층 이상 x ≥ 180 (무너진 쪽)은 예전 문 그대로.
+FRONT_PLAN_MAX = [80, 180, 180, 180]          # 앞 복도 벽에서 방 단위 문을 쓰는 x 끝
+FORCED_DOORS = {(0, "B", 80): (126.0, 134.0)}  # 1층 물품 하역실: 뒷문(124..132)과 일직선
+
+
+def _spans(walls, hi):
+    xs = [0.0] + sorted(float(w) for w in walls if w < hi) + [float(hi)]
+    return list(zip(xs[:-1], xs[1:]))
+
+
+def door_plan(k, side):
+    """[(x0, x1, 종류)] — 복도 벽에 뚫을 구멍."""
+    rng = random.Random(7000 + k * 10 + (0 if side == "F" else 1))
+    spans = _spans(FRONT_WALLS[k], FRONT_PLAN_MAX[k]) if side == "F" else _spans(BACK_WALLS[k], W)
+    out, prev = [], None
+    for a, b in spans:
+        if (k, side, int(a)) in FORCED_DOORS:
+            x0, x1 = FORCED_DOORS[(k, side, int(a))]; out.append((x0, x1, "R")); prev = "R"; continue
+        kind = rng.choice([c for c in "LRMW" if c != prev])
+        prev = kind
+        lo, hi = a + (T if a == 0 else 0.5), b - (T if b == W else 0.5)
+        if kind == "L":
+            x0 = lo + 3.0; x1 = x0 + 10.0
+        elif kind == "R":
+            x1 = hi - 3.0; x0 = x1 - 10.0
+        elif kind == "M":
+            m = round(((lo + hi) / 2 + rng.uniform(-3, 3)) * 2) / 2; x0, x1 = m - 5.0, m + 5.0
+        else:
+            w = min(rng.choice([14.0, 18.0, 22.0]), hi - lo - 8.0)
+            x0 = rng.uniform(lo + 4.0, hi - 4.0 - w); x0 = round(x0 * 2) / 2; x1 = x0 + w
+        out.append((x0, x1, kind))
+    return out
 
 OPS = []      # (mat or 0, x0, x1, y0, y1, z0, z1)
 STAIR_RAMPS = []
@@ -101,9 +135,11 @@ def design(seed=11):
             add(INT, T, W - T, y0, y1, 40, 41)
         for j in range(13):
             s = 20.0 * j
-            if k == 0 and s >= 80:
-                continue
+            if s < FRONT_PLAN_MAX[k] or (k == 0 and s >= 80):
+                continue                                   # 방 단위 문 (아래 door_plan)
             cut(s + 6, s + 14, y0, y0 + 10, 40, 41)
+        for (x0d, x1d, _) in door_plan(k, "F"):
+            cut(x0d, x1d, y0, y0 + 10, 40, 41)
         # 1층 로비·응급실 기둥, 접수대
         if k == 0:
             for x in (100.0, 140.0, 180.0, 220.0):
@@ -117,11 +153,8 @@ def design(seed=11):
         for j in range(1, n):
             if step * j in BACK_WALLS[k]:
                 add(INT, step * j - 0.5, step * j + 0.5, y0, y1, 106, D - T)
-        for j in range(n):
-            m = step * j + step / 2
-            cut(m - 4, m + 4, y0, y0 + 10, 105, 106)
-        if k == 2:
-            cut(236, 244, y0, y0 + 10, 105, 106)           # 3층 동쪽 끝 방(예전엔 문 없던 칸)도 두 번째 문
+        for (x0d, x1d, _) in door_plan(k, "B"):
+            cut(x0d, x1d, y0, y0 + 10, 105, 106)
         # 가운데 덩어리 lz 57..89 (lx 40..220): 벽 57..58 / 88..89
         for zz in ((57, 58), (88, 89)):
             add(INT, 40, 220, y0, y1, zz[0], zz[1])
