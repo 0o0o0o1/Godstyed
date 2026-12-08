@@ -1758,3 +1758,228 @@ def export_cafe_ivy(path=r"D:\god\exports\Cafe_Ivy2.fbx", centers=r"D:\god\expor
         out[o.name + "_tris"] = sum(len(p.vertices) - 2 for p in o.data.polygons)
     json.dump(out, open(centers, "w"), indent=1)
     return "%s %s" % (path, out)
+
+
+# ---- 덩굴 5차 (2026-12-09 사용자: "카페 firestationNE 같은 느낌으로 덩쿨 다시") ----
+# 소방서(FS_IvyLeaves*) 메시를 재 보니 같은 육각 잎·아틀라스지만: 잎이 약 1.35배 크고(가운데 변 1.04 vs 0.77),
+# 벽에서 크게 들려 기울어 있음(|노멀 y| 평균 0.26 vs 0.08 ≈ 기울기 ±1.0), 줄기 마디가 길고(약 2.2 스터드) 적음.
+# 모양은 거의 세로 — 바닥에서 오르는 줄 + 처마·띠에서 늘어지는 커튼, 잎이 커서 줄 폭이 몇 스터드.
+# map_overgrowth.Grower 는 다른 건물 재현에 쓰이니 건드리지 않고 여기 함수로만.
+FS_LEAF = dict(size=(1.15, 1.75), tilt=1.0, stand=(0.5, 1.0), side=1.2)
+LEAF_TRY = [0, 0]
+
+
+def leaf_fs(g, c, n, size, tilt):
+    t, b, n = _frame(n)
+    a = g.rng.uniform(0, 2 * math.pi)
+    tl = g.rng.uniform(-tilt, tilt)
+    rt = t * math.cos(a) + b * math.sin(a)
+    rn = (n + rt * tl + Vector((0, 0, g.rng.uniform(0.0, FS_LEAF.get("lift", 0.5))))).normalized()   # 조금 위로 들림 (하늘빛 받음)
+    rt = (rt - rn * rt.dot(rn)).normalized(); rb = rn.cross(rt).normalized()
+    pts = [c + (rt * x + rb * y) * size for x, y in LEAF_POS]
+    LEAF_TRY[0] += 1
+    if not all(g.clear(p, 0.06) for p in pts):
+        return False
+    LEAF_TRY[1] += 1
+    q = QUADS[g.rng.randrange(4)]
+    f = g.leaves.faces.new([g.leaves.verts.new(p) for p in pts])
+    for lp, (u, v) in zip(f.loops, LEAF_HEX):
+        lp[g.luv].uv = (q[0] + u * 0.5, q[1] + v * 0.5)
+    g.nleaf += 1
+    return True
+
+
+def climb_fs(g, start, normal, max_h, down=False, step=0.5, lps=2, sway=0.35, cap=4800):
+    """거의 곧은 세로 줄. 잎은 큰 것을 옆으로 넓게(±side), 벽에서 띄워 기울임. 줄기는 5 걸음마다 한 마디."""
+    pts, p, n = [], start.copy(), normal.normalized()
+    up = Vector((0, 0, -1 if down else 1))
+    drift = g.rng.uniform(-sway, sway)
+    h0 = start.z
+    k = FS_LEAF
+    air = 0
+    for i in range(240):
+        if g.nleaf >= cap:
+            break
+        sp = p + n * 0.16
+        if not g.clear(sp, 0.12):
+            # 띠·창틀에 막히면 바깥으로 조금 밀어 넘어감
+            # 0.9 스터드까지만 — 차양처럼 크게 튀어나온 것은 넘지 않음 (넘으면 차양 위에 잎이 얹힘)
+            for _o in range(3):
+                p = p + n * 0.3; sp = p + n * 0.16
+                if g.clear(sp, 0.12):
+                    break
+            else:
+                break
+        pts.append(sp)
+        t = Vector((0, 0, 1)).cross(n)
+        t = t.normalized() if t.length > 1e-4 else Vector((1, 0, 0))
+        if "extra" in k:      # 5차-2: 걸음당 1장 + extra 확률로 1장 더 (덜 촘촘)
+            dense = 1 + (1 if g.rng.random() < k["extra"] else 0)
+        else:
+            dense = lps + (2 if g.rng.random() < 0.12 else 0)      # 가끔 뭉치
+        for _ in range(dense):
+            off = t * g.rng.uniform(-k["side"], k["side"]) + up * g.rng.uniform(-0.4, 0.4)
+            leaf_fs(g, p + n * g.rng.uniform(*k["stand"]) + off, n, g.rng.uniform(*k["size"]), k["tilt"])
+        dirv = up + t * (drift + g.rng.uniform(-0.25, 0.25))
+        dirv -= n * dirv.dot(n)
+        if dirv.length < 1e-4:
+            break
+        q = p + dirv.normalized() * step
+        hit = g.tree.ray_cast(q + n * 0.8, -n, 1.6)
+        if hit[0] is None or hit[1].dot(n) < 0.8:
+            if not down:
+                # 창 구멍 등: 같은 면 높이로 몇 걸음 공중을 건너 다시 벽을 찾음
+                air += 1
+                if air > 9:
+                    break
+                p = q
+                if p.z - h0 > max_h:
+                    break
+                continue
+            p = p + Vector((g.rng.uniform(-0.08, 0.08), g.rng.uniform(-0.08, 0.08), -step)) + n * 0.03
+            if h0 - p.z > max_h:
+                break
+            continue
+        air = 0
+        p, n = hit[0], hit[1]
+        if (not down and p.z - h0 > max_h) or (down and h0 - p.z > max_h):
+            break
+    while pts and air > 0 and not down:      # 공중에서 끝났으면 그 끝은 버림
+        pts.pop(); air -= 1
+    if len(pts) >= 2:
+        sp = pts[::5]
+        if sp[-1] is not pts[-1]:
+            sp.append(pts[-1])
+        if len(sp) >= 2:
+            g.tube(sp, 0.09)
+    return len(pts)
+
+
+def fs_strands(g, count, per=(1, 1), spread=0.0, max_h=(8, 30), z_start=(0.5, 1.1), down=False, cap=4800, tries=60, below=False):
+    """벽 한 점에서 줄 per 개 (옆으로 ±spread). down=True 면 z_start 높이 바깥 면에서 늘어짐."""
+    made = 0
+    cx, cy = (g.mn.x + g.mx.x) / 2, (g.mn.y + g.mx.y) / 2
+    far = max(g.mx.x - g.mn.x, g.mx.y - g.mn.y)
+    for _ in range(count * tries):
+        if made >= count or g.nleaf >= cap:
+            break
+        ang = g.rng.uniform(0, 2 * math.pi)
+        zs = g.rng.uniform(*z_start)
+        o = Vector((cx + math.cos(ang) * far, cy + math.sin(ang) * far, zs))
+        tgt = Vector((cx + g.rng.uniform(-0.45, 0.45) * (g.mx.x - g.mn.x), cy + g.rng.uniform(-0.45, 0.45) * (g.mx.y - g.mn.y), zs))
+        hit = g.tree.ray_cast(o, (tgt - o).normalized(), far * 2)
+        if hit[0] is None or abs(hit[1].z) > 0.3:
+            continue
+        n = hit[1].normalized(); t = Vector((0, 0, 1)).cross(n).normalized()
+        hmax = g.rng.uniform(*max_h)
+        grown = 0
+        for _k in range(g.rng.randint(*per)):
+            if g.nleaf >= cap:
+                break
+            q = hit[0] + t * g.rng.uniform(-spread, spread) + Vector((0, 0, g.rng.uniform(0, 1.0) * (-1 if down else 1)))
+            h = g.tree.ray_cast(q + n * 1.0, -n, 2.0)
+            if h[0] is None or h[1].dot(n) < 0.9:
+                continue
+            # 늘어질 자리 바로 밑(1.5·3·4.5 스터드)이 차양 등으로 막혀 있으면 짧은 뭉치만 생기니 건너뜀
+            if below and not all(g.clear(h[0] + h[1] * 0.4 - Vector((0, 0, dz)), 0.15) for dz in (1.5, 3.0, 4.5)):
+                continue
+            if climb_fs(g, h[0], h[1], hmax * g.rng.uniform(0.6, 1.0), down=down, cap=cap) >= 3:
+                grown += 1
+        if grown:
+            made += 1
+    return made
+
+
+def grow_cafe6(seed=71):
+    """덩굴 5차 (소방서 결): A = 바닥에서 오르는 줄 + 이끼, B = 처마 커튼, C = 2층 띠·계단실에서 늘어짐, D = 모서리 쪽 큰 덩어리.
+    4차 메시 이름(Cafe/_B/_C/_D)을 그대로 씀."""
+    col = bpy.data.collections["Cafe"]
+    for o in [o for o in col.objects if o.name.endswith(("_IvyLeaves", "_IvyStems", "_Moss"))]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    LEAF_TRY[0] = LEAF_TRY[1] = 0
+    rep = []
+    ga = Grower("Cafe", col, seed)
+    rep.append("A climb %d" % fs_strands(ga, 26, (1, 2), 1.5, (8, 26), cap=4600))
+    rep.append("moss %d" % ga.moss_tops(36, (1.0, 3.0), zmin=RT - 0.2))
+    rep.append("moss_low %d" % ga.moss_tops(14, (0.8, 2.0), zmin=F2T - 1.0))
+    rep.append(ga.finish())
+    gb = Grower("Cafe_B", col, seed + 1)
+    rep.append("B eave %d" % fs_strands(gb, 26, (2, 3), 2.5, (8, 24), z_start=(PT - 0.3, PT + 0.2), down=True, cap=4600))
+    rep.append(gb.finish())
+    gc = Grower("Cafe_C", col, seed + 2)
+    rep.append("C band %d" % fs_strands(gc, 14, (1, 3), 2.0, (4, 12), z_start=(F2T + 0.2, F2T + 1.2), down=True, cap=4600, below=True))
+    rep.append("C hut %d" % fs_strands(gc, 4, (1, 2), 1.5, (3, 8), z_start=(HUT[4] - 0.6, HUT[4] - 0.1), down=True, cap=4600))
+    rep.append(gc.finish())
+    gd = Grower("Cafe_D", col, seed + 3)
+    rep.append("D big %d" % fs_strands(gd, 7, (3, 4), 3.5, (20, 34), cap=4600))
+    rep.append(gd.finish())
+    rep.append("leaf ok %d / %d" % (LEAF_TRY[1], LEAF_TRY[0]))
+    rep.append("cut " + _cut_ivy(col, ("Cafe", "Cafe_B", "Cafe_C", "Cafe_D"), ("_IvyLeaves", "_IvyStems", "_Moss")))
+    return " || ".join(rep)
+
+
+# ---- 덩굴 5차-2 (2026-12-09 사용자: "너무 촘촘하게 붙어 있어 밀도를 줄이고 건물 전체에 퍼지게") ----
+# 시작점을 무작위 각도 대신 네 벽을 따라 일정 간격(±흔들림)으로 → 남쪽에 몰리지 않음.
+# 잎은 걸음당 평균 1.5장(1장 + 50% 한 장 더), 옆 퍼짐 ±1.6 → 줄 폭은 비슷하고 잎 사이가 비어 보임.
+def fs_even(g, gap, z_start, max_h, per=(1, 1), spread=1.5, down=False, cap=4600, below=False, keep=1.0):
+    made = 0
+    sides = [((X0, Z0), (X1, Z0)), ((X1, Z0), (X1, Z1)), ((X1, Z1), (X0, Z1)), ((X0, Z1), (X0, Z0))]   # 로컬 (lx, lz)
+    for (ax, az), (bx, bz) in sides:
+        L = math.hypot(bx - ax, bz - az)
+        dx, dz = (bx - ax) / L, (bz - az) / L
+        ox, oz = dz, -dx                     # 바깥 방향 (가운데에서 멀어지게 아래서 맞춤)
+        if ox * (ax + bx) / 2 + oz * (az + bz) / 2 < 0:
+            ox, oz = -ox, -oz
+        u = g.rng.uniform(0.3, 1.0) * gap
+        while u < L - 1.0:
+            if g.nleaf >= cap:
+                return made
+            if g.rng.random() < keep:
+                lx, lz = ax + dx * u, az + dz * u
+                zs = g.rng.uniform(*z_start)
+                # Blender = (−lx, lz, ly)
+                o = Vector((-(lx + ox * 6), lz + oz * 6, zs))
+                hit = g.tree.ray_cast(o, Vector((ox, -oz, 0)).normalized(), 12)   # 안쪽 (Blender x = −lx)
+                if hit[0] is not None and abs(hit[1].z) <= 0.3:
+                    n = hit[1].normalized(); t = Vector((0, 0, 1)).cross(n).normalized()
+                    hmax = g.rng.uniform(*max_h); grown = 0
+                    for _k in range(g.rng.randint(*per)):
+                        q = hit[0] + t * g.rng.uniform(-spread, spread) + Vector((0, 0, g.rng.uniform(0, 1.0) * (-1 if down else 1)))
+                        h = g.tree.ray_cast(q + n * 1.0, -n, 2.0)
+                        if h[0] is None or h[1].dot(n) < 0.9:
+                            continue
+                        if below and not all(g.clear(h[0] + h[1] * 0.4 - Vector((0, 0, dz_)), 0.15) for dz_ in (1.5, 3.0, 4.5)):
+                            continue
+                        if climb_fs(g, h[0], h[1], hmax * g.rng.uniform(0.6, 1.0), down=down, cap=cap) >= 3:
+                            grown += 1
+                    made += 1 if grown else 0
+            u += gap * g.rng.uniform(0.7, 1.3)
+    return made
+
+
+def grow_cafe7(seed=81):
+    """5차-2: 네 벽 고르게, 잎 덜 촘촘. A = 바닥에서 오르는 줄 + 이끼, B = 처마 커튼, C = 2층 띠·계단실 늘어짐, D = 2층까지 오르는 큰 줄 몇 개."""
+    col = bpy.data.collections["Cafe"]
+    for o in [o for o in col.objects if o.name.endswith(("_IvyLeaves", "_IvyStems", "_Moss"))]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    LEAF_TRY[0] = LEAF_TRY[1] = 0
+    FS_LEAF.update(side=1.6, lift=0.25, extra=0.5)
+    rep = []
+    ga = Grower("Cafe", col, seed)
+    rep.append("A climb %d" % fs_even(ga, 10.0, (0.5, 1.1), (8, 22), per=(1, 1), keep=0.8))
+    rep.append("moss %d" % ga.moss_tops(36, (1.0, 3.0), zmin=RT - 0.2))
+    rep.append("moss_low %d" % ga.moss_tops(14, (0.8, 2.0), zmin=F2T - 1.0))
+    rep.append(ga.finish())
+    gb = Grower("Cafe_B", col, seed + 1)
+    rep.append("B eave %d" % fs_even(gb, 9.0, (PT - 0.3, PT + 0.2), (6, 18), per=(1, 2), spread=2.0, down=True))
+    rep.append(gb.finish())
+    gc = Grower("Cafe_C", col, seed + 2)
+    rep.append("C band %d" % fs_even(gc, 12.0, (F2T + 0.2, F2T + 1.2), (4, 11), per=(1, 1), down=True, below=True))
+    rep.append("C hut %d" % fs_strands(gc, 4, (1, 1), 1.5, (3, 8), z_start=(HUT[4] - 0.6, HUT[4] - 0.1), down=True, cap=4600))
+    rep.append(gc.finish())
+    gd = Grower("Cafe_D", col, seed + 3)
+    rep.append("D tall %d" % fs_even(gd, 30.0, (0.5, 1.1), (22, 34), per=(2, 2), spread=2.0))
+    rep.append(gd.finish())
+    rep.append("leaf ok %d / %d" % (LEAF_TRY[1], LEAF_TRY[0]))
+    rep.append("cut " + _cut_ivy(col, ("Cafe", "Cafe_B", "Cafe_C", "Cafe_D"), ("_IvyLeaves", "_IvyStems", "_Moss")))
+    return " || ".join(rep)
