@@ -9,3 +9,4 @@
 - [스킬 찾기](find-skills-usage.md) — "스킬 찾아줘" = find-skills(npx skills find), 설치 후 링크→실제 폴더
 - [확실하면 추천대로, 애매하면 질문](recommend-or-ask.md) — 추천 분명하면 바로 만들고 보고, 갈리는 것만 묻기
 - [Blender는 백그라운드로](blender-headless.md) — 화면 Blender 멈춤 → 빌드·검사·내보내기는 blender -b + timeout
+- [잎 없는 덩굴 줄기 금지](no-bare-ivy-stems.md) — 잎 잘린 줄기가 벽에 'AI 티 나는 균열'로 보임, 지울 것

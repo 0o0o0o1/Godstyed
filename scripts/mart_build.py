@@ -1038,6 +1038,9 @@ def grow_mart(seed=63):
     rep.append("C parapet %d" % wide_clumps(gc, 26, (2, 4), 6.0, (4, 14), z_start=(PT - 0.3, PT + 0.2), down=True, cap=4400))
     rep.append(gc.finish())
     rep.append("cut " + _cut_ivy_mart(col, ("Mart", "Mart_B", "Mart_C")))
+    # 줄기는 지움 (2026-12-09 사용자: 잎이 잘려 나간 줄기만 벽에 남아 "AI 티 나는 균열" 처럼 보임)
+    for o in [o for o in col.objects if o.name.endswith("_IvyStems")]:
+        bpy.data.objects.remove(o, do_unlink=True)
     return " || ".join(rep)
 
 
