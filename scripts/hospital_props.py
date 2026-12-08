@@ -231,7 +231,7 @@ def shelf(A, M, rng, L=5.0, boxes=True):
             x = -L / 2 + 0.3
             while x < L / 2 - 1.0:
                 w = rng.uniform(0.8, 1.6); h = rng.uniform(0.6, 1.5)
-                if rng.random() < 0.75 and x + w < L / 2 - 0.2:
+                if rng.random() < 0.75 and x + w < L / 2 - 0.35:
                     A.box("box" if rng.random() < 0.7 else "paper", M @ Matrix.Translation((x + w / 2, rng.uniform(-0.2, 0.2), 0.45 + i * 2.1 + h / 2 - rng.uniform(0.02, 0.06))) @ Matrix.Rotation(math.radians(rng.uniform(-6, 6)), 4, 'Z'),
                           (0, 0, 0), (w, rng.uniform(1.0, 1.6), h), bottom=False)
                 x += w + rng.uniform(0.15, 0.5)
@@ -321,6 +321,16 @@ class Placer:
         self.rects = {}          # 층 → [(x0,x1,z0,z1)]
         self.cols = []           # Roblox 로컬 상자
         self.n = 0
+        self.fails = []          # 자리가 없어 못 놓은 것 (층, 이름, x, z)
+        self.solid = {}          # 층 → 충돌 있는 소품 바닥 자리 (전투 공간 계산용)
+        self.clears = {}         # 층 → 방 가운데 비울 자리 (충돌 있는 소품만 막음)
+
+    def block(self, k, r, soft_ok=False):
+        """벽·문 앞(soft_ok False) / 방 가운데 비울 자리(soft_ok True = 충돌 없는 소품은 들어와도 됨)."""
+        (self.clears if soft_ok else self.rects).setdefault(k, []).append(r)
+
+    def size(self, fn, **kw):
+        return fn(Acc(), Matrix.Identity(4), random.Random(0), **kw)
 
     def free(self, k, r):
         for q in self.rects.get(k, []):
@@ -339,13 +349,15 @@ class Placer:
         pts = [M @ Vector((sx * L / 2, sy * Wd / 2, 0)) for sx in (-1, 1) for sy in (-1, 1)]
         xs = [130.0 - p.x for p in pts]; zs = [65.0 - p.y for p in pts]
         r = (min(xs), max(xs), min(zs), max(zs))
-        if check and not self.free(k, r):
+        if check and (not self.free(k, r) or (collide and any(r[0] < q[1] and q[0] < r[1] and r[2] < q[3] and q[2] < r[3] for q in self.clears.get(k, [])))):
+            self.fails.append((k, fn.__name__, round(lx, 1), round(lz, 1)))
             return False
         self.A.k = k
         fn(self.A, M, self.rng, **kw)
         self.rects.setdefault(k, []).append(r)
         self.n += 1
         if collide:
+            self.solid.setdefault(k, []).append(r)
             rx0, rx1 = r[0] - 130.0, r[1] - 130.0; rz0, rz1 = 65.0 - r[3], 65.0 - r[2]
             yb = ftop(k); h = H * 0.92
             self.cols.append(((rx0 + rx1) / 2, yb + h / 2, (rz0 + rz1) / 2, rx1 - rx0, h, rz1 - rz0))
@@ -503,35 +515,686 @@ def _lobby(P, rng):
     P.litter(k, 198, 256, 3, 38, 12, ("paper", "glass", "tile"))
 
 
+# ================= 2026-12-08 합친 큰 방 (사용자 "작은 방 2~3개를 합쳐 크게, 방마다 다른 느낌, 전투에 방해 안 되게") =================
+# 규칙: 단단한(충돌 있는) 소품은 벽에 붙임 → 방 가운데(CLEAR)와 문 앞(문 폭+2 × 양쪽 6)은 비움.
+#       키 큰 선반·사물함은 벽에만. 링거대·커튼·칸막이 병풍·바닥 매트·종이는 충돌 없음.
+#       방마다 빈 바닥 비율(목표 60% 이상)과 가장 큰 빈 사각형(목표 12×12 이상)을 계산해 출력.
+
+def table(A, M, rng, L=8.0, Wd=3.6):
+    A.box("wood", M, (0, 0, 3.1), (L, Wd, 0.2))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            A.box("metal", M, (sx * (L / 2 - 0.4), sy * (Wd / 2 - 0.4), 1.52), (0.22, 0.22, 3.1), bottom=False)
+    return (L, Wd, 3.2)
+
+
+def vending(A, M, rng):
+    A.box("paint", M, (0, 0, 3.6), (2.6, 3.2, 7.2), bottom=False)
+    A.box("dark", M, (1.335, 0.3, 4.4), (0.09, 2.3, 4.7))                           # 진열 칸 (검은 판, 몸통 앞면을 가로지름)
+    A.box("glass", M, (1.47, 0.3, 4.4), (0.06, 2.2, 4.6))                            # 유리 (검은 판에서 0.06 띄움)
+    A.box("dark", M, (1.33, -1.15, 1.1), (0.16, 0.7, 0.5))
+    A.box("dark", M, (1.33, 0.3, 1.0), (0.16, 2.0, 0.8))
+    return (2.7, 3.2, 7.2)
+
+
+def scanner(A, M, rng):
+    """CT 촬영기: 몸통(구멍은 검은 원판) + 환자 침대."""
+    A.box("paint", M, (-3.0, 0, 3.7), (1.8, 7.0, 7.4), bottom=False)
+    A.box("metal", M, (-3.0, 0, 0.12), (2.6, 6.2, 0.3), bottom=False)
+    for x0, x1 in ((-4.0, -3.8), (-2.2, -2.0)):
+        A.cyl("dark", M, (x0, 0, 3.9), (x1, 0, 3.9), 2.0, 16)
+    A.box("paint", M, (1.5, 0, 1.45), (4.5, 1.6, 2.9), bottom=False)
+    A.box("paint", M, (0.5, 0, 3.0), (8.0, 1.9, 0.3))
+    A.box("fabric", M, (1.3, 0, 3.25), (5.6, 1.6, 0.25))
+    return (9.4, 7.2, 7.4)
+
+
+def morgue_wall(A, M, rng, n=4):
+    L = n * 2.6
+    A.box("metal", M, (0, 0, 3.9), (2.6, L, 7.8), bottom=False)
+    for i in range(n):
+        y = -L / 2 + 1.3 + i * 2.6
+        for z in (1.4, 3.9, 6.4):
+            if rng.random() < 0.18:
+                A.box("dark", M, (1.3, y, z), (0.16, 2.0, 1.9))
+                Md = M @ Matrix.Translation((1.32, y - 1.1, z)) @ Matrix.Rotation(math.radians(rng.uniform(60, 100)), 4, 'Z')
+                A.box("metal", Md, (0, 1.05, 0), (0.1, 2.1, 2.0))
+            else:
+                A.box("metal", M, (1.35, y, z), (0.12, 2.2, 2.1))
+                A.box("dark", M, (1.45, y + 0.7, z), (0.1, 0.15, 0.5))
+    return (2.7, L, 7.8)
+
+
+def mattress(A, M, rng):
+    A.box("fabric", M, (0, 0, 0.3), (7.0, 3.4, 0.6), bottom=False)
+    ph = rng.uniform(0, 6.28)
+    def bl(u, v):
+        x = -1.6 + u * 5.0; y = (v - 0.5) * 3.9
+        over = max(0.0, abs(y) - 1.7)
+        z = 0.63 + 0.05 + 0.1 * (1 + math.sin(x * 1.9 + ph) * math.cos(y * 2.3))
+        if over > 0:
+            y = math.copysign(1.72, y); z = 0.63 - over * 1.4
+        return M @ Vector((x, y, z))
+    A.grid("sheet", bl, 6, 5)
+    A.box("sheet", M, (-2.8, 0, 0.75), (1.0, 2.4, 0.45))
+    return (7.2, 3.6, 1.0)
+
+
+def bars(A, M, rng, L=10.0):
+    A.box("wood", M, (0, 0, 0.12), (L, 3.4, 0.3), bottom=False)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            A.box("metal", M, (sx * (L / 2 - 0.4), sy * 1.3, 1.7), (0.2, 0.2, 3.4), bottom=False)
+    for sy in (-1, 1):
+        A.cyl("metal", M, (-L / 2 + 0.4, sy * 1.3, 3.3), (L / 2 - 0.4, sy * 1.3, 3.3), 0.1, 6)
+    return (L, 3.4, 3.4)
+
+
+def screen(A, M, rng):
+    """접이식 칸막이 병풍 3폭 (충돌 없음)."""
+    for i in range(3):
+        ang = math.radians(22 if i % 2 == 0 else -22)
+        Mi = M @ Matrix.Translation((0, (i - 1) * 2.15, 0)) @ Matrix.Rotation(ang, 4, 'Z')
+        for sy in (-1, 1):
+            A.box("metal", Mi, (0, sy * 1.08, 3.0), (0.1, 0.1, 6.0), bottom=False)
+            A.box("dark", Mi, (0, sy * 1.08, 0.1), (0.5, 0.3, 0.2), bottom=False)
+        A.grid("curtain", lambda u, v, Mi=Mi: Mi @ Vector((0.04 * math.sin(u * 9.0), -0.98 + u * 1.96, 0.8 + v * 4.9)), 3, 2)
+    return (2.0, 7.0, 6.0)
+
+
+def sink(A, M, rng):
+    A.box("paint", M, (0, 0, 1.5), (2.0, 3.6, 3.0), bottom=False)
+    A.box("metal", M, (0.05, 0, 3.0), (2.4, 3.8, 0.2))
+    A.box("dark", M, (0.2, 0, 3.12), (1.2, 1.4, 0.1))
+    A.cyl("metal", M, (-0.75, 0, 3.05), (-0.75, 0, 4.0), 0.08, 5)
+    A.cyl("metal", M, (-0.75, 0, 3.95), (-0.2, 0, 3.95), 0.07, 5)
+    return (2.3, 3.8, 4.0)
+
+
+def couch(A, M, rng):
+    A.box("fabric", M, (0, 0, 0.8), (3.0, 6.5, 1.6), bottom=False)
+    A.box("fabric", M, (-1.15, 0, 2.4), (0.8, 6.4, 2.0))
+    for sy in (-1, 1):
+        A.box("fabric", M, (0, sy * 3.0, 1.3), (3.1, 0.7, 2.6), bottom=False)
+    for i in range(2):
+        A.box("seat", M, (0.1, -1.6 + i * 3.2, 1.75), (2.6, 3.0, 0.35))                 # 방석 (바닥 판에 박힘)
+    return (3.2, 6.8, 3.4)
+
+
+def linen_shelf(A, M, rng, L=5.0):
+    """선반 + 접힌 시트 더미."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            A.box("metal", M, (sx * (L / 2 - 0.1), sy * 0.9, 4.5), (0.15, 0.15, 9.0), bottom=False)
+    for i in range(5):
+        A.box("metal", M, (0, 0, 0.4 + i * 2.1), (L, 2.0, 0.1))
+        if i < 4:
+            x = -L / 2 + 0.4
+            while x < L / 2 - 1.2:
+                if rng.random() < 0.8:
+                    h = rng.uniform(0.5, 1.4)
+                    A.box("sheet", M @ Matrix.Translation((x + 0.55, rng.uniform(-0.15, 0.15), 0.45 + i * 2.1 + h / 2 - 0.03)) @ Matrix.Rotation(math.radians(rng.uniform(-5, 5)), 4, 'Z'),
+                          (0, 0, 0), (1.1, 1.5, h), bottom=False)
+                x += 1.35
+    return (L, 2.0, 9.0)
+
+
+def board(A, M, rng, kind="cork", Wd=5.0, H=3.2):
+    """벽 게시판(코르크 + 종이) / 화이트보드 (벽에서 0.15 띄움, 충돌 없음). 크기는 인자로 (자리 계산과 같게)."""
+    zc = 5.6
+    if kind == "white":
+        A.box("sheet", M, (0, 0, zc), (0.08, Wd, H))
+        for sy in (-1, 1):
+            A.box("metal", M, (0.04, sy * (Wd / 2 + 0.03), zc), (0.3, 0.16, H + 0.22))
+        for sz in (-1, 1):
+            A.box("metal", M, (0.04, 0, zc + sz * (H / 2 + 0.03)), (0.3, Wd, 0.16))
+        A.box("metal", M, (0.3, 0, zc - H / 2 - 0.25), (0.4, Wd * 0.8, 0.08))
+    else:
+        A.box("wood", M, (0, 0, zc), (0.12, Wd, H))
+        for i in range(rng.randint(3, 7)):
+            y = rng.uniform(-Wd / 2 + 0.6, Wd / 2 - 0.6); z = rng.uniform(zc - H / 2 + 0.6, zc + H / 2 - 0.6)
+            a = math.radians(rng.uniform(-12, 12)); x = 0.06 + 0.07 + 0.025 * i
+            hw, hh = rng.uniform(0.35, 0.5), rng.uniform(0.45, 0.62)
+            pts = [Vector((x, y + (dy * math.cos(a) - dz * math.sin(a)), z + (dy * math.sin(a) + dz * math.cos(a)))) for dy, dz in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))]
+            A.poly("paper", [M @ p for p in pts])
+    return (0.2, Wd + 0.3, zc + H / 2)
+
+
+POOL_MED = [(cabinet, {}, "away"), (cart, {}, "along"), (wheelchair, {}, "away"), (boxes, {}, "away"), (seat_row, {"n": 3}, "seat"), (lockers, {"n": 1}, "away")]
+POOL_OFFICE = [(cabinet, {}, "away"), (lockers, {"n": 1}, "away"), (boxes, {}, "away"), (shelf, {"boxes": False, "L": 4.0}, "along"), (seat_row, {"n": 2}, "seat")]
+POOL_STORE = [(boxes, {}, "away"), (cart, {}, "along"), (shelf, {"boxes": True, "L": 4.0}, "along"), (cabinet, {}, "away")]
+POOL_LAB = [(cabinet, {}, "away"), (sink, {}, "away"), (cart, {}, "along"), (boxes, {}, "away")]
+POOL_CAMP = [(boxes, {}, "away"), (boxes, {}, "away"), (cart, {}, "along"), (table, {"L": 5.0, "Wd": 3.0}, "along"), (seat_row, {"n": 2}, "seat")]
+
+
+def dress(P, R, rng, pool, n=4, boards=1, walls=("left", "right", "door")):
+    """빈 벽 자리에 테마 소품을 몇 개 더 (자리 없으면 건너뜀) + 게시판."""
+    nf = len(P.fails)
+    for _ in range(n * 3):
+        if n <= 0:
+            break
+        fn, kw, mode = rng.choice(pool)
+        wall = rng.choice(walls)
+        Lw = R.w if wall in ("back", "door") else R.d
+        if wput(P, R, fn, wall, rng.uniform(2.0, Lw - 2.0), mode=mode, jit=rng.uniform(-5, 5), **kw):
+            n -= 1
+    for _ in range(boards * 4):
+        if boards <= 0:
+            break
+        wall = rng.choice(("left", "right"))
+        if wput(P, R, board, wall, rng.uniform(4.0, R.d - 4.0), mode="away", gap=0.05, collide=False,
+                kind=rng.choice(["cork", "white", "cork"]), Wd=rng.choice([4.0, 5.0, 6.0]), H=rng.choice([2.6, 3.2])):
+            boards -= 1
+    del P.fails[nf:]
+
+
+NORMAL = {"back": (0, 1), "left": (1, 0), "right": (-1, 0), "door": (0, -1)}
+
+
+def R90(n):
+    return (-n[1], n[0])
+
+
+class Room:
+    """합친 방 하나. 방 좌표 (u 폭 방향, v 창 쪽 벽 0 → 복도 쪽 벽 d). 앞 방은 그대로, 뒤 방은 180° 돌림(회전이라 소품이 뒤집히지 않음).
+    mirror 면 왼쪽·오른쪽을 바꿈(배치만, 소품 모양은 회전 그대로)."""
+    def __init__(self, k, x0, x1, side, mirror=False):
+        self.k, self.x0, self.x1, self.side, self.mirror = k, x0, x1, side, mirror
+        self.w = x1 - x0
+        self.d = 38.0 if side == "F" else 22.0
+
+    def p(self, u, v):
+        if self.mirror:
+            u = self.w - u
+        return (self.x0 + u, 2.0 + v) if self.side == "F" else (self.x1 - u, 128.0 - v)
+
+    def dirv(self, du, dv):
+        if self.mirror:
+            du = -du
+        return (du, dv) if self.side == "F" else (-du, -dv)
+
+    def rect(self, u0, u1, v0, v1):
+        a, b = self.p(u0, v0), self.p(u1, v1)
+        return (min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1]))
+
+
+def wput(P, R, fn, wall, s, mode="away", gap=0.25, jit=0.0, collide=True, **kw):
+    """벽에 붙여 놓기. s = 벽을 따라 잰 위치(back/door 는 u, left/right 는 v).
+    mode away = 소품 앞(+x)이 방 쪽 (침대·사물함·자판기), along = 벽과 나란히 + 로컬 y 가 벽 쪽 (책상·선반·들것), seat = 등받이가 벽 쪽."""
+    n = NORMAL[wall]
+    L, Wd, H = P.size(fn, **kw)
+    if mode == "away":
+        f, depth = n, L
+    elif mode == "along":
+        f, depth = R90(n), Wd
+    else:
+        f, depth = (n[1], -n[0]), Wd
+    wp = {"back": (s, 0.0), "door": (s, R.d), "left": (0.0, s), "right": (R.w, s)}[wall]
+    a = math.radians(abs(jit))                                          # 비틀면 바닥 자리가 커지므로 그만큼 벽에서 띄움
+    off = gap + 0.1 + (abs(math.cos(a)) * depth + math.sin(a) * (Wd if depth == L else L)) / 2
+    lx, lz = R.p(wp[0] + n[0] * off, wp[1] + n[1] * off)
+    return P.put(R.k, fn, lx, lz, fwd=R.dirv(*f), yaw_jit=jit, collide=collide, **kw)
+
+
+def fput(P, R, fn, u, v, f=(1, 0), jit=0.0, collide=True, **kw):
+    lx, lz = R.p(u, v)
+    return P.put(R.k, fn, lx, lz, fwd=R.dirv(*f), yaw_jit=jit, collide=collide, **kw)
+
+
+def rcurtain(P, R, u, v, f, length, rail):
+    """방 좌표 (u, v) 에서 f 방향으로 걸린 천장 레일 커튼."""
+    lx, lz = R.p(u, v)
+    P.A.k = R.k
+    curtain(P.A, frame(lx, lz, 0, R.dirv(*f)), P.rng, length, FH * (R.k + 1), ftop(R.k) + 1.3, rail)
+
+
+def rlitter(P, R, n, kinds, u0=1.0, u1=None, v0=1.0, v1=None):
+    r = R.rect(u0, R.w - 1.0 if u1 is None else u1, v0, R.d - 1.0 if v1 is None else v1)
+    P.litter(R.k, r[0], r[1], r[2], r[3], n, kinds)
+
+
+def clear(P, R, u0, u1, v0, v1, hard=False):
+    """방 가운데 비울 자리. hard 면 충돌 없는 소품도 못 들어옴 (하역실 통로)."""
+    if u1 - u0 > 1 and v1 - v0 > 1:
+        P.block(R.k, R.rect(u0, u1, v0, v1), soft_ok=not hard)
+
+
+def wall_slots(R, length, step, margin=0.4, wall_len=None):
+    """벽 길이를 따라 length 짜리를 step 간격으로 놓을 때 가운데 위치 목록 (벽 끝 넘지 않게)."""
+    total = R.w if wall_len is None else wall_len
+    out = []; s = margin + length / 2
+    while s + length / 2 <= total - margin + 1e-6:
+        out.append(s); s += step
+    return out
+
+
+# ---- 앞 방 (d 38, 창 v 0, 복도 문 v 38) ----
+def r_ward(P, R, rng):
+    """다인 병실: 양옆 벽에 침대 머리, 사이 협탁·링거대, 가운데 통로 비움."""
+    clear(P, R, 10.6, R.w - 10.6, 5.0, 31.0)
+    vs = [6.5, 17.0, 27.5]
+    for wall in ("left", "right"):
+        for v in vs:
+            if rng.random() < 0.88:
+                wput(P, R, bed, wall, v, jit=rng.uniform(-4, 4), sheet=rng.random() < 0.7)
+                wput(P, R, cabinet, wall, v + 3.4, jit=rng.uniform(-5, 5))
+                if rng.random() < 0.6:
+                    s = R.p(*((2.6, v - 3.2) if wall == "left" else (R.w - 2.6, v - 3.2)))
+                    P.put(R.k, iv_stand, s[0], s[1], collide=False, yaw_jit=rng.uniform(0, 70))
+        for v in (11.7, 22.2):
+            if rng.random() < 0.55:
+                rcurtain(P, R, 0.6 if wall == "left" else R.w - 0.6, v, (1, 0) if wall == "left" else (-1, 0), rng.uniform(2.5, 6.5), 9.5)
+    if rng.random() < 0.7:
+        wput(P, R, seat_row, "back", R.w / 2 + rng.uniform(-3, 3), mode="seat", n=3)
+    wput(P, R, wheelchair, "door", R.w - 4.0 if rng.random() < 0.5 else 4.0, mode="away", jit=rng.uniform(-30, 30))
+    rlitter(P, R, rng.randint(4, 9), ("paper", "paper", "tile", "glass"))
+
+
+def r_ward_curtain(P, R, rng):
+    """창가 칸막이 병실: 창 쪽 벽에 침대 머리 4~5개 + 침대 사이 커튼, 복도 쪽은 사물함·휠체어."""
+    clear(P, R, 4.0, R.w - 4.0, 11.5, 31.0)
+    n = int((R.w - 4) // 8.2)
+    u0 = (R.w - (n - 1) * 8.2) / 2
+    for i in range(n):
+        u = u0 + i * 8.2
+        if rng.random() < 0.9:
+            wput(P, R, bed, "back", u, jit=rng.uniform(-3, 3), sheet=rng.random() < 0.6)
+        if i < n - 1:
+            rcurtain(P, R, u + 4.1, 0.6, (0, 1), rng.uniform(3.0, 10.0), 11.0)
+            if rng.random() < 0.6:
+                s = R.p(u + 4.1, 3.0)
+                P.put(R.k, iv_stand, s[0], s[1], collide=False)
+    wput(P, R, lockers, "left", R.d - 9.0, n=2)
+    wput(P, R, cabinet, "right", 14.0)
+    wput(P, R, cart, "right", 22.0, mode="along", jit=rng.uniform(-8, 8))
+    rlitter(P, R, rng.randint(3, 7), ("paper", "tile"))
+
+
+def r_icu(P, R, rng):
+    """중환자실: 창 쪽 침대 + 침대마다 장비 카트(모니터), 옆벽 세면대·약품장, 병풍."""
+    clear(P, R, 4.0, R.w - 4.0, 12.5, 31.0)
+    n = int((R.w - 6) // 11.0)
+    u0 = (R.w - (n - 1) * 11.0) / 2
+    for i in range(n):
+        u = u0 + i * 11.0
+        wput(P, R, bed, "back", u - 1.5, jit=rng.uniform(-2, 2), sheet=rng.random() < 0.8)
+        if wput(P, R, cart, "back", u + 3.6, mode="away"):
+            c = R.p(u + 3.6, 0.25 + 1.55)
+            P.put(R.k, monitor, c[0], c[1], fwd=R.dirv(0, 1), y=ftop(R.k) + 3.4, collide=False, check=False)
+        if rng.random() < 0.5:
+            s = R.p(u - 5.5, 3.0)
+            P.put(R.k, iv_stand, s[0], s[1], collide=False)
+    wput(P, R, sink, "left", R.d - 8.0)
+    wput(P, R, cabinet, "left", 14.0); wput(P, R, cabinet, "right", 14.0)
+    wput(P, R, screen, "right", 22.0, mode="along", collide=False)
+    wput(P, R, gurney, "left", 24.0, mode="along", jit=rng.uniform(-4, 4))
+    rlitter(P, R, rng.randint(4, 8), ("paper", "glass", "tile"))
+
+
+def r_isolation(P, R, rng):
+    """격리 병실: 침대 둘레를 병풍·커튼으로 둘러침, 상자·카트 쌓임."""
+    clear(P, R, 10.6, R.w - 10.6, 5.0, 31.0)
+    for wall in ("left", "right"):
+        v = rng.uniform(7.0, 12.0)
+        wput(P, R, bed, wall, v, sheet=True)
+        u = 12.5 if wall == "left" else R.w - 12.5
+        fput(P, R, screen, u, v, f=(1, 0), collide=False, jit=rng.uniform(-8, 8))
+        rcurtain(P, R, 0.6 if wall == "left" else R.w - 0.6, v + 4.8, (1, 0) if wall == "left" else (-1, 0), rng.uniform(5, 9), 11.0)
+        wput(P, R, boxes, wall, 26.0, mode="away")
+    wput(P, R, cart, "back", R.w / 2, mode="along", jit=rng.uniform(-10, 10))
+    wput(P, R, cabinet, "door", R.w / 2, mode="away")
+    rlitter(P, R, rng.randint(6, 10), ("paper", "glass", "tile"))
+
+
+def r_rehab(P, R, rng):
+    """물리치료실: 창가 평행봉, 바닥 매트(충돌 없음), 옆벽 휠체어 줄·벤치."""
+    clear(P, R, 6.0, R.w - 6.0, 6.0, 31.0)
+    for u in (R.w * 0.3, R.w * 0.68):
+        wput(P, R, bars, "back", u + rng.uniform(-2, 2), mode="along", gap=0.6)
+    for i in range(3):
+        wput(P, R, wheelchair, "left", 8.0 + i * 3.4, mode="away", jit=rng.uniform(-10, 10))
+    wput(P, R, seat_row, "right", 12.0, mode="seat", n=4)
+    wput(P, R, cabinet, "right", 24.0)
+    for i in range(rng.randint(2, 3)):
+        fput(P, R, mattress, R.w * 0.35 + i * 8.5, 18.0 + rng.uniform(-2, 2), f=(0, 1), jit=rng.uniform(-10, 10), collide=False)
+    rlitter(P, R, rng.randint(3, 6), ("paper", "tile"))
+
+
+def r_lounge(P, R, rng):
+    """직원 휴게실: 소파, 자판기, 탁자, 사물함."""
+    deep = R.d > 30
+    clear(P, R, 5.0, R.w - 5.0, 5.5 if deep else 5.0, 31.0 if deep else 16.5)
+    wput(P, R, couch, "back", R.w * 0.3, jit=rng.uniform(-4, 4))
+    if R.w > 45:
+        wput(P, R, couch, "back", R.w * 0.62, jit=rng.uniform(-4, 4))
+    wput(P, R, vending, "left", R.d - 7.0 if deep else 6.0)
+    if rng.random() < 0.6:
+        wput(P, R, vending, "left", R.d - 10.5 if deep else 9.5, jit=rng.uniform(-14, 14))
+    wput(P, R, table, "right", 8.0 if deep else 10.0, mode="along", L=7.0, Wd=3.4)
+    for dv in (-2.2, 2.2):
+        c = (R.w - 0.25 - 3.4 - 1.6, (8.0 if deep else 10.0) + dv)
+        fput(P, R, chair, c[0], c[1], f=(1, 0), jit=rng.uniform(-50, 50), collide=False, check=False)
+    wput(P, R, lockers, "right", R.d - 8.0 if deep else 18.0, n=2)
+    rlitter(P, R, rng.randint(3, 7), ("paper", "paper", "glass"))
+
+
+def r_office(P, R, rng, big=False):
+    """사무실·원무과·원장실: 창가 책상 + 의자, 옆벽 서류장·사물함, 큰 방은 소파."""
+    deep = R.d > 30
+    clear(P, R, 4.5, R.w - 4.5, 6.0 if deep else 5.2, 31.0 if deep else 16.5)
+    n = 1 if big else max(1, int((R.w - 8) // 10))
+    u0 = (R.w - (n - 1) * 10) / 2
+    for i in range(n):
+        u = u0 + i * 10 + rng.uniform(-1, 1)
+        if wput(P, R, desk, "back", u, mode="along", gap=0.2, jit=rng.uniform(-2, 2)):
+            c = R.p(u + 0.5, 0.2 + 3.4 - 0.4)
+            P.put(R.k, monitor, c[0], c[1], fwd=R.dirv(0, -1), y=ftop(R.k) + 3.24, collide=False, check=False)
+            cc = R.p(u, 0.2 + 3.4 + 1.6)
+            P.put(R.k, chair, cc[0], cc[1], fwd=R.dirv(0, -1), yaw_jit=rng.uniform(-50, 50), collide=False, check=False)
+    for i in range(3 if deep else 2):
+        wput(P, R, cabinet, "left", 6.0 + i * 2.1, jit=rng.uniform(-3, 3))
+    if big:
+        wput(P, R, couch, "right", R.d * 0.45)
+        wput(P, R, shelf, "left", R.d - 8.0, mode="along", boxes=False)
+    else:
+        wput(P, R, lockers, "right", R.d - 8.0 if deep else 12.0, n=2 if deep else 1)
+        wput(P, R, boxes, "right", 7.0, mode="away")
+    rlitter(P, R, rng.randint(6, 12), ("paper", "paper", "paper", "tile"))
+
+
+def r_scanner(P, R, rng):
+    """영상의학실: 창가 CT 촬영기, 옆벽 조작 책상·모니터·약품장."""
+    clear(P, R, 4.0, R.w - 4.0, 9.0, 31.0)
+    wput(P, R, scanner, "back", R.w * 0.45, mode="along", gap=0.4)
+    if wput(P, R, desk, "right", 25.0, mode="along"):
+        for dv in (-1.6, 1.6):
+            c = (R.w - 0.25 - 0.8, 25.0 + dv)
+            P.put(R.k, monitor, *R.p(*c), fwd=R.dirv(-1, 0), y=ftop(R.k) + 3.24, collide=False, check=False)
+    wput(P, R, cabinet, "left", 14.0); wput(P, R, cabinet, "left", 16.2)
+    wput(P, R, gurney, "left", 26.0, mode="along")
+    rlitter(P, R, rng.randint(3, 6), ("paper", "glass"))
+
+
+def r_meeting(P, R, rng):
+    """회의실: 창가 긴 탁자 + 의자(몇 개 넘어짐), 옆벽 상자·서류장."""
+    clear(P, R, 4.0, R.w - 4.0, 11.0, 31.0)
+    wput(P, R, table, "back", R.w / 2, mode="along", gap=2.6, L=16.0, Wd=4.2)
+    for i in range(6):
+        u = R.w / 2 - 6.25 + i * 2.5
+        if rng.random() < 0.8:
+            c = R.p(u + rng.uniform(-0.4, 0.4), 2.6 + 4.2 + 1.4 + rng.uniform(0, 1.2))
+            P.put(R.k, chair, c[0], c[1], fwd=R.dirv(0, -1), yaw_jit=rng.uniform(-60, 60), collide=False, check=False)
+    wput(P, R, cabinet, "left", 18.0); wput(P, R, boxes, "right", 20.0)
+    wput(P, R, lockers, "right", 30.0, n=1)
+    rlitter(P, R, rng.randint(6, 12), ("paper", "paper", "tile"))
+
+
+def r_camp(P, R, rng):
+    """생존자가 버티던 자리: 바닥 매트, 상자 더미, 넘어진 탁자, 물자 선반 (사람은 없음)."""
+    clear(P, R, 9.0, R.w - 9.0, 9.0, 31.0)
+    for i in range(int((R.w - 6) // 8.5)):
+        wput(P, R, mattress, "back", 5.0 + i * 8.5 + rng.uniform(-0.6, 0.6), mode="along", gap=0.4, jit=rng.uniform(-6, 6), collide=False)
+    for v in (12.0, 20.0, 28.0):
+        wput(P, R, boxes, "left", v + rng.uniform(-1.5, 1.5), mode="away")
+    wput(P, R, shelf, "right", 13.0, mode="along", boxes=True)
+    wput(P, R, shelf, "right", 19.0, mode="along", boxes=True)
+    wput(P, R, table, "right", 28.0, mode="along", jit=rng.uniform(-10, 10), L=7.0, Wd=3.4)
+    wput(P, R, cart, "door", R.w / 2, mode="away", jit=rng.uniform(-20, 20))
+    rlitter(P, R, rng.randint(10, 16), ("paper", "paper", "glass", "tile"))
+
+
+# ---- 뒤 방 (d 22, 창 v 0, 복도 문 v 22) ----
+def r_pharmacy(P, R, rng):
+    """약제실: 창가·옆벽 선반, 약 상자, 깨진 약병(유리) 많이."""
+    clear(P, R, 5.0, R.w - 5.0, 5.0, 16.5)
+    for u in wall_slots(R, 5.0, 6.0):
+        if rng.random() < 0.85:
+            wput(P, R, shelf, "back", u, mode="along", boxes=True)
+    wput(P, R, shelf, "left", 9.0, mode="along", boxes=True)
+    wput(P, R, shelf, "right", 9.0, mode="along", boxes=True)
+    wput(P, R, boxes, "left", 15.5, mode="away")
+    rlitter(P, R, rng.randint(8, 14), ("glass", "glass", "paper", "tile"))
+
+
+def r_morgue(P, R, rng):
+    """영안실: 창 쪽 냉장 칸 벽, 옆벽 들것(시트 덮음), 세면대."""
+    clear(P, R, 5.0, R.w - 5.0, 5.0, 16.5)
+    m = R.w / 2
+    wput(P, R, morgue_wall, "back", m - 5.4, n=4); wput(P, R, morgue_wall, "back", m + 5.4, n=4)
+    wput(P, R, gurney, "left", 10.0, mode="along", jit=rng.uniform(-4, 4))
+    wput(P, R, gurney, "right", 10.0, mode="along", jit=rng.uniform(-4, 4))
+    wput(P, R, sink, "left", 17.0)
+    rlitter(P, R, rng.randint(2, 5), ("paper", "tile"))
+
+
+def r_receiving(P, R, rng, door_u):
+    """물품 하역실 (뒷문 있음): 뒷문 → 복도 문 길은 비우고 양옆에 상자·카트·선반."""
+    clear(P, R, door_u - 6.0, door_u + 6.0, 0.0, R.d, hard=True)
+    clear(P, R, 4.5, R.w - 4.5, 5.0, 16.5)
+    for u in [3.0] + [u for u in wall_slots(R, 5.0, 5.6) if u > door_u + 9.0][::2]:
+        wput(P, R, shelf, "back", u, mode="along", boxes=True)
+    for u in [u for u in wall_slots(R, 5.0, 5.6) if u > door_u + 9.0][1::2]:
+        wput(P, R, boxes, "back", u, mode="away")
+    for v in (8.0, 14.0):
+        wput(P, R, boxes, "left", v, mode="away"); wput(P, R, boxes, "right", v, mode="away")
+    wput(P, R, cart, "back", door_u - 9.0, mode="away", gap=4.0, jit=rng.uniform(-20, 20))
+    rlitter(P, R, rng.randint(5, 9), ("paper", "tile"))
+
+
+def r_storage(P, R, rng):
+    clear(P, R, 4.0, R.w - 4.0, 5.0, 16.5)
+    for u in wall_slots(R, 5.0, 5.6 if rng.random() < 0.5 else 6.4):
+        if rng.random() < 0.85:
+            wput(P, R, shelf, "back", u, mode="along", boxes=True)
+        else:
+            wput(P, R, boxes, "back", u, mode="away")
+    wput(P, R, boxes, "left", 12.0, mode="away")
+    if rng.random() < 0.6:
+        wput(P, R, boxes, "right", 12.0, mode="away")
+    wput(P, R, cart, "right", 17.0, mode="along")
+    rlitter(P, R, rng.randint(3, 7), ("paper", "tile"))
+
+
+def r_linen(P, R, rng):
+    clear(P, R, 4.0, R.w - 4.0, 5.0, 16.5)
+    for u in wall_slots(R, 5.0, 6.0):
+        wput(P, R, linen_shelf, "back", u, mode="along")
+    wput(P, R, cart, "left", 10.0, mode="along"); wput(P, R, cart, "right", 10.0, mode="along")
+    for i in range(rng.randint(1, 3)):
+        fput(P, R, mattress, R.w * 0.3 + i * 8.0, 11.0, f=(1, 0), jit=rng.uniform(-15, 15), collide=False)
+    rlitter(P, R, rng.randint(3, 6), ("paper",))
+
+
+def r_lab(P, R, rng):
+    """검사실: 창가 실험대(탁자) + 유리병 + 모니터, 옆벽 세면대·약품장."""
+    clear(P, R, 4.5, R.w - 4.5, 5.2, 16.5)
+    for u in wall_slots(R, 8.0, 9.5, margin=0.8):
+        if wput(P, R, table, "back", u, mode="along", L=8.0, Wd=3.4):
+            for i in range(rng.randint(2, 4)):
+                c = R.p(u + rng.uniform(-3, 3), 0.25 + 1.7 + rng.uniform(-0.8, 0.8))
+                P.A.k = R.k
+                Mi = frame(c[0], c[1], ftop(R.k) + 3.2 - 0.03, (1, 0), rng.uniform(0, 90))
+                P.A.box("glass", Mi, (0, 0, 0.35), (0.4, 0.4, 0.7), bottom=False)
+            if rng.random() < 0.5:
+                c = R.p(u + 2.0, 0.25 + 2.2)
+                P.put(R.k, monitor, c[0], c[1], fwd=R.dirv(0, 1), y=ftop(R.k) + 3.17, collide=False, check=False)
+    wput(P, R, sink, "left", 13.0)
+    wput(P, R, cabinet, "right", 13.0); wput(P, R, cabinet, "right", 15.2)
+    rlitter(P, R, rng.randint(4, 8), ("glass", "paper", "paper"))
+
+
+def r_consult(P, R, rng):
+    """진료실: 책상 + 진찰 침대 + 병풍 세트를 방 폭에 맞게 1~2개."""
+    clear(P, R, 4.5, R.w - 4.5, 5.2, 16.5)
+    sets = 2 if R.w > 45 else 1
+    for i in range(sets):
+        a = R.w * (i / sets); b = R.w * ((i + 1) / sets)
+        wput(P, R, desk, "back", a + 6.0, mode="along", gap=0.2)
+        c = R.p(a + 6.0, 0.2 + 3.4 + 1.6)
+        P.put(R.k, chair, c[0], c[1], fwd=R.dirv(0, -1), yaw_jit=rng.uniform(-40, 40), collide=False, check=False)
+        wput(P, R, gurney, "back", b - 7.0, mode="along", gap=0.3)
+        if i == 0 and sets == 2:
+            fput(P, R, screen, b, 6.0, f=(1, 0), collide=False, jit=rng.uniform(-6, 6))
+    wput(P, R, cabinet, "left", 10.0); wput(P, R, sink, "right", 10.0)
+    rlitter(P, R, rng.randint(4, 8), ("paper", "paper", "tile"))
+
+
+def r_ward_back(P, R, rng):
+    """뒤쪽 병실: 창가에 침대를 나란히(벽과 평행), 사이 협탁·커튼."""
+    clear(P, R, 4.0, R.w - 4.0, 5.2, 16.5)
+    n = int((R.w - 4) // 13.0)
+    u0 = (R.w - (n - 1) * 13.0) / 2
+    for i in range(n):
+        u = u0 + i * 13.0
+        wput(P, R, bed, "back", u, mode="along", jit=rng.uniform(-2, 2), sheet=rng.random() < 0.7)
+        if i < n - 1:
+            wput(P, R, cabinet, "back", u + 6.5)
+            rcurtain(P, R, u + 6.5, 2.6, (0, 1), rng.uniform(2.5, 5.0), 6.0)
+    wput(P, R, wheelchair, "left", 12.0, mode="away"); wput(P, R, iv_stand, "right", 12.0, collide=False)
+    rlitter(P, R, rng.randint(3, 7), ("paper", "tile"))
+
+
+def r_or(P, R, rng, tables=1):
+    """수술실: 수술대(가운데) + 무영등, 카트, 창가 선반·세면대."""
+    for i in range(tables):
+        u = R.w * (i + 0.5) / tables
+        fput(P, R, or_table, u, 11.0, f=(1, 0), jit=rng.uniform(-4, 4), ceil_h=FH * (R.k + 1) - ftop(R.k) + 0.03)
+        fput(P, R, cart, u - 7.5, 7.5, f=(0, 1), jit=rng.uniform(-20, 20))
+        s = R.p(u + 5.5, 7.0)
+        P.put(R.k, iv_stand, s[0], s[1], collide=False)
+    clear(P, R, 4.0, R.w - 4.0, 14.0, 16.5)
+    for u in wall_slots(R, 5.0, 9.0):
+        if rng.random() < 0.6:
+            wput(P, R, shelf, "back", u, mode="along", boxes=True)
+    wput(P, R, sink, "left", 12.0)
+    if tables > 1:
+        wput(P, R, sink, "right", 12.0)
+        fput(P, R, screen, R.w / 2, 15.0, f=(0, 1), collide=False)
+    rlitter(P, R, rng.randint(4, 8), ("paper", "glass"))
+
+
+def r_scrub(P, R, rng):
+    """수술 준비실: 창가 세면대 줄, 옆벽 사물함, 카트."""
+    clear(P, R, 4.0, R.w - 4.0, 5.0, 16.5)
+    for i in range(int((R.w - 4) // 6.0)):
+        wput(P, R, sink, "back", 4.0 + i * 6.0)
+    wput(P, R, lockers, "left", 10.0, n=2); wput(P, R, lockers, "right", 10.0, n=2)
+    wput(P, R, cart, "right", 17.5, mode="along")
+    rlitter(P, R, rng.randint(3, 6), ("paper", "glass"))
+
+
+THEMES_F = [  # 층 → [(x0, x1, 테마)]  (앞 방, 2층 이상 x ≥ 180 은 무너진 쪽이라 그대로 빈 방)
+    [(2.0, 39.5, "office"), (40.5, 79.5, "scanner")],
+    [(2.0, 39.5, "ward"), (40.5, 99.5, "rehab"), (100.5, 139.5, "lounge"), (140.5, 179.5, "ward_curtain")],
+    [(2.0, 59.5, "icu"), (60.5, 99.5, "isolation"), (100.5, 139.5, "ward"), (140.5, 179.5, "office")],
+    [(2.0, 39.5, "meeting"), (40.5, 79.5, "office_big"), (80.5, 139.5, "camp"), (140.5, 179.5, "ward_curtain")],
+]
+THEMES_B = [
+    [(2.0, 39.5, "pharmacy"), (40.5, 79.5, "morgue"), (80.5, 139.5, "receiving"), (140.5, 179.5, "storage"), (180.5, 219.5, "lab"), (220.5, 258.0, "lounge")],
+    [(2.0, 59.5, "consult"), (60.5, 99.5, "pharmacy"), (100.5, 139.5, "storage"), (140.5, 199.5, "ward_back"), (200.5, 258.0, "lab")],
+    [(2.0, 39.5, "or"), (40.5, 119.5, "or2"), (120.5, 159.5, "scrub"), (160.5, 199.5, "or"), (200.5, 258.0, "ward_back")],
+    [(2.0, 39.5, "storage"), (40.5, 99.5, "office"), (100.5, 139.5, "lounge"), (140.5, 179.5, "linen"), (180.5, 219.5, "consult"), (220.5, 258.0, "storage")],
+]
+THEME_KO = {"office": "사무실", "office_big": "원장실", "scanner": "영상의학실", "ward": "다인 병실", "ward_curtain": "창가 칸막이 병실",
+            "rehab": "물리치료실", "lounge": "직원 휴게실", "icu": "중환자실", "isolation": "격리 병실", "meeting": "회의실",
+            "camp": "생존자 은신처", "pharmacy": "약제실", "morgue": "영안실", "receiving": "물품 하역실", "storage": "창고",
+            "lab": "검사실", "consult": "진료실", "ward_back": "뒤쪽 병실", "or": "수술실", "or2": "큰 수술실", "scrub": "수술 준비실",
+            "linen": "린넨실"}
+
+
+THEME_DRESS = {  # 테마 → (벽 소품 무리, 더 놓을 수, 게시판 수)
+    "office": (POOL_OFFICE, 4, 2), "office_big": (POOL_OFFICE, 3, 1), "meeting": (POOL_OFFICE, 3, 2), "scanner": (POOL_LAB, 3, 1),
+    "ward": (POOL_MED, 3, 1), "ward_curtain": (POOL_MED, 4, 1), "icu": (POOL_LAB, 3, 1), "isolation": (POOL_STORE, 3, 1),
+    "rehab": (POOL_MED, 4, 2), "lounge": (POOL_OFFICE, 3, 2), "camp": (POOL_CAMP, 6, 0), "pharmacy": (POOL_STORE, 3, 0),
+    "morgue": (POOL_LAB, 2, 1), "receiving": (POOL_STORE, 4, 1), "storage": (POOL_STORE, 3, 0), "lab": (POOL_LAB, 3, 1),
+    "consult": (POOL_OFFICE, 3, 1), "ward_back": (POOL_MED, 3, 1), "or": (POOL_LAB, 2, 0), "or2": (POOL_LAB, 3, 0),
+    "scrub": (POOL_LAB, 2, 1), "linen": (POOL_STORE, 3, 0)}
+
+
+def _rooms(P, k, rng, hb):
+    P.room_list = getattr(P, "room_list", [])
+    for side, table_ in (("F", THEMES_F), ("B", THEMES_B)):
+        for (x0, x1, th) in table_[k]:
+            R = Room(k, x0, x1, side, mirror=rng.random() < 0.5 and th != "receiving")
+            before = len(P.solid.get(k, []))
+            if th == "receiving":
+                r_receiving(P, R, rng, door_u=x1 - 128.0)
+            elif th == "office_big":
+                r_office(P, R, rng, big=True)
+            elif th == "or2":
+                r_or(P, R, rng, tables=2)
+            else:
+                globals()["r_" + th](P, R, rng)
+            pool, n, nb = THEME_DRESS.get(th, (POOL_MED, 3, 1))
+            dress(P, R, rng, pool, n=n, boards=nb, walls=("left", "right", "door") if side == "F" else ("left", "right"))
+            P.room_list.append((k, side, x0, x1, th, R))
+
+
+def _shell_ops():
+    hb = {}
+    exec(open(r"D:\god\scripts\hospital_main_build.py", encoding="utf-8").read(), hb)
+    hb["design"](11)
+    return hb
+
+
+def _block_walls(P, k, hb):
+    """껍데기 벽·기둥·계단·카운터 자리와 문 앞을 소품 금지 자리로 넣음."""
+    ya, yb = ftop(k) + 0.5, ftop(k) + 8.0
+    for (m, x0, x1, y0, y1, z0, z1) in hb["OPS"]:
+        if m == 0:
+            if abs(y0 - ftop(k)) < 0.01 and y1 - y0 <= 10.01 and (z1 - z0) <= 1.01 and z0 in (40.0, 105.0, 57.0):
+                P.block(k, (x0 - 1.0, x1 + 1.0, z0 - 6.0, z1 + 6.0))       # 문 앞
+            continue
+        if m == hb["SLAB"] or y1 <= ya or y0 >= yb:
+            continue
+        P.block(k, (x0 - 0.1, x1 + 0.1, z0 - 0.1, z1 + 0.1))
+
+
+def room_report(P):
+    """방마다 빈 바닥 비율과 가장 큰 빈 사각형 (0.5 스터드 격자)."""
+    import numpy as np
+    out = []
+    for (k, side, x0, x1, th, R) in P.room_list:
+        z0, z1 = (2.0, 40.0) if side == "F" else (106.0, 128.0)
+        h = 0.5
+        nx, nz = int((x1 - x0) / h), int((z1 - z0) / h)
+        G = np.zeros((nx, nz), bool)
+        for r in P.solid.get(k, []):
+            i0, i1 = int(max(0, (r[0] - x0) / h)), int(min(nx, math.ceil((r[1] - x0) / h)))
+            j0, j1 = int(max(0, (r[2] - z0) / h)), int(min(nz, math.ceil((r[3] - z0) / h)))
+            if i0 < i1 and j0 < j1:
+                G[i0:i1, j0:j1] = True
+        free = 1.0 - G.mean()
+        best = (0, 0, 0); hgt = np.zeros(nz, int)
+        for i in range(nx):
+            hgt = np.where(G[i], 0, hgt + 1)
+            st = []
+            for j in range(nz + 1):
+                cur = hgt[j] if j < nz else 0
+                start = j
+                while st and st[-1][1] >= cur:
+                    s, hh = st.pop()
+                    area = hh * (j - s)
+                    if area > best[0]:
+                        best = (area, hh, j - s)
+                    start = s
+                st.append((start, cur))
+        out.append("%d층 %s %s %.0f~%.0f (%.0f×%.0f): 빈 바닥 %.0f%%, 가장 큰 빈 칸 %.0f×%.0f" % (
+            k + 1, "앞" if side == "F" else "뒤", THEME_KO[th], x0, x1, x1 - x0, z1 - z0, free * 100, best[1] * h, best[2] * h))
+    return "\n".join(out)
+
+
 def build_props(seed=7):
     rng = random.Random(seed)
     A = Acc(); P = Placer(A, rng)
+    hb = _shell_ops()
+    for k in range(4):
+        _block_walls(P, k, hb)
     _lobby(P, rng)
     for k in range(4):
         rk = random.Random(seed * 100 + k)
         P.rng = rk
-        # 앞 방
-        for j in range(13):
-            x0 = 20.0 * j + (T if j == 0 else 0.5); x1 = 20.0 * (j + 1) - (T if j == 12 else 0.5)
-            if k == 0 and j >= 4:
-                continue
-            if k == 1 and j >= 9:
-                continue
-            if k >= 2 and j >= 9:
-                continue
-            if k == 0:
-                _office(P, k, x0, x1, rk)
-            else:
-                _ward(P, k, x0, x1, rk)
-        # 뒤 방
-        step = 40.0 if k == 2 else 20.0
-        for j in range(int(W // step)):
-            x0 = step * j + (T if j == 0 else 0.5); x1 = step * (j + 1) - (T if (j + 1) * step >= W else 0.5)
-            if k == 0 and j == 6:
-                P.put(k, cabinet, x0 + 1.1, 120.0, fwd=(1, 0)); P.put(k, boxes, x1 - 3.0, 112.0)
-                continue                                         # 뒷문 통로
-            kind = "or" if k == 2 else rk.choice(["store", "office", "lab", "store"])
-            _back(P, k, x0, x1, rk, kind)
+        _rooms(P, k, rk, hb)
         _middle(P, k, rk)
         _corridors(P, k, rk)
     # 메시로
@@ -560,9 +1223,11 @@ def build_props(seed=7):
         ob.data.materials.append(m)
         t = sum(len(p.vertices) - 2 for p in me.polygons); tris += t
         out.append("%s %d" % (name, t))
-    global PROP_COLS
-    PROP_COLS = P.cols
-    return "props %d, objects %d, tris %d, colliders %d\n%s" % (P.n, len(out), tris, len(P.cols), ", ".join(out))
+    global PROP_COLS, LAST_PLACER
+    PROP_COLS = P.cols; LAST_PLACER = P
+    big = max(out, key=lambda s: int(s.split()[-1]))
+    return "props %d, objects %d, tris %d (가장 큰 것 %s), colliders %d, 못 놓은 것 %d\n%s" % (
+        P.n, len(out), tris, big, len(P.cols), len(P.fails), room_report(P))
 
 
 def prop_cols_line():
