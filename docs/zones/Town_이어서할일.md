@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-10. 길모퉁이 카페 (2026-12-09, **블록아웃 완성 — 사용자 확인 대기 → 다음: Blender**)
+## 0-10. 길모퉁이 카페 (2026-12-09, **Blender 완성·Studio 배치 — place 저장 안 함**)
 - 순서(사용자): 병원 앞 보조 3개 끝 → **카페** 다음.
 - 조사: 옛 주유소 자리 빈 보도 x 553..661 × z −177..−52 (윗면 0.5, 평평, 위에 아무것도 없음). 남 = 큰길(연석 z −40, 보도 z −52..−40), 동 = 보도 x 661..673 + 남북 교차로 x 674..726, 북 = 언덕 Terrace 벽 z ≈ −177 + Slope, 서 = 보도 x 540..552 + 고가도로(x 508..532). 자리 표시 120×80 (630, −105) 은 동쪽 길을 16 침범 → 안 씀(투명으로 숨김).
 - 결정(사용자): **빈 땅 거의 다 씀** · **불탄 흔적** (1층 주방·바에서 불, 그을린 벽·탄 가구, 연기 자국, 건물은 서 있음) · **오래된 베이지 미장 카페** (맵 `Town_Plaster`, 아치 창, 아늑한 느낌) · **안 계단 + 바깥 철계단**으로 옥상 테라스.
@@ -13,6 +13,14 @@
   - 바깥 철계단 (뒷마당 z −172..−160): 1단 z −172..−166 x 612 → 638 (0.5 → 16.8), 2층 참 x 638..648, 2단 z −166..−160 x 638 → 612 (16.8 → 32.8), 옥상 참 x 606..612.
   - 앞: 남쪽 창 위 천 차양 4 (y 12.8), 간판 띠 남·동 (y 13.8..15.8).
   - 검사: 다른 모델과 겹침 = 보도 윗면 맞닿음만. 길 찾기(반지름 1.5, 점프 없음) 전부 성공: 보도 → 홀, 홀 → 바 뒤·주방·창고, 주방 → 동쪽 문 밖, 창고 → 뒷마당, 홀 → 2층(안 계단) → 옥상, 주방 → 잔해 경사로 → 로스터리, 2층 → 사무실, 뒷마당 → 바깥 계단 → 2층·옥상 (바깥 계단 지나는 것 확인).
+- **Blender** `scripts/cafe_build.py` — 재현: hospital_props·map_overgrowth·coplanar_check·pharmacy_build·cafe_build 순서로 exec → `build_cafe(31)` → `grow_cafe(57, 10)` → `export_cafe()` (`exports/Cafe.fbx`·`_centers.json`·`_cols.txt`·`_ramps.txt`). **`blender -b --factory-startup --python <러너>` + timeout 으로** (러너는 위 exec 후 build·grow·export). 약 3.2만 삼각형 / 메시 34 (가장 큰 Cafe_wood 약 7.9k) + 덩굴 잎 579. 텍스처 `python scripts/cafe_textures.py [sign blade soot menu]` → `exports/textures/cafe/` (sign "COFFEE" 간판 띠, blade 둥근 컵 간판, menu 칠판, soot 2×2 그을음 아틀라스 RGBA).
+  - 껍데기 = 약국과 같은 칸 격자. 아치 창 = 네모 구멍 + 따로 만든 스팬드럴·곡선 테. 주방 위 2층 바닥 구멍 B (판·장선 잔해 + 숯 경사판), 안 계단 2단, 옥상 계단실, 바깥 철계단 2단+참 2, 옥상 데크·퍼걸러, 차양 4 (멀쩡·찢김·멀쩡·탐), 덧창, 깨진 유리, 바·부스·소파·로스터·자루 등 소품(일부 탄 것). 블록아웃과 바뀐 자리 없음.
+  - 검사: `check_coplanar(["Cafe"])` 남은 것은 그을음(벽에서 0.04)·작은 나무/숯 면(0.014~0.05)·아치 시작점 테뿐. BVH 겹침은 의도한 묻힘(소품 바닥 0.03, 유리 틀 0.1, 천장등)만. 덩굴은 바닥 아래에서 자라 주방 안에 생기던 것 → `z_start=(0.5,1.1)` + 건물 안 중심 면 지움.
+- **Studio** `Workspace.Cafe` (그룹 에셋 **127316135997827**, PackageLink 지움). 메시 CFrame = 원점 (607, 0.5, −109) + `Cafe_centers.json`, 회전 없음, 메시 충돌 끔. 재질(맵 것만): ext Concrete + MV `Town_Plaster` (205,188,158), trim `Shop_trim`, plaster/ceil/rubble `Town_Plaster` (크림·밝은 색), roof `Town_RoofConc`, tile CeramicTiles + `Shop_WallTile_Weathered`, floor/stair WoodPlanks + `Shop_Wood_Boards`, kfloor `OfficeF_FloorTile`, wood/fascia `OfficeF_Wood`, steel `OfficeF_Stainless`, metal CorrodedMetal, char Wood (35,30,28), canvas Fabric 양면, glass 투명 0.55, sign/blade/menu TextureID (`exports/texture_ids.json` "Cafe"), 덩굴 잎 77669247244330 / 줄기 Wood + Tree_Bark. 충돌 `Cafe.Collision` = 상자 387 + 경사로 5 (주방 잔해, 안 계단 2, 바깥 계단 2 — 윗면 중심선에서 두께 1 아래로).
+  - ⚠ **그을음**: MeshPart TextureID 는 알파를 투명으로 안 써서 짙은 사각형, SurfaceAppearance AlphaMode=Transparency 는 알파 0.5 에서 잘려 딱딱함 → `Cafe_soot` 메시는 Transparency 1 로 숨기고, EditableMesh 로 판 28장을 읽어 **판마다 투명 Part + `Texture`** (StudsPerTile/Offset 로 아틀라스 칸 고름, `Cafe.Soot`). 텍스처는 가장자리 번짐·최대 진하기 0.7 로 다시 구움 (2차 87567800192121).
+  - 자리 표시 `[메인] 길모퉁이 카페` 지움 (SelectionBox 노란 선이 건물을 지나가 보였음). 블록아웃은 `ServerStorage.Blockouts` 로 옮김.
+  - 길 찾기(반지름 2, 점프 가능) 8개 성공: 남쪽 길 → 홀·바 뒤, 홀 → 주방, 홀 → 2층(안 계단) → 옥상, 북쪽 길 → 바깥 계단 → 옥상, 주방 → 잔해 경사로 → 2층, 동쪽 길 → 홀.
+  - 확인 캡처: 남쪽 정면(아치 창·차양·간판 "COFFEE"·돌출 간판·덧창, 문 위로 번지는 그을음), 주방(그을린 천장, 뚫린 바닥, 경사판) 좋음. 타일 MV 는 금 간 벽돌처럼 보임 — 맵 상가 것 그대로.
 - **약국 바깥벽 밝게 (2026-12-09, 사용자 "조금 밝게")**: 공용 콘크리트 SA(125301297105006)는 텍스처 자체가 어두워 색으로 못 밝힘 → `Pharmacy_ext` 의 SA 빼고 Concrete + MV `Town_Plaster` + 색 (150,145,136) (병원 미장과 같은 맵 재질). 옛 SA ID 는 속성 `OldExtSA` 에 남김. 확인 캡처: 검정 → 중간 회색. **place 저장 안 함.**
 
 ## 0-9. 약국 (2026-12-09, **완성 — place 저장 버전 139**)

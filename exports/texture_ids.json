@@ -594,5 +594,12 @@
       96363891837213,
       75656451536274
     ]
+  },
+  "Cafe": {
+    "_note": "길모퉁이 카페 (scripts/cafe_textures.py, 2026-12-09). 그룹 597081155 소유 Image (Decal 아님, 값 하나). 모델 127316135997827. sign/blade/menu = MeshPart TextureID. soot = 판마다 Part + Texture (MeshPart TextureID·SA 투명은 알파가 잘려 딱딱해서 안 씀). soot 1차 73871038684714 은 안 씀.",
+    "sign": 93809355217551,
+    "blade": 110796017667477,
+    "menu": 138346096071809,
+    "soot": 87567800192121
   }
 }
