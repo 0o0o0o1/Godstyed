@@ -473,6 +473,14 @@ def _to_blender(p):
     return Vector((130.0 - p[0], 65.0 - p[2], p[1]))
 
 
+def plaster_shift(ax, plane, sign):
+    """실내벽(HM_plaster 세로 면) 평면마다 텍스처 가로 시작 위치·좌우 뒤집기 (2026-12-08, 벽 무늬 반복 숨김).
+    ax = Blender 법선 축(0 x / 1 y), plane = 그 축 좌표, sign = 법선 부호. 같은 평면(긴 복도 벽)은 이어지고 평면끼리는 엇갈림.
+    → (offset 0..1, flip ±1). u' = flip·u + offset."""
+    r = random.Random((ax * 1000003 + int(round(plane * 20)) * 7 + (1 if sign > 0 else 0)) * 2654435761 % 4294967296)
+    return r.random(), r.choice((1, -1))
+
+
 def build_hospital(seed=11):
     design(seed)
     xs, ys, zs, A = _grid()
@@ -518,6 +526,10 @@ def build_hospital(seed=11):
                 c = lp.vert.co
                 u, v = (c.y, c.z) if ax == 0 else ((c.x, c.z) if ax == 1 else (c.x, c.y))
                 lp[uv].uv = (u / su, v / sv)
+            if mname == "HM_plaster" and ax != 2:
+                off, fl_ = plaster_shift(ax, bv[0][ax], want[ax])
+                for lp in f.loops:
+                    lp[uv].uv = (fl_ * lp[uv].uv[0] + off, lp[uv].uv[1])
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
         ob = bpy.data.objects.new(name, me); col.objects.link(ob)
         m = bpy.data.materials.get("M_" + mname) or bpy.data.materials.new("M_" + mname)

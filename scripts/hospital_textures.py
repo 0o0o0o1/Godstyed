@@ -150,9 +150,10 @@ def wall():
     peel = smooth(0.705, 0.715, pn)
     lip = smooth(0.68, 0.705, pn) - peel
     plaster = np.where((H >= 5.45)[..., None], rgb((184, 178, 162)), plaster)       # 위쪽은 크림 밑 미장색
-    col = mix(col, plaster * (0.88 + 0.2 * fbm(20, 3, rng=rng))[..., None], peel)
-    col = mix(col, col * 0.7, np.clip(lip, 0, 1) * 0.6)
-    h += -0.25 * peel + 0.15 * np.clip(lip, 0, 1)
+    # 2026-12-08: 큰 벗겨짐은 16 스터드마다 반복돼 티가 나서 텍스처에서 뺌 → 벽에 따로 붙이는 조각(peel() 아틀라스,
+    #   scripts/hospital_peel.py). rng 순서 유지용으로 계산만 하고 0 으로 둠.
+    fbm(20, 3, rng=rng)
+    peel = peel * 0.0; lip = lip * 0.0
     # 긁힘 (아래 페인트, 가로로 긴 선)
     sc = smooth(0.8, 0.9, noise(3, aniso=(40.0, 1.0), rng=rng)) * smooth(0.55, 0.7, noise(120, rng=rng)) * ((H > 1.6) & (H < 5.1))
     col = mix(col, rgb((170, 172, 160)), sc * 0.6); h -= 0.08 * sc
@@ -381,6 +382,53 @@ def moss():
     Image.fromarray((normal_from_height(hgt, 6.0) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "moss_Normal.png"))
     Image.fromarray((np.clip(rough, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "moss_Roughness.png"))
     print("saved moss")
+
+
+def peel():
+    """벽 페인트 벗겨짐 조각 4×4 아틀라스 (알파, 반복 안 함 → AlphaMode=Transparency). 칸 256px, 칸 가장자리는 반드시 알파 0.
+    칸 0~7 = 아래 청록 페인트용(어두운 미장), 8~15 = 위 크림 페인트용(밝은 미장). 칸 번호 k → 열 k%4, 행 k//4 (이미지 위가 행 0).
+    벗겨진 곳 = 미장(결·얼룩) + 가장자리에 옛 페인트 층 띠 + 바깥 둘레 얇은 그림자. Blender 배치: scripts/hospital_peel.py."""
+    rng = np.random.default_rng(131)
+    C = N // 4
+    px = (np.arange(N) + 0.5) % C / C * 2 - 1
+    dx = np.repeat(px[None, :], N, 0); dy = np.repeat(px[:, None], N, 1)       # 칸 안 -1..1
+    cx = np.repeat((np.arange(N) // C)[None, :], N, 0); cy = np.repeat((np.arange(N) // C)[:, None], N, 1)
+    k = cy * 4 + cx
+    ang = np.arctan2(dy, dx); r = np.sqrt(dx * dx + dy * dy)
+    lob = np.zeros((N, N))
+    for i in range(16):
+        m = k == i
+        a1, a2, a3 = rng.uniform(0, 6.3, 3); p1, p2 = rng.integers(2, 4), rng.integers(4, 8)
+        sx, sy = rng.uniform(0.85, 1.2), rng.uniform(0.8, 1.15)
+        ox, oy = rng.uniform(-0.08, 0.08, 2)
+        rr = np.sqrt(((dx - ox) / sx) ** 2 + ((dy - oy) / sy) ** 2)
+        lob[m] = (rr - 0.04 * np.sin(p1 * ang + a1) - 0.025 * np.sin(p2 * ang + a2))[m]
+    n1 = fbm(48, 6, rng=rng); n2 = noise(3, rng=rng); n3 = noise(25, rng=rng)
+    shape = lob + 1.0 * (n1 - 0.5) + 0.16 * (n2 - 0.5) + 0.12
+    main = smooth(0.62, 0.58, shape)
+    flakes = smooth(0.74, 0.8, n3 + 0.1 * (n2 - 0.5)) * smooth(0.95, 0.7, shape) * (1 - main)   # 둘레 작은 조각
+    exposed = np.clip(np.maximum(main, flakes), 0, 1)
+    old = smooth(0.52, 0.57, shape) * main * smooth(0.35, 0.6, n3)                                                     # 가장자리 옛 페인트 층
+    lipm = np.clip(smooth(0.67, 0.6, shape) - exposed, 0, 1)                                  # 바깥 둘레 그림자
+    edge = smooth(0.92, 0.8, np.maximum(np.abs(dx), np.abs(dy)))                              # 칸 밖으로 번짐 막음
+    lower = (k < 8)[..., None]
+    plaster = np.where(lower, rgb((146, 140, 128)), rgb((182, 176, 160)))
+    grain = 0.86 + 0.22 * fbm(18, 4, rng=rng)
+    col = plaster * grain[..., None]
+    col = mix(col, col * rgb((150, 132, 104)), 0.35 * smooth(0.5, 0.75, fbm(90, 4, rng=rng)))   # 물 먹은 얼룩
+    oldc = np.where(lower, rgb((176, 186, 168)), rgb((214, 208, 188)))
+    col = mix(col, oldc, old * 0.85)
+    col = mix(col, col * 0.72, smooth(0.5, 0.6, shape) * (1 - old) * main * 0.6)             # 페인트 턱 아래 그늘
+    col = np.where((exposed > 0.02)[..., None], col, rgb((40, 40, 36)))
+    a = np.clip(np.maximum(exposed, 0.22 * lipm), 0, 1) * edge
+    hgt = -0.3 * exposed + 0.2 * old + 0.12 * lipm + 0.06 * grain
+    rough = 0.86 - 0.08 * old
+    os.makedirs(OUT, exist_ok=True)
+    rgba = np.dstack([np.clip(col, 0, 1), a])
+    Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(OUT, "peel_Color.png"))
+    Image.fromarray((normal_from_height(hgt, 6.0) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "peel_Normal.png"))
+    Image.fromarray((np.clip(rough, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "peel_Roughness.png"))
+    print("saved peel")
 
 
 if __name__ == "__main__":
