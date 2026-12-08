@@ -1,6 +1,6 @@
 # 병원 앞 약국 텍스처 (명령줄 python: python scripts/pharmacy_textures.py [sign blade products])
 # → exports/textures/pharmacy/*.png (색만, MeshPart TextureID 로 씀 — 의료 천막 십자에서 SurfaceAppearance 가 안 보였음).
-# sign: 간판 띠 앞면 1024×128 (26×3 스터드 → 가로 늘임 약 1.0). 짙은 초록 판 + 흰 "약국" + 흰 원 안 초록 십자 + "PHARMACY", 녹물·바램.
+# sign: 간판 띠 앞면 1024×128 (26×3 스터드 → 가로 늘임 약 1.0). 짙은 초록 판 + 흰 원 안 초록 십자 + 흰 "PHARMACY" (한글 없음), 녹물·바램.
 # blade: 모서리 돌출 간판 512×512 — 흰 판 + 초록 십자, 때·금.
 # products: 약 상자 아틀라스 1024 = 8×8 칸. 칸마다 다른 상자 앞면(색 띠·알약 그림·글씨 줄 — 실제 상표 없음).
 #   마지막 줄(행 7)은 단색 칸 8개 = 상자 옆·위·뒷면용 (UV 를 칸 가운데 한 점에 모음).
@@ -57,16 +57,17 @@ def sign():
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(236, 236, 228))
     a, b = 13, 33
     d.rectangle([cx - a, cy - b, cx + a, cy + b], fill=(40, 150, 80)); d.rectangle([cx - b, cy - a, cx + b, cy + a], fill=(40, 150, 80))
-    f = ImageFont.truetype(FONT_B, 96)
-    # 한글은 가로로 넓게 (간판 글씨처럼 장평 140%) → 따로 그려 늘림
-    t = Image.new("L", (360, 128), 0); ImageDraw.Draw(t).text((0, -14), "약 국", font=f, fill=255)
-    bb = t.getbbox(); t = t.crop(bb).resize((int((bb[2] - bb[0]) * 1.45), bb[3] - bb[1]))
-    im.paste((240, 240, 232), (210, (H - t.size[1]) // 2), t)
-    f2 = ImageFont.truetype(FONT_B, 40)
-    d.text((660, 22), "PHARMACY", font=f2, fill=(220, 226, 214))
-    f3 = ImageFont.truetype(FONT, 22)
-    d.text((662, 74), "처방조제 · 일반의약품", font=f3, fill=(200, 210, 196))
-    # 떨어진 글자 자국: '국' 일부 칠 벗겨짐
+    # 한글 없음 (2026-12-09 사용자 지시) — 영어 "PHARMACY" 한 줄을 십자 오른쪽 칸에 가득, 자간 넓게
+    f = ImageFont.truetype(FONT_B, 84)
+    word = "PHARMACY"
+    ws = [d.textbbox((0, 0), ch, font=f)[2] for ch in word]
+    x0, x1 = 190, W - 40
+    gap = (x1 - x0 - sum(ws)) / (len(word) - 1)
+    x = x0
+    for ch, w in zip(word, ws):
+        bb = d.textbbox((0, 0), ch, font=f)
+        d.text((x, (H - (bb[3] - bb[1])) // 2 - bb[1]), ch, font=f, fill=(240, 240, 232))
+        x += w + gap
     im = weather(im, rng, streak=0.45, dirt=0.35)
     os.makedirs(OUT, exist_ok=True); im.save(os.path.join(OUT, "sign.png")); print("sign")
 
