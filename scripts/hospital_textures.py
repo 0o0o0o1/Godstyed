@@ -156,9 +156,8 @@ def wall():
     # 긁힘 (아래 페인트, 가로로 긴 선)
     sc = smooth(0.8, 0.9, noise(3, aniso=(40.0, 1.0), rng=rng)) * smooth(0.55, 0.7, noise(120, rng=rng)) * ((H > 1.6) & (H < 5.1))
     col = mix(col, rgb((170, 172, 160)), sc * 0.6); h -= 0.08 * sc
-    # 갈라짐
-    cr = cracks(5, rng=rng, length=(120, 320)) * (H > 1.5)
-    col = mix(col, col * 0.62, cr * 0.7); h -= 0.3 * cr
+    # 갈라짐 — 2026-12-08 사용자 요청으로 그리지 않음 (rng 순서 유지용 호출만)
+    cracks(5, rng=rng, length=(120, 320))
     h += 0.05 * fbm(6, 3, rng=rng)                                                     # 미장 결
     rough = 0.72 - 0.12 * ((H >= 1.5) & (H < 5.2)) + 0.15 * peel + 0.1 * grime - 0.1 * dripm
     save("wall", col, h, rough, 6.0)
