@@ -8,3 +8,4 @@
 - [한국어로만](korean-only.md) — 사용자는 영어 모름, 작업 중 진행 말·요약·버튼·질문·작업 목록까지 전부 한국어
 - [스킬 찾기](find-skills-usage.md) — "스킬 찾아줘" = find-skills(npx skills find), 설치 후 링크→실제 폴더
 - [확실하면 추천대로, 애매하면 질문](recommend-or-ask.md) — 추천 분명하면 바로 만들고 보고, 갈리는 것만 묻기
+- [Blender는 백그라운드로](blender-headless.md) — 화면 Blender 멈춤 → 빌드·검사·내보내기는 blender -b + timeout

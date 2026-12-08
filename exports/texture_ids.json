@@ -581,7 +581,7 @@
     ]
   },
   "Pharmacy": {
-    "_note": "병원 앞 약국 (scripts/pharmacy_textures.py, 2026-12-09). 그룹 597081155 소유 Decal → [decal, image]. MeshPart TextureID 로 씀. 모델 1차 73023145413904.",
+    "_note": "병원 앞 약국 (scripts/pharmacy_textures.py, 2026-12-09). 그룹 597081155 소유 Decal → [decal, image]. MeshPart TextureID 로 씀. 모델 1차 73023145413904, 2차(선반 고침) 76805008648155.",
     "sign": [
       92977683127635,
       98413080558082
