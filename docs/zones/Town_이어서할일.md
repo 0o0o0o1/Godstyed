@@ -14,6 +14,15 @@
   - 계단: 한 층에 한 번 꺾지 않고 오르는 긴 경사(lz 56↔84, 층마다 방향 바뀜). 서쪽은 옥상까지, 동쪽은 4층까지.
   - 무너짐: lx 200..260, lz 0..50 의 3·4층 바닥·지붕·바깥벽 없음, 3층 높이에 들쭉날쭉한 벽 남김 + 2층 위 잔해 10. 동쪽 2층 벽 lz 0..40 깨짐 → **잔해 경사로**(폭 30, 월드 x −370 → −406, z −135, 땅 → 2층). 경사로 끝을 병원 부지 동쪽 옹벽(x −365)에 안 닿게 줄임.
   - 겹침: 월드 구조물과 없음. 위치 표시 `[메인] 병원 본관` 은 투명으로 숨김.
+- **병원 본관 Blender 완성 → Studio 배치 (2026-12-08)** `Workspace.HospitalMain` (그룹 에셋 **131732159853104**, 블록아웃은 지움, **place 저장 안 함 — 사용자 확인 후 저장**).
+  - 사용자 지시: "메시가 겹치거나 딱 붙어 어색하게 보이지 않게 Blender 에서부터 확인". → **칸(격자) 방식**으로 새로 만듦: 상자 더하기/빼기 → 칸 채움 배열 → 찬 칸과 빈 칸 경계면만 면으로 냄 ⇒ 안쪽 면·같은 평면에 붙은 면이 구조상 생길 수 없음. 같은 방향 면은 길게 합치고, T자 이음은 점을 넣어 메움(틈 없음).
+  - 생성: `scripts/hospital_main_build.py` (`build_hospital(seed=11)`, 껍데기 27 객체 약 29.1k 삼각형, `colliders()`), `scripts/hospital_main_detail.py` (`build_detail(seed=5)` 잔해·떨어진 3층 슬래브 경사로·철근). 덩굴은 `map_overgrowth.Grower` 두 번(A seed 41 이끼 있음, B seed 77 이끼 없음 — 이끼 두 겹 겹침 방지).
+  - 검사: `scripts/coplanar_check.py` `check_coplanar(["HospitalMain"])` → SAME(깜빡임) 0 / HIDDEN(붙은 면) 0. 땅 위 열린 모서리 0(물샐틈없음). 잔해·철근은 비스듬히 박힘만 있음(깜빡임 없음). `overlap_check.py` 는 열린 격자면에서 거짓 경보가 나니 이 모델엔 안 씀. 이 PC Blender 는 look·Workbench 가 빈 그림 → `scripts/hm_shot.py` (Cycles CPU)로 확인.
+  - 바뀐 점(추천대로 정함): 복도 폭 14 → **16**. 침대·커튼·책상 등 안 소품과 유리 조각은 **다음 단계**.
+  - 좌표: 모델 원점 월드 (−536, 0.5, −175), 회전 없음. Roblox 로컬 = (lx−130, ly, 65−lz), Blender = (−x, z, y).
+  - 재질(맵 것만): `_ext`·`_roof`·`Rubble` = 시청 CH_Dome SA, `_trim` = CH_Trim SA, `_floor` = PS_floor SA, `_plaster` = Concrete + MV Town_Plaster (196,190,176), `_metal` Metal (70,72,74), `_sign` 빨간 십자 SmoothPlastic (140,44,38), `Rebar` 녹 Metal. 덩굴·이끼·줄기는 CityHall/성당 것과 같은 설정.
+  - 충돌: 메시는 전부 CanCollide 꺼짐. `HospitalMain.Collision` 투명 Part 759 (상자 750 + 계단 경사 7 + 바깥 잔해 경사로·슬래브 경사로 2). 자료 `exports/HospitalMain_cols.txt` (Blender `colliders()` 로 다시 만들 수 있음).
+  - Studio 확인 화면: 깜빡임·틈 안 보임. **덩굴이 옆 건물보다 적음** — 더 늘릴지 사용자 결정 대기. 플레이 테스트(계단·경사로로 실제 올라가지는지) 아직.
 - 위치 표시: Studio `Workspace.BuildingPlanMarkers` (반투명 블록 + 이름표, 충돌 없음, **다 만들면 폴더째 지움**, place 저장 안 함). 표시 모두 건물과 안 겹침(차·나무·잔해 소품만 걸침 → 지을 때 치움).
 
 | 구분 | 건물 | 중심 (x, z) | 크기 | 높이·층 |
