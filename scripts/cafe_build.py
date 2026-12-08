@@ -1600,6 +1600,142 @@ def grow_cafe4(seed=58):
     return " || ".join(rep) + " | cut " + ", ".join(cut_)
 
 
+# ---- 덩굴 4차 (2026-12-09 사용자: "일직선으로만 퍼지지 말고 수를 조금 줄여서 가로로 더 퍼지게") ----
+# Grower.climb 은 거의 곧게 위로만 자람 → 여기서는 줄기가 S 자로 크게 흔들리며(좌우 약 ±3) 오르고,
+# 걸음마다 일정 확률로 옆으로 뻗는 가지(거의 가로, 2~7 스터드)를 내서 넓게 퍼지게 한다. 잎은 걸음당 3장.
+def climb_wide(g, start, normal, max_h, down=False, step=0.45, sway=1.3, freq=0.12, branch_p=0.14,
+               branch_len=(2.0, 7.0), hdir=None, lps=3):
+    pts, p, n = [], start.copy(), normal.normalized()
+    up = Vector((0, 0, -1 if down else 1))
+    phase = g.rng.uniform(0, 2 * math.pi)
+    h0 = start.z
+    steps = 200 if hdir is None else int(g.rng.uniform(*branch_len) / step)
+    for i in range(steps):
+        sp = p + n * 0.16
+        if not g.clear(sp, 0.12):
+            break
+        pts.append(sp)
+        t = Vector((0, 0, 1)).cross(n)
+        t = t.normalized() if t.length > 1e-4 else Vector((1, 0, 0))
+        for _ in range(lps):
+            off = t * g.rng.uniform(-1.0, 1.0) + up * g.rng.uniform(-0.5, 0.5)
+            g.leaf(p + n * g.rng.uniform(0.28, 0.42) + off, n, g.rng.uniform(0.85, 1.3))
+        if hdir is None:
+            dirv = up + t * (sway * math.sin(i * freq + phase)) + Vector((g.rng.uniform(-0.3, 0.3), g.rng.uniform(-0.3, 0.3), 0))
+            if i > 2 and g.rng.random() < branch_p:      # 옆 가지
+                side = t * (1 if g.rng.random() < 0.5 else -1)
+                climb_wide(g, p, n, 0, down=down, step=step, hdir=side, branch_len=branch_len, lps=lps)
+        else:
+            dirv = hdir + up * g.rng.uniform(0.1, 0.45) + Vector((0, 0, g.rng.uniform(-0.2, 0.2)))
+        dirv -= n * dirv.dot(n)
+        if dirv.length < 1e-4:
+            break
+        q = p + dirv.normalized() * step
+        hit = g.tree.ray_cast(q + n * 0.8, -n, 1.6)
+        if hit[0] is None or hit[1].dot(n) < 0.8:
+            if not down or hdir is not None:
+                break
+            p = p + Vector((g.rng.uniform(-0.1, 0.1), g.rng.uniform(-0.1, 0.1), -step)) + n * 0.03
+            if h0 - p.z > max_h:
+                break
+            continue
+        p, n = hit[0], hit[1]
+        if hdir is None and ((not down and p.z - h0 > max_h) or (down and h0 - p.z > max_h)):
+            break
+    if len(pts) >= 2:
+        g.tube(pts, 0.07 if hdir is None else 0.05)
+    return len(pts)
+
+
+def wide_clumps(g, clumps, per=(1, 1), spread=0.0, max_h=(8, 30), z_start=(0.5, 1.1), down=False, cap=3800, tries=60):
+    """ivy_clumps 와 같되 climb_wide 로 키움. per=(1,1)·spread=0 이면 낱줄."""
+    made = 0
+    cx, cy = (g.mn.x + g.mx.x) / 2, (g.mn.y + g.mx.y) / 2
+    far = max(g.mx.x - g.mn.x, g.mx.y - g.mn.y)
+    for _ in range(clumps * tries):
+        if made >= clumps or g.nleaf >= cap:
+            break
+        ang = g.rng.uniform(0, 2 * math.pi)
+        zs = g.rng.uniform(*z_start)
+        o = Vector((cx + math.cos(ang) * far, cy + math.sin(ang) * far, zs))
+        tgt = Vector((cx + g.rng.uniform(-0.45, 0.45) * (g.mx.x - g.mn.x), cy + g.rng.uniform(-0.45, 0.45) * (g.mx.y - g.mn.y), zs))
+        hit = g.tree.ray_cast(o, (tgt - o).normalized(), far * 2)
+        if hit[0] is None or abs(hit[1].z) > 0.3:
+            continue
+        n = hit[1].normalized(); t = Vector((0, 0, 1)).cross(n).normalized()
+        hmax = g.rng.uniform(*max_h)
+        grown = 0
+        for k in range(g.rng.randint(*per)):
+            if g.nleaf >= cap:
+                break
+            q = hit[0] + t * g.rng.uniform(-spread, spread) + Vector((0, 0, g.rng.uniform(0, 1.5) * (-1 if down else 1)))
+            h = g.tree.ray_cast(q + n * 1.0, -n, 2.0)
+            if h[0] is None or h[1].dot(n) < 0.9:
+                continue
+            if climb_wide(g, h[0], h[1], hmax * g.rng.uniform(0.5, 1.0), down=down) >= 3:
+                grown += 1
+        if grown:
+            made += 1
+    return made
+
+
+def _cut_ivy(col, prefixes, suffixes=("_IvyLeaves", "_IvyStems")):
+    from mathutils.bvhtree import BVHTree
+    others = [o for o in col.objects if o.type == 'MESH' and not o.name.endswith(("_IvyLeaves", "_IvyStems", "_Moss"))]
+    trees = []
+    for o in others:
+        bm = bmesh.new(); bm.from_mesh(o.data); trees.append(BVHTree.FromBMesh(bm)); bm.free()
+    cut_ = []
+    for pre in prefixes:
+        for suf in suffixes:
+            ob = bpy.data.objects.get(pre + suf)
+            if ob is None:
+                continue
+            bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
+            t = BVHTree.FromBMesh(bm)
+            bad = set()
+            for tt in trees:
+                for i, j in t.overlap(tt):
+                    bad.add(i)
+            if suf != "_Moss":
+                for f in bm.faces:
+                    c = f.calc_center_median()
+                    if -48.6 < -c.x < 48.6 and -50.6 < c.y < 50.6 and c.z < RB + 0.5:
+                        bad.add(f.index)
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in bad], context='FACES')
+            bm.to_mesh(ob.data); bm.free()
+            cut_.append("%s -%d" % (pre + suf, len(bad)))
+    return ", ".join(cut_)
+
+
+def grow_cafe5(seed=61):
+    """덩굴 4차: 전부 climb_wide. A = 낱줄(벽·난간·띠·계단실)+이끼, B = 아래 덩어리, C = 2층까지 덩어리, D = 난간 늘어짐 덩어리.
+    3차(약 2.4만 장, 메시 5개)보다 조금 적게 (약 1.4만) — 메시마다 잎 상한 4천~4.6천."""
+    col = bpy.data.collections["Cafe"]
+    for o in [o for o in col.objects if o.name.endswith(("_IvyLeaves", "_IvyStems", "_Moss"))]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    rep = []
+    ga = Grower("Cafe", col, seed)
+    rep.append("A walls %d" % wide_clumps(ga, 24, max_h=(6, 26), cap=4600))
+    rep.append("A parapet %d" % wide_clumps(ga, 16, max_h=(3, 12), z_start=(PT - 0.3, PT + 0.2), down=True, cap=4600))
+    rep.append("A band %d" % wide_clumps(ga, 6, max_h=(2, 6), z_start=(F2T + 0.2, F2T + 1.2), down=True, cap=4600))
+    rep.append("A hut %d" % wide_clumps(ga, 5, max_h=(3, 8), z_start=(HUT[4] - 0.6, HUT[4] - 0.1), down=True, cap=4600))
+    rep.append("moss %d" % ga.moss_tops(36, (1.0, 3.0), zmin=RT - 0.2))
+    rep.append("moss_low %d" % ga.moss_tops(14, (0.8, 2.0), zmin=F2T - 1.0))
+    rep.append(ga.finish())
+    gb = Grower("Cafe_B", col, seed + 1)
+    rep.append("B low %d" % wide_clumps(gb, 14, (2, 4), 6.0, (8, 22), cap=4000))
+    rep.append(gb.finish())
+    gc = Grower("Cafe_C", col, seed + 2)
+    rep.append("C tall %d" % wide_clumps(gc, 16, (3, 5), 6.0, (18, 32), cap=4000))
+    rep.append(gc.finish())
+    gd = Grower("Cafe_D", col, seed + 3)
+    rep.append("D parapet %d" % wide_clumps(gd, 20, (2, 4), 6.0, (5, 16), z_start=(PT - 0.3, PT + 0.2), down=True, cap=4000))
+    rep.append(gd.finish())
+    rep.append("cut " + _cut_ivy(col, ("Cafe", "Cafe_B", "Cafe_C", "Cafe_D"), ("_IvyLeaves", "_IvyStems", "_Moss")))
+    return " || ".join(rep)
+
+
 def export_cafe_ivy(path=r"D:\god\exports\Cafe_Ivy2.fbx", centers=r"D:\god\exports\Cafe_Ivy2_centers.json", prefixes=None):
     import json
     objs = [o for o in bpy.data.collections["Cafe"].objects if o.type == 'MESH' and o.name.endswith(("_IvyLeaves", "_IvyStems", "_Moss"))
