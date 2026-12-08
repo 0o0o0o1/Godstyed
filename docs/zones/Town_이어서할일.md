@@ -1,6 +1,7 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-8. 응급 의료 천막 (2026-12-08, **블록아웃 완료 — 다음: 사용자 확인 → Blender**)
+## 0-8. 응급 의료 천막 (2026-12-08, **Blender 완성 — 다음: Studio 가져오기**)
+- **Blender** `scripts/medtent_build.py` — 재현: hospital_props·map_overgrowth·coplanar_check·medtent_build 순서로 exec → `build_medtent(12)` → `grow_medtent2(81, 9)` → `export_medtent()` (`exports/MedTent.fbx`·`_centers.json`·`_cols.txt`). 45.6k 삼각형(천 A 14.9k, B 13.5k, 뼈대 9.1k, 소품), 덩굴 잎 474. 소품 충돌 상자 28 (천막 껍데기 충돌은 블록아웃 Part 를 씀). 텍스처 `scripts/medtent_textures.py` (canvas 올리브 천 8×8 스터드, cross 빨간 십자 알파) → `exports/textures/medtent/`. **아직 Studio 에 안 넣음.**
 - **블록아웃** `Workspace.MedTent_Blockout` (회색 Part 302, 충돌 있음, **place 저장 안 함**). 바닥 y 0.45(보도 윗면). 아치 = 옆벽 높이 3 + 반지름 12 반원(8 조각, 꼭대기 y 15.45), 뼈대 5.5 간격. 자리 표시 `[보조] 응급 의료 천막` 은 투명으로 숨김.
   - `TentA_Standing` cx −656 (x −668..−644), z −100..−45. 북쪽 끝 문 8×8, 남쪽 끝 입구 10×8, 동쪽 통로 문 z −80..−66 (옆벽 + 아래 아치 2조각 뺌, 높이 약 11).
   - `TentB_Collapsed` cx −618 (x −630..−606). z −100..−66 서 있음(북쪽 문 8×8, 서쪽 통로 문 z −80..−66), z −66..−47 무너짐 = 꼭대기에서 땅까지 처진 천 판 + 양옆 흘러내린 천 + 꺾인 뼈대 6.
