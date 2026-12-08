@@ -1,0 +1,10 @@
+- [무기별 스킬 색](weapon-color-palette.md) — 창=흰+초록, 헤비=주황, 대거=보라, 라이트=파랑, 원핸드=자홍
+- [스킬 VFX 제작 방식](skill-vfx-pipeline.md) — Blender 시뮬·렌더 플립북, AI티 금지, PC 우선 고품질
+- [VFX는 화면으로 확인](vfx-visual-check.md) — 플레이 중 Intro 숨기고 캡처, 숫자만 보고 정상 보고 금지, UI 는 computer-use 로
+- [맵 결부터 맞추기](match-map-style-first.md) — 그 맵 자체 재질·식생만 쓰기(상가 키트 금지), 메시 겹침 전수 검사
+- [갈아엎지 말고 작게](tweak-not-rebuild.md) — '결이 다르다' 피드백은 색부터, 좋다고 한 모양은 유지
+- [UI는 비율로](ui-scale-all-devices.md) — 어떤 기기든 맞게 화면 비율 기준, 고정 픽셀 금지
+- [에셋은 그룹 소유로 올리기](upload-as-group.md) — 게임은 그룹 597081155 소유, upload_image(개인) 대신 Open Cloud groupId 로
+- [한국어로만](korean-only.md) — 사용자는 영어 모름, 작업 중 진행 말·요약·버튼·질문·작업 목록까지 전부 한국어
+- [스킬 찾기](find-skills-usage.md) — "스킬 찾아줘" = find-skills(npx skills find), 설치 후 링크→실제 폴더
+- [확실하면 추천대로, 애매하면 질문](recommend-or-ask.md) — 추천 분명하면 바로 만들고 보고, 갈리는 것만 묻기

@@ -7,6 +7,7 @@ Roblox Studio(MCP) + Blender(MCP)로 포스트 아포칼립스 맵 존을 만드
 1. `git pull` 로 최신 상태를 받는다.
 2. 진행 중인 작업의 인수인계 문서를 먼저 읽는다: **`docs/zones/Factory_이어서할일.md`** (공장 place, 2026-11-18부터)
    (설계·결정은 `Factory_계획서.md`. 이전 운하 창고 존은 `Zone_CanalWarehouse_이어서할일.md` — 보류 중, 규칙 참고용)
+   **새 Claude 계정이나 새 PC 라면 먼저 `docs/setup/새계정_준비.md`** (스킬·MCP·기억 메모 맞추기).
 3. Blender→Roblox 에셋 작업은 `.claude/skills/blender-to-roblox/` 규칙을 따른다. 공장 에셋 생성 함수(배관·트러스·타워·갤러리 등)는 `scripts/factory_kit.py` 를 Blender 세션마다 한 번 붙여 넣어 쓴다.
 
 ## 작업이 끝날 때마다 (필수)
@@ -15,6 +16,10 @@ Roblox Studio(MCP) + Blender(MCP)로 포스트 아포칼립스 맵 존을 만드
 - 커밋 메시지는 한국어로 짧게 (예: `쓰러진 크레인 에셋 추가, 인수인계 갱신`).
 - `exports/` 의 FBX·PNG는 올리지 않는다(.gitignore). 텍스처 업로드 ID는 `exports/texture_ids.json` 에 기록해 올린다.
   다른 PC에서 원본 FBX/PNG가 필요하면 Blender에서 다시 굽거나 Studio의 `ServerStorage.Assets` 를 쓴다.
+
+## Claude 기억 메모 (2026-12-08, 계정 두 개로 작업)
+- 기억 메모는 계정마다 따로 저장되므로, 메모를 새로 쓰거나 고치거나 지우면 **`docs/setup/memory/` 에도 똑같이 반영해 커밋 + 푸시**한다 (`MEMORY.md` 포함).
+- 다른 계정은 `scripts/setup/new_account_setup.ps1` 을 실행해 받는다.
 
 ## Roblox 패키지 스크립트 수정 규칙 (2026-11-21 사용자 지시)
 - 패키지 코드는 **마을 플레이스(Godstayed, 133122559439695)에서만** 수정하고, 게시는 사용자가 직접 한다.
