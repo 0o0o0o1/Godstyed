@@ -6,6 +6,7 @@
 #   ceil    천장       16×16. 2×4 흡음 타일 + T바, 빠진 타일·얼룩
 #   floor   바닥       16×16. 2×2 비닐 타일
 #   ext     바깥벽     가로 20 × 세로 16 (창 칸 = 20, 창 가운데 = u 0). 흰 외장, 창턱 아래 빗물 자국
+#   moss    이끼 조각 2×2 아틀라스 (알파, 반복 안 함)
 #   roof    지붕       32×32. 4 스터드 띠 방수 시트(띠마다 톤·끝 겹침 엇갈림)·덧댄 조각·물 자국 (반복 숨김)
 import sys, os
 import numpy as np
@@ -344,6 +345,45 @@ def roof():
     col = mix(col, col * 0.75, cr * 0.5); h -= 0.15 * cr
     rough = 0.88 - 0.3 * wet - 0.08 * pm
     save("roof", col, h, rough, 4.0)
+
+
+def moss():
+    """이끼 조각 2×2 아틀라스 (반복 안 함, 알파 있음 → SurfaceAppearance AlphaMode=Transparency).
+    칸마다 가장자리가 들쭉날쭉한 덩어리 + 주변 작은 덩이. 이끼 원판 UV 반지름 = 칸의 0.44 (지름 0.22 → 칸 반 크기 0.25 안).
+    Blender 에서 원판마다 칸 하나 + 무작위 회전·뒤집기 (scripts/hospital_moss_uv.py)."""
+    rng = np.random.default_rng(97)
+    x = np.repeat(((np.arange(N) + 0.5) / N)[None, :], N, 0); y = np.repeat(((np.arange(N) + 0.5) / N)[:, None], N, 1)
+    qx = np.where(x < 0.5, 0.25, 0.75); qy = np.where(y < 0.5, 0.25, 0.75)
+    dx = (x - qx) / 0.22; dy = (y - qy) / 0.22                     # 원판 가장자리 = 1
+    r = np.sqrt(dx * dx + dy * dy); ang = np.arctan2(dy, dx)
+    # 칸마다 다른 모양: 각도 따라 반지름 흔들기 + 노이즈
+    q = (x >= 0.5).astype(int) + 2 * (y >= 0.5).astype(int)
+    lob = np.zeros((N, N))
+    for k in range(4):
+        m = q == k
+        a1, a2, a3 = rng.uniform(0, 6.3, 3); p1, p2 = rng.integers(2, 4), rng.integers(4, 7)
+        sx, sy = rng.uniform(0.8, 1.15, 2)
+        rr = np.sqrt((dx / sx) ** 2 + (dy / sy) ** 2)
+        lob[m] = (rr - 0.06 * np.sin(p1 * ang + a1) - 0.04 * np.sin(p2 * ang + a2) - 0.02 * np.sin(9 * ang + a3))[m]
+    n1 = fbm(45, 6, rng=rng); n2 = noise(5, rng=rng)
+    shape = lob + 0.55 * (n1 - 0.5) + 0.14 * (n2 - 0.5)
+    main = smooth(0.74, 0.66, shape)
+    main *= 1 - 0.85 * smooth(0.66, 0.84, noise(40, rng=rng) + 0.15 * (n2 - 0.5))                       # 안쪽 빈 곳 (바닥 보임)
+    specks = smooth(0.72, 0.8, noise(10, rng=rng)) * smooth(0.98, 0.8, r) * (1 - main)  # 가장자리 둘레 작은 덩이
+    a = np.clip(np.maximum(main, specks), 0, 1) * smooth(1.0, 0.92, r)                  # 원판 밖은 반드시 0
+    # 색: 어두운 올리브 ~ 밝은 연두 끝, 마른 갈색 섞임
+    cl = fbm(8, 4, rng=rng); dry = smooth(0.55, 0.75, fbm(80, 4, rng=rng))
+    col = mix(fill((44, 56, 28)), fill((96, 108, 48)), cl)
+    col = mix(col, fill((112, 98, 60)), dry * 0.45)
+    col = mix(col, col * 0.7, smooth(0.6, 0.95, 1 - main) * a)                          # 가장자리 얇고 어둡게
+    hgt = (cl * 0.6 + 0.4) * smooth(0.0, 0.5, main)
+    rough = 0.9 - 0.1 * cl
+    os.makedirs(OUT, exist_ok=True)
+    rgba = np.dstack([np.clip(col, 0, 1), a])
+    Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(OUT, "moss_Color.png"))
+    Image.fromarray((normal_from_height(hgt, 6.0) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "moss_Normal.png"))
+    Image.fromarray((np.clip(rough, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "moss_Roughness.png"))
+    print("saved moss")
 
 
 if __name__ == "__main__":
