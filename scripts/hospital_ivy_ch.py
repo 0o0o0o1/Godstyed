@@ -16,14 +16,20 @@ CAP = 4400
 LPS_SCALE = 0.7      # 줄 걸음당 잎 수 배율 (퍼진 범위는 두고 칸당 잎만 시청 수준으로)
 W_, D_ = 260.0, 130.0
 TRY = [0, 0]
+# 건물마다 바뀌는 값 (configure 로 바꿈). 설계 좌표: lx 0..W 동쪽, ly 위(땅 0), lz 0..D 북쪽(남쪽 면 = lz 0).
+CX, CZ, GY = 130.0, 65.0, 0.0        # Blender = (CX − lx, CZ − lz, GY + ly)
+PFX = "HospitalMain"                 # 메시 이름 앞부분 (PFX_I1_IvyLeaves …, PFX_G_Moss)
+COL = "HospitalMain"
+RAY_OUT = 8.0                        # 벽 찾기: 바깥 몇 스터드에서 쏘는지 (들어간 면이 있는 건물은 크게)
+DOOR_CHECK = False                   # True: 덤불·늘어짐을 벽이 깊이 들어간 곳(문·트인 곳) 앞에 안 둠
 
 
 def B(lx, ly, lz):                    # 설계 → Blender
-    return Vector((130.0 - lx, 65.0 - lz, ly))
+    return Vector((CX - lx, CZ - lz, GY + ly))
 
 
 def L(v):                             # Blender → 설계
-    return (130.0 - v.x, v.z, 65.0 - v.y)
+    return (CX - v.x, v.z - GY, CZ - v.y)
 
 
 # 문 앞(문 폭+2, 높이 14, 깊이 6) · 차양 판/보 · 차양 기둥 — 잎·줄기가 들어가면 안 되는 곳 (설계 좌표 상자)
@@ -47,7 +53,7 @@ class Pool:
         self.new()
 
     def new(self):
-        g = Grower("HospitalMain_I%d" % (len(self.gs) + 1), self.col, self.seed + 17 * len(self.gs))
+        g = Grower("%s_I%d" % (PFX, len(self.gs) + 1), self.col, self.seed + 17 * len(self.gs))
         self.gs.append(g)
         return g
 
@@ -154,12 +160,22 @@ def strand(P, start, normal, max_h, down=False, lps=2.0, side=1.8, sway=1.0, ste
 
 def wall_hit(g, lx, ly, lz, outward):
     """설계 점 바깥(outward = 설계 (dx, dz))에서 벽 쪽으로 쏴서 벽 점·노멀."""
-    o = B(lx + outward[0] * 8, ly, lz + outward[1] * 8)
+    o = B(lx + outward[0] * RAY_OUT, ly, lz + outward[1] * RAY_OUT)
     d = B(lx, ly, lz) - o
-    hit = g.tree.ray_cast(o, d.normalized(), 16)
+    hit = g.tree.ray_cast(o, d.normalized(), RAY_OUT * 2 + 8)
     if hit[0] is None or abs(hit[1].z) > 0.3:
         return None
     return hit[0], hit[1].normalized()
+
+
+def solid_at(g, side, u, ly, tol=2.5):
+    """그 자리 벽이 겉면 가까이에 있는지 (문·트인 곳이면 False)."""
+    lx, lz, o, L_ = side_pt(side, u)
+    h = wall_hit(g, lx, ly, lz, o)
+    if h is None:
+        return False
+    x, y, z = L(h[0])
+    return abs((x - lx) * o[0] + (z - lz) * o[1]) <= tol
 
 
 SIDES = {"S": ((0, 0), (W_, 0), (0, -1)), "N": ((0, D_), (W_, D_), (0, 1)),
@@ -226,6 +242,8 @@ def festoon(P, side, u0, length, ly, drops=0.25, lps=2.2):
 
 def hang(P, side, u, ly, length, lps=2.0):
     g = P.g
+    if DOOR_CHECK and not solid_at(g, side, u, 2.0):
+        return 0
     lx, lz, o, L_ = side_pt(side, u)
     h = wall_hit(g, lx, ly, lz, o)
     if h is None:
@@ -237,7 +255,9 @@ def mound(P, side, u, r):
     """벽 밑 덤불: 땅 위 반타원(벽 따라 r, 바깥 0.7r) 안에 잎 — 높이 2.2 → 가장자리 0.2."""
     g = P.g
     lx, lz, o, L_ = side_pt(side, u)
-    if CANOPY_FLOOR[0] <= lx <= CANOPY_FLOOR[1] and CANOPY_FLOOR[2] <= lz - 0.1 * o[1] <= CANOPY_FLOOR[3] and side == "S":
+    if CANOPY_FLOOR and CANOPY_FLOOR[0] <= lx <= CANOPY_FLOOR[1] and CANOPY_FLOOR[2] <= lz - 0.1 * o[1] <= CANOPY_FLOOR[3] and side == "S":
+        return 0
+    if DOOR_CHECK and not solid_at(g, side, u, 1.5):
         return 0
     nwall = B(lx + o[0], 0, lz + o[1]) - B(lx, 0, lz); nwall.normalize()
     tw = Vector((0, 0, 1)).cross(nwall).normalized()
@@ -264,7 +284,7 @@ def ground_moss(gm, count, rng):
         lx, lz, o, L_ = side_pt(side, rng.uniform(0, SIDES_LEN[side]))
         d = rng.uniform(1.0, 14.0)
         lx += o[0] * d + rng.uniform(-2, 2); lz += o[1] * d + rng.uniform(-2, 2)
-        if CANOPY_FLOOR[0] - 2 <= lx <= CANOPY_FLOOR[1] + 2 and lz <= CANOPY_FLOOR[3]:
+        if CANOPY_FLOOR and CANOPY_FLOOR[0] - 2 <= lx <= CANOPY_FLOOR[1] + 2 and lz <= CANOPY_FLOOR[3]:
             continue
         hit = gm.tree.ray_cast(B(lx, 3.0, lz), Vector((0, 0, -1)), 6.0)
         if hit[0] is None or hit[1].z < 0.6:
@@ -408,7 +428,7 @@ def grow_hospital_ch(seed=201):
 def cut_nogo(col):
     """잎·줄기 면 중심이 NOGO(차양·문 앞) 안이면 지움."""
     rep = []
-    for o in [o for o in col.objects if o.name.startswith(("HospitalMain_I", "HospitalMain_G_"))]:
+    for o in [o for o in col.objects if o.name.startswith((PFX + "_I", PFX + "_G_"))]:
         bm = bmesh.new(); bm.from_mesh(o.data)
         bad = [f for f in bm.faces if nogo(f.calc_center_median())]
         bmesh.ops.delete(bm, geom=bad, context='FACES')
@@ -421,8 +441,8 @@ def ivy_stats():
     """시청과 비교할 수치: 잎 가운데 변, |노멀 z|(Roblox y), 줄기 가운데 변, 잎 수."""
     import statistics
     e, nz, se, nl = [], [], [], 0
-    for o in bpy.data.collections["HospitalMain"].objects:
-        if not o.name.startswith("HospitalMain_I"):
+    for o in bpy.data.collections[COL].objects:
+        if not o.name.startswith(PFX + "_I"):
             continue
         me = o.data; me.calc_loop_triangles()
         for tri in me.loop_triangles:
@@ -436,8 +456,8 @@ def ivy_stats():
             nl += len(me.polygons)
     # 뭉침: 잎 중심을 6 스터드 칸에 넣어 칸당 잎 수 (시청: 평균 20.3 · 가운데 10 · 상위10% 49, 땅 2.5 아래 14%)
     bins, low = {}, 0
-    for o in bpy.data.collections["HospitalMain"].objects:
-        if o.name.startswith("HospitalMain_I") and o.name.endswith("_IvyLeaves"):
+    for o in bpy.data.collections[COL].objects:
+        if o.name.startswith(PFX + "_I") and o.name.endswith("_IvyLeaves"):
             for pg in o.data.polygons:
                 c = pg.center
                 k = (int(c.x // 6), int(c.y // 6), int(c.z // 6)); bins[k] = bins.get(k, 0) + 1
@@ -451,8 +471,8 @@ def ivy_stats():
 
 def export_hospital_ivy(path=r"D:\god\exports\HospitalMain_IvyCH.fbx", centers=r"D:\god\exports\HospitalMain_IvyCH_centers.json"):
     import json
-    objs = [o for o in bpy.data.collections["HospitalMain"].objects
-            if o.type == 'MESH' and o.name.startswith(("HospitalMain_I", "HospitalMain_G_"))]
+    objs = [o for o in bpy.data.collections[COL].objects
+            if o.type == 'MESH' and o.name.startswith((PFX + "_I", PFX + "_G_"))]
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.hide_set(False); o.select_set(True)
@@ -470,3 +490,88 @@ def export_hospital_ivy(path=r"D:\god\exports\HospitalMain_IvyCH.fbx", centers=r
         out[o.name] = [round(-c.x, 4), round(c.z, 4), round(c.y, 4)]
     json.dump(out, open(centers, "w"), indent=1)
     return "%s %s" % (path, out)
+
+
+# ================= 다른 건물에도 같은 결로 (2026-12-09 사용자: "cafe, FireStationNE, DeptStore, BK 방금 덩굴 모양대로") =================
+def configure(col, pfx, W, D, cx, cz, gy=0.0, nogo=(), canopy_floor=None, ray_out=8.0, door_check=True):
+    """건물 설정. 설계 좌표 lx 0..W(동), lz 0..D(북, 남쪽 면 0), ly 땅 0. Blender = (cx − lx, cz − lz, gy + ly)."""
+    global W_, D_, CX, CZ, GY, PFX, COL, NOGO, CANOPY_FLOOR, RAY_OUT, DOOR_CHECK, SIDES, SIDES_LEN
+    W_, D_, CX, CZ, GY, PFX, COL = W, D, cx, cz, gy, pfx, col
+    NOGO = list(nogo); CANOPY_FLOOR = canopy_floor; RAY_OUT = ray_out; DOOR_CHECK = door_check
+    SIDES = {"S": ((0, 0), (W_, 0), (0, -1)), "N": ((0, D_), (W_, D_), (0, 1)),
+             "W": ((0, 0), (0, D_), (-1, 0)), "E": ((W_, 0), (W_, D_), (1, 0))}
+    SIDES_LEN = {"S": W_, "N": W_, "W": D_, "E": D_}
+
+
+def grow_site_ch(H, bands, seed=301, f=None, old=()):
+    """병원 grow_hospital_ch 와 같은 구성을 건물 크기(둘레×높이)에 맞춰 줄임/늘림.
+    H = 처마(난간 위) 높이, bands = 층 띠 높이들(띠 윗면 근처), old = 지울 옛 덩굴 객체 이름들."""
+    col = bpy.data.collections[COL]
+    for o in [o for o in col.objects if o.name.startswith((PFX + "_I", PFX + "_G_", PFX + "_TmpGround")) or o.name in old]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    me = bpy.data.meshes.new(PFX + "_TmpGround")
+    m = 20.0
+    vs = [B(-m, -0.05, -m), B(W_ + m, -0.05, -m), B(W_ + m, -0.05, D_ + m), B(-m, -0.05, D_ + m)]
+    me.from_pydata(vs, [], [(0, 1, 2, 3)]); ob = bpy.data.objects.new(PFX + "_TmpGround", me); col.objects.link(ob)
+    TRY[0] = TRY[1] = 0
+    P = Pool(col, seed)
+    rng = random.Random(seed)
+    rep = {}
+    if f is None:
+        f = (2 * (W_ + D_) * H) / (780.0 * 68.0)          # 병원 대비 바깥벽 넓이
+    rep["f"] = round(f, 3)
+
+    def cnt(k, v):
+        rep[k] = rep.get(k, 0) + v
+
+    def n(x):
+        return max(1, int(round(x * f)))
+
+    def rside():
+        r = rng.uniform(0, 2 * (W_ + D_))
+        for s_ in "SNWE":
+            if r < SIDES_LEN[s_]:
+                return s_
+            r -= SIDES_LEN[s_]
+        return "E"
+
+    # 1) 큰 덩어리 (병원 9개 → 넓이 비율)
+    for _ in range(n(9)):
+        s = rside(); L_ = SIDES_LEN[s]
+        w = min(L_ * 0.5, rng.uniform(14, 40))
+        cnt("mass", mass(P, s, rng.uniform(w / 2, L_ - w / 2), w, H * rng.uniform(0.5, 1.0), max(3, int(w * 0.55))))
+    # 2) 모서리 감기
+    for lx, lz in ((0, 0), (W_, D_), (0, D_), (W_, 0)):
+        if rng.random() < 0.85:
+            cnt("corner", corner(P, lx, lz, H * rng.uniform(0.45, 1.0), max(3, int(round(7 * min(1.0, f * 2))))))
+    # 3) 필라스터·기둥 감기 대신: 면마다 몇 군데 좁은 덩어리
+    for _ in range(n(17)):
+        s = rside()
+        cnt("pilaster", mass(P, s, rng.uniform(3, SIDES_LEN[s] - 3), 3.5, H * rng.uniform(0.45, 1.0), 3, lps=2.0))
+    # 4) 띠·처마 따라 가로 줄 + 늘어짐
+    for s in "SNWE":
+        L_ = SIDES_LEN[s]
+        for ly in list(bands) + [H + 0.3]:
+            for _ in range(rng.randint(1, max(2, int(round(5 * L_ / 260.0 + 1))))):
+                cnt("festoon", festoon(P, s, rng.uniform(3, L_ - 3), rng.uniform(8, min(40, L_ * 0.6)), ly, drops=0.35))
+    # 5) 무작위 늘어짐
+    tops = [H - 0.2] * 2 + [b + 0.1 for b in bands] + [H * 0.88, H * 0.6, H * 0.38]
+    for _ in range(n(75)):
+        s = rside()
+        cnt("hang", hang(P, s, rng.uniform(2, SIDES_LEN[s] - 2), rng.choice(tops), rng.uniform(4, min(26, H * 0.8))))
+    # 6) 낱줄
+    for _ in range(n(75)):
+        s = rside()
+        cnt("single", mass(P, s, rng.uniform(2, SIDES_LEN[s] - 2), 0.1, rng.uniform(6, H * 0.8), 1, lps=2.0))
+    # 7) 벽 밑 덤불
+    for _ in range(n(105)):
+        s = rside()
+        cnt("mound", mound(P, s, rng.uniform(2, SIDES_LEN[s] - 2), rng.uniform(2.0, 4.5)))
+    res = [g.finish() for g in P.gs]
+    gm = Grower(PFX + "_G", col, seed + 999)
+    cnt("gmoss", ground_moss(gm, n(70), random.Random(seed + 5)))
+    res.append(gm.finish())
+    _moss_atlas(PFX + "_G_Moss", seed + 6)
+    bpy.data.objects.remove(bpy.data.objects[PFX + "_TmpGround"], do_unlink=True)
+    cut = cut_nogo(col)
+    return "%s | leaf ok %d / %d | %s | cut %s" % (rep, TRY[1], TRY[0], " / ".join(res), cut)
