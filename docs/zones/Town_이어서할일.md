@@ -22,7 +22,7 @@
   - 좌표: 모델 원점 월드 (−536, 0.5, −175), 회전 없음. Roblox 로컬 = (lx−130, ly, 65−lz), Blender = (−x, z, y).
   - 재질(맵 것만): `_ext`·`_roof`·`Rubble` = 시청 CH_Dome SA, `_trim` = CH_Trim SA, `_floor` = PS_floor SA, `_plaster` = Concrete + MV Town_Plaster (196,190,176), `_metal` Metal (70,72,74), `_sign` 빨간 십자 SmoothPlastic (140,44,38), `Rebar` 녹 Metal. 덩굴·이끼·줄기는 CityHall/성당 것과 같은 설정.
   - 충돌: 메시는 전부 CanCollide 꺼짐. `HospitalMain.Collision` 투명 Part 759 (상자 750 + 계단 경사 7 + 바깥 잔해 경사로·슬래브 경사로 2). 자료 `exports/HospitalMain_cols.txt` (Blender `colliders()` 로 다시 만들 수 있음).
-  - Studio 확인 화면: 깜빡임·틈 안 보임. 플레이 테스트(계단·경사로로 실제 올라가지는지) 아직.
+  - Studio 확인 화면: 깜빡임·틈 안 보임. **플레이 테스트 통과 (2026-12-08)**: 바깥 잔해 경사로 → 2층, 떨어진 슬래브 → 3층, 서쪽 계단 1층 → 옥상, 동쪽 계단 1층 → 4층 모두 자동 이동으로 올라감.
   - **덩굴 추가 (사용자 "적당한 선에서 늘려줘")**: `Grower("HospitalMain_C", col, 123)` — 이끼 겹침 막으려고 A_Moss 원판(11점씩 중심+테)을 `g.mosses` 에 먼저 넣음. ivy_walls(16,(10,30)) · ivy_walls(10,(4,12),z_start=(32.5,33.5)) · ivy_hang(10,(63.5,65.5),(4,12)) · ivy_hang(8,(31.5,32.5),(2,6)) · moss_tops(40). 잎 2,262 추가(전체 5,340 → 7,602, 약 +40%). 따로 올린 그룹 에셋 **122023879357785** (`HospitalMain_Ivy2`) → 3개 MeshPart 를 `HospitalMain` 안으로 옮김. 위치 = 원점 + Blender 경계 중심 (−bx, bz, by) (B 잎으로 맞는지 확인함), 재질은 A 것 복사.
 - 위치 표시: Studio `Workspace.BuildingPlanMarkers` (반투명 블록 + 이름표, 충돌 없음, **다 만들면 폴더째 지움**, place 저장 안 함). 표시 모두 건물과 안 겹침(차·나무·잔해 소품만 걸침 → 지을 때 치움).
 
