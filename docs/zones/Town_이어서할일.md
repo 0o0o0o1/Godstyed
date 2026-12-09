@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-17. 공사 중 철골 건물 (2026-12-09, **블록아웃 + 메시 + 텍스처 완료 (덩굴 전) — place 저장 안 함**)
+## 0-17. 공사 중 철골 건물 (2026-12-09, **블록아웃 + 메시 + 텍스처 + 덩굴 완료 — place 저장 안 함 (사용자 확인 기다림)**)
 - 확인 (이 세션 시작 때): 0-12 마트 주차장(`Workspace.MartParking`)·0-10 카페(`Workspace.Cafe`)는 Studio 에 그대로 있음 → 그 뒤 place 저장(183·190·197)에 들어감. **0-13 몬스터**: `ServerStorage.Assets.Enemies` 에 **`OfficeHusk`** 모델이 이미 있음 — 야근 망자(OvertimeHusk)인지 다음에 확인할 것 (맞으면 0-13 끝).
 - 결정(사용자): 0-6 남은 보조 자리 중 **공사 중 철골 건물** · **한 모서리(남동) 위층 무너짐** · **타워 크레인 세움, 팔은 서쪽 (PG 보스 옥상 x 118~, y 36.5 위로 안 지나감)** · **플레이어는 2층까지만** (1층은 보도에서, 2층은 가설 계단 또는 뒤 언덕에서).
 - 조사: 자리 표시 `[보조] 공사 중 철골 건물` (66, −210) 56×100. 땅 = 남쪽 보도 `Sidewalks.Sidewalk` 윗면 0.5 (z −95..−190) + 북쪽 비탈 (`Sidewalks.Slope` 여러 개, 땅 높이 ≈ 0.275·(−z−198) + 0.055·(x−40), z −280 부터 언덕 위 보도 y 24). 서쪽 = 오르막 도로 `RampRoad` x −39..39 + 연석 x 40, **가로등 `StreetLamp` (x 41..47, z −180·−140)** → 울타리를 x 47.7 로 물림. 동쪽 = 테라스 x 100..112, PG 벽 x 118~, PG 나무 줄기 x 107..139 z −163.
@@ -27,7 +27,16 @@
   - 금속 9종 (steel·steel2·deck·rebar·pipe·fence·office·drum·crane·crane2·cab) = 가로등 `StreetLamp_metal` SA (80247272746742) Clone, 파트 Plastic·흰색, **SA.Color 로 색만**: steel (0.86,0.72,0.58) 녹 슨 철골, deck (0.82,0.82,0.84), rebar (0.78,0.52,0.40), pipe (0.95,0.95,0.92), fence (0.86,0.92,0.86), office (0.95,0.95,0.90), drum (0.72,0.52,0.42), crane (1,0.80,0.36) 바랜 노랑, cab (1,0.92,0.70).
   - conc = 백화점 계단 `DS_stairs` SA (125301297105006). plank·wood = 벤치 `Bench_wood` SA (74531779407728, wood 만 0.80/0.74/0.66). asphalt = `RampRoad` 와 같게 Asphalt + MV `Road_AsphaltOld1` + 도로 색. net = Fabric (38,60,40) 투명 0.3 그림자 끔 (처음 (58,96,62) 은 밝은 판처럼 보였음). bag·glass·dark·plastic 은 배치 때 색 그대로.
   - 확인 캡처 2장 (남서 (20,30,−130)→건물, 도로 위 (10,35,−225)→크레인): 철골 녹 갈색, 크레인 노랑 트러스, 울타리·도로 결 맵과 맞음.
-- **다음 할 일 (새 세션)**: **시청 결 덩굴** (`map_overgrowth.Grower`, 아래층·울타리에 조금, 잎 없는 줄기 금지 — 0-16 `memorial_ivy_ch.py` 방식) → 사용자 확인 → place 저장.
+- **덩굴 완료 (2026-12-09)** — 시청 결 조금. 러너 `scripts/steelframe_ivy_ch.py` (`D:lender.exe -b --factory-startup --python scripts/steelframe_ivy_ch.py`, 약 15초): steelframe_build → map_overgrowth → hospital_ivy_ch exec, `strand`·`leaf_ch`·`Pool` 그대로 (LPS_SCALE 0.6, `DENS` 1.5, seed 1717). **크레인 SFC 메시는 지우고 SFB 에만** (두 원점이 Blender 같은 자리에 겹침). 좌표 월드, Blender = (−(x−74), z+207, y−0.5).
+  - 땅: 북쪽이 비탈이라 `scripts/data/steelframe_ground.txt` (Studio 레이캐스트 격자 x 40..104 · z −148..−272, 4 간격) 를 `ground(x,z)` 로 보간 → 오름 시작·덤불 높이·임시 땅 판(격자 그대로) 에 씀.
+  - 자리 `PLAN` (면 `FACE`: 울타리 S/W/E/N 바깥·안, 1층 기둥 면 `C54S_S`·`C54S_W`·`C64S_S`·`C54_182_W`·`C94_199_E`·`C94_215_E`·`C54_232_W`, 2층 판 남쪽 끝 `SLAB2_S`): 남쪽 울타리 바깥 서쪽 모서리·동쪽 끝, 안쪽 서쪽 모서리, 서쪽 바깥 가로등 사이(z −160)·비탈(z −205, −238), 동쪽 바깥 z −174·−226, 동쪽 안 비탈 z −255, 북쪽 바깥 x 56·95 + 안 x 74, 1층 기둥 밑 7곳 (높이 3.5~6.5), 2층 판 남쪽 끝 늘어짐 x 64.5·79.
+  - NOGO: 트럭 문·문짝·마당 트럭 길 (x 62..86 z −166..−138), 가설 계단, 현장 사무실, 가로등 2, 깔린 울타리·쓰러진 가로등 쪽, 크레인 마스트 밑, 북쪽 틈, 무너진 칸 잔해 더미.
+  - 정리 순서: `cut_nogo` → `cut_overlaps` (−243 잎) → `cut_below_ground` (격자 땅보다 0.15 넘게 밑, −73) → `prune_bare_stems` → 겹침 다시 **0**.
+  - 결과: 잎 **911** (삼각형 3.6천) + 줄기 1.2천, 메시 2개 (`SteelFrame_CH_I1_IvyLeaves/_IvyStems`). 그룹 에셋 **106686948883199** (`exports/SteelFrame_IvyCH.fbx`, centers.json). FBX 업로드는 스크래치 스크립트로 `upload_images._req` + assetType Model (그룹 597081155).
+  - Studio: `scripts/steelframe_ivy_place.lua` (insert_asset 으로 `SteelFrame_IvySrc` 넣은 뒤 그대로 execute_luau) → `Workspace.SteelFrame` 안 두 메시, 재질 = `ShopStrip.West` 의 `ShopW_CH_I1_IvyLeaves/_IvyStems` Clone + 잎 TextureID 77669247244330, CFrame = (74, 0.5, −207) * 가운데, 충돌·쿼리·터치 끔.
+  - Studio 쪽 검사 (EditableMesh 꼭짓점 4.8천, 3개마다): 맵 파트(SteelFrame·보도·비탈 빼고) 안에 든 점 **0**, 보도·비탈 밑으로 묻힌 점 **0**. 잎 범위 x 43.0..100.3 (서쪽 덤불이 울타리 밖 4.7 까지, 연석 x 40 안 넘음).
+  - 확인 캡처 1장 (카메라 (36, 9, −138) → (60, 3, −170)): 남서 모서리 덤불·울타리 오름·2층 판 늘어짐 보임, 줄기만 남은 선 없음.
+- **다음 할 일**: 사용자 확인 → place 저장. 의견(양·자리) 받으면 `PLAN`/`DENS` 만 고쳐 다시 굽고 같은 흐름 (업로드 → insert → `steelframe_ivy_place.lua` 의 C 표 고쳐 실행). 그다음 0-13 `OfficeHusk` 확인 또는 0-6 남은 자리.
 - (기록용) 텍스처 전 계획: 새 녹슨 PBR 금지, 맵 것 재사용: steel·crane·cab·rebar·pipe·deck·fence·office·drum → 가로등 금속 SA **80247272746742** (UV 7, 색만 바꿈), conc → SA **125301297105006** (UV 9), plank·wood UV 4, asphalt UV 16, net UV 4 (필요하면 구워서 `upload_images.py` 로). 지금 색·재질은 `steelframe_place.lua` 의 RGB/MAT (임시). 그 뒤 시청 결 덩굴 (`map_overgrowth.Grower`, 아래층·울타리에 조금, 잎 없는 줄기 금지) → 사용자 확인 → place 저장.
 
 ## 0-16. 성당 앞 추모 쉼터 (2026-12-09, **메시 + 텍스처 + 덩굴 완료 — place 버전 197**)
