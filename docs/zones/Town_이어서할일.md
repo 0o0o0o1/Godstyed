@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-> **지금 상태 (2026-12-09)**: **0-18 버스 차고지 블록아웃 끝** (Studio `Workspace.BusDepot_Blockout`, **place 저장 안 함**) — 다음 = 0-18 Blender 메시 (새 세션). 그 뒤 0-6 남은 자리: 무선 중계 철탑 → 남쪽 띠 4채(주차 빌딩·경찰서·빌라+놀이터·물류 창고). 0-10 카페 절은 덩굴 러너(건물 공통) 설명 때문에 남겨 둠.
+> **지금 상태 (2026-12-09)**: **0-18 버스 차고지 Blender 메시 완성·업로드 (에셋 101049670055383)** — 다음 = Studio 배치(`busdepot_place.lua`) → 길 찾기 → 텍스처 (place 저장 안 함). 그 뒤 0-6 남은 자리: 무선 중계 철탑 → 남쪽 띠 4채(주차 빌딩·경찰서·빌라+놀이터·물류 창고). 0-10 카페 절은 덩굴 러너(건물 공통) 설명 때문에 남겨 둠.
 > 공통 규칙·검사 도구(식생 규칙, `overlap_check`, 자리 예약 장부 `place_ledger`)는 **0-3 절**, 새 건물 이끼·덩굴 통일 규칙은 **0-6 절**.
 > **끝난 절은 `Town_기록.md` 로 옮김** (같은 제목·번호 그대로: 0-17, 0-13, 0-12, 0-16, 0-15, 0-14, 0-11, 0-9, 0-8, 0-7, 0-5, 0-4, 0-2, 0. 진행 중: 병원 앞 구급차, 0. (제거됨, 기록) 컨테이너). 스크립트 주석의 "Town_이어서할일.md 0-xx" 가 여기 없으면 기록 문서에서 찾는다. 끝난 절은 앞으로도 기록 문서로 옮긴다.
 
@@ -11,7 +11,7 @@
 - 시험: 마을 place 플레이, 사무실 1층 (-497, 4, 165)(천장 상자 아래면 16) — 고치기 전 카메라 높이 31 → 고친 뒤 15.6, 흔들림 없음, 화면 확인함. (시험은 클라이언트에 코드 직접 실행으로, 패키지 게시본 아님)
 - 남은 일: 사용자가 신이 머물렀다 place 에서 **Controllers 패키지 게시**. 게시 후 다른 건물(병원 계단·좁은 복도)에서 카메라가 너무 자주 당겨지지 않는지 한 번 볼 것. 새 건물도 투명 충돌은 `Collision` 폴더에 넣으면 자동 적용.
 
-## 0-18. 버스 차고지 (2026-12-09, **블록아웃 끝 — place 저장 안 함**)
+## 0-18. 버스 차고지 (2026-12-09, **메시 업로드 끝 — Studio 배치 전, place 저장 안 함**)
 - 자리 조사: PG 건물 북쪽 빈 보도 x ~42..460, z −334..−278 (윗면 24.5, 평평). 북 = 연석 z −336 + 도로 z −362..−337 (x 336..364 교차로), 그 북쪽 보도 z −376..−364 다음 맵 끝(z −378). 남 = 테라스 z −278..−268 (24.5) → PG 북쪽 난간 z −267..−266 (윗면 37.7) → PG 옥상 36.5 (보스 자리). 서 = 철골 건물 울타리 x ≤ 98.
 - 결정(사용자): **트인 철지붕 차고** (허리벽, 북쪽 = 버스 출입구 트임) + 동쪽 끝 2층 사무동 · **지붕 한 칸 주저앉음** (버스 한 대 깔림, 무너진 지붕판 = 땅→지붕 경사로) · **차고 지붕 ↔ PG 보스 옥상을 무너진 다리로 이음**.
 - **블록아웃** `Workspace.BusDepot_Blockout` (Part 181, 충돌 있음, 폴더 Floor·Columns·Girders·Roof·RoofProps·Collapse·Buses·Walls·Shop·Office·OfficeProps·OutStair·Bridge). 원본 `scripts/busdepot_blockout.lua` (그대로 execute_luau → 지우고 다시 만듦). 좌표 전부 월드.
@@ -24,7 +24,14 @@
   - 지붕 엄폐물: 환기 장치 3, 물탱크(받침 틀), 판넬 더미.
 - 치운 것: 자리 안 `LotDressing` 21개 + `CityRoadNetwork.RoadDressing` 풀 2 → `ServerStorage.BusDepot_RemovedDressing` (각 OrigParent 속성에 원래 부모). 자리 표시 `[보조] 버스 차고지` 숨김.
 - 검사: 블록아웃 ↔ 맵 겹침 — 보도·연석·도로·테라스 빼고 남은 것은 다리 끝이 PG 난간·옥상 위에 얹힌 것 2개뿐 (일부러). 길 찾기 `scripts/busdepot_pathtest.lua` (반지름 1.5, 높이 5, 점프 없음) **10/10**: 도로→차고 안, 도로→무너진 지붕판→지붕, 지붕→다리→PG 옥상, PG 옥상→다리→지붕, 보도→바깥 철계단→사무동 2층, 사무동 1층→안 계단→2층, 사무동 2층→지붕, 차고 안→남쪽 뒷문→테라스, 차고 안 서→동, 테라스 서→동(다리 밑). (경사판 끝은 바닥에 묻어 턱 없앰 — 처음엔 1~1.8 턱 때문에 NoPath.)
-- **다음 할 일 (새 세션)**: Blender `scripts/busdepot_build.py` — 철골 건물처럼 `shopstrip_build.py` 도우미 exec + 블록아웃 수치 그대로 (H 기둥·트러스 큰 보·골함석 지붕 `corrugated`·허리벽 블록, 버스 = 맵 `ServerStorage.PlazaProps.BurntBus` 결 참고해 새로 만들지 사용자에게 물을 것, 무너진 지붕판 찌그러짐, 다리 = 철판+비계), `place_ledger` 켜고 `blender -b` → overlap/coplanar 검사 → 그룹 업로드 → Studio `Workspace.BusDepot` (메시 충돌 끔 + `Collision` = 블록아웃 복제 투명) → 블록아웃은 ServerStorage → 길 찾기 다시 → 텍스처 → 시청 결 덩굴(`map_overgrowth.py Grower`).
+- **블록아웃 수정 (2026-12-09, 메시 세션)**: 예전 `Bus_Crushed`(상자 높이 6.2)가 무너진 지붕판 경사로 위로 최대 3.4 튀어나와 경사로 한가운데가 벽이었음 (길 찾기는 옆 띠로 지나가서 통과했었음). → `Bus_Crushed_Low`(24.8..27.15) + `Bus_Crushed_Wedge`(WedgePart, 높은 끝 남쪽, 윗면 = 지붕판 밑면 − 0.05, z −324.5..−287.5, x 215..225). Studio 블록아웃에도 바꿔 넣음. 길 찾기에 "무너진 지붕판 가운데 (x 220)" 추가(경사로 구간 길점 x 220 확인) → **11/11**.
+- **Blender 메시 (2026-12-09)**: `scripts/busdepot_build.py` — `steelframe_build.py` exec(→ memorial → shopstrip 도우미), `build_busdepot(seed=18)` → `export_busdepot()` = `exports/BusDepot.fbx` + `BusDepot_centers.json`. 모델 1개 원점 **(220, 24.5, −306)**, Blender = (−lx, lz, ly). 검사 러너는 스크래치(아래 순서대로 다시 만들 것): CULL=False·SPLIT=False 로 빌드 → 메시 전부 join → `check_overlaps` / CULL=True 로 다시 빌드 → `check_coplanar` / SPLIT=True 로 빌드 → export.
+  - 함수: `grid`(칸 격자: 바닥판·받침·허리벽+갓돌(깨진 곳 5)·사무동 벽/바닥/지붕/문/창 구멍, 기둥 H·강판 자리를 벽에서 뺌) · `windows`(창턱 + 유리 60% 깨짐) · `columns_bd`(강판+볼트+H 기둥, 끊긴 기둥 2) · `truss_girder`(위·아래 현+끝 기둥+세로재+사재, 큰 보 깊이 2, 폭 1.24) · `fallen_end`(무너진 칸 큰 보 2개는 끊긴 기둥 꼭대기에 얹힘 — 블록아웃 `GZ_*_Fallen` 은 땅까지라 다름, 충돌은 블록아웃 그대로) · `girders`(테두리 H 보) · `purlins`(ㄷ 도리 z −330..−282 4 간격, 보 위 0.06) · `roof`(골판 `corrugated` P 1.0 d 0.14, 꼭대기 = 39.5, 띠 4개 + 채광창 테두리 + 턱 + 무너진 칸 가장자리에 매달린 찢긴 판 4) · `collapse_bd`(경사로 골판 5 조각 + 같이 떨어진 도리 + 잔해 4 + 휜 도리) · `buses`(shopstrip `bus()` 를 `BusXf` 로 점·법선 변환: 로컬 앞 −x → 북, 문 → 동, yaw, 재질 바꿈) · `shop`(작업대 3·사물함(한 칸 열림)·타이어·드럼·리프트) · `office_in`(안 계단 디딤판 22 + 옆판 + 난간, 접수대·열쇠판·책상·선반) · `out_stair` · `bridge`(철판 2 + 밑 ㄷ 보 + 콘크리트 잔해 + 난간 + 비계 받침 2 + 가새) · `roof_props`(환기 3·물탱크·골판 더미). 지붕 위 물건 밑면 `RTP` = 39.56 (골판 꼭대기와 같은 면 겹침 피함).
+  - 버스 5 (BurntBus 결 = 가로등 철 SA, 사용자 결정 "같은 결로 새로"): 140 불탐+바퀴 빠져 림으로 내려앉음(y −0.8) · 180 녹 · 280 녹2(초록 끼) · 300 불탐(반쯤 나옴, 6°) · 깔린 버스 (220, −306, yaw 0): `crush_fn` = z 에 대해 1차(코 0.20 → 꽁무니 1.0, 꺾이면 큰 면/작은 면이 어긋나 겹침 생김), 지붕판 밑면 − 0.08 아래. 유리는 녹 버스 둘만.
+  - 결과: 45.5k 삼각형, 메시 23 (`BD_<재질>`, roof 는 roof·roof2 로 나뉨). 겹침 **0**, SAME **0**, HIDDEN 443 (버스 안 맞닿은 면·창턱 등 안 보이는 접촉, shopstrip 버스와 같은 성격).
+  - 업로드: 그룹 597081155, 에셋 **101049670055383** (`BusDepot_Shell`). FBX 업로드는 스크래치 스크립트(`upload_images._req` + assetType Model).
+  - Studio 배치 스크립트 `scripts/busdepot_place.lua` (가운데 표 C 포함, 임시 색·재질) — **아직 실행 안 함** (Studio 가 플레이 중이라 insert 못 함).
+- **다음 할 일**: Studio 편집 모드에서 `insert_asset 101049670055383` (이름 `BusDepot_Shell`) → `busdepot_place.lua` 그대로 execute_luau → `Workspace.BusDepot` (메시 23 + `Collision` 블록아웃 복제), 블록아웃은 ServerStorage → `scripts/busdepot_pathtest.lua` 길 찾기 (11/11 나와야 함) → 맵 겹침 확인(메시 꼭짓점이 보도·도로 말고 맵 파트 안에 드는지) → 텍스처(맵 SA Clone, 철골 건물 `steelframe_textures_apply.lua` 방식: 철·지붕·버스 = 가로등 SA 80247272746742 + SA.Color, 콘크리트 125301297105006, 벽은 맵 것) → 시청 결 덩굴(`map_overgrowth.py Grower`) → 사용자 확인 → place 저장.
 
 ## 0-10. 길모퉁이 카페 (2026-12-09, **Blender 완성·Studio 배치 — place 저장 안 함**)
 - 순서(사용자): 병원 앞 보조 3개 끝 → **카페** 다음.
