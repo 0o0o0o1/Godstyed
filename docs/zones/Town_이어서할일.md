@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-16. 성당 앞 추모 쉼터 (2026-12-09, **블록아웃 완료 — place 버전 193**)
+## 0-16. 성당 앞 추모 쉼터 (2026-12-09, **메시 완료 — place 버전 194**, 다음 = 텍스처)
 - 0-15 취소한 자리에 사용자 결정: **추모 쉼터** · 크기 **동쪽 절반만** (서쪽 비탈은 잔디·나무로 둠) · 중심 = **추모 벽** (사진·쪽지·천이 붙은 낮은 돌벽 + 촛불·꽃·인형).
 - 조사: 성당 `Chapel_Site.Chapel` x −93..−57 z −150..−97 (피벗 (−71, 0.5, −127.5), 입구 남쪽 큰길 쪽). 묘지 철책 `PlazaDressing.Cemetery.IronFence` z −156 (x −182..−86 이어짐, 문 없음). 땅 = 풀 테라스·`Lots.Lot_050` 윗면 0.5, x −215 부터 서쪽·z −145 북쪽은 비탈로 오름. 보도 쪽 나무 `BT_Tree6` 줄기 z −102 남쪽이라 안 겹침.
 - **블록아웃** `Workspace.Memorial_Blockout` (Part 46, 충돌 있음). 원본 `scripts/memorial_blockout.lua` (그대로 execute_luau → 지우고 다시 만듦). 좌표 전부 월드, 포장 윗면 0.7.
@@ -11,7 +11,22 @@
   - **쉼터 정자** (성당 쪽): 기둥 4 (x −125·−106, z −145·−126), 방수포 지붕 22×22.4 북 10 → 남 9 로 기움, 탁자 + 긴 의자 2, 드럼통.
   - 서쪽 잔디 (담 밖): 나무 2 + 넘어진 벤치.
 - 검사: 블록아웃 ↔ 다른 것 겹침 0 (땅·보도·연석 빼고), 안끼리 겹침 0. 길 찾기 `scripts/memorial_pathtest.lua` (반지름 1.5, 높이 5, 점프 없음) **7/7**: 보도→추모 벽 앞, 보도→정자, 광장 서→동, 보도→서쪽 잔디, 정자→성당 옆, 화단 뒤→게시판, 서쪽 잔디→정자. (시작점을 정자 의자 사이에 두면 NoPath — 점 잘못.)
-- **다음 할 일 (새 세션)**: Blender `scripts/memorial_build.py` (0-14 `shopstrip_build.py` 방식, 블록아웃 수치 그대로, `blender -b`) — 모델 원점 후보 (−190, 0.5, −151), 로컬 = 월드 − 원점, Blender = (−lx, lz, ly). 돌담·추모 벽은 돌 블록 쌓임(갓돌 깨짐 몇 군데), 벽에 사진·쪽지·천 조각 많이(얇은 판, 벽에서 0.02 띄움), 촛불 단에 촛불·유리 촛대·시든 꽃다발·인형·사진 액자, 게시판엔 쪽지·실, 정자는 각목 + 찢어진 방수포. → overlap/coplanar 검사 → 그룹 업로드 → Studio `Workspace.Memorial` (메시 충돌 끔 + `Collision` = 블록아웃 복제 투명) → 블록아웃 ServerStorage → 길 찾기 다시. 그다음 텍스처(돌 = 성당 CH_stone SA 재사용 후보, 포장 = 맵 포장 것) → 시청 결 덩굴(담·추모 벽에 조금).
+- **메시 완료 (2026-12-09, place 버전 194)**: `scripts/memorial_build.py` (`build_memorial()` → `export_memorial()`, 백그라운드 `blender -b` 약 8초). 도우미는 `shopstrip_build.py` 를 exec 해서 씀 (Acc·obox·prism·cyl·_runs·fix_tj·cull_hidden) — 그 파일을 고치면 이것도 확인.
+  - 모델 1개 `Memorial`, 원점 (−190, 0.5, −151), 로컬 = 월드 − 원점, Blender = (−lx, lz, ly). `exports/Memorial_centers.json` → MeshPart CFrame = 원점CF * CFrame.new(가운데).
+  - 돌담 = 조각마다 따로 칸 격자(`gadd`/`gcut`/`gshell`): **모르타르 심 = 블록아웃 상자 그대로** + 겉면 돌 블록(`face_blocks`, 0.06~0.09 튀어나옴, 줄눈 0.05, 줄 높이 ~0.62, 엇갈림) + 갓돌(2.05..2.3, 넘침 0.14, 2~3 마다 이음 홈 0.04). 광장 쪽 면은 블록이 0.7(포장 위)부터. 갓돌 깨짐 4곳 (남서 x −184.2..−182, 서 z −125..−122.6, 북 x −161..−158.4, 동남 z −120.5..−118.3) + 떨어진 갓돌 조각 담 바깥 땅에 2개씩. 담 모서리 갓돌 넘침은 `oh_skip` 으로 잘라 겹침 없앰.
+  - 추모 벽: 앞면 블록 고르게 0.07 (z −148.13), 갓돌 앞 모서리 깨짐 2곳, 양 끝 기둥(블록 + 갓돌 8.2..8.5), 촛불 단 갓돌(1.5..1.7) + 디딤. 입구 기둥 2 (블록 + 갓돌 4.2..4.5). 화단(블록 + 갓돌 테 1.7..1.9, 흙 1.4).
+  - **판 (사진·쪽지·천)**: 벽 앞 블록 면에서 0.06, 겹치면 층마다 **0.06** (검사 gap 0.05 라서 — 인수인계에 적었던 0.02 는 SAME 걸림). 벽에 판 약 100장(가운데·눈높이 2.3..5.8 이 빽빽), 갓돌에 묶어 늘어뜨린 천 띠 9 (두께 0.06). 게시판(북쪽 면 z −114.4)에 판 ~30 + 핀(덮인 판엔 안 꽂음) + 빨간 실 4 (핀 머리보다 0.03 앞).
+  - 아틀라스 UV (텍스처용): `photo` 4×4, `paper` 4×4, `cloth` 4×2 칸 — 칸마다 다른 사진·쪽지·천 색.
+  - 봉헌물 (`Placer` = 겹치지 않는 사각 자리): 촛불 단 위 사진 액자(뒤로 8~14° 기움)·곰인형·유리 촛대·초, 디딤 위 초·유리 촛대, 바닥 더미 2곳에 시든 꽃다발(포장지 원뿔 + 꽃 덩이 + 줄기, 한 회전체)·곰인형·유리 촛대·카드(두께 0.06)·초. 곰인형 = 접한 구(겹침 없음).
+  - 벤치 4 (철 다리 + 나무 판, 판 한 장씩 빠짐), 뒤집힌 벤치 2 (광장 + 서쪽 잔디). 정자: 기둥 윗면이 들보 밑 경사(9.9→8.9)에 맞게 잘림, 들보 2 + 도리 6 + **찢어진 방수포(두께 0.07, 너덜 가장자리 + 남쪽 V 찢김 + 북동 모서리 없음)** + 찢김에 늘어진 조각, 탁자·긴 의자 2, 녹슨 드럼통(위 열림, 안에 재). 포장 내려앉은 판 8장 (0.08).
+  - 검사 (러너는 스크래치패드였음 — 다시 하려면 `CULL=False` 로 빌드 → 컬렉션 메시를 하나로 join → `check_overlaps(["Memorial"])`, `CULL=True` 로 빌드 → `check_coplanar(["Memorial"])`): **겹침 0, SAME 0**, HIDDEN 135 (작은 접촉, 0-14 와 같은 종류).
+  - 결과 23 메시, **3.59만 삼각형** (최대 stone 1.03만). 재질: stone mortar cap pave soil wood iron rust ash tarp photo paper cloth wax glass wrap flower stem plush plush2 string pin frame. UV 스케일 stone·mortar 8 (= CH_stone), cap 10 (= CH_trim), pave 16, wood·iron·rust 4, tarp 8, frame 2.
+  - 그룹 에셋 **129723563546196** (Memorial_Shell).
+  - Studio: `scripts/memorial_place.lua` (insert_asset 으로 Memorial_Shell 넣은 뒤 그대로 execute_luau, 다시 실행 가능) → `Workspace.Memorial` (메시 충돌·쿼리·터치 끔, 임시 색·재질: stone/cap Slate, mortar/pave Concrete, 유리 0.6 투명, 판·실·핀 그림자 끔). `Memorial.Collision` = 블록아웃 46 파트 복제(투명). **`Memorial_Blockout` 은 ServerStorage 로.**
+  - 나무 (맵 것 복제, `Memorial.Dressing`, 충돌 끔 — 블록아웃 줄기가 충돌): 서쪽 잔디 `TreeB_W1` (−209.5, −136.5, 높이 14) · `TreeB_W2` (−199.5, −120.5, 12) = `Chapel_Site.Dressing.TreeB`, 화단 `DeadTree` (−160, −130, 높이 11.4, 흙 1.4) = `ServerStorage.ForestKit.Tree_DeadB_Node` (⚠ 이 Node 는 피벗이 메시에서 30 스터드 떨어져 있음 → 바운딩 가운데로 맞춤).
+  - 길 찾기 `scripts/memorial_pathtest.lua` → **7/7** (블록아웃 뺀 상태).
+  - 화면 확인은 아직 안 함 (보고용 캡처 안 찍음) — 텍스처 세션에서 한 번 확인 캡처.
+- **다음 할 일 (새 세션)**: 텍스처. ① 맵 SA Clone: stone·mortar = 묘지 영묘 돌 SA (117495829238370, UV 8 — 성당 CH_stone 과 같음, mortar 는 Color 를 어둡게 ×0.7), cap = 영묘 테두리 SA (124399009663796, UV 10), pave = 맵 포장 것 (광장·보도 SA 찾아서), wood = `WoodPlanks` + MV `Shop_Wood_Boards` (성당 CH_wood 와 같게), iron·rust = 성당 CH_metal 결. ② 새로 구울 것 (`scripts/shopstrip_textures.py` 방식, `exports/textures/memorial/`, 그룹 업로드 → `exports/texture_ids.json` "Memorial"): **photo 아틀라스 4×4** (바랜 인물·가족 사진, 얼굴 없이 실루엣·풍경 위주, 흰 테두리), **paper 아틀라스 4×4** (손글씨 줄 느낌만, 글자 안 읽히게, 젖고 바랜 종이), **cloth 아틀라스 4×2** (노랑·하양·검정 리본, 바랜 천), tarp (바랜 파란 방수포, 얼룩), plush·plush2 (털 천), wrap (바랜 비닐 포장지), flower (시든 꽃 갈색·검붉은). wax·glass·string·pin·ash·soil·stem 은 색만. ③ 확인 캡처 1장. 그다음 시청 결 덩굴 (담·추모 벽에 조금, `office_shop_ivy_ch.py` 방식).
 
 ## 0-15. (취소됨, 기록) 작은 가게 줄 (2026-12-09)
 - **사용자 취소 (2026-12-09)**: "성당 바로 앞에 작은 가게들이 있는 게 이상하고 어색하다" → Studio 에서 `SmallShops_Blockout` 과 자리 표시 `[보조] 작은 가게 줄` 을 지움, **place 버전 192** 저장. Blender 메시는 시작 전이라 만든 것 없음. 그 자리(x −324..−134, z −134..−110 풀밭)는 다시 빈 자리 → **0-16 추모 쉼터로 결정**.
