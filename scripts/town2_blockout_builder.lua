@@ -807,7 +807,7 @@ for i, r in D do
 				local p0 = c + lat * u + Vector3.new(0, dy, 0) - o * 0.5
 				local L = rnd:NextNumber(2, 7)
 				local p1 = p0 + o * L + lat * rnd:NextNumber(-1, 1) + Vector3.new(0, -rnd:NextNumber(0.3, L * 0.6), 0)
-				rod(f, "철근", col, tr, p0, p1, 0.12)
+				local rb = rod(f, "철근", col, tr, p0, p1, 0.12); rb.CanCollide = false -- 걸려 넘어지지 않게 (무너진 칸 비탈로 걸어 올라감)
 			end
 			put(g, f, nil)
 		elseif k == "RU" then -- 잔해 더미: x y(땅) z 반지름 개수 최소 최대 씨앗
