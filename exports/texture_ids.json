@@ -911,5 +911,32 @@
  "_luau": {
   "Town2Builder": "138792132994713",
   "Town2Terrain": "103952119788242"
+ },
+ "WreckSedan": {
+  "WreckSedanBurnt": {
+   "Color": "120504974446988",
+   "Metalness": "84882375756791",
+   "Normal": "111110036986067",
+   "Roughness": "107409740231838"
+  },
+  "WreckSedanRustBlue": {
+   "Color": "104485970524562"
+  },
+  "WreckSedanRustRed": {
+   "Color": "133004877736990"
+  },
+  "WreckSedanRustWhite": {
+   "Color": "132375608344996"
+  },
+  "WreckSedanRust": {
+   "Metalness": "92454453511756",
+   "Normal": "128085727078348",
+   "Roughness": "76387474236362"
+  }
+ },
+ "_models": {
+  "Wreck_Sedan_Burnt": "75475812387175",
+  "Wreck_Sedan_Crash": "71064773788192",
+  "Wreck_Sedan_Rust": "109410179859144"
  }
 }
