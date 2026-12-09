@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-> **지금 상태 (2026-12-09)**: **0-18 버스 차고지 메시 배치 + 텍스처 끝** (`Workspace.BusDepot`, 길 찾기 11/11, **place 저장 안 함**) — 다음 = 0-18 시청 결 덩굴 (새 세션). 그 뒤 0-6 남은 자리: 무선 중계 철탑 → 남쪽 띠 4채(주차 빌딩·경찰서·빌라+놀이터·물류 창고). 0-10 카페 절은 덩굴 러너(건물 공통) 설명 때문에 남겨 둠.
+> **지금 상태 (2026-12-09)**: **0-18 버스 차고지 메시·텍스처·덩굴 끝** (`Workspace.BusDepot`, 길 찾기 11/11, **place 저장 안 함 — 사용자 확인 대기**). 그 뒤 0-6 남은 자리: 무선 중계 철탑 → 남쪽 띠 4채(주차 빌딩·경찰서·빌라+놀이터·물류 창고). 0-10 카페 절은 덩굴 러너(건물 공통) 설명 때문에 남겨 둠.
 > 공통 규칙·검사 도구(식생 규칙, `overlap_check`, 자리 예약 장부 `place_ledger`)는 **0-3 절**, 새 건물 이끼·덩굴 통일 규칙은 **0-6 절**.
 > **끝난 절은 `Town_기록.md` 로 옮김** (같은 제목·번호 그대로: 0-17, 0-13, 0-12, 0-16, 0-15, 0-14, 0-11, 0-9, 0-8, 0-7, 0-5, 0-4, 0-2, 0. 진행 중: 병원 앞 구급차, 0. (제거됨, 기록) 컨테이너). 스크립트 주석의 "Town_이어서할일.md 0-xx" 가 여기 없으면 기록 문서에서 찾는다. 끝난 절은 앞으로도 기록 문서로 옮긴다.
 
@@ -11,7 +11,7 @@
 - 시험: 마을 place 플레이, 사무실 1층 (-497, 4, 165)(천장 상자 아래면 16) — 고치기 전 카메라 높이 31 → 고친 뒤 15.6, 흔들림 없음, 화면 확인함. (시험은 클라이언트에 코드 직접 실행으로, 패키지 게시본 아님)
 - 남은 일: 사용자가 신이 머물렀다 place 에서 **Controllers 패키지 게시**. 게시 후 다른 건물(병원 계단·좁은 복도)에서 카메라가 너무 자주 당겨지지 않는지 한 번 볼 것. 새 건물도 투명 충돌은 `Collision` 폴더에 넣으면 자동 적용.
 
-## 0-18. 버스 차고지 (2026-12-09, **메시·텍스처 끝 — 덩굴 전, place 저장 안 함**)
+## 0-18. 버스 차고지 (2026-12-09, **메시·텍스처·덩굴 끝 — 사용자 확인 후 place 저장**)
 - 자리 조사: PG 건물 북쪽 빈 보도 x ~42..460, z −334..−278 (윗면 24.5, 평평). 북 = 연석 z −336 + 도로 z −362..−337 (x 336..364 교차로), 그 북쪽 보도 z −376..−364 다음 맵 끝(z −378). 남 = 테라스 z −278..−268 (24.5) → PG 북쪽 난간 z −267..−266 (윗면 37.7) → PG 옥상 36.5 (보스 자리). 서 = 철골 건물 울타리 x ≤ 98.
 - 결정(사용자): **트인 철지붕 차고** (허리벽, 북쪽 = 버스 출입구 트임) + 동쪽 끝 2층 사무동 · **지붕 한 칸 주저앉음** (버스 한 대 깔림, 무너진 지붕판 = 땅→지붕 경사로) · **차고 지붕 ↔ PG 보스 옥상을 무너진 다리로 이음**.
 - **블록아웃** `Workspace.BusDepot_Blockout` (Part 181, 충돌 있음, 폴더 Floor·Columns·Girders·Roof·RoofProps·Collapse·Buses·Walls·Shop·Office·OfficeProps·OutStair·Bridge). 원본 `scripts/busdepot_blockout.lua` (그대로 execute_luau → 지우고 다시 만듦). 좌표 전부 월드.
@@ -34,8 +34,15 @@
   - 맵 겹침 (EditableMesh 꼭짓점 4개마다 2.3만 점, 반지름 0.08, 보도·연석·도로 빼고): PG 만 — 다리 철판 끝이 PG 난간 윗면(37.7)에 얹힘(z −266.5..−266.2), 콘크리트 잔해 판이 PG 옥상에 최대 0.48 묻힘(z −265.8..−260.4). 일부러 그런 것, 그대로 둠.
 - **텍스처 끝 (2026-12-09)**: `scripts/busdepot_textures_apply.lua` (execute_luau 그대로, 다시 실행 가능, SetWaypoint 포함) — 메시 15개에 맵 SA Clone, 새 PBR 없음. 금속 steel·roof·roof2·metal·drum·busburnt·busrust·busrust2 = `StreetLamp_metal` SA 80247272746742 + 파트 Plastic 흰색 + SA.Color (steel 0.86,0.72,0.58 · roof 0.78,0.78,0.80 · roof2 0.70,0.68,0.66 · metal 0.82,0.82,0.84 · drum 0.72,0.52,0.42 · busburnt 0.55,0.50,0.46 · busrust 0.86,0.66,0.52 · busrust2 0.72,0.80,0.66). conc·cap = `DS_stairs` SA 125301297105006. **block(허리벽) = 백화점 아랫벽 `DS_gwall` SA 115364150156490, owall = 사무실 빌딩 `Office_F1_ext` SA 98214285071476 (둘 다 사용자 선택)**. oroof = `Pharmacy_roof` SA 97917848968463, ofloor = `DS_floor` SA 110934929333158, wood = `Bench_wood` SA 74531779407728 (원본 파트 Material·Color 도 복사). 배치 색 그대로: dark·glass·char·lamp·paint·seat·rubber·box.
   - 확인 캡처 2장: 철 녹·골판·트러스·바닥 텍스처 로드됨. 사무동 벽은 가까이서 꽤 밋밋한 흰색(사무실 빌딩 결 그대로) — 사용자가 어둡게/결 바꾸길 원하면 owall SA.Color 만 낮추면 됨.
-  - ⚠ 곁에 본 것: 옆 PG 건물 옥상 `PG_deck`(SA 125301297105006, 이번에 안 건드림)이 멀리서 자홍색으로 보였음 — 같은 SA 를 쓰는 차고 바닥은 정상. 텍스처 로드 지연인지 다음 세션에서 한 번 볼 것.
-- **다음 할 일 (새 세션)**: 시청 결 덩굴 — `map_overgrowth.py Grower` + `hospital_ivy_ch.py` 의 `configure(...)`→`grow_site_ch(...)` (철골 건물 `steelframe_ivy_ch.py` 방식). 원점 (220, 24.5, −306), 차고 x 110..331·z −330..−282, 사무동 x 331..371·z −330..−290 (높이 51). 북쪽 버스 출입구·뒷문 x 158..164·262..268·사무동 문 앞은 nogo. → 사용자 확인 → place 저장.
+  - ✅ 자홍색 확인 (덩굴 세션): 텍스처 문제 아님 — `BuildingPlanMarkers.[보스] PG 옥상` 자리 표시 Part (보라 0.67,0.24,0.90, 투명 0.75, 180×1×110, y 37.05) 가 PG 옥상 위에 깔린 것. `PG_deck` SA 는 DS_stairs·BD_conc 와 맵 ID 똑같음. 그대로 둠 (보스 자리 정할 때 지우면 됨). 차고지 위 흰 선은 `[보조] 버스 차고지` 자리 표시의 SelectionBox (Part 는 투명 1) — 끝난 건물처럼 지울지 사용자에게 물을 것.
+- **덩굴 (2026-12-09)** — 시청 결. 러너 `scripts/busdepot_ivy_ch.py` (`D:lender.exe -b --factory-startup --python scripts/busdepot_ivy_ch.py`, 약 1분, `--noexport` 로 검사만): busdepot_build(SPLIT False) → map_overgrowth → hospital_ivy_ch exec, `configure(...)`→`grow_site_ch(H, bands, seed)` 를 두 번 — 차고 `BusDepotGar` (W 221 D 48, cx 110 cz 24, H 15, 띠 [7.0] 허리벽 갓, seed 1801) · 사무동 `BusDepotOff` (W 40 D 40, cx −111 cz 16, H 26.5, 띠 [15.0], seed 1802). LPS_SCALE 0.7, door_tol·wall_tol 1.6 (트인 차고 — 기둥 사이·허리벽 위로 들어간 점 버림 → 기둥·허리벽·보 끝·사무동 벽에만).
+  - NOGO (월드 상자, `nogo()` 를 덮어씀): 차고 안·사무동 안·둘 사이 틈, 무너진 지붕판 경사로 앞, 칸 300 반쯤 나온 버스, 남쪽 뒷문 2, 사무동 북문, 바깥 철계단+2층 동문, 다리·비계, 연석 너머(z < −335.3) 땅.
+  - 정리: cut_nogo → cut_overlaps (잎 −503) → 땅 밑 (−38) → prune_bare_stems → 겹침 **0**.
+  - 결과: 잎 **약 2천** (차고 1009 · 사무동 959, 잎 변 1.30·|Ny| 0.50·칸당 평균 12.5/14.8), 줄기 삼각형 3.8천, 땅 이끼 2. 메시 6 (`BusDepotGar/Off_I1_IvyLeaves/_IvyStems`, `_G_Moss`). 그룹 에셋 **101394661638422** (`exports/BusDepot_IvyCH.fbx`·`_centers.json`, 업로드 = 스크래치 `up_fbx.py` 방식: `upload_images._req` + assetType Model).
+  - Studio: `scripts/busdepot_ivy_place.lua` (insert_asset 으로 `BusDepot_IvySrc` 넣은 뒤 그대로 execute_luau, 다시 실행 가능) → `Workspace.BusDepot.Ivy` 폴더 6개. 잎·줄기 = `ShopW_CH_I1_IvyLeaves/_IvyStems` Clone + ApplyMesh (잎 TextureID 77669247244330), 이끼 = `HospitalMain_A_Moss` SA. CFrame = (220, 24.5, −306) * 가운데. 충돌·쿼리·터치 끔.
+  - 이끼 검사 (꼭짓점 아래로 레이): 뜬 점 0, 바닥판(24.8) 밑에 0.31 묻힌 점 31 (안 보임).
+  - 확인 캡처 2장: 사무동 북·서 벽 오름·창 주변, 차고 북쪽 기둥·보 끝 감김 보임. 양은 철골 건물(911)보다 많고 카페(5.8천)보다 적음 — 더/덜 원하면 `SITES` 의 f(지금 자동 0.152·0.08) 를 바꿔 다시 굽고 같은 흐름 (업로드 → insert → place.lua 의 C 표 고쳐 실행).
+- **다음 할 일**: 사용자 확인 (덩굴 양, `[보조] 버스 차고지` 자리 표시 지울지) → place 저장. 그다음 0-6 남은 자리 (무선 중계 철탑 → 남쪽 띠 4채).
 
 ## 0-10. 길모퉁이 카페 (2026-12-09, **Blender 완성·Studio 배치 — place 저장 안 함**)
 - 순서(사용자): 병원 앞 보조 3개 끝 → **카페** 다음.
