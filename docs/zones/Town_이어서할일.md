@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-> **지금 상태 (2026-12-09)**: **0-18 버스 차고지 메시 Studio 배치 끝** (`Workspace.BusDepot`, 길 찾기 11/11, **place 저장 안 함**) — 다음 = 0-18 텍스처 (새 세션). 그 뒤 0-6 남은 자리: 무선 중계 철탑 → 남쪽 띠 4채(주차 빌딩·경찰서·빌라+놀이터·물류 창고). 0-10 카페 절은 덩굴 러너(건물 공통) 설명 때문에 남겨 둠.
+> **지금 상태 (2026-12-09)**: **0-18 버스 차고지 메시 배치 + 텍스처 끝** (`Workspace.BusDepot`, 길 찾기 11/11, **place 저장 안 함**) — 다음 = 0-18 시청 결 덩굴 (새 세션). 그 뒤 0-6 남은 자리: 무선 중계 철탑 → 남쪽 띠 4채(주차 빌딩·경찰서·빌라+놀이터·물류 창고). 0-10 카페 절은 덩굴 러너(건물 공통) 설명 때문에 남겨 둠.
 > 공통 규칙·검사 도구(식생 규칙, `overlap_check`, 자리 예약 장부 `place_ledger`)는 **0-3 절**, 새 건물 이끼·덩굴 통일 규칙은 **0-6 절**.
 > **끝난 절은 `Town_기록.md` 로 옮김** (같은 제목·번호 그대로: 0-17, 0-13, 0-12, 0-16, 0-15, 0-14, 0-11, 0-9, 0-8, 0-7, 0-5, 0-4, 0-2, 0. 진행 중: 병원 앞 구급차, 0. (제거됨, 기록) 컨테이너). 스크립트 주석의 "Town_이어서할일.md 0-xx" 가 여기 없으면 기록 문서에서 찾는다. 끝난 절은 앞으로도 기록 문서로 옮긴다.
 
@@ -11,7 +11,7 @@
 - 시험: 마을 place 플레이, 사무실 1층 (-497, 4, 165)(천장 상자 아래면 16) — 고치기 전 카메라 높이 31 → 고친 뒤 15.6, 흔들림 없음, 화면 확인함. (시험은 클라이언트에 코드 직접 실행으로, 패키지 게시본 아님)
 - 남은 일: 사용자가 신이 머물렀다 place 에서 **Controllers 패키지 게시**. 게시 후 다른 건물(병원 계단·좁은 복도)에서 카메라가 너무 자주 당겨지지 않는지 한 번 볼 것. 새 건물도 투명 충돌은 `Collision` 폴더에 넣으면 자동 적용.
 
-## 0-18. 버스 차고지 (2026-12-09, **메시 배치 끝 — 텍스처 전, place 저장 안 함**)
+## 0-18. 버스 차고지 (2026-12-09, **메시·텍스처 끝 — 덩굴 전, place 저장 안 함**)
 - 자리 조사: PG 건물 북쪽 빈 보도 x ~42..460, z −334..−278 (윗면 24.5, 평평). 북 = 연석 z −336 + 도로 z −362..−337 (x 336..364 교차로), 그 북쪽 보도 z −376..−364 다음 맵 끝(z −378). 남 = 테라스 z −278..−268 (24.5) → PG 북쪽 난간 z −267..−266 (윗면 37.7) → PG 옥상 36.5 (보스 자리). 서 = 철골 건물 울타리 x ≤ 98.
 - 결정(사용자): **트인 철지붕 차고** (허리벽, 북쪽 = 버스 출입구 트임) + 동쪽 끝 2층 사무동 · **지붕 한 칸 주저앉음** (버스 한 대 깔림, 무너진 지붕판 = 땅→지붕 경사로) · **차고 지붕 ↔ PG 보스 옥상을 무너진 다리로 이음**.
 - **블록아웃** `Workspace.BusDepot_Blockout` (Part 181, 충돌 있음, 폴더 Floor·Columns·Girders·Roof·RoofProps·Collapse·Buses·Walls·Shop·Office·OfficeProps·OutStair·Bridge). 원본 `scripts/busdepot_blockout.lua` (그대로 execute_luau → 지우고 다시 만듦). 좌표 전부 월드.
@@ -32,7 +32,10 @@
   - 업로드: 그룹 597081155, 에셋 **101049670055383** (`BusDepot_Shell`). FBX 업로드는 스크래치 스크립트(`upload_images._req` + assetType Model).
   - **Studio 배치 끝**: `insert_asset` → `scripts/busdepot_place.lua` (가운데 표 C 포함, 임시 색·재질, 다시 실행 가능) → `Workspace.BusDepot` = 메시 23 (충돌·쿼리·터치 끔, 크기 Blender 와 같음 확인) + `Collision` (블록아웃 복제 182, 투명). 블록아웃은 `ServerStorage.BusDepot_Blockout`. 길 찾기 `busdepot_pathtest.lua` **11/11** (경사로 가운데 길점 x 220).
   - 맵 겹침 (EditableMesh 꼭짓점 4개마다 2.3만 점, 반지름 0.08, 보도·연석·도로 빼고): PG 만 — 다리 철판 끝이 PG 난간 윗면(37.7)에 얹힘(z −266.5..−266.2), 콘크리트 잔해 판이 PG 옥상에 최대 0.48 묻힘(z −265.8..−260.4). 일부러 그런 것, 그대로 둠.
-- **다음 할 일 (새 세션)**: 텍스처 — 맵 SA Clone, 철골 건물 `scripts/steelframe_textures_apply.lua` 방식으로 `scripts/busdepot_textures_apply.lua` 작성: steel·roof·metal·drum·busburnt·busrust·busrust2 = 가로등 `StreetLamp_metal` SA (80247272746742) + 파트 Plastic 흰색 + SA.Color 로 색만 (busburnt 는 BurntBus 처럼 흰색 그대로 또는 어둡게, roof 회색, busrust2 초록 끼), conc·cap = SA 125301297105006, block(허리벽)·owall(사무동 벽)·oroof·ofloor 는 맵 건물 것 찾아서(PG·철골 사무실 등), wood = 벤치 SA 74531779407728, glass·dark·char·seat·rubber·lamp·paint·box 는 배치 색. UV 스케일은 build 의 UVSC (철 7, 콘크리트 9, block 8, owall 12, oroof 16, wood 4). → 확인 캡처 1~2장 → 시청 결 덩굴(`map_overgrowth.py Grower`, 철골 건물 `steelframe_ivy_ch.py` 방식) → 사용자 확인 → place 저장.
+- **텍스처 끝 (2026-12-09)**: `scripts/busdepot_textures_apply.lua` (execute_luau 그대로, 다시 실행 가능, SetWaypoint 포함) — 메시 15개에 맵 SA Clone, 새 PBR 없음. 금속 steel·roof·roof2·metal·drum·busburnt·busrust·busrust2 = `StreetLamp_metal` SA 80247272746742 + 파트 Plastic 흰색 + SA.Color (steel 0.86,0.72,0.58 · roof 0.78,0.78,0.80 · roof2 0.70,0.68,0.66 · metal 0.82,0.82,0.84 · drum 0.72,0.52,0.42 · busburnt 0.55,0.50,0.46 · busrust 0.86,0.66,0.52 · busrust2 0.72,0.80,0.66). conc·cap = `DS_stairs` SA 125301297105006. **block(허리벽) = 백화점 아랫벽 `DS_gwall` SA 115364150156490, owall = 사무실 빌딩 `Office_F1_ext` SA 98214285071476 (둘 다 사용자 선택)**. oroof = `Pharmacy_roof` SA 97917848968463, ofloor = `DS_floor` SA 110934929333158, wood = `Bench_wood` SA 74531779407728 (원본 파트 Material·Color 도 복사). 배치 색 그대로: dark·glass·char·lamp·paint·seat·rubber·box.
+  - 확인 캡처 2장: 철 녹·골판·트러스·바닥 텍스처 로드됨. 사무동 벽은 가까이서 꽤 밋밋한 흰색(사무실 빌딩 결 그대로) — 사용자가 어둡게/결 바꾸길 원하면 owall SA.Color 만 낮추면 됨.
+  - ⚠ 곁에 본 것: 옆 PG 건물 옥상 `PG_deck`(SA 125301297105006, 이번에 안 건드림)이 멀리서 자홍색으로 보였음 — 같은 SA 를 쓰는 차고 바닥은 정상. 텍스처 로드 지연인지 다음 세션에서 한 번 볼 것.
+- **다음 할 일 (새 세션)**: 시청 결 덩굴 — `map_overgrowth.py Grower` + `hospital_ivy_ch.py` 의 `configure(...)`→`grow_site_ch(...)` (철골 건물 `steelframe_ivy_ch.py` 방식). 원점 (220, 24.5, −306), 차고 x 110..331·z −330..−282, 사무동 x 331..371·z −330..−290 (높이 51). 북쪽 버스 출입구·뒷문 x 158..164·262..268·사무동 문 앞은 nogo. → 사용자 확인 → place 저장.
 
 ## 0-10. 길모퉁이 카페 (2026-12-09, **Blender 완성·Studio 배치 — place 저장 안 함**)
 - 순서(사용자): 병원 앞 보조 3개 끝 → **카페** 다음.
