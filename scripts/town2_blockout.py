@@ -179,43 +179,98 @@ for o in arms:
             z0 = cz + s * 106; r = (car[0] + 1, car[1] - 1, min(z0, z0 + s * 8), max(z0, z0 + s * 8))
             P.append(("Z", "길표시", "횡단보도", "LINE", 0, *r[:2], L0 + 0.2, L0 + 0.23, *r[2:], "x"))
 
-# ---------- 고가도로 ----------
-HX = 840
-def hy(z):
-    pr = T.HIGHWAY["profile"]
-    for (za, ya), (zb, yb) in zip(pr, pr[1:]):
-        if zb <= z <= za: return ya + (yb - ya) * (za - z) / (za - zb)
-    return pr[-1][1]
-def ground(z):
-    if z > -1468: return L0
-    if z > -1880: return L1
-    if z > -1960 and True: return L1  # 절벽 홈
+# ---------- 고가도로 (상자형 거더, T자 교각, 분리대, 저지 방호벽, 신축이음, 가로등, 표지판 문, 무너진 칸) ----------
+# 줄: G 데크 한 칸(a,b = 윗면 가운데 끝점, 깃발 J 이음 M 분리대 l/r 방호벽 없음) / P 교각 / LP 가로등 / S 표지판 문
+#     RB 끊긴 면 철근 / RU 잔해 더미 / L 기울인 원기둥. 단면 수치는 빌더 G 에 있음 (윗판 40×1.5, 거더 밑폭 24, 깊이 5).
+DECK = 6.5    # 데크 윗면 → 거더 밑
+BEAR = 0.5    # 받침
+def ground(h, s):
+    if h["axis"] == "x": return L0 if h["c"] > -1468 else L1
+    if s > -1468: return L0
+    if s > -1960: return L1     # L1 + 절벽 홈 바닥
     return L2
-box("고가도로", "고가 평평 구간", "HWY", R(820, 860, -880, -1160), 37.5, 40.5, lab="고가도로 y40.5 (남쪽 끝 끊김)")
-tilt("고가도로", "고가 오르막 8%", "HWY", (HX, 40.5, -1160), (HX, 104.5, -1960), 40, 3, lab="고가 오르막 8%")
-box("고가도로", "고가 L2 도착", "HWY", R(820, 860, -1960, -2000), 101.5, 104.5)
-tilt("고가도로", "끊긴 남쪽 끝 (무너진 판)", "BROKEN", (HX, 38, -878), (HX, 2, -800), 38, 3, lab="끊긴 남쪽 끝")
-for dx in (-19.5, 19.5):
-    box("고가도로", "고가 난간", "HWY", R(HX + dx - 0.5, HX + dx + 0.5, -880, -1160), 40.5, 43.5)
-    tilt("고가도로", "고가 난간", "HWY", (HX + dx, 43.5, -1160), (HX + dx, 107.5, -1960), 1, 3)
-for o, col in ((-17, "LINE"), (17, "LINE"), (-0.7, "YLINE"), (0.7, "YLINE")):
-    box("길표시", "고가 차선", col, R(HX + o - 0.3, HX + o + 0.3, -882, -1160), 40.5, 40.55)
-    tilt("길표시", "고가 차선", col, (HX + o, 40.55, -1160), (HX + o, 104.55, -1960), 0.6, 0.05)
-    box("길표시", "고가 차선", col, R(HX + o - 0.3, HX + o + 0.3, -1960, -2000), 104.5, 104.55)
-z = -900
-while z > -1960:
-    top = hy(z) - 3
-    g = ground(z)
-    if top - g > 4 and not (-1500 <= z <= -1468):
-        for px in (HX - 12, HX + 12):
-            box("고가도로", "고가 기둥", "PIER", R(px - 3, px + 3, z - 3, z + 3), g, top)
-    z -= 80
-# 큰길로 내려오는 램프 (반쯤 무너짐)
-tilt("고가도로", "내리막 램프 (남은 반)", "HWY", (800, 40.5, -1148), (560, 21.3, -1148), 24, 2, lab="큰길 내리막 램프 (반쯤 무너짐)")
-tilt("고가도로", "내리막 램프 (무너진 반)", "BROKEN", (552, 19, -1148), (470, 0.6, -1148), 24, 2)
-for px in (760, 680, 600):
-    top = 40.5 - (800 - px) * 0.08 - 2
-    box("고가도로", "램프 기둥", "PIER", R(px - 2.5, px + 2.5, -1150.5, -1145.5), L0, top)
+def G(h, s0, s1, flags, col="HWY", a=None, b=None, lab=None):
+    a = a or T.hy_pt(h, s0); b = b or T.hy_pt(h, s1)
+    P.append(("G", "고가도로", h["name"] + " 데크", col, 0, *a, *b, flags, lab or ""))
+FALLEN_TOPS = []
+for h in T.HIGHWAYS:
+    st, gaps, jn = h["stations"], h.get("gaps", []), h["junctions"]
+    out = lambda s: 1 if h["axis"] == "z" else -1  # noqa
+    first = True
+    for s0, s1 in zip(st, st[1:]):
+        if (s0, s1) in gaps: continue
+        cuts = sorted({s0, s1} | {v for j in jn for v in j if min(s0, s1) < v < max(s0, s1)}, reverse=(s1 < s0))
+        for k, (u0, u1) in enumerate(zip(cuts, cuts[1:])):
+            fl = "M" + ("J" if k == 0 and s0 not in h["nopier"] else "")
+            if any(min(j) <= min(u0, u1) and max(u0, u1) <= max(j) for j in jn): fl += "l"
+            G(h, u0, u1, fl, lab=f'{h["name"]} (데크 y{T.hy_y(h, u0):.0f})' if first else None)
+            first = False
+    # 교각
+    fx, fz = (0, -1) if h["axis"] == "z" else (-1, 0)
+    for sp in T.hy_piers(h):
+        x, y, z = T.hy_pt(h, sp)
+        g = ground(h, sp)
+        top = y - DECK - BEAR
+        r = 2.5 if h["axis"] == "x" else (3 if top - g < 45 else 3.5)
+        P.append(("P", "고가도로", h["name"] + " 교각", "PIER", 0, x, z, g, top, fx, fz, r))
+    # 끊긴 면: 철근 + 밑 잔해
+    for sf, sg in h["broken"]:
+        x, y, z = T.hy_pt(h, sf)
+        ox, oz = (0, sg) if h["axis"] == "z" else (sg, 0)
+        P.append(("RB", "고가도로", h["name"] + " 끊긴 면 철근", "REBAR", 0, x, y, z, ox, oz, 16, int(abs(sf)) % 97, 40))
+        gx, gz = x + ox * 10, z + oz * 10
+        P.append(("RU", "고가도로", h["name"] + " 잔해", "RUBBLE", 0, gx, ground(h, sf), gz, 14, 12, 1.5, 6, int(abs(sf)) % 89 + 3))
+    # 떨어진 칸
+    for fa, fb in h["fallen"]:
+        P.append(("G", "고가도로", h["name"] + " 떨어진 칸", "BROKEN", 0, *fa, *fb, "", h["name"] + " 무너진 칸"))
+        P.append(("RU", "고가도로", h["name"] + " 떨어진 칸 잔해", "RUBBLE", 0, fb[0], ground(h, fb[2] if h["axis"] == "z" else fb[0]), fb[2], 16, 14, 1.5, 7, 11))
+        FALLEN_TOPS.append(fa)
+    # 내려앉은 칸 (gaps): 동쪽(시작 쪽) 교각에 걸리고 반대 끝이 땅에
+    for s0, s1 in gaps:
+        L = abs(s1 - s0) - 4
+        ya = T.hy_y(h, s0) - 1.5
+        yb = ground(h, s1) + DECK
+        run = (L * L - (ya - yb) ** 2) ** 0.5
+        sa = s0 - 2 * (1 if s1 < s0 else -1)
+        sb = sa + run * (1 if s1 > s0 else -1)
+        fa, fb = T.hy_pt(h, sa, ya), T.hy_pt(h, sb, yb)
+        fb = (fb[0], fb[1], fb[2] + 3) if h["axis"] == "x" else fb  # 살짝 비틀림
+        P.append(("G", "고가도로", h["name"] + " 내려앉은 칸", "BROKEN", 0, *fa, *fb, "M", h["name"] + " 내려앉은 칸 (밑으로 지나감)"))
+        x, _, z = fb
+        P.append(("RU", "고가도로", h["name"] + " 내려앉은 칸 잔해", "RUBBLE", 0, x - 8, ground(h, s1), z, 12, 12, 1.5, 6, 21))
+        COLLAPSE = (fa, fb)
+    # 가로등 40 간격, 양쪽 번갈아 (데크 위, 갈림목·끊긴 면·표지판 피함)
+    lo, hi = min(st), max(st)
+    avoid = [v for j in jn for v in j] + [sf for sf, _ in h["broken"]] + [h["gantry"]]
+    n = 0
+    sg = 1 if st[1] > st[0] else -1
+    s = st[0] + sg * 20
+    while lo + 10 < s < hi - 10:
+        if not any(min(g) - 2 < s < max(g) + 2 for g in gaps) and all(abs(s - v) > 8 for v in avoid)                 and not any(min(j) - 4 < s < max(j) + 4 for j in jn):
+            side = 1 if n % 2 == 0 else -1
+            x, y, z = T.hy_pt(h, s)
+            if h["axis"] == "z": px, pz, dx, dz = x + side * 19.45, z, -side, 0
+            else: px, pz, dx, dz = x, z + side * 19.45, 0, -side
+            P.append(("LP", "고가도로", "가로등", "LAMP", 0, px, y + 3.5, pz, dx, dz))
+        n += 1
+        s += sg * 40
+    x, y, z = T.hy_pt(h, h["gantry"])
+    P.append(("S", "고가도로", h["name"] + " 표지판 문", "LAMP", 0, x, y, z, fx, fz, h["sign"][0], h["sign"][1]))
+# 고가 밑 길 분리대
+for x0, x1, zc, w, lv in T.MEDIANS:
+    box("길", "분리대", "CURB", R(x0, x1, zc - w / 2, zc + w / 2), lv, lv + 0.9)
+
+# 교각 vs 실제 횡단보도 줄(Z) 검사 — 겹치면 생성 중단
+bad = []
+for h in T.HIGHWAYS:
+    for sp in T.hy_piers(h):
+        x, _, z = T.hy_pt(h, sp)
+        pr = (x - 3, x + 3, z - 3, z + 3)
+        for row in P:
+            if row[0] == "Z" and hit_r(pr, (row[5], row[6], row[9], row[10])):
+                bad.append(f"{h['name']} 교각 {sp} / 횡단보도 {row[5]:.0f},{row[9]:.0f}")
+if bad:
+    print("교각 겹침:", *bad, sep=chr(10) + " - "); sys.exit(1)
 
 # ---------- 건물 + 잔해 띠 ----------
 LV = {"L0": L0, "L1": L1, "L2": L2}
@@ -238,9 +293,13 @@ def fmt(v):
     if isinstance(v, float): return f"{v:.2f}".rstrip("0").rstrip(".")
     return str(v)
 
+CHECK = [("동쪽 고가 z-1160", 840, -1160, 40.5), ("큰길 갈림목 x800", 800, -1160, 40.5),
+         ("L1 갈림목 x800", 800, -1536, T.HY_A), ("L1 고가 x400", 400, -1536, T.HY_A),
+         ("동쪽 고가 z-1700", 840, -1700, T.hy_y(T.HIGHWAYS[0], -1700)), ("큰길 고가 끝 x235", 235, -1150, 40.5)]
+chk = "{" + ",".join("{%s,%g,%g,%g}" % (fmt(n), x, z, y) for n, x, z, y in CHECK) + "}"
 rows = ",\n".join("{" + ",".join(fmt(v) for v in p) + "}" for p in P)
 tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "town2_blockout_builder.lua"), encoding="utf-8").read()
-lua = tpl.replace("--@@DATA@@", rows)
+lua = tpl.replace("--@@DATA@@", rows).replace("--@@CHECK@@", chk)
 out = os.path.join(T.ROOT, "exports", "town2_blockout.lua")
 open(out, "w", encoding="utf-8").write(lua)
 print(f"파트 줄 {len(P)}, {len(lua)} 글자 → {out}")

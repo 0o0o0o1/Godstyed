@@ -36,10 +36,62 @@ ROADS = [
 ]
 ROTUNDA = (0, -1160, 104)   # 로터리 중심 x, z, 반지름 (기존 207 지름)
 
-# 고가도로: 동쪽 x 800..880, 남쪽 끝 끊김 → 북쪽으로 오르며 L2 도착
-HIGHWAY = {"rect": (800, 880, -780, -2000), "deck_width": 40,
-           "profile": [(-780, 40.5), (-1160, 40.5), (-1960, 104.5), (-2000, 104.5)],
-           "broken": (-790, -880), "offramp": "큰길(z -1160)에서 서쪽으로 내려오는 램프, 반쯤 무너짐"}
+# 고가도로 3개 (2026-12-09 고급화). 자료 = 진행 방향 순 역(span 이음) 목록, 높이 profile (s, 데크 윗면 y).
+# axis "z": x = c 고정, s = z (남→북). axis "x": z = c 고정, s = x (동→서). 데크 폭 40, 경간 ~80.
+# 갈림목은 본선 profile 을 평평하게(①: z −1140..−1180 이 평평 구간 안, ②: −1504..−1568 평평 층계참).
+HY_A = 68.5  # 동쪽 고가 층계참 높이 (= L1 고가 높이, L1 땅 위 44)
+HIGHWAYS = [
+    dict(name="동쪽 고가", axis="z", c=840, w=40,
+         profile=[(-780, 40.5), (-1200, 40.5), (-1504, HY_A), (-1568, HY_A), (-1960, 104.6), (-2000, 104.6)],
+         stations=[-905, -920, -1000, -1080, -1140, -1200, -1280, -1360, -1440, -1504, -1568,
+                   -1648, -1728, -1808, -1880, -1960, -2000],
+         nopier=[-905, -1960, -2000],  # −1960 북쪽은 L2 땅이 받침
+         junctions=[(-1140, -1180), (-1516, -1556)],  # 서쪽(왼쪽) 방호벽 열림
+         broken=[(-905, 1)],            # 끊긴 면 (s, 바깥 방향 부호)
+         fallen=[((840, 36, -903), (843, 7, -830))],  # 남쪽 무너진 칸 (윗끝, 아랫끝) — 올라가는 비탈
+         gantry=-1040, sign=("언덕 위 ↑", "도심 ←")),
+    dict(name="큰길 고가", axis="x", c=-1160, w=40,
+         profile=[(820, 40.5), (228, 40.5)],
+         stations=[820, 760, 680, 600, 488, 392, 312, 240, 228],  # 488·392: 동쪽 길 교차로·횡단보도 피함
+         nopier=[820, 228], junctions=[], broken=[(228, -1)],
+         fallen=[((226, 36, -1160), (150, 7, -1166))],  # 로터리 쪽 도로로 떨어진 칸 (로터리 r124 밖)
+         gantry=700, sign=("로터리 ←", "고가 끝 — 통행 불가")),
+    dict(name="L1 고가", axis="x", c=-1536, w=40,
+         profile=[(820, HY_A), (-446, HY_A)],
+         stations=[820, 760, 680, 600, 520, 440, 360, 280, 200, 120, 56, -56, -136, -216, -296, -376, -440, -446],
+         nopier=[820, -446], junctions=[],
+         gaps=[(56, -56)],              # 대계단 위 칸: 동쪽 교각에 걸린 채 서쪽 끝이 L1 길로 내려앉음
+         broken=[(-56, 1), (-446, -1)],
+         fallen=[],                      # 내려앉은 칸은 blockout 에서 힌지로 계산
+         gantry=640, sign=("시청 · 병원 ←", "버스 차고지")),
+]
+MEDIANS = [  # 고가 밑 길 가운데 분리대 (x0, x1, z중심, 폭, 높이단) — 교차로·횡단보도·중앙 축 비움
+    (236, 396, -1160, 6, L0), (484, 800, -1160, 6, L0),
+    (-446, -50, -1536, 6, L1), (50, 800, -1536, 6, L1),
+]
+
+def hy_y(h, s):
+    pr = h["profile"]
+    for (sa, ya), (sb, yb) in zip(pr, pr[1:]):
+        if min(sa, sb) <= s <= max(sa, sb):
+            return ya + (yb - ya) * (s - sa) / (sb - sa)
+    return pr[-1][1]
+
+def hy_pt(h, s, y=None):
+    y = hy_y(h, s) if y is None else y
+    return (h["c"], y, s) if h["axis"] == "z" else (s, y, h["c"])
+
+def hy_piers(h):
+    return [s for s in h["stations"] if s not in h["nopier"]]
+
+def hy_rect(h, s0, s1, pad=0):  # 데크 평면 사각형 (x0, x1, z_south, z_north)
+    a, b = min(s0, s1), max(s0, s1)
+    hw = h["w"] / 2 + pad
+    if h["axis"] == "z": return (h["c"] - hw, h["c"] + hw, b, a)
+    return (a, b, h["c"] + hw, h["c"] - hw)
+
+PIER_R = 3  # 교각 기둥 반지름(검사용, 여유 포함)
+HIGHWAY = HIGHWAYS[0]  # 예전 이름 (단면도)
 
 # 단 오르내림
 LINKS = [
@@ -48,7 +100,7 @@ LINKS = [
     ("서쪽 비탈 (PG 묶음 그대로)", (-880, -472, -1390, -1500), "기존 맵 비탈 그대로 (110 동안 24)"),
     ("절벽 지그재그 계단 L1→L2", (-68, 68, -1880, -1940), "80 오름, 절벽면 파서 3번 꺾음"),
     ("서쪽 언덕길 L1→L2", (-880, -700, -1700, -1960), "풀 언덕 비탈 27%, 구불구불한 길"),
-    ("고가도로 L0→L2", (800, 880, -1160, -1960), "8% 로 64 오름, L1 위 40 이상 기둥"),
+    ("고가도로 L0→L2", (800, 880, -1200, -1960), "9.2% 로 64 오름 (z −1504..−1568 층계참), L1 위 40 이상 기둥"),
 ]
 
 # ---------- 건물 (footprint = 실제 크기, 띠 BAND 는 그림에서 둘레로) ----------
@@ -134,10 +186,74 @@ def check():
         for r in ROADS:
             if hit(rect(b, BAND) if b["state"] != "있음(묶음)" else rect(b), r[1]):
                 errs.append(f"길에 걸림: {b['name']} / {r[0]}")
-        if hit(rect(b), HIGHWAY["rect"]): errs.append(f"고가에 걸림: {b['name']}")
+        for h in HIGHWAYS:
+            if hit(rect(b), hy_rect(h, h["stations"][0], h["stations"][-1])): errs.append(f"고가에 걸림: {b['name']} / {h['name']}")
         x0, x1, zs, zn = rect(b)
         if x0 < MAP[0] or x1 > MAP[1] or zs > MAP[2] or zn < MAP[3]:
             errs.append(f"맵 밖: {b['name']}")
+    errs += check_piers()
+    return errs
+
+
+def cars():  # 길마다 (이름, 가로인가, 차도 사각형, 높이)
+    out = []
+    for n, r, rw, sw, lv in ROADS:
+        x0, x1, zs, zn = r
+        if (x1 - x0) > (zs - zn):
+            c = (zs + zn) / 2; out.append((n, True, (x0, x1, c + rw / 2, c - rw / 2), lv, r))
+        else:
+            c = (x0 + x1) / 2; out.append((n, False, (c - rw / 2, c + rw / 2, zs, zn), lv, r))
+    return out
+
+def crosswalks():  # blockout 과 같은 규칙: 교차로 팔 바깥 8 폭 + 로터리 입구 (사각형, 이름)
+    cx, cz, rr = ROTUNDA
+    RW = rr + 20
+    rot = (cx - RW - 10, cx + RW + 10, cz + RW + 10, cz - RW - 10)
+    out, inter = [], []
+    C = cars()
+    for na, ha, ca, la, ra in C:
+        for nb, hb, cb, lb, rb in C:
+            if not (ha and not hb and la == lb): continue
+            it = (max(ra[0], rb[0]), min(ra[1], rb[1]), min(ra[2], rb[2]), max(ra[3], rb[3]))  # 복도 겹침
+            if it[0] >= it[1] or it[3] >= it[2]: continue
+            if rot[0] <= it[0] and it[1] <= rot[1] and rot[3] <= it[3] and it[2] <= rot[2]: continue
+            inter.append((it, f"교차로 {na}/{nb}"))
+            for x0 in (it[0] - 9, it[1] + 1): out.append(((x0, x0 + 8, ca[2] - 1, ca[3] + 1), f"횡단보도 {na}"))
+            for z0 in (it[3] - 9, it[2] + 1): out.append(((cb[0] + 1, cb[1] - 1, z0 + 8, z0), f"횡단보도 {nb}"))
+    for n, hz, c, lv, _ in C:
+        if lv != L0 or not hit(c, rot): continue
+        for sg in (1, -1):
+            if hz: x0 = cx + sg * 106; out.append(((min(x0, x0 + sg * 8), max(x0, x0 + sg * 8), c[2], c[3]), "로터리 횡단보도"))
+            else: z0 = cz + sg * 106; out.append(((c[0], c[1], max(z0, z0 + sg * 8), min(z0, z0 + sg * 8)), "로터리 횡단보도"))
+    return out, inter
+
+def check_piers():
+    errs = []
+    cw, inter = crosswalks()
+    cx, cz, rr = ROTUNDA
+    for h in HIGHWAYS:
+        for s in hy_piers(h):
+            x, _, z = hy_pt(h, s)
+            pr = (x - PIER_R, x + PIER_R, z + PIER_R, z - PIER_R)
+            tag = f"{h['name']} 교각 s={s}"
+            for r, n in cw:
+                if hit(pr, r): errs.append(f"{tag} / {n}")
+            for r, n in inter:
+                if hit(pr, (r[0] - 10, r[1] + 10, r[2] + 10, r[3] - 10)): errs.append(f"{tag} / {n}")
+            for b in B:
+                band = 0 if b["state"] == "있음(묶음)" or b["name"].startswith(("검문소", "테라스 광장", "전망대", "마트 주차장")) else BAND
+                if hit(pr, rect(b, band)): errs.append(f"{tag} / 건물 {b['name']}")
+            for n, r, memo in LINKS:
+                if n.startswith("고가도로"): continue
+                if hit(pr, r): errs.append(f"{tag} / {n}")
+            if (x - cx) ** 2 + (z - cz) ** 2 < (rr + 20 + PIER_R) ** 2: errs.append(f"{tag} / 로터리")
+            # 길 위 교각은 분리대 안에
+            for n, hz, c, lv, _ in cars():
+                if hit(pr, c) and not any(m[0] <= x - PIER_R and x + PIER_R <= m[1] and abs(z - m[2]) + PIER_R - 0.6 <= m[3] / 2 for m in MEDIANS):
+                    errs.append(f"{tag} / 차도 {n} (분리대 밖)")
+    for x0, x1, zc, w, lv in MEDIANS:
+        for r, n in cw + inter:
+            if hit((x0, x1, zc + w / 2, zc - w / 2), r): errs.append(f"분리대 x{x0}..{x1} / {n}")
     return errs
 
 
@@ -164,10 +280,22 @@ def plan_svg():
     o.append(f'<circle cx="{X(cx):.1f}" cy="{Z(cz):.1f}" r="{rr*S:.1f}" fill="#9b9a96"/><circle cx="{X(cx):.1f}" cy="{Z(cz):.1f}" r="{30*S:.1f}" fill="#7d9a6a"/>')
     for name, r, memo in LINKS:
         o.append(f'<rect x="{X(r[0]):.1f}" y="{Z(r[2]):.1f}" width="{(r[1]-r[0])*S:.1f}" height="{(r[2]-r[3])*S:.1f}" fill="none" stroke="#b5452b" stroke-width="1.5" stroke-dasharray="4 3"/>')
-    h = HIGHWAY["rect"]
-    o.append(f'<rect x="{X(h[0]):.1f}" y="{Z(h[2]):.1f}" width="{(h[1]-h[0])*S:.1f}" height="{(h[2]-h[3])*S:.1f}" fill="#55534f" opacity="0.85"/>')
-    bz = HIGHWAY["broken"]
-    o.append(f'<rect x="{X(h[0]):.1f}" y="{Z(bz[0]):.1f}" width="{(h[1]-h[0])*S:.1f}" height="{(bz[0]-bz[1])*S:.1f}" fill="#b5452b" opacity="0.7"/>')
+    for h in HIGHWAYS:
+        st = h["stations"]
+        segs = list(zip(st, st[1:]))
+        for s0, s1 in segs:
+            col = "#b5452b" if (s0, s1) in h.get("gaps", []) else "#55534f"
+            x0, x1, zs, zn = hy_rect(h, s0, s1)
+            o.append(f'<rect x="{X(x0):.1f}" y="{Z(zs):.1f}" width="{(x1-x0)*S:.1f}" height="{(zs-zn)*S:.1f}" fill="{col}" opacity="0.8"/>')
+        for a, b in h["fallen"]:
+            o.append(f'<line x1="{X(a[0]):.1f}" y1="{Z(a[2]):.1f}" x2="{X(b[0]):.1f}" y2="{Z(b[2]):.1f}" stroke="#b5452b" stroke-width="{h["w"]*S:.1f}" opacity="0.7"/>')
+        for sp in hy_piers(h):
+            x, _, z = hy_pt(h, sp)
+            o.append(f'<circle cx="{X(x):.1f}" cy="{Z(z):.1f}" r="2.5" fill="#222"/>')
+        mx, _, mz = hy_pt(h, (st[0] + st[-1]) / 2)
+        o.append(f'<text x="{X(mx):.1f}" y="{Z(mz)-12:.1f}" font-size="10" fill="#222" text-anchor="middle">{h["name"]} y{hy_y(h, (st[0]+st[-1])/2):.0f}</text>')
+    for x0, x1, zc, w, lv in MEDIANS:
+        o.append(f'<rect x="{X(x0):.1f}" y="{Z(zc + w/2):.1f}" width="{(x1-x0)*S:.1f}" height="{w*S:.1f}" fill="#d8d6cf"/>')
     for b in B:
         x0, x1, zs, zn = rect(b, BAND)
         if b["state"] != "있음(묶음)":
@@ -193,6 +321,9 @@ def section_svg():
     hp = " ".join(f"{PX(z):.1f},{PY(y):.1f}" for z, y in HIGHWAY["profile"])
     o.append(f'<polyline points="{hp}" fill="none" stroke="#55534f" stroke-width="3" stroke-dasharray="6 3"/>')
     o.append(f'<text x="{PX(-1500):.1f}" y="{PY(80):.1f}" font-size="10" fill="#55534f">고가도로 (x 840, 겹쳐 그림)</text>')
+    l1 = HIGHWAYS[2]
+    o.append(f'<line x1="{PX(-1516):.1f}" y1="{PY(HY_A):.1f}" x2="{PX(-1556):.1f}" y2="{PY(HY_A):.1f}" stroke="#55534f" stroke-width="5"/>')
+    o.append(f'<text x="{PX(-1536):.1f}" y="{PY(HY_A)-6:.1f}" font-size="10" fill="#55534f" text-anchor="middle">L1 고가 (x 0 위 무너짐)</text>')
     for name, z, w, h, lv in [("검문소", -870, 132, 12, L0), ("로터리", -1160, 0, 0, L0), ("HT 탑(옆)", -1010, 86, 147, L0),
                                ("시청(옆)", -1670, 159, 101, L1), ("전망대", -1925, 50, 6, L2)]:
         if h:
@@ -215,7 +346,7 @@ if __name__ == "__main__":
     open(os.path.join(img, "town2_section.svg"), "w", encoding="utf-8").write(section_svg())
     os.makedirs(os.path.join(ROOT, "exports"), exist_ok=True)
     json.dump(dict(levels=dict(L0=L0, L1=L1, L2=L2), band=BAND, map=MAP, bands=BANDS, roads=ROADS,
-                   rotunda=ROTUNDA, highway=HIGHWAY, links=LINKS, buildings=B),
+                   rotunda=ROTUNDA, highways=HIGHWAYS, medians=MEDIANS, links=LINKS, buildings=B),
               open(os.path.join(ROOT, "exports", "town2_layout.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"건물 {len(B)}, 문제 {len(errs)}")
     for e in errs: print(" -", e)
