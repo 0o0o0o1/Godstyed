@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-14. 작은 상가 줄 + 버스 정류장 (2026-12-09, **메시 배치 완료 — place 버전 186**, 다음: 텍스처)
+## 0-14. 작은 상가 줄 + 버스 정류장 (2026-12-09, **메시 + 텍스처 완료 — place 버전 188**, 다음: 덩굴·이끼)
 - 조사: 자리 = 사무실 빌딩 남쪽(사무실 뒤벽 z 230) ~ 남쪽 큰길 연석 z 335..336. 보도 두 판 윗면 0.5 (서 x −673..−530.59 / 동 −516.59..−365), 사이 골목 `Alley` x −529.59..−517.59 윗면 0 + 연석. 남쪽 큰길 `SideStreets.Road` z 336..364 윗면 0 (길 위 트럭 −584..−557 z 353..363, 세단 −472..−451 z 337..347, 잔해 더미 −641..−629 z 347..356, 웅덩이 −597..−586 z 342..351, 풀 무더기 여럿 — 버스 자리 잡을 때 피함). 예전 상가·정류장·불탄 버스(0-5)는 사용자가 지운 상태, `ShopRow_Site.Dressing` 에 가로등 2 (−668,331)(−560,331)·나무·풀만 남음 → 가게 1 안 풀 1개(−666,316.8)만 지움. 자리 표시는 투명·충돌 끔.
 - 결정(사용자): **골목 양쪽 6칸** · **한국식 정류장 새로 만들기**(유리 지붕·노선판·꺼진 전광판·긴 의자 + 버려진 시내버스) · **한 칸만 내려앉음**(분식집 지붕이 기울어 안으로 비스듬히 오를 수 있음). 추천대로 정한 것: 1층 + 올라갈 수 있는 평지붕, 정면 = 남쪽 큰길, 뒤뜰 z 230..290 은 비워 사무실 뒷문(하역장 셔터 x −496..−482, 뒷문 −450..−442, 서쪽 뒷문 −616..−608)이 열려 있게.
 - **블록아웃** `Workspace.ShopStrip_Blockout` (Part 128, 충돌 있음, 폴더 West·East·BusStop). 원본 = `scripts/shopstrip_blockout.lua` (Studio execute_luau 로 그대로 실행하면 지우고 다시 만듦). 좌표 전부 월드.
@@ -31,10 +31,16 @@
   - Studio: `Workspace.ShopStrip` 안 West·East·BusStop·Bus 모델 (CanCollide·CanQuery 끔, 유리 Glass 0.6, 거울 Reflectance 0.4, 임시 색 = 재질별 RGB). `ShopStrip.Collision` = 블록아웃 128 파트 복제 (투명). **`ShopStrip_Blockout` 은 ServerStorage 로 옮김.**
   - 길 찾기 `scripts/shopstrip_pathtest.lua` (16개, 그대로 execute_luau) → **16/16 성공** (블록아웃 뺀 상태). 처음 "보도→분식집 안" 시작점이 정류장 의자 위라 −580 으로 옮김.
   - 확인 캡처 1장: 배치·방향 정상. (화면 위쪽에 큰 흰 사각 테두리 선이 보였음 — 이번 메시가 아님, 자리 표시/다른 것으로 보임. 텍스처 세션에서 확인)
-- **다음 할 일 (새 세션)**: 텍스처.
-  1. 이 맵 SA 그대로 붙일 것: ext·trim (약국 `Pharmacy` = 맵 상가 SA), floor·plaster·ceil·roof (병원 본관 SA) → `exports/texture_ids.json` "Pharmacy"/"HospitalMain" 키 확인, Studio 에서 SA Clone 해 MeshPart 이름 끝으로 붙임 (색 흰색). ⚠ SA 맵 ID 만 바꾸면 흰색 → Clone.
-  2. 새로 구울 것: shutter(골판 녹), sign1..6 (가게마다 바랜 색 판, **글자 없음**), metal(알루미늄 틀·철계단), 소품(사무실 `office_prop_textures.py` 의 p_ 재질 재사용 가능: wood·fabric·paint·metal…), 버스 bus·bus2·seat·dark (녹·먼지·때). `scripts/upload_images.py` 로 그룹 업로드.
-  3. 그다음: 덩굴·이끼 `scripts/map_overgrowth.py` (잎 없는 줄기 금지) — 받은 메시가 모델 로컬이라 Blender 빌드 뒤 같은 세션에서.
+- **텍스처 완료 (2026-12-09, place 버전 188)**:
+  - 맵 SA 그대로: trim·floor·plaster·ceil·roof = `Workspace.Pharmacy` 의 같은 이름 MeshPart SA 를 **Clone** (= 병원 본관 ID, trim SA Color 0.95 그대로), Material·Color 도 약국 것 복사 (Concrete, 흰색).
+  - ⚠ **ext 는 SA 없음**: 약국·카페·마트 바깥벽은 원래 SA 없이 `Concrete` + MaterialVariant `Town_Plaster` + 색 (0.588,0.569,0.533) → ShopStrip ext 도 똑같이 맞춤 (인수인계에 "약국 SA" 라 적은 건 틀렸음).
+  - 새로 구움 `scripts/shopstrip_textures.py` (명령줄 `python scripts/shopstrip_textures.py [이름…]`, office_textures 도구 import, 출력 `exports/textures/shopstrip/`): shutter(도금 골판 + 작은 녹 점) · metal(산화 알루미늄, **메탈니스 0.45** — 0.85 면 화면에서 하늘색으로 하얗게 뜸) · sign1..6 Color + sign Normal·Roughness 공유 (글자 없는 바랜 칠, 4 스터드 반복이라 잔결만) · paint(흰 칠 금속: 냉장고·세탁기·버스 안쪽) · plastic · bus(초록) · bus2(흰, 바퀴 쪽 길 때 = 높이 1.2~3.2) · seat(파란 버스 좌석). 평균 색은 이웃(약국 셔터 0.55·금속 0.43)에 맞춤.
+  - 그룹 업로드 ID = `exports/texture_ids.json` **"ShopStrip"** (Office 키와 따로). metal 은 2판 (1판 Roughness 받기 실패 + 너무 반사) — 2판 Metalness·Roughness 는 올릴 때 Reviewing 이었지만 Studio 에서 받기 Success 확인.
+  - 사무실 소품 SA 재사용 (Office.Props 의 SA Clone): wood·box·paper·dark, rubber = p_dark × 0.6, fabric = p_fabric × (0.97,0.82,0.71) 따뜻한 회색.
+  - SA 없음 (의도): glass·lamp·mirror·ext. shutter·metal MeshPart Material = Metal (소리용).
+  - 확인 캡처: 흰색 없음 (새 SA 붙인 직후 몇 초는 흰색 → 다시 찍으면 정상), 버스·정류장·셔터·간판 정상.
+  - **흰 사각 테두리 선 정체** = `Workspace.BuildingPlanMarkers` 안 건물 계획 표시마다 있는 **SelectionBox** (사용자 것, 안 지움). 그 중 "[메인] 사무실 빌딩" 은 Studio 에서 선택돼 있었음.
+- **다음 할 일 (새 세션)**: 덩굴·이끼 — 사용자 요청 (2026-12-09): **사무실 빌딩 + 이 상가 줄**에 예전에 분석한 이끼 패턴대로 (병원 옥상 이끼 아틀라스·`scripts/map_overgrowth.py`·`hospital_moss_uv.py` 참고, 잎 없는 줄기 금지). 받은 메시가 모델 로컬이라 Blender 빌드 뒤 같은 세션에서.
 
 ## 0-13. 사무실 빌딩 (2026-12-09, **메시·소품·텍스처·데칼·전체 확인 완료, place 버전 183 — 몬스터 남음**)
 - **다시 만든 메시 (2026-12-09)**: `scripts/office_build.py` 를 새로 씀 (다른 build 스크립트 exec 안 함, 병원 칸 격자 방식 복사).
