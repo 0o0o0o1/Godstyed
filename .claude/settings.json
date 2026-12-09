@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Roblox_Studio__screen_capture",
+      "mcp__Roblox_Studio__script_grep",
+      "mcp__Roblox_Studio__script_read",
+      "mcp__Roblox_Studio__search_asset",
+      "mcp__Roblox_Studio__list_roblox_studios",
+      "mcp__Roblox_Studio__get_console_output",
+      "mcp__blender__look",
+      "mcp__Roblox_Studio__get_studio_state",
+      "mcp__blender__get_scene_info",
+      "mcp__Roblox_Studio__script_search",
+      "mcp__Claude_Browser__get_page_text",
+      "mcp__blender__get_addon_status",
+      "mcp__Roblox_Studio__get_roblox_skill"
+    ]
+  }
+}
