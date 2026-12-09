@@ -142,7 +142,15 @@ local function Bus(name, cx, cz, rotY, h)
 end
 Bus("Bus_140", 140, -309.5, 0)
 Bus("Bus_180", 180, -310, 2)
-Bus("Bus_Crushed", 220, -310, -3, 6.2) -- 지붕판에 깔려 납작
+-- 깔린 버스 (2026-12-09 메시 단계에서 고침): 예전 상자(높이 6.2, z −328.5..−291.5)가 지붕판 경사로 위로 3.4 튀어나와
+-- 경사로 가운데에 벽이 생겼음. → 코(북쪽)가 납작한 쐐기, 윗면 = 지붕판 밑면 − 0.05 (z −324.5 에서 27.15 → z −287.5 에서 37.5).
+P("Buses", "Bus_Crushed_Low", 215, 225, G + 0.3, 27.15, -324.5, -287.5, BUS)
+do
+	local w = Instance.new("WedgePart") -- 기본 방향: 높은 끝 = +Z (남쪽)
+	w.Size = Vector3.new(10, 37.5 - 27.15, 37)
+	w.CFrame = CFrame.new(220, (27.15 + 37.5) / 2, -306)
+	setup(w, "Buses", "Bus_Crushed_Wedge", BUS)
+end
 Bus("Bus_280", 280, -309, -1)
 Bus("Bus_300_Out", 300, -323, 6) -- 반쯤 빠져나와 도로로 비뚤게
 
