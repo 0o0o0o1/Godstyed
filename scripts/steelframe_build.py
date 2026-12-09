@@ -111,6 +111,9 @@ def tube_path(A, mat, pts, r, seg=8, caps=(True, True)):
             cosh = max(0.5, tang[i].dot((pts[i] - pts[i - 1]).normalized()))
             sc = 1.0 / cosh
         rings.append([pts[i] + (s * math.cos(2 * math.pi * k / seg) + u * math.sin(2 * math.pi * k / seg)) * r * sc for k in range(seg)])
+    if LEDGER.active:                                   # 자리 예약 장부: 마디마다 감싼 상자 (기록만)
+        for i in range(n - 1):
+            LEDGER.points_hook(A, rings[i] + rings[i + 1], axis=pts[i + 1] - pts[i], kind="tube")
     for i in range(n - 1):
         for k in range(seg):
             j = (k + 1) % seg
@@ -135,6 +138,9 @@ def hsweep(A, mat, pts, ups, depth, width, tf=0.1, tw=0.08, caps=(True, True)):
         s, u = frame(t, ups[i])
         rings.append([pts[i] + s * a + u * b for a, b in prof])
     m = len(prof)
+    if LEDGER.active:
+        for i in range(n - 1):
+            LEDGER.points_hook(A, rings[i] + rings[i + 1], axis=pts[i + 1] - pts[i], kind="hsweep")
     for i in range(n - 1):
         ctr = (pts[i] + pts[i + 1]) / 2
         for k in range(m):
@@ -164,6 +170,9 @@ def wave(u, P, d, phase=0.0):
 def corrugated(A, mat, O, U, N, W, u0, u1, w0, w1, P=0.8, d=0.12, t=0.04, phase=0.0, edge_mat=None):
     """골판 (물결 방향 U, 높이 N, 곧은 골 W). 판 가운데 n=0."""
     O, U, N, W = V(O), V(U), V(N), V(W)
+    if LEDGER.active:                                   # 자리 예약 장부: 판 전체 감싼 상자 (기록만)
+        hn = d / 2 + t
+        LEDGER.points_hook(A, [O + U * a + N * b + W * c for a in (u0, u1) for b in (-hn, hn) for c in (w0, w1)], axis=N, kind="corrugated")
     br = {u0, u1}
     k0 = math.floor((u0 - phase) / P) - 1
     for k in range(k0, k0 + int((u1 - u0) / P) + 4):

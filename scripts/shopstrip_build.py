@@ -14,6 +14,7 @@
 import bpy, bmesh, math, random, bisect, os, json
 import numpy as np
 from mathutils import Vector
+exec(open(r"D:\god\scripts\place_ledger.py", encoding="utf-8").read())    # LEDGER (자리 예약 장부, 기본 꺼짐)
 
 ROOT = r"D:\god"
 OUT = os.path.join(ROOT, "exports")
@@ -109,6 +110,11 @@ def _mats(mats):
 
 def obox(A, mats, c, ax, ay, az, hx, hy, hz):
     """돌린 상자: 가운데 c, 축 ax ay az(단위벡터), 반 크기."""
+    if LEDGER.active:
+        r = LEDGER.obox_hook(A, c, ax, ay, az, hx, hy, hz)
+        if r is None:
+            return
+        c, hx, hy, hz = r
     M = _mats(mats)
     c = Vector(c); ax, ay, az = Vector(ax), Vector(ay), Vector(az)
     axes = (ax * hx, ay * hy, az * hz)
@@ -136,6 +142,11 @@ def ybox(A, mats, cx, cz, yaw, sx, y0, y1, sz):
 
 def prism(A, mats, prof, P, t0, t1, tdir):
     """prof = 2D 다각형 [(a,b)], P(a,b,t) → 월드 점, tdir = t 증가 방향(월드). mats: 'cap' 또는 변 번호 → 재질, '*' 기본."""
+    if LEDGER.active:
+        r = LEDGER.prism_hook(A, prof, P, t0, t1, tdir)
+        if r is None:
+            return
+        P, t0, t1 = r
     area = sum(prof[i][0] * prof[(i + 1) % len(prof)][1] - prof[(i + 1) % len(prof)][0] * prof[i][1] for i in range(len(prof)))
     if area < 0:
         n = len(prof); prof = prof[::-1]
@@ -335,6 +346,8 @@ def fix_tj(quads):
 
 def shell(A, X0, X1):
     xs, ys, zs, G = _grid()
+    if LEDGER.active:
+        LEDGER.cells(A, xs, ys, zs, G)
     for poly, nrm, fm in fix_tj(grid_faces(xs, ys, zs, G, X0, X1)):
         A.face(fm, poly, nrm)
 

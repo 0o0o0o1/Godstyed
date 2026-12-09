@@ -58,6 +58,8 @@ def gshell(A):
     for c, (t, s) in CODE_MAT.items():
         top[c] = MID[t]; side[c] = MID[s]
     inv = {v: k for k, v in MID.items()}
+    if LEDGER.active:
+        LEDGER.cells(A, xs, ys, zs, G)
     P = np.zeros(tuple(s + 2 for s in G.shape), dtype=np.uint8); P[1:-1, 1:-1, 1:-1] = G
     quads = []
     for axis in range(3):
@@ -313,6 +315,8 @@ def lathe(A, prof, M, c, seg=10, noise=None, rest=None):
     sh = Vector(c)
     if rest is not None:
         sh.y = rest - min(p.y for rg in rings for p in rg)
+    if LEDGER.active:
+        LEDGER.points_hook(A, [p + sh for rg in rings for p in rg], axis=M @ Vector((0, 1, 0)), kind="lathe")
     for k in range(len(prof) - 1):
         mat = prof[k][2]
         if not mat:
