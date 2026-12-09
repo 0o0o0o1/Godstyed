@@ -5,14 +5,16 @@ Roblox Studio(MCP) + Blender(MCP)로 포스트 아포칼립스 맵 존을 만드
 
 ## 시작할 때
 1. `git pull` 로 최신 상태를 받는다.
-2. 진행 중인 작업의 인수인계 문서를 먼저 읽는다: **`docs/zones/Factory_이어서할일.md`** (공장 place, 2026-11-18부터)
-   (설계·결정은 `Factory_계획서.md`. 이전 운하 창고 존은 `Zone_CanalWarehouse_이어서할일.md` — 보류 중, 규칙 참고용)
+2. 진행 중인 작업의 인수인계 문서를 먼저 읽는다: **`docs/zones/Town_이어서할일.md`** (마을 야외 맵, 2026-12-09 기준). 끝난 절은 `Town_기록.md` — 필요할 때 grep 으로만.
+   공장 place·패키지 코드 기록은 `Factory_이어서할일.md`(365KB, 통째로 읽지 말고 grep 으로 필요한 절만), 설계는 `Factory_계획서.md`. 운하 창고 존 `Zone_CanalWarehouse_이어서할일.md` 는 보류, 규칙 참고용.
    **새 Claude 계정이나 새 PC 라면 먼저 `docs/setup/새계정_준비.md`** (스킬·MCP·기억 메모 맞추기).
 3. Blender→Roblox 에셋 작업은 `.claude/skills/blender-to-roblox/` 규칙을 따른다. 공장 에셋 생성 함수(배관·트러스·타워·갤러리 등)는 `scripts/factory_kit.py` 를 Blender 세션마다 한 번 붙여 넣어 쓴다.
 
 ## 작업이 끝날 때마다 (필수)
 - 한 단계(에셋 하나, 문서 수정 등)가 끝날 때마다 `docs/zones/..._이어서할일.md` 를 갱신하고
   **커밋 + `git push`** 한다. 다른 컴퓨터에서 바로 이어 할 수 있게 하기 위함.
+- 다 끝난 절은 인수인계 문서에서 `..._기록.md` 로 옮겨 인수인계를 짧게 유지한다 (새 세션이 매번 읽음).
+- 다른 세션(하위 세션)이 남길 메모·넘길 단락은 저장소 `docs/handoff/` 에 파일로 쓰고 커밋한다 (앱 데이터 폴더에 두면 다음 세션이 못 찾음).
 - 커밋 메시지는 한국어로 짧게 (예: `쓰러진 크레인 에셋 추가, 인수인계 갱신`).
 - `exports/` 의 FBX·PNG는 올리지 않는다(.gitignore). 텍스처 업로드 ID는 `exports/texture_ids.json` 에 기록해 올린다.
   다른 PC에서 원본 FBX/PNG가 필요하면 Blender에서 다시 굽거나 Studio의 `ServerStorage.Assets` 를 쓴다.
@@ -46,8 +48,7 @@ Roblox Studio(MCP) + Blender(MCP)로 포스트 아포칼립스 맵 존을 만드
 | 경로 | 내용 |
 |---|---|
 | `docs/zones/` | 존별 계획서 · 인수인계(이어서 할 일) |
-| `.claude/skills/` | 프로젝트 스킬 (blender-to-roblox, roblox-*, level-design, find-skills, session-metrics, token-optimizer) + 외부 스킬 (2026-11-18 추가, MIT): roblox-performance (TabooHarmony/roblox-brain), roblox-world-building (EL4CTEO/roblox-skills), blender-game-optimization·blender-texture-baking·blender-hardsurface-modeling·blender-environment-kits (EL4CTEO/blender-skills). 외부 Blender 스킬의 `scripts/*.py`는 명령줄 Blender용이라 내용을 참고만 하고(실행하지 않음), 규칙은 blender-to-roblox가 우선. 스킬 작성용 (2026-11-23 추가, MIT): writing-for-agents (mattpocock/skills), writing-skills (obra/superpowers). 모델링·이펙트용 (2026-11-24 추가, MIT): reference-modeling·game-asset-modeling (colinurbs/claude-modeling-skills — 스크립트 경로는 `D:\god\.claude\skills
-eference-modeling\scripts`, game-asset-modeling 의 glTF/Babylon 기준은 참고만, Roblox 규칙은 blender-to-roblox 우선), blender-modeling (roble3/cc-blender-skill, 공용 참고 `text-to-blender/references/mcp-backends.md` 같이 복사), roblox-animation-vfx (TabooHarmony/roblox-brain), roblox-vfx (nonlooped/roblox-suite). UI용 (2026-12-01 추가): game-ui-ux·roblox-ui (gamedev-skills/awesome-gamedev-agent-skills, Apache-2.0 — 본문이 말하는 godot-ui-control·input-systems·game-feel 은 설치 안 함), roblox-gui (TabooHarmony/roblox-brain 의 roblox-ui, MIT — 이름 겹쳐서 바꿈). 렌더·아이콘용 (2026-12-02 추가): blender-rendering·blender-lighting·blender-materials (roble3/cc-blender-skill, blender-modeling 과 같은 묶음 — 공용 참고 `text-to-blender/references/mcp-backends.md` 를 씀). 설치는 `npx skills add roble3/cc-blender-skill --skill <이름> -y` (Node 20.15 이상 필요 — 이 PC 는 2026-12-02 에 20.20.2 로 올림) → `.agents/skills` 에 받고 `.claude/skills` 엔 링크가 생기는데, 여러 PC 에서 git 으로 쓰므로 **링크를 실제 폴더로 바꾸고 `.agents`·`skills-lock.json` 은 지움**. superpowers 묶음 전체 (2026-12-02 추가, MIT, obra/superpowers 15개): brainstorming·writing-plans·executing-plans·subagent-driven-development·dispatching-parallel-agents·systematic-debugging·test-driven-development·verification-before-completion·requesting-code-review·receiving-code-review·using-git-worktrees·finishing-a-development-branch·using-superpowers·diagnosing-superpowers·writing-skills (`npx skills add obra/superpowers --skill '*' -a claude-code -y` 는 실제 폴더로 복사함 — `skills-lock.json` 만 지우고, 덮어쓰며 지워지는 writing-skills/LICENSE 는 되살림). 사운드용 (2026-12-03 추가): roblox-audio (TabooHarmony/roblox-brain — AudioPlayer/Wire, 업로드 권한, 레벨링; `npx skills add tabooharmony/roblox-brain --skill roblox-audio -a claude-code -y` 는 실제 폴더로 복사함, `skills-lock.json` 만 지움). 카메라·컷신용 (2026-12-04 추가): roblox-camera (TabooHarmony/roblox-brain — 가림, 흔들림·반동, 컷신, 관전; `npx skills add tabooharmony/roblox-brain --skill roblox-camera -a claude-code -y`, 실제 폴더로 복사됨, `skills-lock.json` 만 지움) |
+| `.claude/skills/` | 프로젝트 스킬 + 외부 스킬. 목록·출처·라이선스·설치 내력은 `docs/setup/스킬_설치내력.md`. **설치 규칙**: `npx skills add ...` 로 받은 뒤 `.claude/skills` 에 링크가 생기면 실제 폴더로 바꾸고 `.agents`·`skills-lock.json` 은 지움 (여러 PC 에서 git 으로 씀). 외부 Blender 스킬의 `scripts/*.py`는 참고만(실행 안 함), Roblox 규칙은 blender-to-roblox 가 우선. |
 | `scripts/` | 몬스터 등 에셋 생성 스크립트. **Blender MCP 안전 모드는 2026-11-20부터 끔** → `exec(open(r"<저장소>\scripts\...py", encoding="utf-8").read())` 한 줄로 실행 (붙여 넣기 금지, 비용 절약) |
 | `exports/` | Blender 내보내기 결과 (texture_ids.json만 저장소에 포함) |
 | `.mcp.json` | Blender MCP 서버 설정 (uvx 필요) |
