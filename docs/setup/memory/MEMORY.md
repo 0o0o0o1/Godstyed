@@ -10,3 +10,5 @@
 - [확실하면 추천대로, 애매하면 질문](recommend-or-ask.md) — 추천 분명하면 바로 만들고 보고, 갈리는 것만 묻기
 - [Blender는 백그라운드로](blender-headless.md) — 화면 Blender 멈춤 → 빌드·검사·내보내기는 blender -b + timeout
 - [잎 없는 덩굴 줄기 금지](no-bare-ivy-stems.md) — 잎 잘린 줄기가 벽에 'AI 티 나는 균열'로 보임, 지울 것
+- [CodeBurn·Serena 설치](codeburn-serena-tools.md) — CodeBurn(비용 대시보드, npm+스킬), Serena(심볼 MCP, settings.json 등록, 재시작 필요)
+- [새 일은 무조건 새 세션](new-session-every-task.md) — 다음 단계 요청은 지금 세션에서 하지 말고 start_session 으로 넘김
