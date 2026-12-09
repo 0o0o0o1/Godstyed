@@ -115,15 +115,15 @@ def save(name, col, h, rough, nstr, metal=None):
 # ---------- 바깥 기둥·벽: 매끈한 프리캐스트 ----------
 def ext():
     rng = np.random.default_rng(101)
-    col = fill((158, 153, 144))
+    col = fill((143, 138, 129))                                                   # 2026-12-09: 띠와 톤 맞춤 (화면에서 너무 하얬음)
     col *= (0.95 + 0.07 * fbm(300, 5, rng=rng))[..., None]                       # 아주 옅은 큰 톤 (32 스터드 판 안)
     col = mix(col, col * rgb((236, 226, 206)), 0.25 * fbm(140, 4, rng=rng))     # 따뜻한 얼룩
     col *= (0.97 + 0.05 * noise(2.2, rng=rng))[..., None]                       # 시멘트 잔결
     h = 0.5 + 0.05 * fbm(4, 3, rng=rng)
     # 기포 구멍 (프리캐스트 표면 작은 구멍): 드문드문, 크기 여러 가지
-    holes = spots(rng, 900, 1.0, 2.6) * smooth(0.35, 0.6, noise(90, rng=rng))
-    holes = np.clip(blur(holes, 0.5) * 1.3, 0, 1)
-    col = mix(col, col * 0.55, holes * 0.8); h -= 0.45 * holes
+    holes = spots(rng, 1400, 0.5, 1.3) * smooth(0.4, 0.65, noise(90, rng=rng))   # 2026-12-09: 작게·옅게 (가까이서 물방울무늬로 보였음)
+    holes = np.clip(blur(holes, 0.4) * 1.2, 0, 1)
+    col = mix(col, col * 0.72, holes * 0.6); h -= 0.25 * holes
     # 먼지 낀 결 (매우 약하게) — 빗물 줄은 데칼로
     col = mix(col, col * rgb((150, 140, 125)), 0.12 * smooth(0.55, 0.85, fbm(60, 5, rng=rng)))
     rough = 0.8 + 0.08 * fbm(30, 3, rng=rng) + 0.1 * holes
@@ -180,9 +180,11 @@ def trim():
 def plaster():
     rng = np.random.default_rng(104)
     H = height_rows(16.0)
-    paint = rgb((214, 210, 198))
+    paint = rgb((181, 168, 144))                                                  # 2026-12-09: 화면에서 새하얗게 나와 누렇고 어둡게
     col = paint * (0.96 + 0.05 * fbm(260, 5, rng=rng))[..., None] * np.ones((N, N, 3))
-    col = mix(col, col * rgb((240, 230, 205)), 0.25 * fbm(120, 4, rng=rng))     # 누렇게 바램 (옅게)
+    col = mix(col, col * rgb((240, 230, 205)), 0.4 * fbm(120, 4, rng=rng))      # 누렇게 바램
+    grime = smooth(0.45, 0.8, fbm(220, 5, rng=rng))                              # 넓은 때·곰팡이 기운 (버려진 건물)
+    col = mix(col, col * rgb((150, 145, 128)), 0.22 * grime)
     h = 0.5 + 0.03 * fbm(3, 3, rng=rng) + 0.02 * noise(1.2, rng=rng)            # 석고보드 롤러 결
     # 걸레받이 (검은 고무, 0..0.45, 위 끝 둥근 턱)
     bb = H < 0.45
@@ -193,7 +195,7 @@ def plaster():
     col = mix(col, col * 0.7, lip * 0.6)
     # 걸레받이 위 먼지 띠 + 바닥 쪽 때
     dust = smooth(1.4, 0.45, H) * (H >= 0.45) * (0.5 + 0.5 * fbm(30, 4, rng=rng))
-    col = mix(col, col * rgb((170, 160, 140)), 0.35 * dust)
+    col = mix(col, col * rgb((150, 140, 118)), 0.5 * dust)
     # 의자 등받이·책상 높이 긁힘 (가로로 짧은 선, 드문드문)
     sc = smooth(0.82, 0.92, noise(2.5, aniso=(30.0, 1.0), rng=rng)) * smooth(0.55, 0.75, noise(160, rng=rng)) * ((H > 2.0) & (H < 3.6))
     col = mix(col, col * 0.72, sc * 0.6); h -= 0.04 * sc
@@ -202,7 +204,7 @@ def plaster():
     col = mix(col, col * rgb((190, 180, 160)), 0.25 * hand)
     # 천장 쪽 그을음 (정전 뒤 불 피운 자국 아님 — 먼지가 위로 쌓인 회색, 옅게)
     top = smooth(12.0, 15.4, H) * (0.5 + 0.5 * fbm(80, 4, rng=rng))
-    col = mix(col, col * rgb((175, 172, 165)), 0.3 * top)
+    col = mix(col, col * rgb((150, 147, 140)), 0.45 * top)
     rough = np.where(bb, 0.6, 0.78) + 0.1 * dust
     save("plaster", col, h, rough, 3.0)
 
@@ -265,16 +267,16 @@ def carpet():
     x, y = grid_xy(16.0)
     tx, ty = np.floor(x / 2.0).astype(int), np.floor(y / 2.0).astype(int)        # 2 스터드 타일 8×8
     fx, fy = x - tx * 2.0, y - ty * 2.0
-    base = rgb((70, 74, 80))
+    base = rgb((112, 98, 82))                                                     # 2026-12-09: 바닥은 화면에서 크게 파래짐(원본 회색 → 짙은 남색) → 원본을 따뜻하게 해 화면에서 청회색
     # 루프 파일 결: 칸마다 가로/세로 번갈아 (쿼터 턴)
     horiz = ((tx + ty) % 2 == 0)
     lg = noise(1.6, aniso=(1.0, 8.0), rng=rng); lh = noise(1.6, aniso=(8.0, 1.0), rng=rng)
     pile = np.where(horiz, lg, lh)
-    col = base * (0.88 + 0.22 * pile)[..., None]
-    col *= np.where(horiz, 1.0, 0.94)[..., None]                                  # 결 방향 톤 차
-    col *= rng.uniform(0.96, 1.04, (8, 8))[tx, ty][..., None]
+    col = base * (0.94 + 0.1 * pile)[..., None]
+    col *= np.where(horiz, 1.0, 0.98)[..., None]                                  # 결 방향 톤 차 (체크무늬로 안 보이게 작게)
+    col *= rng.uniform(0.98, 1.02, (8, 8))[tx, ty][..., None]
     fleck = smooth(0.8, 0.9, noise(1.0, rng=rng))                                 # 섞인 실 (밝은 점)
-    col = mix(col, rgb((118, 120, 122)), fleck * 0.35)
+    col = mix(col, rgb((150, 138, 122)), fleck * 0.3)
     h = 0.5 + 0.2 * pile + 0.1 * fleck
     joint = smooth(0.03, 0.0, np.minimum(np.minimum(fx, 2 - fx), np.minimum(fy, 2 - fy)))
     col = mix(col, col * 0.75, joint * 0.6); h -= 0.2 * joint

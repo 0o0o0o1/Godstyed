@@ -8,7 +8,7 @@ from mathutils import Vector, Matrix
 PROPS_DATA = os.path.join(r"D:\god", "scripts", "data", "office_blockout.txt")
 P_RGB = {"wood": (0.46, 0.36, 0.27), "laminate": (0.72, 0.7, 0.66), "metal": (0.55, 0.56, 0.57), "dark": (0.12, 0.12, 0.13),
          "fabric": (0.36, 0.4, 0.45), "seat": (0.18, 0.2, 0.24), "paper": (0.86, 0.85, 0.8), "screen": (0.05, 0.06, 0.07),
-         "leather": (0.22, 0.15, 0.11), "soil": (0.2, 0.15, 0.1), "plant": (0.38, 0.33, 0.2), "box": (0.62, 0.52, 0.38),
+         "leather": (0.32, 0.24, 0.19), "soil": (0.2, 0.15, 0.1), "plant": (0.38, 0.33, 0.2), "box": (0.62, 0.52, 0.38),
          "paint": (0.45, 0.5, 0.52), "frp": (0.62, 0.64, 0.6), "steel": (0.42, 0.43, 0.44)}
 
 
@@ -65,13 +65,14 @@ def F(lx, lz, y, yaw=0.0, tilt=None):
 
 
 # ---------------- 소품 모양 (로컬: x 폭, y 깊이(앞 = −y), z 위, 원점 = 바닥 자리 가운데) ----------------
-def desk(A, M, rng, w, d, h):
-    A.box("laminate", M, (0, 0, h - 0.1), (w, d, 0.2))
-    A.box("metal", M, (-w / 2 + 0.15, 0, (h - 0.2) / 2 - 0.015), (0.18, d - 0.3, h - 0.2 + 0.03), bottom=False)
-    A.box("metal", M, (w / 2 - 0.85, -0.05, (h - 0.2) / 2 - 0.015), (1.5, d - 0.4, h - 0.2 + 0.03), bottom=False)     # 서랍 받침
+def desk(A, M, rng, w, d, h, top="laminate", body="metal"):
+    """top = 상판·가림판 재질, body = 다리·서랍 받침 재질 (임원 책상은 둘 다 wood)."""
+    A.box(top, M, (0, 0, h - 0.1), (w, d, 0.2))
+    A.box(body, M, (-w / 2 + 0.15, 0, (h - 0.2) / 2 - 0.015), (0.18, d - 0.3, h - 0.2 + 0.03), bottom=False)
+    A.box(body, M, (w / 2 - 0.85, -0.05, (h - 0.2) / 2 - 0.015), (1.5, d - 0.4, h - 0.2 + 0.03), bottom=False)     # 서랍 받침
     for i in range(3):
         A.box("dark", M, (w / 2 - 0.85, -d / 2 + 0.17, 0.45 + i * 0.7), (0.8, 0.06, 0.08))
-    A.box("laminate", M, (-0.6, d / 2 - 0.2, h * 0.55), (w - 1.9, 0.1, h * 0.7))                                       # 앞 가림판
+    A.box(top, M, (-0.6, d / 2 - 0.2, h * 0.55), (w - 1.9, 0.1, h * 0.7))                                            # 앞 가림판
     r = rng.random()
     if r < 0.75:                                                                                                     # 모니터
         Mm = M @ Matrix.Translation((rng.uniform(-1.2, 0.4), d / 2 - 0.9, h)) @ Matrix.Rotation(math.radians(180 + rng.uniform(-15, 15)), 4, 'Z')
@@ -143,12 +144,63 @@ def sofa(A, M, rng, w, d, h):
             A.box("dark", M, (sx * (w / 2 - 0.3), sy * (d / 2 - 0.3), 0.07), (0.3, 0.3, 0.2), bottom=False)
 
 
+def _leaf(A, M, p, dirv, rr, size):
+    """마른 잎 하나: 얇은 판(앞뒤 다 보이게 상자), 끝이 아래로 처지고 말림."""
+    up = Vector((0, 0, 1))
+    side = dirv.cross(up)
+    if side.length < 1e-3:
+        side = Vector((1, 0, 0))
+    side.normalize()
+    droop = rr.uniform(20, 70)                                                   # 마른 잎은 처짐
+    Mrot = Matrix.Rotation(math.atan2(dirv.y, dirv.x) + rr.uniform(-0.8, 0.8), 4, 'Z') @ Matrix.Rotation(math.radians(droop), 4, 'Y') @ Matrix.Rotation(math.radians(rr.uniform(-40, 40)), 4, 'X')
+    Ml = M @ Matrix.Translation(p) @ Mrot
+    L = size * rr.uniform(0.8, 1.2)
+    A.box("plant", Ml, (L / 2, 0, 0), (L, L * rr.uniform(0.35, 0.5), 0.025))
+
+
 def planter(A, M, rng, w, d, h):
     A.box("dark", M, (0, 0, h * 0.4), (w * 0.8, d * 0.8, h * 0.8 + 0.03), bottom=False)
     A.box("soil", M, (0, 0, h * 0.8 - 0.1), (w * 0.8 - 0.3, d * 0.8 - 0.3, 0.25))
-    for _ in range(9):                                                                                               # 말라 버린 덤불 (잎 뭉치)
-        Mb = M @ Matrix.Translation((rng.uniform(-0.9, 0.9), rng.uniform(-0.9, 0.9), h * 0.8)) @ Matrix.Rotation(math.radians(rng.uniform(0, 90)), 4, 'Z') @ Matrix.Rotation(math.radians(rng.uniform(-25, 25)), 4, 'X')
-        A.box("plant", Mb, (0, 0, rng.uniform(0.6, 1.4)), (rng.uniform(0.7, 1.3), rng.uniform(0.7, 1.3), rng.uniform(0.6, 1.2)))
+    for _ in range(72):                                                                                              # 예전 덤불이 쓰던 난수 72개 소비 (뒤 소품 배치가 그대로 이도록)
+        rng.random()
+    # 말라 죽은 관엽수 (벤자민 같은): 줄기 3 → 가지 → 잔가지 끝에 처진 마른 잎 뭉치. 난수는 따로 (자리로 씨앗).
+    t = M.translation
+    rr = random.Random(int(abs(t.x) * 7 + abs(t.y) * 13))
+    top = h * 0.8 + 0.02
+    for k in range(3):
+        a0 = 2 * math.pi * k / 3 + rr.uniform(-0.4, 0.4)
+        base = Vector((math.cos(a0) * 0.35, math.sin(a0) * 0.35, top - 0.1))
+        lean = Vector((math.cos(a0) * rr.uniform(0.15, 0.35), math.sin(a0) * rr.uniform(0.15, 0.35), 1.0)).normalized()
+        H = rr.uniform(3.6, 5.0)
+        tip = base + lean * H
+        A.cyl("plant", M, base, tip, 0.11, 6)
+        for b in range(rr.randint(4, 6)):                                                                            # 가지: 줄기 위쪽 절반에서
+            f = rr.uniform(0.4, 0.92)
+            p0 = base + (tip - base) * f
+            ab = rr.uniform(0, 2 * math.pi)
+            bd = Vector((math.cos(ab), math.sin(ab), rr.uniform(0.3, 0.9))).normalized()
+            bl = rr.uniform(0.9, 1.8) * (1.1 - f * 0.5)
+            p1 = p0 + bd * bl
+            A.cyl("plant", M, p0, p1, 0.045, 5)
+            for tw in range(rr.randint(2, 3)):                                                                       # 잔가지 + 끝 잎 뭉치
+                q0 = p0 + (p1 - p0) * rr.uniform(0.5, 1.0)
+                td = (bd + Vector((rr.uniform(-0.7, 0.7), rr.uniform(-0.7, 0.7), rr.uniform(-0.2, 0.5)))).normalized()
+                q1 = q0 + td * rr.uniform(0.4, 0.8)
+                A.cyl("plant", M, q0, q1, 0.022, 4, caps=False)
+                for _ in range(rr.randint(5, 8)):                                                                    # 잎은 잔가지 끝 쪽에 몰림 (맨 줄기만 남은 곳 없게)
+                    s = rr.uniform(0.45, 1.0)
+                    _leaf(A, M, q0 + (q1 - q0) * s, td, rr, 0.42)
+        for _ in range(rr.randint(4, 7)):                                                                            # 줄기 꼭대기 잎
+            _leaf(A, M, tip - lean * rr.uniform(0.0, 0.4), Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), 0.3)).normalized(), rr, 0.45)
+    for _ in range(rr.randint(14, 20)):                                                                              # 흙 위·화분 둘레 바닥에 떨어진 잎
+        if rr.random() < 0.6:
+            p = Vector((rr.uniform(-1.8, 1.8), rr.uniform(-1.8, 1.8), top + 0.04))
+        else:
+            ang = rr.uniform(0, 2 * math.pi); r0 = rr.uniform(w * 0.42, w * 0.42 + 1.2)
+            p = Vector((math.cos(ang) * r0, math.sin(ang) * r0, 0.03))
+        Ml = M @ Matrix.Translation(p) @ Matrix.Rotation(rr.uniform(0, 2 * math.pi), 4, 'Z') @ Matrix.Rotation(math.radians(rr.uniform(-12, 12)), 4, 'X')
+        L = 0.4 * rr.uniform(0.8, 1.2)
+        A.box("plant", Ml, (0, 0, 0), (L, L * 0.4, 0.02))
 
 
 def reception(A, M, rng, w, d, h):
@@ -358,7 +410,7 @@ def build_props(seed=23):
                 chair(A, ch, rng)
         elif nm == "ExecDesk":
             M = F(cx, cz, y0, 180.0)
-            desk(A, M, rng, L, Dp, h)
+            desk(A, M, rng, L, Dp, h, top="wood", body="wood")
             A.box("wood", M, (0, 0, h + 0.02), (L - 0.1, Dp - 0.1, 0.06))
             chair(A, M @ Matrix.Translation((0, Dp / 2 + 1.6, -0.03)) @ Matrix.Rotation(math.radians(180), 4, 'Z'), rng)
         elif nm == "Cube":

@@ -11,7 +11,7 @@ from office_textures import N, noise, fbm, smooth, mix, rgb, fill, grid_xy, spot
 
 P_RGB = {"wood": (0.46, 0.36, 0.27), "laminate": (0.72, 0.7, 0.66), "metal": (0.55, 0.56, 0.57), "dark": (0.12, 0.12, 0.13),
          "fabric": (0.36, 0.4, 0.45), "seat": (0.18, 0.2, 0.24), "paper": (0.86, 0.85, 0.8), "screen": (0.05, 0.06, 0.07),
-         "leather": (0.22, 0.15, 0.11), "soil": (0.2, 0.15, 0.1), "plant": (0.38, 0.33, 0.2), "box": (0.62, 0.52, 0.38),
+         "leather": (0.32, 0.24, 0.19), "soil": (0.2, 0.15, 0.1), "plant": (0.38, 0.33, 0.2), "box": (0.62, 0.52, 0.38),
          "paint": (0.45, 0.5, 0.52), "frp": (0.62, 0.64, 0.6), "steel": (0.42, 0.43, 0.44)}
 PX = np.arange(N)
 
@@ -171,11 +171,11 @@ def leather():
     rng = np.random.default_rng(209)
     n1 = noise(5, rng=rng)
     peb = smooth(0.3, 0.7, n1)
-    cr = smooth(0.035, 0.0, np.abs(noise(9, rng=rng) - 0.5)) * 0.6
+    cr = smooth(0.035, 0.0, np.abs(noise(9, rng=rng) - 0.5)) * 0.8                 # 잔주름 (2026-12-09 진하게)
     col = fill((60, 41, 30)) * (0.88 + 0.2 * peb)[..., None]
     col = mix(col, col * 0.7, cr)
     wear = smooth(0.55, 0.85, fbm(160, 4, rng=rng))
-    col = mix(col, fill((92, 68, 52)), 0.35 * wear)
+    col = mix(col, fill((104, 88, 76)), 0.15 * wear)                                # 닳아 바랜 곳 (밝게 — 화면에서 결이 보이게)
     h = 0.5 + 0.12 * peb - 0.1 * cr
     rough = 0.5 + 0.1 * peb + 0.2 * wear + 0.1 * cr
     fin("leather", col, h, rough, 3.0, dust=0.07, rng=rng)

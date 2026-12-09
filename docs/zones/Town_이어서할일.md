@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-13. 사무실 빌딩 (2026-12-09, **메시·소품·바탕 텍스처·데칼·소품 텍스처 완료 — 전체 확인 남음, place 버전 181**)
+## 0-13. 사무실 빌딩 (2026-12-09, **메시·소품·텍스처·데칼·전체 확인 완료, place 버전 183 — 몬스터 남음**)
 - **다시 만든 메시 (2026-12-09)**: `scripts/office_build.py` 를 새로 씀 (다른 build 스크립트 exec 안 함, 병원 칸 격자 방식 복사).
   - 원본 = `scripts/data/office_blockout.txt` (Studio `ServerStorage.Office_Blockout` 1,609 파트 내보낸 것. 형식: `이름|층|B/W|투명도|A|x0|x1|y0|y1|z0|z1` 또는 `…|R|cx|cy|cz|sx|sy|sz|회전 9개`, lx/ly/lz).
   - 좌표 하나: 모델 로컬 = lx/ly/lz, 원점 월드 (−646.59, 0.5, 100), Blender = (−lx, lz, ly). `exports/Office_centers.json` = 메시마다 꼭짓점 범위 가운데(로컬) → MeshPart CFrame = 원점 + 가운데 (회전 없음). 확인: 옥상 레이 80.8, 서쪽 띠 −647.09 (= 외벽 + 0.5).
@@ -21,7 +21,13 @@
     - Studio `Workspace.Office.Decals` = Part(투명, 0.02) + Texture(Front), `CFrame.fromMatrix(원점+p, u×(−n), u, −n)`, StudsPerTile = 폭·높이 ×2, Offset = (c%2)·w, ⌊c/2⌋·h. **캡처로 확인**: 빗물 줄 창턱 밑에서 아래로 바름, 조명 커버가 천장 조명 칸에 정확히 맞음(미러 아님), 카펫 빠진 칸 격자 맞음. 다시 놓으려면 json 을 Luau 문자열로 바꿔 같은 방식(이번 세션 코드: 한 줄 = 종류번호 칸 p n u w h a).
     - 아쉬운 점: 바닥 데칼 일부가 칸막이·책상 밑에 가려짐(소품 자리 안 피함). 빗물 줄은 사용자 요청으로 진하게 고침(알파 최대 0.95·색 더 어둡게, Texture 투명도 ≤0.08, 새 ID 139436341527149, place 버전 180).
   - **소품 텍스처 완료 (2026-12-09, place 버전 181)**: `scripts/office_prop_textures.py` (명령줄 `python scripts/office_prop_textures.py [재질 …]`, office_textures.py 도구 import) → `exports/textures/office/p_<재질>_{Color,Normal,Roughness[,Metalness]}.png` 15종 48장 (metal·paint·steel 금속 맵). 4 스터드 타일이라 잔결(나뭇결·천 평직·기공·오렌지 필)과 약한 먼지만, 평균 색은 `P_RGB` 에 맞춤 (`fin()` 에서 채널 평균 보정). 그룹 업로드 ID = `exports/texture_ids.json` "Office" 의 `p_<재질>` (p_soil Normal·p_steel Metalness 는 올릴 때 Reviewing). Studio `Workspace.Office.Props` MeshPart 48개 전부 이름 끝 재질로 SA `SA_<재질>` 새로 만들어 Clone 해 붙임, 색 흰색 (Material 은 그대로 — 소리용). 확인 캡처(2층 칸막이 가까이·중간): 흰색·깜빡임 없음, 천 짜임 보임.
-  - **남은 것 (다음 세션)**: ① 가까이(5)·중간(30)·멀리(150) 전체 확인 캡처 → 고칠 것 사용자와 정하기 (소품: 나무·가죽·화분은 아직 화면으로 안 봄) ② 몬스터 야근 망자(OvertimeHusk) 모델.
+  - **전체 확인 캡처 + 고침 완료 (2026-12-09, place 버전 183)**: 멀리·중간·가까이 13곳 (바깥 정면·동쪽, 로비, 3층, 서버실, 임원실, 옥상, 하역장). 흰색·깜빡임·UV 방향 문제 없음. 사용자가 고르게 한 4가지 고침:
+    - **바닥이 화면에서 크게 파래짐** (조명 탓, 위를 향한 면만): 카펫 원본 (67,71,76) → 화면 (25,37,65) 짙은 남색. 그래서 카펫 원본을 따뜻하게 `base (112,98,82)` → 화면 (55,59,71) 청회색. 결 방향 톤 차 0.98·칸 랜덤 0.98~1.02·파일 결 색 0.94+0.1 로 줄여 체크무늬 약하게. (다른 바닥 재질도 같은 이유로 파랗게 보임 — 화강석 등은 그대로 둠.)
+    - 실내 벽 plaster: 화면에서 거의 새하얘서 `paint (181,168,144)` + 넓은 때(grime 0.22)·걸레받이 먼지·천장 쪽 회색 진하게 → 3층 화면 (139,139,132). 로비는 누런 기운이 조금 강함(필요하면 grime 더 약하게).
+    - 바깥 ext (창 위 보 띠 아래 0.7 스터드 등): 톤 띠에 맞춰 `(143,138,129)`, 기포 구멍 작게·옅게 (spots 1400, 0.5~1.3px). ⚠ 새 텍스처 붙인 직후 캡처는 아직 옛 것/흰색이 보일 수 있음 — 조금 뒤 다시 찍으면 바뀜.
+    - 소품 (`office_props.py`): 화분 = 말라 죽은 관엽수 (줄기 3 → 가지 → 잔가지 끝 처진 마른 잎 + 흙·바닥 낙엽, 잎은 얇은 상자라 양면 보임, `_leaf()`). **옛 덤불이 쓰던 rng 72개를 그대로 소비**하고 나무는 자리 씨앗 `random.Random` 따로 → 다른 소품 배치 안 바뀜 (centers json 비교: plant·F5_wood 만 바뀜, F1_steel·F2_dark 크기·자리 차 0). 임원 책상 = `desk(..., top="wood", body="wood")`. 가죽 `P_RGB (0.32,0.24,0.19)` + 잔주름 진하게·닳은 곳 0.15 (0.3 이상이면 4 스터드마다 얼룩 반복·붉게 보임).
+    - 적용: 새 소품 FBX 그룹 에셋 **132060114331616** 에서 바뀐 4개(F1_plant, F5_wood·laminate·metal)만 갈아 끼움 (옛 SA Clone, 설정 복사). 텍스처 새 ID 는 `exports/texture_ids.json` "Office" 의 ext·plaster.Color·carpet.Color·p_leather.
+  - **남은 것 (다음 세션)**: 몬스터 야근 망자(OvertimeHusk) 모델.
   - **데칼 계획 (2026-12-09 정함, 아직 안 만듦)**
     - 이미지: `scripts/office_decal_tex.py` (새로 만들 것, 명령줄 python) → `exports/textures/office/decal_<종류>.png`. 종류마다 1024 RGBA 한 장 = **2×2 변형 4개** (칸 512, 가장자리 16px 투명 — 옆 칸 번짐 막기). **균열은 넣지 않음** (사용자: AI 티).
     - 종류 14 (대략 개수, 크기 스터드):
