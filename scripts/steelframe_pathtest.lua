@@ -8,6 +8,8 @@ local tests = {
 	{"서쪽 보도→언덕 위 (울타리 밖)", Vector3.new(44, 3, -165), Vector3.new(44, 27, -285)},
 	{"동쪽 보도→언덕 위 (울타리 밖)", Vector3.new(102, 3, -160), Vector3.new(104, 27, -285)},
 	{"1층 안→언덕 위 (건물 통과)", Vector3.new(78, 3, -182), Vector3.new(84, 27, -285)},
+	{"오르막 도로 서쪽 차선 남→북 (쓰러진 크레인 옆)", Vector3.new(-30, 13, -235), Vector3.new(-30, 26, -290)},
+	{"오르막 도로 동쪽 차선 남→북 (크레인 팔 끝 돌아감)", Vector3.new(30, 13, -235), Vector3.new(30, 26, -290)},
 }
 local out, ok = {}, 0
 for _, t in ipairs(tests) do

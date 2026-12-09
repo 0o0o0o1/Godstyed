@@ -209,7 +209,7 @@ local function fenceRun(name, xa, za, xb, zb, gaps)
 end
 -- 남쪽 z −152: 트럭 문 x 66..82 열림 (한 짝은 넘어짐)
 fenceRun("South", 47.7, -152, 97.5, -152, {{66, 82, -200, 0}})
-fenceRun("West", 47.7, -152, 47.7, -268)
+fenceRun("West", 47.7, -152, 47.7, -268, {{47, 48.5, -268, -259}}) -- z −260..−268 칸은 쓰러진 크레인에 깔림 (아래 Crane)
 fenceRun("East", 97.5, -152, 97.5, -268)
 -- 북쪽 z −268 (언덕 위): 들어오는 틈 x 78..90
 fenceRun("North", 47.7, -268, 97.5, -268, {{78, 90, -300, 0}})
@@ -235,23 +235,59 @@ P("Floor2", "Wheelbarrow", 63, 65.5, LV[2], LV[2] + 2.2, -205, -201, MISC)
 -- 언덕 → 2층 이음 발판 (서쪽 절반은 땅이 2층보다 낮아서 판 하나 걸침)
 P("Floor2", "HillPlank", 64, 68, LV[2] - 0.3, LV[2], -239.5, -232, PLANK) -- 2층 북쪽 끝 ↔ 언덕 사이 도랑 위 판
 
------------------------------------------------------------- 타워 크레인 (마스트 (66, −262), 팔은 서쪽 x 6 까지, 뒤팔 동쪽 x 84 까지)
+------------------------------------------------------------ 타워 크레인 — 부러져 도로 쪽(서쪽)으로 쓰러짐 (2026-12-09 사용자 결정)
+-- 마스트 (66, −262) 가 y 50 에서 꺾임 → 위 토막이 서쪽으로 기울어 머리(회전부·운전실)가 도로 동쪽 끝(x ≈ 34)에 처박힘 — 연석 옆 쓰러진 가로등 `StreetLampFallen` (x 40..42.5, z −270..−250) 위를 넘어감,
+-- 팔은 오르막 도로 위에 세 토막으로 누움 (끝 x ≈ −20 → 도로 서쪽 x −39..−22 은 지나갈 수 있음). 뒤팔·균형추는 동쪽 비탈로 떨어짐.
 local cx, cz = 66, -262
 local cg = grade(cx, cz)
+local YB = 50 -- 꺾인 높이
+local function gp(x, z, off) return Vector3.new(x, grade(x, z) + off, z) end
 P("Crane", "Base", cx - 4, cx + 4, cg - 0.5, cg + 1.5, cz - 4, cz + 4, CONC)
-P("Crane", "Mast", cx - 2, cx + 2, cg + 1.5, 92, cz - 2, cz + 2, CRANE).Transparency = 0.3
-P("Crane", "Slewing", cx - 2.5, cx + 2.5, 92, 94, cz - 2.5, cz + 2.5, CRANE)
-P("Crane", "Cab", cx + 2.5, cx + 6, 89, 94, cz - 2, cz + 2, Color3.fromRGB(190, 175, 120))
-P("Crane", "Jib", cx - 60, cx - 2.5, 94, 97, cz - 1.5, cz + 1.5, CRANE).Transparency = 0.3
-P("Crane", "CounterJib", cx + 2.5, cx + 18, 94, 96, cz - 1.5, cz + 1.5, CRANE)
-P("Crane", "CounterWeight", cx + 13, cx + 18, 89, 94, cz - 2, cz + 2, CONC)
-P("Crane", "Apex", cx - 1, cx + 1, 94, 106, cz - 1, cz + 1, CRANE)
-Bar("Crane", "TieFront", Vector3.new(cx, 106, cz), Vector3.new(cx - 40, 97, cz), 0.3, 0.3, MISC)
-Bar("Crane", "TieBack", Vector3.new(cx, 106, cz), Vector3.new(cx + 17, 96, cz), 0.3, 0.3, MISC)
-P("Crane", "Trolley", cx - 15, cx - 12, 92.5, 94, cz - 1.3, cz + 1.3, MISC)
--- 줄에 매달린 채 멈춘 짐 (H 빔 묶음) — 울타리 안쪽 비탈 위
-P("Crane", "HookCable", cx - 13.7, cx - 13.3, 62, 92.5, cz - 0.2, cz + 0.2, MISC)
-R("Crane", "HangingLoad", CFrame.new(cx - 13.5, 60, cz) * CFrame.Angles(0, math.rad(20), math.rad(10)), Vector3.new(12, 1.6, 2.4), STEEL)
+P("Crane", "Mast", cx - 2, cx + 2, cg + 1.5, YB, cz - 2, cz + 2, CRANE).Transparency = 0.3
+R("Crane", "MastKink", CFrame.new(cx - 1, YB + 1, cz) * CFrame.Angles(0, 0, math.rad(30)), Vector3.new(4, 2.5, 4), CRANE)
+-- 위 토막 (길이 43): 꺾인 곳 → 머리
+local A = Vector3.new(cx - 2.5, YB + 1.5, cz)
+local L = 43 -- 원래 마스트 50→92 와 같은 길이
+local hx = cx - 3
+local H
+for i = 0, 400 do
+	hx = cx - 3 - i * 0.1
+	H = gp(hx, cz, 3.2)
+	if (H - A).Magnitude >= L then break end
+end
+Bar("Crane", "MastUpper", A, H, 4, 4, CRANE).Transparency = 0.3
+-- 머리 더미: 회전부·운전실(옆으로 누움)·꼭대기(부러져 누움)
+R("Crane", "Slewing", CFrame.new(gp(hx, cz, 2.2)) * CFrame.Angles(0, 0, math.rad(-40)), Vector3.new(5, 2, 5), CRANE)
+R("Crane", "Cab", CFrame.new(gp(hx + 1.5, cz + 4.8, 1.9)) * CFrame.Angles(math.rad(80), math.rad(15), 0), Vector3.new(3.5, 5, 3.6), Color3.fromRGB(190, 175, 120))
+Bar("Crane", "Apex", gp(hx - 2, cz - 4, 1.1), gp(hx - 11, cz - 8, 1.1), 2, 2, CRANE)
+-- 깔린 울타리 칸: 서쪽으로 넘어가 쓰러진 가로등 위에 걸침 (밑동 x 47.7 → 위 끝 x 42.6, y 22.6)
+do
+	local a, b = gp(47.7, -264.1, 0.2), Vector3.new(42.6, 22.8, -264.1)
+	local ang = math.atan2(b.Y - a.Y, a.X - b.X)
+	R("Fence", "West_Crushed", CFrame.new((a + b) / 2) * CFrame.Angles(0, 0, -ang), Vector3.new((b - a).Magnitude, 0.4, 7.6), FENCE)
+end
+-- 팔 (도로 위 세 토막, 꺾이며 남쪽으로 조금 휨)
+Bar("Crane", "Jib1", gp(hx - 2.5, cz, 1.6), gp(hx - 22, cz + 1.5, 1.6), 3, 3, CRANE).Transparency = 0.3
+Bar("Crane", "Jib2", gp(hx - 23, cz + 2, 1.6), gp(hx - 41, cz + 6, 1.6), 3, 3, CRANE).Transparency = 0.3
+Bar("Crane", "Jib3", gp(hx - 43, cz + 5, 1.6), gp(hx - 54, cz + 1, 1.6), 3, 3, CRANE).Transparency = 0.3
+-- 팔 위에 걸린 트롤리, 끊긴 당김 줄
+R("Crane", "Trolley", CFrame.new(gp(hx - 12, cz + 0.8, 3.95)) * CFrame.Angles(math.rad(12), 0, 0), Vector3.new(3, 1.5, 2.6), MISC)
+Bar("Crane", "TieFront", gp(hx + 1, cz - 2, 0.2), gp(hx - 32, cz - 2.5, 0.2), 0.3, 0.3, MISC)
+Bar("Crane", "TieBack", Vector3.new(cx - 1, YB, cz + 2.2), gp(cx - 5, cz + 6, 0.2), 0.3, 0.3, MISC)
+-- 매달렸던 H 빔 묶음: 도로 위로 흩어짐
+Bar("Crane", "HookCable", gp(hx - 12, cz + 1.5, 3.2), gp(hx - 16, cz + 7, 0.2), 0.4, 0.4, MISC)
+R("Crane", "Load1", CFrame.new(gp(hx - 18, cz + 9, 0.65)) * CFrame.Angles(0, math.rad(35), 0), Vector3.new(12, 1.2, 1.2), STEEL)
+R("Crane", "Load2", CFrame.new(gp(hx - 15, cz + 13, 0.65)) * CFrame.Angles(0, math.rad(-20), 0), Vector3.new(12, 1.2, 1.2), STEEL)
+R("Crane", "Load3", CFrame.new(gp(hx - 24, cz + 11, 0.65)) * CFrame.Angles(0, math.rad(75), 0), Vector3.new(12, 1.2, 1.2), STEEL)
+-- 떨어진 곳 깨진 아스팔트 조각
+R("Crane", "Chunk1", CFrame.new(gp(hx - 22, cz - 3, 0.35)) * CFrame.Angles(0, math.rad(20), math.rad(12)), Vector3.new(3, 0.6, 2.2), Color3.fromRGB(70, 70, 72))
+R("Crane", "Chunk2", CFrame.new(gp(hx - 30, cz + 9.5, 0.35)) * CFrame.Angles(math.rad(10), math.rad(-30), 0), Vector3.new(2.4, 0.6, 2), Color3.fromRGB(70, 70, 72))
+R("Crane", "Chunk3", CFrame.new(gp(hx - 44, cz - 1.5, 0.35)) * CFrame.Angles(0, math.rad(50), math.rad(-10)), Vector3.new(2.6, 0.6, 1.8), Color3.fromRGB(70, 70, 72))
+-- 뒤팔·균형추: 뒤(동쪽) 비탈로 떨어짐
+Bar("Crane", "CounterJib", gp(cx + 5, cz + 3, 1.1), gp(cx + 19, cz + 6, 1.1), 3, 2, CRANE)
+R("Crane", "CounterWeight1", CFrame.new(gp(cx + 17, cz + 1, 1.3)) * CFrame.Angles(0, math.rad(25), math.rad(8)), Vector3.new(5, 2.5, 3), CONC)
+R("Crane", "CounterWeight2", CFrame.new(gp(cx + 22, cz + 5, 1.3)) * CFrame.Angles(0, math.rad(-15), 0), Vector3.new(5, 2.5, 3), CONC)
+R("Crane", "CounterWeight3", CFrame.new(gp(cx + 13, cz - 2.5, 1.3)) * CFrame.Angles(math.rad(70), math.rad(40), 0), Vector3.new(5, 2.5, 3), CONC)
 
 root.Parent = workspace
 -- 자리 표시 숨김
