@@ -30,6 +30,18 @@ SPECS = {
         seams_side=[4.75, -1.0, -5.75], hood_x=5.5, trunk_x=-7.55,
         seats=dict(front=0.0, rear=-4.7),
     ),
+    # 해치백: 길이 22.6, 짧은 보닛, 지붕이 뒤 끝까지 → 거의 선 뒷유리(해치), 두꺼운 C 기둥. 끝단 높이(F·T)·폭은 세단과 같게 (부품 고정 높이 때문).
+    "Hatch": dict(
+        xf=11.3, xr=-11.3, crown=0.14,
+        W=[(-11.3, 4.85), (-10.9, 5.02), (-9.9, 5.1), (-4, 5.12), (5, 5.12), (9.9, 5.05), (10.9, 4.95), (11.3, 4.8)],
+        F=[(-11.3, 2.2), (-10.85, 1.65), (-10.45, 1.4), (9.0, 1.4), (10.2, 1.62), (11.3, 2.2)],
+        T=[(-11.3, 4.95), (-11.1, 5.22), (-10.5, 5.34), (-6, 5.32), (3.4, 5.15), (6.2, 4.98), (9.0, 4.78), (10.6, 4.6), (11.15, 4.4), (11.3, 4.2)],
+        R=[(-10.75, 7.0), (-9.1, 7.55), (-7, 7.8), (-3, 7.96), (-0.2, 7.92), (3.6, 7.0)],
+        G=dict(xa=3.6, xA=-0.2, xC=-9.1, xc=-10.75, inset=0.6, roof_in=1.2, pillars=[(-2.3, 0.3)], side_x0=-6.7, side_h=0.5),
+        WH=dict(r=1.75, w=1.4, track=4.2, ax=(7.3, -8.4)),
+        seams_side=[3.1, -2.3, -6.4], hood_x=3.8, trunk_x=-10.55, bwrap=1.12,
+        seats=dict(front=-1.7, rear=-6.2),
+    ),
 }
 
 
@@ -343,8 +355,9 @@ def build_trim(S, K, state, rng):
     def bumper_path(front):
         xe = xf if front else xr; sg = 1 if front else -1
         pts = []
+        wrap = S.d.get("bwrap", 2.3)                         # 범퍼가 옆으로 감싸는 길이 (세단 2.3, 짧은 오버행은 타이어에 안 닿게 줄임)
         for j in range(4):
-            x = xe - sg * (2.3 - 0.4 * j)
+            x = xe - sg * (wrap - (wrap - 1.1) * j / 3)
             pts.append((x, W(x) - 0.08))
         xc_ = xe - sg * 1.05; yc_ = W(xc_) - 0.08 - 1.0
         for j in range(1, 6):
@@ -737,6 +750,7 @@ def preview(name, path, angle="front", engine='BLENDER_WORKBENCH'):
 # 색 기준 = 맵 BurntBus/가로등 철 SA (평균 sRGB 119,110,84 — 먼지 낀 베이지·갈색).
 PAINTS = {   # 선형 RGB
     "Sedan": {"White": (0.40, 0.38, 0.32), "Red": (0.20, 0.035, 0.025), "Blue": (0.075, 0.11, 0.15)},
+    "Hatch": {"Green": (0.075, 0.12, 0.065), "Yellow": (0.40, 0.27, 0.05), "White": (0.38, 0.37, 0.33)},
 }
 TEX_OUT = "D:\\god\\exports\\textures\\wreck\\"
 
@@ -922,7 +936,7 @@ def bake_textures(name, jobs=None, size=1024, samples=16):
     return done
 
 
-def preview_tex(name, path, angle="front", paints=("White", "Red", "Blue"), samples=24):
+def preview_tex(name, path, angle="front", paints=None, samples=24):
     """구운 텍스처를 Body 에 입혀 Cycles 로 렌더 (Rust=paints[0], Crash=paints[1])."""
     sc = bpy.context.scene
     try:
@@ -935,7 +949,7 @@ def preview_tex(name, path, angle="front", paints=("White", "Red", "Blue"), samp
     except Exception:
         pass
     for o in sc.objects:
-        o.hide_render = o.name.startswith("WKB_")
+        o.hide_render = o.name.startswith("WKB_") or (o.name.startswith("Wreck_") and not o.name.startswith("Wreck_%s_" % name))
 
     def img(fn, col):
         im = bpy.data.images.load(TEX_OUT + fn + ".png", check_existing=True)
@@ -955,6 +969,7 @@ def preview_tex(name, path, angle="front", paints=("White", "Red", "Blue"), samp
         t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(pre + "_Normal", False)
         nm = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(t.outputs[0], nm.inputs["Color"]); nt.links.new(nm.outputs[0], bs.inputs["Normal"])
         return m
+    paints = paints or tuple(PAINTS[name])
     rp = "Wreck%sRust" % name; bp = "Wreck%sBurnt" % name
     mats = {"Rust": pmat(name + "R", rp + paints[0] + "_Color", rp), "Crash": pmat(name + "C", rp + paints[1] + "_Color", rp),
             "Burnt": pmat(name + "B", bp + "_Color", bp)}
@@ -983,7 +998,7 @@ def preview_tex(name, path, angle="front", paints=("White", "Red", "Blue"), samp
 
 
 # ---------------- 내보내기 ----------------
-def export_state(name, state, out_dir="D:\god\exports\wreck\\"):
+def export_state(name, state, out_dir="D:\\god\\exports\\wreck\\"):
     """컬렉션 Wreck_<종>_<상태> → FBX. 이미지 노드 없는 단순 재질로 바꿔 내보냄. 메시 이름 = Studio MeshPart 이름."""
     asset = "Wreck_%s_%s" % (name, state)
     col = bpy.data.collections[asset]

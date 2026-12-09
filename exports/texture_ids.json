@@ -937,6 +937,31 @@
  "_models": {
   "Wreck_Sedan_Burnt": "75475812387175",
   "Wreck_Sedan_Crash": "71064773788192",
-  "Wreck_Sedan_Rust": "109410179859144"
+  "Wreck_Sedan_Rust": "109410179859144",
+  "Wreck_Hatch_Burnt": "122984268003296",
+  "Wreck_Hatch_Crash": "125419882679892",
+  "Wreck_Hatch_Rust": "71339217245314"
+ },
+ "WreckHatch": {
+  "WreckHatchBurnt": {
+   "Color": "128186809225925",
+   "Metalness": "116595468633044",
+   "Normal": "126535644813006",
+   "Roughness": "76916152685413"
+  },
+  "WreckHatchRustGreen": {
+   "Color": "125213999898895"
+  },
+  "WreckHatchRustWhite": {
+   "Color": "106631608204471"
+  },
+  "WreckHatchRustYellow": {
+   "Color": "123332454243265"
+  },
+  "WreckHatchRust": {
+   "Metalness": "82428752278648",
+   "Normal": "124279492116959",
+   "Roughness": "126119302274406"
+  }
  }
 }
