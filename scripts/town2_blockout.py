@@ -10,6 +10,7 @@ import town2_layout as T
 L0, L1, L2, BAND = T.L0, T.L1, T.L2, T.BAND
 BOT = -1.5  # 땅 덩어리 바닥
 P = []  # 파트 줄
+TERRAIN_FLOOR = True  # 2026-12-10 ④: 바닥 판·절벽·비탈 파트는 Roblox 지형(scripts/town2_terrain.lua)이 대신함 → 안 만듦. False 면 예전 파트 블록아웃
 DECOR = False  # 아포칼립스 길 꾸밈(XA/XW/CB/FL/XR, 닳은 선, 데크 꾸밈). 2026-12-09 사용자: 지금은 빼고 나중에 → True 로 다시 켬
 
 def R(x0, x1, za, zb):  # 정규화 사각형 (x0,x1,zmin,zmax)
@@ -51,21 +52,21 @@ def cyl(g, n, col, cx, cz, r, y0, y1, lab=None):
 STAIR = R(-44, 44, -1468, -1532)
 CSTAIR = R(-68, 68, -1880, -1940)
 NOTCH = R(800, 880, -1880, -1960)
-box("바닥", "L0 바닥", "L0", R(-900, 900, -780, -1468), BOT, L0, lab="L0 시내 y0.5")
+if not TERRAIN_FLOOR: box("바닥", "L0 바닥", "L0", R(-900, 900, -780, -1468), BOT, L0, lab="L0 시내 y0.5")
 RAMP = R(472, 800, -1468, -1500)   # 동쪽 도로 램프: 옹벽 자리 (북쪽 길은 전폭 그대로)
 for i, r in enumerate(sub(R(-472, 900, -1468, -1500), [STAIR, RAMP])):
     box("옹벽절벽", f"옹벽24_{i}", "WALL", r, BOT, L1)
-box("바닥", "서쪽 비탈 위 평지", "L1", R(-900, -472, -1468, -1500), BOT, L1)
-wedge("옹벽절벽", "서쪽 비탈 (PG 묶음)", "L1", R(-900, -472, -1360, -1468), L0, L1, "N", lab="서쪽 비탈 (기존 그대로)")
+if not TERRAIN_FLOOR: box("바닥", "서쪽 비탈 위 평지", "L1", R(-900, -472, -1468, -1500), BOT, L1)
+if not TERRAIN_FLOOR: wedge("옹벽절벽", "서쪽 비탈 (PG 묶음)", "L1", R(-900, -472, -1360, -1468), L0, L1, "N", lab="서쪽 비탈 (기존 그대로)")
 for i, r in enumerate(sub(R(-900, 900, -1500, -1880), [STAIR])):
-    box("바닥", f"L1 바닥_{i}", "L1", r, BOT, L1, lab="L1 테라스 y24.5" if i == 0 else None)
-box("옹벽절벽", "언덕길 밑", "CLIFF", R(-900, -700, -1880, -1940), BOT, L1)
-wedge("오르내림", "서쪽 언덕길 L1→L2", "HILL", R(-900, -700, -1730, -1940), L1, L2, "N", lab="서쪽 언덕길 L1→L2")
+    if not TERRAIN_FLOOR: box("바닥", f"L1 바닥_{i}", "L1", r, BOT, L1, lab="L1 테라스 y24.5" if i == 0 else None)
+if not TERRAIN_FLOOR: box("옹벽절벽", "언덕길 밑", "CLIFF", R(-900, -700, -1880, -1940), BOT, L1)
+if not TERRAIN_FLOOR: wedge("오르내림", "서쪽 언덕길 L1→L2", "HILL", R(-900, -700, -1730, -1940), L1, L2, "N", lab="서쪽 언덕길 L1→L2")
 for i, r in enumerate(sub(R(-700, 900, -1880, -1940), [CSTAIR, NOTCH])):
-    box("옹벽절벽", f"절벽80_{i}", "CLIFF", r, BOT, L2)
-box("옹벽절벽", "고가 절벽 홈 바닥", "CLIFF", NOTCH, BOT, L1)
+    if not TERRAIN_FLOOR: box("옹벽절벽", f"절벽80_{i}", "CLIFF", r, BOT, L2)
+if not TERRAIN_FLOOR: box("옹벽절벽", "고가 절벽 홈 바닥", "CLIFF", NOTCH, BOT, L1)
 for i, r in enumerate(sub(R(-900, 900, -1940, -2180), [NOTCH])):
-    box("바닥", f"L2 바닥_{i}", "L2", r, BOT, L2, lab="L2 언덕 위 y104.5" if i == 0 else None)
+    if not TERRAIN_FLOOR: box("바닥", f"L2 바닥_{i}", "L2", r, BOT, L2, lab="L2 언덕 위 y104.5" if i == 0 else None)
 
 # ---------- 오르내림 ----------
 wedge("오르내림", "대계단 1", "STAIR", R(-44, 44, -1468, -1488), L0, 12.5, "N", lab="중앙 대계단 L0→L1")
