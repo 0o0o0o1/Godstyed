@@ -111,8 +111,8 @@ def rain():
         top = (1 - sm(0.0, 0.18, y)) * (0.5 + 0.5 * fbm(rng, 30)) * 0.8       # 위 가장자리 번짐 띠
         a = np.maximum(a, top * sm(0.02, 0.12, x) * sm(0.02, 0.12, 1 - x))
         a *= 0.55 + 0.45 * fbm(rng, 8, aniso=(0.25, 1.0))                        # 세로로 늘인 잔결
-        a = gblur(a, 2.5) * 0.75
-        cells.append(cell_rgba(tint(rng, (52, 48, 42), 0.1), a))
+        a = np.clip(gblur(a, 2.0) * 1.25, 0, 1) ** 0.85 * 0.95       # 2026-12-09 사용자: 더 진하게 (0.75 → 0.95, 진한 곳 넓게)
+        cells.append(cell_rgba(tint(rng, (40, 37, 32), 0.1), a))
     save("rain", cells)
 
 
