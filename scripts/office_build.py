@@ -506,12 +506,12 @@ def export_office():
     bpy.ops.export_scene.fbx(
         filepath=fbx_path,
         use_selection=True,
-        global_scale=1.0,
-        axis_forward='-Z',
-        axis_up='Y',
-        apply_unit_scale=False,
-        apply_scale_options='FBX_SCALE_NONE',
-        mesh_smooth_type='FACE',
+        object_types={"MESH"},
+        apply_unit_scale=True,
+        apply_scale_options="FBX_SCALE_ALL",
+        axis_forward="-Z",
+        axis_up="Y",
+        mesh_smooth_type="FACE",
         use_mesh_modifiers=True,
         bake_anim=False,
     )
