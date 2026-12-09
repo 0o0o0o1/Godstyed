@@ -614,7 +614,7 @@
   "pylon": 102872262383693
  },
  "Office": {
-  "_note": "사무실 빌딩 바탕 텍스처 (scripts/office_textures.py, 2026-12-09). 그룹 597081155 소유 Image 업로드, 전부 Approved. 셸 Office_Shell2 70499262321904, 소품 OfficeProps 106912253707671. 큰 얼룩·빠진 타일 등은 바탕에 없음 → 데칼로. 2026-12-09 2차: 띠 골재 잘게·어둡게, 외벽 덜 밝게, 화강석 덜 반짝, 카펫 회청색으로 다시 올림.",
+  "_note": "사무실 빌딩 바탕 텍스처 (scripts/office_textures.py, 2026-12-09). 그룹 597081155 소유 Image 업로드, 전부 Approved. 셸 Office_Shell2 70499262321904, 소품 OfficeProps 106912253707671. 큰 얼룩·빠진 타일 등은 바탕에 없음 → 데칼로. 2026-12-09 2차: 띠 골재 잘게·어둡게, 외벽 덜 밝게, 화강석 덜 반짝, 카펫 회청색으로 다시 올림. 2026-12-09 데칼 15종 decal_<종류> (scripts/office_decal_tex.py, 배치 office_decals.py → Workspace.Office.Decals 292개).",
   "ext": {
    "Color": "128779595783666",
    "Normal": "124831671115705",
@@ -677,6 +677,51 @@
    "Color": "110528316162143",
    "Normal": "138361714543223",
    "Roughness": "133543620430381"
+  },
+  "decal_carpet_gone": {
+   "Id": "118248577647860"
+  },
+  "decal_carpet_stain": {
+   "Id": "99912833685417"
+  },
+  "decal_ceil_hole": {
+   "Id": "90220099718452"
+  },
+  "decal_debris": {
+   "Id": "87955918473430"
+  },
+  "decal_oil": {
+   "Id": "139076194919301"
+  },
+  "decal_roof_bare": {
+   "Id": "97785063635127"
+  },
+  "decal_server_gone": {
+   "Id": "81291210940466"
+  },
+  "decal_ceil_stain": {
+   "Id": "99890797633805"
+  },
+  "decal_dust": {
+   "Id": "85110630737027"
+  },
+  "decal_rain": {
+   "Id": "94967503146637"
+  },
+  "decal_roof_puddle": {
+   "Id": "122771884343787"
+  },
+  "decal_rust": {
+   "Id": "102202503237246"
+  },
+  "decal_splash": {
+   "Id": "79796887024024"
+  },
+  "decal_troffer": {
+   "Id": "76644331037374"
+  },
+  "decal_wall_stain": {
+   "Id": "84476045633869"
   }
  }
 }

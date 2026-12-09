@@ -112,9 +112,11 @@ def main():
             bad.append(stem); continue
         aid, state = wait(op, key)
         mat, ch = _split(stem)
+        if aid:                                          # 검토 중(Reviewing)이어도 ID 는 기록 (나중에 승인됨, 다시 올리면 중복)
+            grp.setdefault(mat, collections.OrderedDict())[ch] = str(aid)
+            print(stem, aid, "" if state == "Approved" else state)
         if aid and state == "Approved":
-            grp.setdefault(mat, collections.OrderedDict())[ch] = str(aid); ok += 1
-            print(stem, aid)
+            ok += 1
         else:
             bad.append("%s(%s)" % (stem, state))
     json.dump(d, open(JSON_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

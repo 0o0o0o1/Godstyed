@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-13. 사무실 빌딩 (2026-12-09, **블록아웃 기준으로 메시 다시 만듦 — 껍데기·실내·계단·창 완료, 소품·텍스처 남음**)
+## 0-13. 사무실 빌딩 (2026-12-09, **메시·소품·바탕 텍스처·데칼 완료 — 소품 텍스처·전체 확인 남음, place 버전 179**)
 - **다시 만든 메시 (2026-12-09)**: `scripts/office_build.py` 를 새로 씀 (다른 build 스크립트 exec 안 함, 병원 칸 격자 방식 복사).
   - 원본 = `scripts/data/office_blockout.txt` (Studio `ServerStorage.Office_Blockout` 1,609 파트 내보낸 것. 형식: `이름|층|B/W|투명도|A|x0|x1|y0|y1|z0|z1` 또는 `…|R|cx|cy|cz|sx|sy|sz|회전 9개`, lx/ly/lz).
   - 좌표 하나: 모델 로컬 = lx/ly/lz, 원점 월드 (−646.59, 0.5, 100), Blender = (−lx, lz, ly). `exports/Office_centers.json` = 메시마다 꼭짓점 범위 가운데(로컬) → MeshPart CFrame = 원점 + 가운데 (회전 없음). 확인: 옥상 레이 80.8, 서쪽 띠 −647.09 (= 외벽 + 0.5).
@@ -15,7 +15,12 @@
     - 1차 확인 캡처 뒤 고침: 띠 골재가 너무 크고 밝아 자갈처럼 보임 → 알갱이 작게·톤 낮춤·Normal 세기 4, 외벽 덜 밝게 (158,153,144), 화강석 거칠기 올림(너무 반짝), 카펫 짙은 청색 → 회청색. 2차 ID 로 바꿈.
     - ⚠ 이미 있는 SA 의 맵 ID 만 바꾸면 편집 화면에 흰색으로 나옴 → **SA 를 Clone 해서 새로 붙이면** 바로 보임.
   - (place 저장함, 버전 178)
-  - **남은 것**: ① 데칼 (아래 계획대로, 다음 세션 시작점) ② 소품 텍스처 다시 볼 것 ③ 가까이·중간·멀리 확인 캡처 ④ place 저장.
+  - **데칼 완료 (2026-12-09, place 버전 179)**: 아래 계획대로 만듦.
+    - 이미지 `scripts/office_decal_tex.py` 15종 (rain splash ceil_hole debris ceil_stain troffer wall_stain carpet_stain carpet_gone dust oil server_gone roof_bare roof_puddle rust) → 그룹 업로드, ID `exports/texture_ids.json` "Office" 의 `decal_<종류>.Id`. troffer 는 변형 0 이 글자처럼 보여 다시 올림(76644331037374, 올릴 때 Reviewing — 흰/빈 칸으로 보이면 승인 대기).
+    - 자리 `scripts/office_decals.py` (seed 23) → `exports/Office_decals.json` 292개 (rain 48 · splash 10 · ceil_hole 30 · debris 19 · ceil_stain 30 · troffer 20 · wall_stain 25 · dust 30 · carpet_stain 32 · carpet_gone 20 · oil 6 · server_gone 3 · roof 6/5/8). 검사 = 데칼 3×3 점이 같은 평면·허용 재질 면 위(가장자리 여유 0.04 — 창턱 밑 띠 윗변 y0−0.1 이라 위 = y0−0.2).
+    - Studio `Workspace.Office.Decals` = Part(투명, 0.02) + Texture(Front), `CFrame.fromMatrix(원점+p, u×(−n), u, −n)`, StudsPerTile = 폭·높이 ×2, Offset = (c%2)·w, ⌊c/2⌋·h. **캡처로 확인**: 빗물 줄 창턱 밑에서 아래로 바름, 조명 커버가 천장 조명 칸에 정확히 맞음(미러 아님), 카펫 빠진 칸 격자 맞음. 다시 놓으려면 json 을 Luau 문자열로 바꿔 같은 방식(이번 세션 코드: 한 줄 = 종류번호 칸 p n u w h a).
+    - 아쉬운 점: 바닥 데칼 일부가 칸막이·책상 밑에 가려짐(소품 자리 안 피함). 빗물 줄이 꽤 옅음 — 더 진하게 하려면 rain 알파 0.75 → 0.9.
+  - **남은 것 (다음 세션)**: ① 소품 텍스처 다시 볼 것 (`Workspace.Office.Props`, 지금 Roblox 기본 재질 + 색) ② 가까이(5)·중간(30)·멀리(150) 확인 캡처 → 고칠 것 사용자와 정하기 ③ 몬스터 야근 망자(OvertimeHusk) 모델.
   - **데칼 계획 (2026-12-09 정함, 아직 안 만듦)**
     - 이미지: `scripts/office_decal_tex.py` (새로 만들 것, 명령줄 python) → `exports/textures/office/decal_<종류>.png`. 종류마다 1024 RGBA 한 장 = **2×2 변형 4개** (칸 512, 가장자리 16px 투명 — 옆 칸 번짐 막기). **균열은 넣지 않음** (사용자: AI 티).
     - 종류 14 (대략 개수, 크기 스터드):
