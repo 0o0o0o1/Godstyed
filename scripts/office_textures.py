@@ -115,7 +115,7 @@ def save(name, col, h, rough, nstr, metal=None):
 # ---------- 바깥 기둥·벽: 매끈한 프리캐스트 ----------
 def ext():
     rng = np.random.default_rng(101)
-    col = fill((176, 170, 160))
+    col = fill((158, 153, 144))
     col *= (0.95 + 0.07 * fbm(300, 5, rng=rng))[..., None]                       # 아주 옅은 큰 톤 (32 스터드 판 안)
     col = mix(col, col * rgb((236, 226, 206)), 0.25 * fbm(140, 4, rng=rng))     # 따뜻한 얼룩
     col *= (0.97 + 0.05 * noise(2.2, rng=rng))[..., None]                       # 시멘트 잔결
@@ -133,12 +133,12 @@ def ext():
 # ---------- 층 사이 띠: 노출 골재 ----------
 def band():
     rng = np.random.default_rng(102)
-    col = fill((122, 118, 110)) * (0.9 + 0.12 * fbm(40, 4, rng=rng))[..., None]   # 시멘트 바탕 (알갱이 사이)
+    col = fill((128, 124, 116)) * (0.92 + 0.1 * fbm(40, 4, rng=rng))[..., None]   # 시멘트 바탕 (알갱이 사이)
     h = 0.3 + 0.05 * noise(2, rng=rng)
     # 자갈: 크기 세 단계, 색 여러 가지 (회·황토·검정·흰)
-    pal = [rgb(c) for c in ((168, 160, 148), (150, 132, 108), (92, 88, 84), (196, 190, 178), (128, 112, 96), (176, 150, 120))]
+    pal = [rgb(c) for c in ((150, 145, 136), (140, 128, 112), (112, 108, 102), (166, 160, 150), (128, 118, 106), (150, 136, 118))]
     from PIL import ImageDraw
-    for rmin, rmax, cnt in ((5.0, 9.0, 1300), (3.0, 5.0, 2600), (1.5, 2.8, 5000)):
+    for rmin, rmax, cnt in ((2.8, 4.6, 3200), (1.8, 2.8, 6000), (1.0, 1.7, 9000)):
         lab = Image.new("L", (N, N), 0); d = ImageDraw.Draw(lab)
         hgt = Image.new("L", (N, N), 0); dh = ImageDraw.Draw(hgt)
         for _ in range(cnt):
@@ -152,11 +152,11 @@ def band():
         for i, pc in enumerate(pal, 1):
             sel = (L == i)
             col = np.where(sel[..., None], pc * (0.85 + 0.25 * noise(3, rng=rng))[..., None], col)
-        h = np.maximum(h, 0.3 + 0.55 * np.clip(m, 0, 1) * (rmin / 5.0 + 0.4))
+        h = np.maximum(h, 0.3 + 0.35 * np.clip(m, 0, 1) * (rmin / 2.8 + 0.4))
     col *= (0.88 + 0.16 * fbm(200, 4, rng=rng))[..., None]                       # 띠 판 안 톤
     col = mix(col, col * rgb((130, 122, 108)), 0.25 * smooth(0.5, 0.85, fbm(50, 5, rng=rng)))   # 알갱이 사이 낀 때
     rough = 0.85 - 0.1 * (h > 0.5)
-    save("band", col, h, rough, 7.0)
+    save("band", col, h, rough, 4.0)
 
 
 # ---------- 창틀·문틀: 짙은 브론즈 알루미늄 ----------
@@ -265,7 +265,7 @@ def carpet():
     x, y = grid_xy(16.0)
     tx, ty = np.floor(x / 2.0).astype(int), np.floor(y / 2.0).astype(int)        # 2 스터드 타일 8×8
     fx, fy = x - tx * 2.0, y - ty * 2.0
-    base = rgb((64, 72, 84))
+    base = rgb((70, 74, 80))
     # 루프 파일 결: 칸마다 가로/세로 번갈아 (쿼터 턴)
     horiz = ((tx + ty) % 2 == 0)
     lg = noise(1.6, aniso=(1.0, 8.0), rng=rng); lh = noise(1.6, aniso=(8.0, 1.0), rng=rng)
@@ -274,7 +274,7 @@ def carpet():
     col *= np.where(horiz, 1.0, 0.94)[..., None]                                  # 결 방향 톤 차
     col *= rng.uniform(0.96, 1.04, (8, 8))[tx, ty][..., None]
     fleck = smooth(0.8, 0.9, noise(1.0, rng=rng))                                 # 섞인 실 (밝은 점)
-    col = mix(col, rgb((120, 128, 138)), fleck * 0.35)
+    col = mix(col, rgb((118, 120, 122)), fleck * 0.35)
     h = 0.5 + 0.2 * pile + 0.1 * fleck
     joint = smooth(0.03, 0.0, np.minimum(np.minimum(fx, 2 - fx), np.minimum(fy, 2 - fy)))
     col = mix(col, col * 0.75, joint * 0.6); h -= 0.2 * joint
@@ -314,7 +314,7 @@ def stone():
     # 깨진 귀 1곳
     chip = np.zeros((N, N), bool)                                                 # 깨진 귀는 데칼로
     col = np.where(chip[..., None], rgb((110, 106, 100)), col); h = np.where(chip, 0.25, h)
-    rough = 0.18 + 0.45 * dull + 0.3 * joint + 0.4 * chip
+    rough = 0.42 + 0.35 * dull + 0.3 * joint + 0.4 * chip
     save("stone", col, h, rough, 3.0)
 
 

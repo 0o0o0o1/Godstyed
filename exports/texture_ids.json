@@ -1,616 +1,682 @@
 {
-  "_note": "Group-owned (597081155) image IDs, uploaded via TexUpload_*.fbx import. Do not use IDs from MCP upload_image (user-owned, fail to load in this group game).",
-  "Container40": {
-    "Color": {
-      "RustRed": "rbxassetid://130510789441720",
-      "FadedBlue": "rbxassetid://107206467524502",
-      "Olive": "rbxassetid://91598772669186",
-      "DirtyWhite": "rbxassetid://135545618962984"
-    },
-    "Normal": "rbxassetid://126151414262873",
-    "Roughness": "rbxassetid://136677513751331",
-    "Metalness": "rbxassetid://115530291617642"
+ "_note": "Group-owned (597081155) image IDs, uploaded via TexUpload_*.fbx import. Do not use IDs from MCP upload_image (user-owned, fail to load in this group game).",
+ "Container40": {
+  "Color": {
+   "RustRed": "rbxassetid://130510789441720",
+   "FadedBlue": "rbxassetid://107206467524502",
+   "Olive": "rbxassetid://91598772669186",
+   "DirtyWhite": "rbxassetid://135545618962984"
   },
-  "Container20": {
-    "Color": {
-      "RustRed": "rbxassetid://101783122966276",
-      "FadedBlue": "rbxassetid://72643923011469",
-      "Olive": "rbxassetid://125074963537265",
-      "DirtyWhite": "rbxassetid://135252773487669"
-    },
-    "Normal": "rbxassetid://138452119007577",
-    "Roughness": "rbxassetid://79159293771381",
-    "Metalness": "rbxassetid://93220606877060"
+  "Normal": "rbxassetid://126151414262873",
+  "Roughness": "rbxassetid://136677513751331",
+  "Metalness": "rbxassetid://115530291617642"
+ },
+ "Container20": {
+  "Color": {
+   "RustRed": "rbxassetid://101783122966276",
+   "FadedBlue": "rbxassetid://72643923011469",
+   "Olive": "rbxassetid://125074963537265",
+   "DirtyWhite": "rbxassetid://135252773487669"
   },
-  "CraneSTS": {
-    "_note": "Crane_STS tileable maps, UV = world box projection 20 studs/tile",
-    "Color": {
-      "CraneYellow": "rbxassetid://112714235470357"
-    },
-    "Normal": "rbxassetid://81085273014661",
-    "Roughness": "rbxassetid://79409976353138",
-    "Metalness": "rbxassetid://127183483645771"
+  "Normal": "rbxassetid://138452119007577",
+  "Roughness": "rbxassetid://79159293771381",
+  "Metalness": "rbxassetid://93220606877060"
+ },
+ "CraneSTS": {
+  "_note": "Crane_STS tileable maps, UV = world box projection 20 studs/tile",
+  "Color": {
+   "CraneYellow": "rbxassetid://112714235470357"
   },
-  "WhSiding": {
-    "_note": "Warehouse corrugated siding, tiles in U only. UV: U = 24 studs (16 ribs), V = 0..1 over 30 studs of wall height (grime at V=0). Color variant = palette key of the part name.",
-    "Color": {
-      "SidingTeal": "rbxassetid://126209095166827",
-      "RoofZinc": "rbxassetid://103975482907154",
-      "ShutterOrange": "rbxassetid://129767392683582"
-    },
-    "Normal": "rbxassetid://134641190476675",
-    "Roughness": "rbxassetid://114139515165698",
-    "Metalness": "rbxassetid://106273879084217"
+  "Normal": "rbxassetid://81085273014661",
+  "Roughness": "rbxassetid://79409976353138",
+  "Metalness": "rbxassetid://127183483645771"
+ },
+ "WhSiding": {
+  "_note": "Warehouse corrugated siding, tiles in U only. UV: U = 24 studs (16 ribs), V = 0..1 over 30 studs of wall height (grime at V=0). Color variant = palette key of the part name.",
+  "Color": {
+   "SidingTeal": "rbxassetid://126209095166827",
+   "RoofZinc": "rbxassetid://103975482907154",
+   "ShutterOrange": "rbxassetid://129767392683582"
   },
-  "WhSteel": {
-    "_note": "Painted structural steel, tiles in U and V, 8 studs per tile (box projection).",
-    "Color": {
-      "SteelBlue": "rbxassetid://125962397461553"
-    },
-    "Normal": "rbxassetid://99734605337204",
-    "Roughness": "rbxassetid://92645181061547",
-    "Metalness": "rbxassetid://122834005449657"
+  "Normal": "rbxassetid://134641190476675",
+  "Roughness": "rbxassetid://114139515165698",
+  "Metalness": "rbxassetid://106273879084217"
+ },
+ "WhSteel": {
+  "_note": "Painted structural steel, tiles in U and V, 8 studs per tile (box projection).",
+  "Color": {
+   "SteelBlue": "rbxassetid://125962397461553"
   },
-  "Graffiti": {
-    "_note": "Decal images (image asset ids, group-owned). Open Cloud Decal upload returns a DECAL asset id that does not load as Decal.Texture; the image id is in the upload child operation (ModerationPending ids). Source PNGs: exports/decals (rendered in Blender scene DecalStudio).",
-    "NoShipComing": "rbxassetid://103170271684816",
-    "TallyDay37": "rbxassetid://118606640318798",
-    "DeadInside": "rbxassetid://73780404314425",
-    "CampArrow": "rbxassetid://117477982321946",
-    "CheckpointSign": "rbxassetid://94688905917930",
-    "ReliefNotice": "rbxassetid://85103735375765"
+  "Normal": "rbxassetid://99734605337204",
+  "Roughness": "rbxassetid://92645181061547",
+  "Metalness": "rbxassetid://122834005449657"
+ },
+ "Graffiti": {
+  "_note": "Decal images (image asset ids, group-owned). Open Cloud Decal upload returns a DECAL asset id that does not load as Decal.Texture; the image id is in the upload child operation (ModerationPending ids). Source PNGs: exports/decals (rendered in Blender scene DecalStudio).",
+  "NoShipComing": "rbxassetid://103170271684816",
+  "TallyDay37": "rbxassetid://118606640318798",
+  "DeadInside": "rbxassetid://73780404314425",
+  "CampArrow": "rbxassetid://117477982321946",
+  "CheckpointSign": "rbxassetid://94688905917930",
+  "ReliefNotice": "rbxassetid://85103735375765"
+ },
+ "BfPlate": {
+  "_note": "Blast furnace riveted steel plate tile (16 studs/tile, box projection). v2 ids: first upload ids were applied before moderation finished and stayed failed in Studio cache -> re-uploaded with 1 pixel changed (identical files dedupe to the old id).",
+  "Color": {
+   "FurnaceRust": "rbxassetid://122131344315446",
+   "StoveGrey": "rbxassetid://79607605643431"
   },
-  "BfPlate": {
-    "_note": "Blast furnace riveted steel plate tile (16 studs/tile, box projection). v2 ids: first upload ids were applied before moderation finished and stayed failed in Studio cache -> re-uploaded with 1 pixel changed (identical files dedupe to the old id).",
-    "Color": {
-      "FurnaceRust": "rbxassetid://122131344315446",
-      "StoveGrey": "rbxassetid://79607605643431"
-    },
-    "Normal": "rbxassetid://123309083804330",
-    "Roughness": "rbxassetid://132541626304065",
-    "Metalness": "rbxassetid://83484080935029"
+  "Normal": "rbxassetid://123309083804330",
+  "Roughness": "rbxassetid://132541626304065",
+  "Metalness": "rbxassetid://83484080935029"
+ },
+ "BfSteel": {
+  "_note": "Painted structural steel tile (8 studs/tile, box projection). RailYellow v3 = small chips, faint rust (thin rails).",
+  "Color": {
+   "SteelOxide": "rbxassetid://119629515631396",
+   "RailYellow": "rbxassetid://96292080718093"
   },
-  "BfSteel": {
-    "_note": "Painted structural steel tile (8 studs/tile, box projection). RailYellow v3 = small chips, faint rust (thin rails).",
-    "Color": {
-      "SteelOxide": "rbxassetid://119629515631396",
-      "RailYellow": "rbxassetid://96292080718093"
-    },
-    "Normal": "rbxassetid://126595521156261",
-    "Roughness": "rbxassetid://139401555689152",
-    "Metalness": "rbxassetid://124757904571295"
+  "Normal": "rbxassetid://126595521156261",
+  "Roughness": "rbxassetid://139401555689152",
+  "Metalness": "rbxassetid://124757904571295"
+ },
+ "CtConcrete": {
+  "_note": "Cooling tower weathered concrete tile (16 studs/tile; shell UV = 14 tiles around x height/16). No metalness map (all-black image dedupes to an existing id; omit).",
+  "Color": {
+   "CoolConcrete": "rbxassetid://94441348372533"
   },
-  "CtConcrete": {
-    "_note": "Cooling tower weathered concrete tile (16 studs/tile; shell UV = 14 tiles around x height/16). No metalness map (all-black image dedupes to an existing id; omit).",
-    "Color": {
-      "CoolConcrete": "rbxassetid://94441348372533"
-    },
-    "Normal": "rbxassetid://92748025489804",
-    "Roughness": "rbxassetid://75919075351069"
+  "Normal": "rbxassetid://92748025489804",
+  "Roughness": "rbxassetid://75919075351069"
+ },
+ "FactorySigns": {
+  "_note": "Decal image IDs (assetType Decal, group 597081155). PNGs from scripts/make_decals.ps1",
+  "SIGN_BlastFurnace": "103048280284826",
+  "SIGN_RollingMill": "135818752799098",
+  "SIGN_PowerStation": "77867226360396",
+  "SIGN_CokeOvens": "76751832770863",
+  "SIGN_GasHolder": "135433918613670",
+  "SIGN_Weighbridge": "109379733951496",
+  "SIGN_Direction": "134520426822321",
+  "HAZ_HighVoltage": "129712860948666",
+  "HAZ_Gas": "109235697271779",
+  "HAZ_HotMetal": "74163699077086",
+  "HAZ_NoEntry": "130222841825255",
+  "HAZ_HardHat": "82063070866271",
+  "FLOOR_KeepClear": "128527646551739",
+  "GR_StillInside": "70692187683387",
+  "GR_DontGoNorth": "123531715244810",
+  "GR_Day112": "88711405238781",
+  "GR_Mina": "83598049657695",
+  "GR_SOS": "137325031834169",
+  "GR_Water": "79088635782315"
+ },
+ "SlagWalker": {
+  "_note": "Slag Walker / Molten Walker 타일 텍스처 1024 (Open Cloud Decal 업로드 → 이미지 ID). 슬래그 1.5스터드/타일, 작업복 1.2, 피부 1.0. 원본 PNG exports/textures/slagwalker/",
+  "Slag": {
+   "ColorA": "rbxassetid://131590196890185",
+   "ColorB": "rbxassetid://98465375012961",
+   "EmitA": "rbxassetid://139784319945348",
+   "EmitB": "rbxassetid://90714019146278",
+   "Normal": "rbxassetid://108986564193001",
+   "Roughness": "rbxassetid://129045109035499"
   },
-  "FactorySigns": {
-    "_note": "Decal image IDs (assetType Decal, group 597081155). PNGs from scripts/make_decals.ps1",
-    "SIGN_BlastFurnace": "103048280284826",
-    "SIGN_RollingMill": "135818752799098",
-    "SIGN_PowerStation": "77867226360396",
-    "SIGN_CokeOvens": "76751832770863",
-    "SIGN_GasHolder": "135433918613670",
-    "SIGN_Weighbridge": "109379733951496",
-    "SIGN_Direction": "134520426822321",
-    "HAZ_HighVoltage": "129712860948666",
-    "HAZ_Gas": "109235697271779",
-    "HAZ_HotMetal": "74163699077086",
-    "HAZ_NoEntry": "130222841825255",
-    "HAZ_HardHat": "82063070866271",
-    "FLOOR_KeepClear": "128527646551739",
-    "GR_StillInside": "70692187683387",
-    "GR_DontGoNorth": "123531715244810",
-    "GR_Day112": "88711405238781",
-    "GR_Mina": "83598049657695",
-    "GR_SOS": "137325031834169",
-    "GR_Water": "79088635782315"
+  "Cloth": {
+   "Color": "rbxassetid://112942635076996",
+   "Normal": "rbxassetid://115555145154649",
+   "Roughness": "rbxassetid://85869642305108"
   },
-  "SlagWalker": {
-    "_note": "Slag Walker / Molten Walker 타일 텍스처 1024 (Open Cloud Decal 업로드 → 이미지 ID). 슬래그 1.5스터드/타일, 작업복 1.2, 피부 1.0. 원본 PNG exports/textures/slagwalker/",
-    "Slag": {
-      "ColorA": "rbxassetid://131590196890185",
-      "ColorB": "rbxassetid://98465375012961",
-      "EmitA": "rbxassetid://139784319945348",
-      "EmitB": "rbxassetid://90714019146278",
-      "Normal": "rbxassetid://108986564193001",
-      "Roughness": "rbxassetid://129045109035499"
-    },
-    "Cloth": {
-      "Color": "rbxassetid://112942635076996",
-      "Normal": "rbxassetid://115555145154649",
-      "Roughness": "rbxassetid://85869642305108"
-    },
-    "Skin": {
-      "Color": "rbxassetid://127578999453527",
-      "Normal": "rbxassetid://135831684717210",
-      "Roughness": "rbxassetid://72683672029385"
-    },
-    "MeshModelAssetId": "87082938518749"
+  "Skin": {
+   "Color": "rbxassetid://127578999453527",
+   "Normal": "rbxassetid://135831684717210",
+   "Roughness": "rbxassetid://72683672029385"
   },
-  "HookHauler": {
-    "_note": "Hook Hauler 타일 텍스처 1024. 천·피부는 SlagWalker 것 재사용(Cloth/Skin), 조끼 노멀·거칠기 = SlagWalker Cloth. 원본 PNG exports/textures/hookhauler/",
-    "Vest": {
-      "Color": "rbxassetid://71808294235358"
-    },
-    "Rust": {
-      "Color": "rbxassetid://115535459028861",
-      "Normal": "rbxassetid://82998247968541",
-      "Roughness": "rbxassetid://119016181869139",
-      "Metalness": "rbxassetid://132168352114924"
-    },
-    "Paint": {
-      "Color": "rbxassetid://74576970065827",
-      "Normal": "rbxassetid://128650803947525",
-      "Roughness": "rbxassetid://111518412004710",
-      "Metalness": "rbxassetid://115662586390561"
-    },
-    "MeshModelAssetId": "137332056598079"
+  "MeshModelAssetId": "87082938518749"
+ },
+ "HookHauler": {
+  "_note": "Hook Hauler 타일 텍스처 1024. 천·피부는 SlagWalker 것 재사용(Cloth/Skin), 조끼 노멀·거칠기 = SlagWalker Cloth. 원본 PNG exports/textures/hookhauler/",
+  "Vest": {
+   "Color": "rbxassetid://71808294235358"
   },
-  "FurnaceTender": {
-    "_note": "Furnace Tender/Warden 은박 내열복 타일 1024 (1.4스터드/타일). 개공봉·방패·가슴판 = HookHauler Rust, 공기통 = HookHauler Paint. 원본 PNG exports/textures/furnacetender/. 첫 업로드(얼룩 잘고 진함)는 폐기: Color 79648475176255 등",
-    "Foil": {
-      "Color": "rbxassetid://124746233948095",
-      "Normal": "rbxassetid://70656256613631",
-      "Roughness": "rbxassetid://126132918817424",
-      "Metalness": "rbxassetid://76647129647730"
-    },
-    "MeshModelAssetId": "118317063967066"
+  "Rust": {
+   "Color": "rbxassetid://115535459028861",
+   "Normal": "rbxassetid://82998247968541",
+   "Roughness": "rbxassetid://119016181869139",
+   "Metalness": "rbxassetid://132168352114924"
   },
-  "VFX": {
-    "LeapStrike": {
-      "_note": "도약 찌르기 프레임 시트 8x8(칸 128px, 1024). Open Cloud Decal 업로드 후 childOperations 의 이미지 ID",
-      "Dust": "rbxassetid://138956275728767",
-      "Shock": "rbxassetid://139231006156621",
-      "Crack": "rbxassetid://110852548933346",
-      "_crack_note": "1024x512: 왼쪽 512 균열 선, 오른쪽 512 빛(흐림)",
-      "MeshesModel": "114243306439321 (Open Cloud Model, 넣은 뒤 ReplicatedStorage.Assets.Vfx.LeapStrike 로 정리)"
-    },
-    "SpearSweep": {
-      "Arc": "rbxassetid://79647901942562",
-      "_arc_decal": "85299104343894",
-      "Ground": "rbxassetid://124073006315493",
-      "_ground_decal": "74240308583751",
-      "_note": "v3 (2026-11-24, 사용자 참고 이미지 스타일): scripts/vfx_sweep_arc.py(굵은 초승달·붓질 결·침식, 회전 ease-out) / vfx_sweep_ground.py(바닥 물결 고리 3개 + 연무). 8x8 칸 128. Arc 0.6초 그림 위=정면 반시계(눕힌 SurfaceGui 는 판을 -90° 돌림), Ground 0.7초. 폐기: arc v1 70714911497187, v2 130739621951445",
-      "Wind": "rbxassetid://117960767975250",
-      "_wind_decal": "121045523827133",
-      "_wind_note": "scripts/vfx_sweep_wind.py, 1024x256 한 장(가로로 이음매 없음), 흰색+알파 — 몸 감는 바람 띠 Beam(Stretch) 결"
-    },
-    "GodSpear": {
-      "_note": "신의 창 빛의 창 메시 (scripts/vfx_god_spear.py → exports/vfx/GodSpear.fbx). 넣은 뒤 ReplicatedStorage.Assets.Vfx.GodSpear 로 정리: 피벗 = 창끝, +Y = 꼬리, 길이 40. Blade·Collar·Shaft·Butt = Glass (205,255,220) 투명 0.3, Core = Neon (120,255,150), Edge = Neon (225,255,232)",
-      "Model": "128999563181818"
-    },
-    "SmokeRing": {
-      "_note": "착지 연기 고리 (scripts/vfx_smoke_ring.py, 8x8 칸 128). VfxKit.smokeRing 이 씀 (신의 창·도약 찌르기). Ring = 위에서 본 고리(바닥 SurfaceGui), Wisp = 옆에서 본 낮은 가닥(파티클). 이미지 ID (Decal 업로드 childOperations)",
-      "Ring": "rbxassetid://124521428851491",
-      "Wisp": "rbxassetid://89179403504248",
-      "_decals": "Ring 111866890036829, Wisp 90259494841180",
-      "_wisp_v1": "72064605285438 (아래가 평평하게 잘려 폐기)"
-    },
-    "GodSpearAurora": {
-      "_note": "신의 창 오로라 (scripts/vfx_aurora.py). 가로 반복 → Beam Wrap + TextureSpeed. Curtain 1024x256 창을 감는 띠, Flow 1024x128 날 속 빛",
-      "Curtain": "rbxassetid://128896189725887",
-      "Flow": "rbxassetid://115207308874249",
-      "_decals": "Curtain 119081342051569, Flow 106231963820349"
-    },
-    "GodSpearLightning": {
-      "_note": "scripts/vfx_lightning.py v2: 1024x128 (8:1) 가로 = 길이(왼쪽 하늘, 오른쪽 땅). Beam 한 장(길이 140·폭 16 고정, 작은 창 96·11), 두 겹 0.05초마다 교체. v1(1024x256, 마디 5개)은 바람 줄기·이음매 끊김으로 폐기",
-      "Images": [
-        "rbxassetid://77421751359118",
-        "rbxassetid://121014956046177",
-        "rbxassetid://84844745264959",
-        "rbxassetid://130450657168303"
-      ],
-      "_v1": [
-        "99501452920501",
-        "83874513440546",
-        "103476098391061",
-        "75288832809005"
-      ]
-    },
-    "GodSpearImpact": {
-      "_note": "신의 창 박힐 때. 메시 scripts/vfx_god_spear_impact.py → Model 115679458568936 → Assets.Vfx.GodSpearImpact (Petal·Ring·Dome·Shard1~4, 피벗 = 뿌리). 옆 번개 날 그림 vfx_lightning.py blade (512x256)",
-      "Model": "115679458568936",
-      "Blades": [
-        "rbxassetid://122257731149287",
-        "rbxassetid://138857019741172",
-        "rbxassetid://112634341954437"
-      ]
-    },
-    "BladeWhirlBrush": {
-      "note": "scripts/vfx_whirl_brush.py (Python numpy·Pillow 붓질). 2026-11-26 Vfx.BladeWhirl.WhirlKit 에 적용 (원래 키트 텍스처는 각 인스턴스 속성 OrigTexture)",
-      "beam_body": "96644713838136",
-      "beam_core": "110352702228000",
-      "beam_wisp": "86676823393097",
-      "flip_thick": "73878924934458",
-      "flip_thin": "101902337881562",
-      "flip_trail": "108534677078975",
-      "replaces": {
-        "136549178027459": "beam_body",
-        "80823115982547": "beam_core",
-        "115638000454630": "beam_wisp",
-        "13780268621": "flip_thick",
-        "13138038111": "flip_thin",
-        "12817881196": "flip_trail"
-      }
-    },
-    "ShadowChain": {
-      "note": "scripts/vfx_shadow_chain_tex.py (Python numpy·Pillow, 잉크 연기는 2D 흐름 계산). Vfx.ShadowChain 이 씀",
-      "ink_puff": "108787658210747",
-      "streak_body": "139998008469812",
-      "streak_edge": "95405263185689",
-      "slash": "112085606213352",
-      "mark": "125070638939268",
-      "decals": {
-        "ink_puff": "136453855500469",
-        "streak_body": "101677181154586",
-        "streak_edge": "116684781302503",
-        "slash": "111483383685103",
-        "mark": "135691841665308",
-        "plasma_orb": "104092823311094",
-        "plasma_pop": "111147598409051"
-      },
-      "plasma_orb": "93620747404382",
-      "plasma_pop": "120435824829957",
-      "note_plasma": "scripts/vfx_shadow_chain_plasma.py (처형 대상 터짐: 압축 구슬 → 핵 폭발). 폐기한 리본 터짐 vfx_shadow_chain_burst.py 이미지 body 114166786881687 / rim 120873567690290, 빛 구슬 burst_glow 96253058174530 은 계속 씀"
-    },
-    "BladeWhirlPetals": {
-      "note": "칼날 회오리 마무리 꽃잎 4x4 플립북 (16칸 한 바퀴 반복). scripts/vfx_whirl_petals_blender.py(명령줄 Blender 렌더) → scripts/vfx_whirl_petals.py final(빛 번짐) → petal_<a|b>.png. Vfx.BladeWhirl PETALS",
-      "petal_a": "79525251161536",
-      "petal_b": "78183119470395",
-      "decals": {
-        "petal_a": "138477262254617",
-        "petal_b": "101725452154625"
-      }
-    },
-    "RelicReveal": {
-      "_note": "성유물 뽑기 연출 (scripts/vfx_relic_reveal.py, numpy+Pillow). Open Cloud Decal(그룹) 업로드 → childOperations 이미지 ID. 2026-12-02",
-      "BurstSheet": "rbxassetid://95399912583066",
-      "BurstSheet_decal": "124773614376776",
-      "Rays": "rbxassetid://79967315530124",
-      "Rays_decal": "73969005462804",
-      "Glow": "rbxassetid://79164915667275",
-      "Glow_decal": "92277181137590",
-      "Aura": "rbxassetid://134148667941310",
-      "Aura_decal": "101017865392040",
-      "BurstSoft": "rbxassetid://87714091709860",
-      "BurstSoft_decal": "114440961569448",
-      "_note2": "2026-12-02 사용자: 뒤 빛줄기가 AI 같다 → Rays·BurstSheet 대신 Aura(카드 둘레 피어오르는 루프)·BurstSoft(빛줄기 없는 터짐). python scripts/vfx_relic_reveal.py v2"
-    },
-    "LevelUp": {
-      "_note": "레벨업 이펙트 (scripts/vfx_levelup.py, 명령줄 Blender, 그룹 597081155 소유 Open Cloud 업로드). Controllers.LevelUpFxController 가 씀. 2026-12-04",
-      "Ring": "rbxassetid://131025345436263",
-      "_ring_v2": "100897520814534 (안쪽 꼬리가 진해 판 안이 크림색 — 폐기)",
-      "Ember": "rbxassetid://135073716157347",
-      "Smoke": "rbxassetid://127535842436726"
-    },
-    "BossRift": {
-      "_note": "셔터 갑각 등장 차원 균열 플립북 4x4 (칸 256, scripts/vfx_boss_rift.py, 명령줄 Blender, 그룹 597081155 Open Cloud 업로드 → Decal 의 이미지 ID). Controllers.BossEventController.Rift 가 씀. 2026-12-04",
-      "Open": "rbxassetid://85008142258770",
-      "_open_decal": "133596047740189",
-      "Loop": "rbxassetid://119604113768735",
-      "_loop_decal": "129406970064924",
-      "_v1": "2026-12-04 첫 판: Open 129940164269876 (decal 105869733471896) / Loop 90237700173969 (decal 104487439922058). v2 = 틈 속 결 detail 7→3, 결 폭 0.045→0.07"
-    }
+  "Paint": {
+   "Color": "rbxassetid://74576970065827",
+   "Normal": "rbxassetid://128650803947525",
+   "Roughness": "rbxassetid://111518412004710",
+   "Metalness": "rbxassetid://115662586390561"
   },
-  "SpearIcons": {
-    "_note": "2026-11-24 창 스킬·성유물 아이콘. 스킬 = 흰 실루엣(scripts/spear_skill_icons.py), 성유물 = 초록 룬 돌판(scripts/spear_relic_icons.py). 512x512, Decal 그룹 업로드 → 이미지 ID",
-    "Skill_chain_hook": "rbxassetid://123513643390143",
-    "Skill_leap_strike": "rbxassetid://108793794450569",
-    "Skill_spear_sweep": "rbxassetid://121844632731315",
-    "Skill_god_spear": "rbxassetid://73977985421128",
-    "Relic_piercing_lunge": "rbxassetid://132639492526129",
-    "Relic_chain_hook": "rbxassetid://136135172445211",
-    "Relic_leap_strike": "rbxassetid://101552959946591",
-    "Relic_spear_sweep": "rbxassetid://104596984114484",
-    "Relic_god_spear": "rbxassetid://95627576562842",
-    "_decals": "skill 93985771030498/108019314974509/71118353499864/106139086267801, relic 106356603668321/93103301187395/86423554860261/115750402043045/122621903116339"
+  "MeshModelAssetId": "137332056598079"
+ },
+ "FurnaceTender": {
+  "_note": "Furnace Tender/Warden 은박 내열복 타일 1024 (1.4스터드/타일). 개공봉·방패·가슴판 = HookHauler Rust, 공기통 = HookHauler Paint. 원본 PNG exports/textures/furnacetender/. 첫 업로드(얼룩 잘고 진함)는 폐기: Color 79648475176255 등",
+  "Foil": {
+   "Color": "rbxassetid://124746233948095",
+   "Normal": "rbxassetid://70656256613631",
+   "Roughness": "rbxassetid://126132918817424",
+   "Metalness": "rbxassetid://76647129647730"
   },
-  "ShadowStepBlade": {
-    "_note": "그림자 발걸음 찌르기 칼날 메시 (모델 에셋, 그룹 소유). scripts/shadow_step_blade.py → Vfx.ShadowStep.BladeMesh(+Core)",
-    "model": 127313928571413,
-    "BladeMesh_meshId": 119094222831278
+  "MeshModelAssetId": "118317063967066"
+ },
+ "VFX": {
+  "LeapStrike": {
+   "_note": "도약 찌르기 프레임 시트 8x8(칸 128px, 1024). Open Cloud Decal 업로드 후 childOperations 의 이미지 ID",
+   "Dust": "rbxassetid://138956275728767",
+   "Shock": "rbxassetid://139231006156621",
+   "Crack": "rbxassetid://110852548933346",
+   "_crack_note": "1024x512: 왼쪽 512 균열 선, 오른쪽 512 빛(흐림)",
+   "MeshesModel": "114243306439321 (Open Cloud Model, 넣은 뒤 ReplicatedStorage.Assets.Vfx.LeapStrike 로 정리)"
   },
-  "BladeWhirl": {
-    "_note": "(v1, 안 씀) 원형 궤도 칼날. v2 는 BladeWhirlSlashes",
-    "model": 138502072838714,
-    "WhirlBlade_meshId": 102624018300327,
-    "Core_meshId": 76586362218692
+  "SpearSweep": {
+   "Arc": "rbxassetid://79647901942562",
+   "_arc_decal": "85299104343894",
+   "Ground": "rbxassetid://124073006315493",
+   "_ground_decal": "74240308583751",
+   "_note": "v3 (2026-11-24, 사용자 참고 이미지 스타일): scripts/vfx_sweep_arc.py(굵은 초승달·붓질 결·침식, 회전 ease-out) / vfx_sweep_ground.py(바닥 물결 고리 3개 + 연무). 8x8 칸 128. Arc 0.6초 그림 위=정면 반시계(눕힌 SurfaceGui 는 판을 -90° 돌림), Ground 0.7초. 폐기: arc v1 70714911497187, v2 130739621951445",
+   "Wind": "rbxassetid://117960767975250",
+   "_wind_decal": "121045523827133",
+   "_wind_note": "scripts/vfx_sweep_wind.py, 1024x256 한 장(가로로 이음매 없음), 흰색+알파 — 몸 감는 바람 띠 Beam(Stretch) 결"
   },
-  "BladeWhirlSlashes": {
-    "_note": "칼날 회오리 초승달 베기 메시 A/B/C. v4(2026-11-25) = 넓은 띠 모델 107706310707069 + SurfaceAppearance(아래 이미지). 이전 v3 107046513668773 / v2 107005971350233 / v1 100915407961479 안 씀",
-    "model": 107706310707069,
-    "SlashA": 138639095189685,
-    "SlashB": 132126306747951,
-    "SlashC": 72997671913023,
-    "ColorMap_image": 99342720630432,
-    "ColorMap_decal": 88923218582093,
-    "EmissiveMask_image": 117824323402160,
-    "EmissiveMask_decal": 102808745498924,
-    "Ground_image": 88252622732116,
-    "Ground_decal": 103431041913167
+  "GodSpear": {
+   "_note": "신의 창 빛의 창 메시 (scripts/vfx_god_spear.py → exports/vfx/GodSpear.fbx). 넣은 뒤 ReplicatedStorage.Assets.Vfx.GodSpear 로 정리: 피벗 = 창끝, +Y = 꼬리, 길이 40. Blade·Collar·Shaft·Butt = Glass (205,255,220) 투명 0.3, Core = Neon (120,255,150), Edge = Neon (225,255,232)",
+   "Model": "128999563181818"
   },
-  "SteelworksLoading2": {
-    "note": "공장 로딩 화면 (2026-11-27, 사용자 이미지 2000x959)",
-    "tiles": {
-      "SteelworksLoading2_1": "129552346638365",
-      "SteelworksLoading2_2": "136161181086855"
-    },
-    "decals": [
-      "123597860711343",
-      "88334472667446"
-    ]
+  "SmokeRing": {
+   "_note": "착지 연기 고리 (scripts/vfx_smoke_ring.py, 8x8 칸 128). VfxKit.smokeRing 이 씀 (신의 창·도약 찌르기). Ring = 위에서 본 고리(바닥 SurfaceGui), Wisp = 옆에서 본 낮은 가닥(파티클). 이미지 ID (Decal 업로드 childOperations)",
+   "Ring": "rbxassetid://124521428851491",
+   "Wisp": "rbxassetid://89179403504248",
+   "_decals": "Ring 111866890036829, Wisp 90259494841180",
+   "_wisp_v1": "72064605285438 (아래가 평평하게 잘려 폐기)"
   },
-  "Helipad_Exit_model": "137640186423471",
-  "StallSteel": {
-    "_note": "마을 시장 노점 컨테이너 몸체 타일 (Open Cloud Decal 업로드 → 이미지 ID). U = 길이 24 스터드 반복, V = 높이 12 스터드(아래 때·위 녹). 원본 PNG exports/textures/stall/, 셰이더 scripts/market_stall_tex.py",
-    "Color": {
-      "RustRed": "rbxassetid://106722420185934",
-      "FadedBlue": "rbxassetid://111107166331362",
-      "Olive": "rbxassetid://93343237491718",
-      "DirtyWhite": "rbxassetid://123782133918236"
-    },
-    "Normal": "rbxassetid://124914064494056",
-    "Roughness": "rbxassetid://106801643442529",
-    "Metalness": "rbxassetid://88299837621365",
-    "Models": {
-      "Stall40F": "130264728329420",
-      "Stall40C": "136964774623384",
-      "Stall20F": "88299643532452",
-      "Stall20S": "72248832180500",
-      "Stall20B": "139143300450977"
-    }
+  "GodSpearAurora": {
+   "_note": "신의 창 오로라 (scripts/vfx_aurora.py). 가로 반복 → Beam Wrap + TextureSpeed. Curtain 1024x256 창을 감는 띠, Flow 1024x128 날 속 빛",
+   "Curtain": "rbxassetid://128896189725887",
+   "Flow": "rbxassetid://115207308874249",
+   "_decals": "Curtain 119081342051569, Flow 106231963820349"
   },
-  "TwoHandedLightRelicIcons": {
-    "_note": "양손 경량 성유물 아이콘 v3 (2026-12-02, 사용자: 기존 성유물 비석 130318329623590 그대로 + 룬 대신 v2 무늬). scripts/twohandedlight_relic_v3.py. 모두 Approved. Decal 137918588150018/106539625932567/100213100011529/104035002251109/93247046798293",
-    "relic_flash_slash": "rbxassetid://109242783329029",
-    "relic_crescent_slash": "rbxassetid://70520338689600",
-    "relic_triple_slash": "rbxassetid://139721825768458",
-    "relic_blade_tempest": "rbxassetid://73873230904670",
-    "relic_phantom_edge": "rbxassetid://129455877751942",
-    "_v2": {
-      "relic_flash_slash": "rbxassetid://123616799943676",
-      "relic_crescent_slash": "rbxassetid://96685999533127",
-      "relic_triple_slash": "rbxassetid://70711967744527",
-      "relic_blade_tempest": "rbxassetid://135845647324285",
-      "relic_phantom_edge": "rbxassetid://123649458338287"
-    },
-    "_v1": {
-      "relic_flash_slash": "rbxassetid://113746294132591",
-      "relic_crescent_slash": "rbxassetid://100595735478126",
-      "relic_triple_slash": "rbxassetid://89327307866821",
-      "relic_blade_tempest": "rbxassetid://89281789340508",
-      "relic_phantom_edge": "rbxassetid://79340100392944"
-    }
+  "GodSpearLightning": {
+   "_note": "scripts/vfx_lightning.py v2: 1024x128 (8:1) 가로 = 길이(왼쪽 하늘, 오른쪽 땅). Beam 한 장(길이 140·폭 16 고정, 작은 창 96·11), 두 겹 0.05초마다 교체. v1(1024x256, 마디 5개)은 바람 줄기·이음매 끊김으로 폐기",
+   "Images": [
+    "rbxassetid://77421751359118",
+    "rbxassetid://121014956046177",
+    "rbxassetid://84844745264959",
+    "rbxassetid://130450657168303"
+   ],
+   "_v1": [
+    "99501452920501",
+    "83874513440546",
+    "103476098391061",
+    "75288832809005"
+   ]
   },
-  "DaggerSkillIcons": {
-    "_note": "단검 스킬 아이콘 (흰 단색 기호, scripts/dagger_skill_icons.py, 2026-12-02). Approved",
-    "shadow_step": "rbxassetid://82516037277562",
-    "blade_whirl": "rbxassetid://117821788769856",
-    "shadow_chain": "rbxassetid://74663098564628",
-    "vanish": "rbxassetid://114625423340771"
+  "GodSpearImpact": {
+   "_note": "신의 창 박힐 때. 메시 scripts/vfx_god_spear_impact.py → Model 115679458568936 → Assets.Vfx.GodSpearImpact (Petal·Ring·Dome·Shard1~4, 피벗 = 뿌리). 옆 번개 날 그림 vfx_lightning.py blade (512x256)",
+   "Model": "115679458568936",
+   "Blades": [
+    "rbxassetid://122257731149287",
+    "rbxassetid://138857019741172",
+    "rbxassetid://112634341954437"
+   ]
   },
-  "CurrencyIcons": {
-    "_note": "XP 아이콘 (초록 도트 동전 + XP 글자, scripts/xp_icon.py, 2026-12-02, Decal 129715312254329). Approved. 골드·크리스탈은 Shared.Config.UITheme.CurrencyIcons",
-    "xp": "rbxassetid://87630663884899"
+  "BladeWhirlBrush": {
+   "note": "scripts/vfx_whirl_brush.py (Python numpy·Pillow 붓질). 2026-11-26 Vfx.BladeWhirl.WhirlKit 에 적용 (원래 키트 텍스처는 각 인스턴스 속성 OrigTexture)",
+   "beam_body": "96644713838136",
+   "beam_core": "110352702228000",
+   "beam_wisp": "86676823393097",
+   "flip_thick": "73878924934458",
+   "flip_thin": "101902337881562",
+   "flip_trail": "108534677078975",
+   "replaces": {
+    "136549178027459": "beam_body",
+    "80823115982547": "beam_core",
+    "115638000454630": "beam_wisp",
+    "13780268621": "flip_thick",
+    "13138038111": "flip_thin",
+    "12817881196": "flip_trail"
+   }
   },
-  "hud_hp_digits": {
-    "_note": "체력 숫자 도트 글자 0~9·/ (scripts/hud_hp_digits.py, 5x7+테두리, 4배 PNG, 2026-12-03). 게임 주인인 그룹 597081155 소유로 Open Cloud 업로드, Approved. (처음 개인 계정으로 올린 129569894960928 등은 그룹 게임에서 안 보여서 버림) 2026-12-04 레벨업 배너용 L·E·V·U·P·→ 추가 (그룹 소유 Approved, assetType 은 꼭 Image — 처음 Decal 로 올린 129832534914565 등은 ImageLabel 에서 'Asset type does not match' 로 안 보여 버림).",
-    "hp_0": "88628924461373",
-    "hp_1": "115045039845401",
-    "hp_2": "132985653820719",
-    "hp_3": "120534064085171",
-    "hp_4": "95277845906594",
-    "hp_5": "85064047679858",
-    "hp_6": "102254239727603",
-    "hp_7": "129896901497510",
-    "hp_8": "125179702997047",
-    "hp_9": "124232274004351",
-    "hp_slash": "83093411165127",
-    "hp_L": "74206730420179",
-    "hp_E": "95451765186518",
-    "hp_V": "78894576400377",
-    "hp_U": "98937748524171",
-    "hp_P": "104736488957330",
-    "hp_arrow": "88116656895296"
+  "ShadowChain": {
+   "note": "scripts/vfx_shadow_chain_tex.py (Python numpy·Pillow, 잉크 연기는 2D 흐름 계산). Vfx.ShadowChain 이 씀",
+   "ink_puff": "108787658210747",
+   "streak_body": "139998008469812",
+   "streak_edge": "95405263185689",
+   "slash": "112085606213352",
+   "mark": "125070638939268",
+   "decals": {
+    "ink_puff": "136453855500469",
+    "streak_body": "101677181154586",
+    "streak_edge": "116684781302503",
+    "slash": "111483383685103",
+    "mark": "135691841665308",
+    "plasma_orb": "104092823311094",
+    "plasma_pop": "111147598409051"
+   },
+   "plasma_orb": "93620747404382",
+   "plasma_pop": "120435824829957",
+   "note_plasma": "scripts/vfx_shadow_chain_plasma.py (처형 대상 터짐: 압축 구슬 → 핵 폭발). 폐기한 리본 터짐 vfx_shadow_chain_burst.py 이미지 body 114166786881687 / rim 120873567690290, 빛 구슬 burst_glow 96253058174530 은 계속 씀"
   },
-  "HospitalMain": {
-    "_note": "병원 본관 전용 텍스처 (scripts/hospital_textures.py, 2026-12-08). 그룹 597081155 소유 Decal 업로드 → 값은 [decal, image]. wall 은 2판(위쪽 벗겨짐 줄임). 모델: Shell2 102160224704083, Props 111646710181561. roof 는 2판(32×32 스터드 띠 구조, 지붕 메시 Roof3 139719978097663). moss = 옥상 이끼 2×2 알파 아틀라스(AlphaMode Transparency), 이끼 메시 Moss2 127493153208441 (scripts/hospital_moss_uv.py). ext3 = 바깥 미장 3판(금 없앰, 2026-12-08, 지금 쓰는 것). 모델 Shell4 127777750654155(방마다 문 하나/큰 구멍), Props3 130208407512771. floor2 = 실내 바닥 2판(금 없앰, 2026-12-08, 지금 쓰는 것). wall3 = 실내 벽 3판(금 없앰, 2026-12-08, 지금 쓰는 것). wall4 = 실내 벽 4판(큰 벗겨짐 뺌, 지금 쓰는 것). peel = 벽 벗겨짐 조각 4×4 알파 아틀라스(AlphaMode Transparency), 메시 HospitalMain_Peel5 98341083726576 (scripts/hospital_peel.py, 실내벽 UV 엇갈림 포함).",
-    "wall_Color": [
-      "83171258012549",
-      "138529888201450"
-    ],
-    "wall_Normal": [
-      "127963170052027",
-      "106717742500017"
-    ],
-    "wall_Roughness": [
-      "91082123942683",
-      "87851175783484"
-    ],
-    "ceil_Color": [
-      "72088265140081",
-      "86820200484886"
-    ],
-    "ceil_Normal": [
-      "87025587870711",
-      "81461915367353"
-    ],
-    "ceil_Roughness": [
-      "103211054927918",
-      "117785096730121"
-    ],
-    "floor_Color": [
-      "111746615977960",
-      "90566617943196"
-    ],
-    "floor_Normal": [
-      "133689072765311",
-      "71842073748755"
-    ],
-    "floor_Roughness": [
-      "119028017003754",
-      "119464981622246"
-    ],
-    "ext_Color": [
-      "110814494324814",
-      "138367532325362"
-    ],
-    "ext_Normal": [
-      "110470562616509",
-      "80399184178276"
-    ],
-    "ext_Roughness": [
-      "82704753966580",
-      "99666237721200"
-    ],
-    "roof_Color": [
-      "90754516008173",
-      "97917848968463"
-    ],
-    "roof_Normal": [
-      "127359068403508",
-      "88711987723876"
-    ],
-    "roof_Roughness": [
-      "126383739805147",
-      "137258500532575"
-    ],
-    "moss_Color": [
-      "74116127930714",
-      "89838256211209"
-    ],
-    "moss_Normal": [
-      "131086299684602",
-      "74127064642772"
-    ],
-    "moss_Roughness": [
-      "92873613089315",
-      "137136630682630"
-    ],
-    "ext3_Color": [
-      "120949470754374",
-      "131260723047443"
-    ],
-    "ext3_Normal": [
-      "75459953632563",
-      "109939269805663"
-    ],
-    "ext3_Roughness": [
-      "117929523096344",
-      "83953732272339"
-    ],
-    "floor2_Color": [
-      "90714078563579",
-      "133938750663928"
-    ],
-    "floor2_Normal": [
-      "95029526128646",
-      "93898461908005"
-    ],
-    "floor2_Roughness": [
-      "110258627524704",
-      "80793380376454"
-    ],
-    "wall3_Color": [
-      "116416173184509",
-      "133469385144225"
-    ],
-    "wall3_Normal": [
-      "92203308460435",
-      "75631117235918"
-    ],
-    "wall3_Roughness": [
-      "140046241327581",
-      "86571525700476"
-    ],
-    "wall4_Color": [
-      "103232178996345",
-      "71189264263419"
-    ],
-    "wall4_Normal": [
-      "137651076577524",
-      "136699223721019"
-    ],
-    "wall4_Roughness": [
-      "120710758739291",
-      "89608512635885"
-    ],
-    "peel_Color": [
-      "136855794199916",
-      "99553838867659"
-    ],
-    "peel_Normal": [
-      "124013747281951",
-      "70708937856713"
-    ],
-    "peel_Roughness": [
-      "99043475560166",
-      "120033713219877"
-    ]
+  "BladeWhirlPetals": {
+   "note": "칼날 회오리 마무리 꽃잎 4x4 플립북 (16칸 한 바퀴 반복). scripts/vfx_whirl_petals_blender.py(명령줄 Blender 렌더) → scripts/vfx_whirl_petals.py final(빛 번짐) → petal_<a|b>.png. Vfx.BladeWhirl PETALS",
+   "petal_a": "79525251161536",
+   "petal_b": "78183119470395",
+   "decals": {
+    "petal_a": "138477262254617",
+    "petal_b": "101725452154625"
+   }
   },
-  "MedTent": {
-    "_note": "응급 의료 천막 (scripts/medtent_textures.py, 2026-12-08). 그룹 597081155 소유 Decal → [decal, image]. 모델 그룹 에셋 123154617035593. 천막 천은 광장 ReliefTent_canvas SA 를 씀(canvas_* 는 올렸지만 얼룩 반복이 보여 안 씀). cross 는 SA 로는 안 보여서 MeshPart TextureID 로 씀.",
-    "canvas_Color": [
-      107076786083832,
-      76014966304942
-    ],
-    "canvas_Normal": [
-      138703238250606,
-      85251113786477
-    ],
-    "canvas_Roughness": [
-      80033349976416,
-      79535615784966
-    ],
-    "cross_Color": [
-      125510057001888,
-      92543989473872
-    ],
-    "cross_Normal": [
-      136585028172945,
-      140712868812187
-    ],
-    "cross_Roughness": [
-      100098219758167,
-      114603350668228
-    ]
+  "RelicReveal": {
+   "_note": "성유물 뽑기 연출 (scripts/vfx_relic_reveal.py, numpy+Pillow). Open Cloud Decal(그룹) 업로드 → childOperations 이미지 ID. 2026-12-02",
+   "BurstSheet": "rbxassetid://95399912583066",
+   "BurstSheet_decal": "124773614376776",
+   "Rays": "rbxassetid://79967315530124",
+   "Rays_decal": "73969005462804",
+   "Glow": "rbxassetid://79164915667275",
+   "Glow_decal": "92277181137590",
+   "Aura": "rbxassetid://134148667941310",
+   "Aura_decal": "101017865392040",
+   "BurstSoft": "rbxassetid://87714091709860",
+   "BurstSoft_decal": "114440961569448",
+   "_note2": "2026-12-02 사용자: 뒤 빛줄기가 AI 같다 → Rays·BurstSheet 대신 Aura(카드 둘레 피어오르는 루프)·BurstSoft(빛줄기 없는 터짐). python scripts/vfx_relic_reveal.py v2"
   },
-  "Pharmacy": {
-    "_note": "병원 앞 약국 (scripts/pharmacy_textures.py, 2026-12-09). 그룹 597081155 소유 Decal → [decal, image]. MeshPart TextureID 로 씀. 모델 1차 73023145413904, 2차(선반 고침) 76805008648155. sign 은 2차(한글 뺌, 2026-12-09) — 1차 [92977683127635, 98413080558082] 은 안 씀. products 도 2차(한글 이름 → 영어) — 1차 [96363891837213, 75656451536274] 은 안 씀.",
-    "sign": [
-      109142153413800,
-      111303457580673
-    ],
-    "blade": [
-      125008244162679,
-      95742971076450
-    ],
-    "products": [
-      89632100315527,
-      103101156001680
-    ]
+  "LevelUp": {
+   "_note": "레벨업 이펙트 (scripts/vfx_levelup.py, 명령줄 Blender, 그룹 597081155 소유 Open Cloud 업로드). Controllers.LevelUpFxController 가 씀. 2026-12-04",
+   "Ring": "rbxassetid://131025345436263",
+   "_ring_v2": "100897520814534 (안쪽 꼬리가 진해 판 안이 크림색 — 폐기)",
+   "Ember": "rbxassetid://135073716157347",
+   "Smoke": "rbxassetid://127535842436726"
   },
-  "Cafe": {
-    "_note": "길모퉁이 카페 (scripts/cafe_textures.py, 2026-12-09). 그룹 597081155 소유 Image (Decal 아님, 값 하나). 모델 127316135997827. sign/blade/menu = MeshPart TextureID. soot = 판마다 Part + Texture (MeshPart TextureID·SA 투명은 알파가 잘려 딱딱해서 안 씀). soot 1차 73871038684714 은 안 씀.",
-    "sign": 93809355217551,
-    "blade": 110796017667477,
-    "menu": 138346096071809,
-    "soot": 87567800192121
-  },
-  "Mart": {
-    "_note": "대형 마트 (scripts/mart_textures.py, 2026-12-09). 그룹 597081155 소유 Decal → 이미지 ID 를 MeshPart TextureID 로. 모델 112191582378515 (1차 140172456484598 은 랙·카트가 바닥 밑으로 파고들어 안 씀). 한글 없음. 주차장 소품 모델 134275331543258 (기둥 간판 pylon 텍스처).",
-    "sign_decal": 107391115351441,
-    "sign": 74898122790926,
-    "aisle_decal": 101032433491416,
-    "aisle": 127563453681103,
-    "prod_decal": 109090850298481,
-    "prod": 137900676495199,
-    "pylon_decal": 108023751080220,
-    "pylon": 102872262383693
+  "BossRift": {
+   "_note": "셔터 갑각 등장 차원 균열 플립북 4x4 (칸 256, scripts/vfx_boss_rift.py, 명령줄 Blender, 그룹 597081155 Open Cloud 업로드 → Decal 의 이미지 ID). Controllers.BossEventController.Rift 가 씀. 2026-12-04",
+   "Open": "rbxassetid://85008142258770",
+   "_open_decal": "133596047740189",
+   "Loop": "rbxassetid://119604113768735",
+   "_loop_decal": "129406970064924",
+   "_v1": "2026-12-04 첫 판: Open 129940164269876 (decal 105869733471896) / Loop 90237700173969 (decal 104487439922058). v2 = 틈 속 결 detail 7→3, 결 폭 0.045→0.07"
   }
+ },
+ "SpearIcons": {
+  "_note": "2026-11-24 창 스킬·성유물 아이콘. 스킬 = 흰 실루엣(scripts/spear_skill_icons.py), 성유물 = 초록 룬 돌판(scripts/spear_relic_icons.py). 512x512, Decal 그룹 업로드 → 이미지 ID",
+  "Skill_chain_hook": "rbxassetid://123513643390143",
+  "Skill_leap_strike": "rbxassetid://108793794450569",
+  "Skill_spear_sweep": "rbxassetid://121844632731315",
+  "Skill_god_spear": "rbxassetid://73977985421128",
+  "Relic_piercing_lunge": "rbxassetid://132639492526129",
+  "Relic_chain_hook": "rbxassetid://136135172445211",
+  "Relic_leap_strike": "rbxassetid://101552959946591",
+  "Relic_spear_sweep": "rbxassetid://104596984114484",
+  "Relic_god_spear": "rbxassetid://95627576562842",
+  "_decals": "skill 93985771030498/108019314974509/71118353499864/106139086267801, relic 106356603668321/93103301187395/86423554860261/115750402043045/122621903116339"
+ },
+ "ShadowStepBlade": {
+  "_note": "그림자 발걸음 찌르기 칼날 메시 (모델 에셋, 그룹 소유). scripts/shadow_step_blade.py → Vfx.ShadowStep.BladeMesh(+Core)",
+  "model": 127313928571413,
+  "BladeMesh_meshId": 119094222831278
+ },
+ "BladeWhirl": {
+  "_note": "(v1, 안 씀) 원형 궤도 칼날. v2 는 BladeWhirlSlashes",
+  "model": 138502072838714,
+  "WhirlBlade_meshId": 102624018300327,
+  "Core_meshId": 76586362218692
+ },
+ "BladeWhirlSlashes": {
+  "_note": "칼날 회오리 초승달 베기 메시 A/B/C. v4(2026-11-25) = 넓은 띠 모델 107706310707069 + SurfaceAppearance(아래 이미지). 이전 v3 107046513668773 / v2 107005971350233 / v1 100915407961479 안 씀",
+  "model": 107706310707069,
+  "SlashA": 138639095189685,
+  "SlashB": 132126306747951,
+  "SlashC": 72997671913023,
+  "ColorMap_image": 99342720630432,
+  "ColorMap_decal": 88923218582093,
+  "EmissiveMask_image": 117824323402160,
+  "EmissiveMask_decal": 102808745498924,
+  "Ground_image": 88252622732116,
+  "Ground_decal": 103431041913167
+ },
+ "SteelworksLoading2": {
+  "note": "공장 로딩 화면 (2026-11-27, 사용자 이미지 2000x959)",
+  "tiles": {
+   "SteelworksLoading2_1": "129552346638365",
+   "SteelworksLoading2_2": "136161181086855"
+  },
+  "decals": [
+   "123597860711343",
+   "88334472667446"
+  ]
+ },
+ "Helipad_Exit_model": "137640186423471",
+ "StallSteel": {
+  "_note": "마을 시장 노점 컨테이너 몸체 타일 (Open Cloud Decal 업로드 → 이미지 ID). U = 길이 24 스터드 반복, V = 높이 12 스터드(아래 때·위 녹). 원본 PNG exports/textures/stall/, 셰이더 scripts/market_stall_tex.py",
+  "Color": {
+   "RustRed": "rbxassetid://106722420185934",
+   "FadedBlue": "rbxassetid://111107166331362",
+   "Olive": "rbxassetid://93343237491718",
+   "DirtyWhite": "rbxassetid://123782133918236"
+  },
+  "Normal": "rbxassetid://124914064494056",
+  "Roughness": "rbxassetid://106801643442529",
+  "Metalness": "rbxassetid://88299837621365",
+  "Models": {
+   "Stall40F": "130264728329420",
+   "Stall40C": "136964774623384",
+   "Stall20F": "88299643532452",
+   "Stall20S": "72248832180500",
+   "Stall20B": "139143300450977"
+  }
+ },
+ "TwoHandedLightRelicIcons": {
+  "_note": "양손 경량 성유물 아이콘 v3 (2026-12-02, 사용자: 기존 성유물 비석 130318329623590 그대로 + 룬 대신 v2 무늬). scripts/twohandedlight_relic_v3.py. 모두 Approved. Decal 137918588150018/106539625932567/100213100011529/104035002251109/93247046798293",
+  "relic_flash_slash": "rbxassetid://109242783329029",
+  "relic_crescent_slash": "rbxassetid://70520338689600",
+  "relic_triple_slash": "rbxassetid://139721825768458",
+  "relic_blade_tempest": "rbxassetid://73873230904670",
+  "relic_phantom_edge": "rbxassetid://129455877751942",
+  "_v2": {
+   "relic_flash_slash": "rbxassetid://123616799943676",
+   "relic_crescent_slash": "rbxassetid://96685999533127",
+   "relic_triple_slash": "rbxassetid://70711967744527",
+   "relic_blade_tempest": "rbxassetid://135845647324285",
+   "relic_phantom_edge": "rbxassetid://123649458338287"
+  },
+  "_v1": {
+   "relic_flash_slash": "rbxassetid://113746294132591",
+   "relic_crescent_slash": "rbxassetid://100595735478126",
+   "relic_triple_slash": "rbxassetid://89327307866821",
+   "relic_blade_tempest": "rbxassetid://89281789340508",
+   "relic_phantom_edge": "rbxassetid://79340100392944"
+  }
+ },
+ "DaggerSkillIcons": {
+  "_note": "단검 스킬 아이콘 (흰 단색 기호, scripts/dagger_skill_icons.py, 2026-12-02). Approved",
+  "shadow_step": "rbxassetid://82516037277562",
+  "blade_whirl": "rbxassetid://117821788769856",
+  "shadow_chain": "rbxassetid://74663098564628",
+  "vanish": "rbxassetid://114625423340771"
+ },
+ "CurrencyIcons": {
+  "_note": "XP 아이콘 (초록 도트 동전 + XP 글자, scripts/xp_icon.py, 2026-12-02, Decal 129715312254329). Approved. 골드·크리스탈은 Shared.Config.UITheme.CurrencyIcons",
+  "xp": "rbxassetid://87630663884899"
+ },
+ "hud_hp_digits": {
+  "_note": "체력 숫자 도트 글자 0~9·/ (scripts/hud_hp_digits.py, 5x7+테두리, 4배 PNG, 2026-12-03). 게임 주인인 그룹 597081155 소유로 Open Cloud 업로드, Approved. (처음 개인 계정으로 올린 129569894960928 등은 그룹 게임에서 안 보여서 버림) 2026-12-04 레벨업 배너용 L·E·V·U·P·→ 추가 (그룹 소유 Approved, assetType 은 꼭 Image — 처음 Decal 로 올린 129832534914565 등은 ImageLabel 에서 'Asset type does not match' 로 안 보여 버림).",
+  "hp_0": "88628924461373",
+  "hp_1": "115045039845401",
+  "hp_2": "132985653820719",
+  "hp_3": "120534064085171",
+  "hp_4": "95277845906594",
+  "hp_5": "85064047679858",
+  "hp_6": "102254239727603",
+  "hp_7": "129896901497510",
+  "hp_8": "125179702997047",
+  "hp_9": "124232274004351",
+  "hp_slash": "83093411165127",
+  "hp_L": "74206730420179",
+  "hp_E": "95451765186518",
+  "hp_V": "78894576400377",
+  "hp_U": "98937748524171",
+  "hp_P": "104736488957330",
+  "hp_arrow": "88116656895296"
+ },
+ "HospitalMain": {
+  "_note": "병원 본관 전용 텍스처 (scripts/hospital_textures.py, 2026-12-08). 그룹 597081155 소유 Decal 업로드 → 값은 [decal, image]. wall 은 2판(위쪽 벗겨짐 줄임). 모델: Shell2 102160224704083, Props 111646710181561. roof 는 2판(32×32 스터드 띠 구조, 지붕 메시 Roof3 139719978097663). moss = 옥상 이끼 2×2 알파 아틀라스(AlphaMode Transparency), 이끼 메시 Moss2 127493153208441 (scripts/hospital_moss_uv.py). ext3 = 바깥 미장 3판(금 없앰, 2026-12-08, 지금 쓰는 것). 모델 Shell4 127777750654155(방마다 문 하나/큰 구멍), Props3 130208407512771. floor2 = 실내 바닥 2판(금 없앰, 2026-12-08, 지금 쓰는 것). wall3 = 실내 벽 3판(금 없앰, 2026-12-08, 지금 쓰는 것). wall4 = 실내 벽 4판(큰 벗겨짐 뺌, 지금 쓰는 것). peel = 벽 벗겨짐 조각 4×4 알파 아틀라스(AlphaMode Transparency), 메시 HospitalMain_Peel5 98341083726576 (scripts/hospital_peel.py, 실내벽 UV 엇갈림 포함).",
+  "wall_Color": [
+   "83171258012549",
+   "138529888201450"
+  ],
+  "wall_Normal": [
+   "127963170052027",
+   "106717742500017"
+  ],
+  "wall_Roughness": [
+   "91082123942683",
+   "87851175783484"
+  ],
+  "ceil_Color": [
+   "72088265140081",
+   "86820200484886"
+  ],
+  "ceil_Normal": [
+   "87025587870711",
+   "81461915367353"
+  ],
+  "ceil_Roughness": [
+   "103211054927918",
+   "117785096730121"
+  ],
+  "floor_Color": [
+   "111746615977960",
+   "90566617943196"
+  ],
+  "floor_Normal": [
+   "133689072765311",
+   "71842073748755"
+  ],
+  "floor_Roughness": [
+   "119028017003754",
+   "119464981622246"
+  ],
+  "ext_Color": [
+   "110814494324814",
+   "138367532325362"
+  ],
+  "ext_Normal": [
+   "110470562616509",
+   "80399184178276"
+  ],
+  "ext_Roughness": [
+   "82704753966580",
+   "99666237721200"
+  ],
+  "roof_Color": [
+   "90754516008173",
+   "97917848968463"
+  ],
+  "roof_Normal": [
+   "127359068403508",
+   "88711987723876"
+  ],
+  "roof_Roughness": [
+   "126383739805147",
+   "137258500532575"
+  ],
+  "moss_Color": [
+   "74116127930714",
+   "89838256211209"
+  ],
+  "moss_Normal": [
+   "131086299684602",
+   "74127064642772"
+  ],
+  "moss_Roughness": [
+   "92873613089315",
+   "137136630682630"
+  ],
+  "ext3_Color": [
+   "120949470754374",
+   "131260723047443"
+  ],
+  "ext3_Normal": [
+   "75459953632563",
+   "109939269805663"
+  ],
+  "ext3_Roughness": [
+   "117929523096344",
+   "83953732272339"
+  ],
+  "floor2_Color": [
+   "90714078563579",
+   "133938750663928"
+  ],
+  "floor2_Normal": [
+   "95029526128646",
+   "93898461908005"
+  ],
+  "floor2_Roughness": [
+   "110258627524704",
+   "80793380376454"
+  ],
+  "wall3_Color": [
+   "116416173184509",
+   "133469385144225"
+  ],
+  "wall3_Normal": [
+   "92203308460435",
+   "75631117235918"
+  ],
+  "wall3_Roughness": [
+   "140046241327581",
+   "86571525700476"
+  ],
+  "wall4_Color": [
+   "103232178996345",
+   "71189264263419"
+  ],
+  "wall4_Normal": [
+   "137651076577524",
+   "136699223721019"
+  ],
+  "wall4_Roughness": [
+   "120710758739291",
+   "89608512635885"
+  ],
+  "peel_Color": [
+   "136855794199916",
+   "99553838867659"
+  ],
+  "peel_Normal": [
+   "124013747281951",
+   "70708937856713"
+  ],
+  "peel_Roughness": [
+   "99043475560166",
+   "120033713219877"
+  ]
+ },
+ "MedTent": {
+  "_note": "응급 의료 천막 (scripts/medtent_textures.py, 2026-12-08). 그룹 597081155 소유 Decal → [decal, image]. 모델 그룹 에셋 123154617035593. 천막 천은 광장 ReliefTent_canvas SA 를 씀(canvas_* 는 올렸지만 얼룩 반복이 보여 안 씀). cross 는 SA 로는 안 보여서 MeshPart TextureID 로 씀.",
+  "canvas_Color": [
+   107076786083832,
+   76014966304942
+  ],
+  "canvas_Normal": [
+   138703238250606,
+   85251113786477
+  ],
+  "canvas_Roughness": [
+   80033349976416,
+   79535615784966
+  ],
+  "cross_Color": [
+   125510057001888,
+   92543989473872
+  ],
+  "cross_Normal": [
+   136585028172945,
+   140712868812187
+  ],
+  "cross_Roughness": [
+   100098219758167,
+   114603350668228
+  ]
+ },
+ "Pharmacy": {
+  "_note": "병원 앞 약국 (scripts/pharmacy_textures.py, 2026-12-09). 그룹 597081155 소유 Decal → [decal, image]. MeshPart TextureID 로 씀. 모델 1차 73023145413904, 2차(선반 고침) 76805008648155. sign 은 2차(한글 뺌, 2026-12-09) — 1차 [92977683127635, 98413080558082] 은 안 씀. products 도 2차(한글 이름 → 영어) — 1차 [96363891837213, 75656451536274] 은 안 씀.",
+  "sign": [
+   109142153413800,
+   111303457580673
+  ],
+  "blade": [
+   125008244162679,
+   95742971076450
+  ],
+  "products": [
+   89632100315527,
+   103101156001680
+  ]
+ },
+ "Cafe": {
+  "_note": "길모퉁이 카페 (scripts/cafe_textures.py, 2026-12-09). 그룹 597081155 소유 Image (Decal 아님, 값 하나). 모델 127316135997827. sign/blade/menu = MeshPart TextureID. soot = 판마다 Part + Texture (MeshPart TextureID·SA 투명은 알파가 잘려 딱딱해서 안 씀). soot 1차 73871038684714 은 안 씀.",
+  "sign": 93809355217551,
+  "blade": 110796017667477,
+  "menu": 138346096071809,
+  "soot": 87567800192121
+ },
+ "Mart": {
+  "_note": "대형 마트 (scripts/mart_textures.py, 2026-12-09). 그룹 597081155 소유 Decal → 이미지 ID 를 MeshPart TextureID 로. 모델 112191582378515 (1차 140172456484598 은 랙·카트가 바닥 밑으로 파고들어 안 씀). 한글 없음. 주차장 소품 모델 134275331543258 (기둥 간판 pylon 텍스처).",
+  "sign_decal": 107391115351441,
+  "sign": 74898122790926,
+  "aisle_decal": 101032433491416,
+  "aisle": 127563453681103,
+  "prod_decal": 109090850298481,
+  "prod": 137900676495199,
+  "pylon_decal": 108023751080220,
+  "pylon": 102872262383693
+ },
+ "Office": {
+  "_note": "사무실 빌딩 바탕 텍스처 (scripts/office_textures.py, 2026-12-09). 그룹 597081155 소유 Image 업로드, 전부 Approved. 셸 Office_Shell2 70499262321904, 소품 OfficeProps 106912253707671. 큰 얼룩·빠진 타일 등은 바탕에 없음 → 데칼로. 2026-12-09 2차: 띠 골재 잘게·어둡게, 외벽 덜 밝게, 화강석 덜 반짝, 카펫 회청색으로 다시 올림.",
+  "ext": {
+   "Color": "128779595783666",
+   "Normal": "124831671115705",
+   "Roughness": "94253037632170"
+  },
+  "band": {
+   "Color": "76524241567913",
+   "Normal": "127094426584430",
+   "Roughness": "87267590225266"
+  },
+  "trim": {
+   "Color": "71076962687297",
+   "Normal": "137643021506333",
+   "Roughness": "126567106430559",
+   "Metalness": "94590424125934"
+  },
+  "plaster": {
+   "Color": "87121023409494",
+   "Normal": "101300547377279",
+   "Roughness": "120193923621691"
+  },
+  "ceil": {
+   "Color": "124431177360805",
+   "Normal": "75480966391798",
+   "Roughness": "97006895483350"
+  },
+  "carpet": {
+   "Color": "74037234660345",
+   "Normal": "71505592636933",
+   "Roughness": "120894838850314"
+  },
+  "stone": {
+   "Color": "121052666725367",
+   "Normal": "98806795225860",
+   "Roughness": "73082475014714"
+  },
+  "tile": {
+   "Color": "82645682813707",
+   "Normal": "90195980899032",
+   "Roughness": "134975659963038"
+  },
+  "conc": {
+   "Color": "134282117975894",
+   "Normal": "89321180421048",
+   "Roughness": "93989491414990"
+  },
+  "server": {
+   "Color": "95558141034906",
+   "Normal": "75524565580163",
+   "Roughness": "131866577188213",
+   "Metalness": "106340729247292"
+  },
+  "metal": {
+   "Color": "116591149378777",
+   "Normal": "78485138733206",
+   "Roughness": "92070686361907",
+   "Metalness": "99306468231023"
+  },
+  "roof": {
+   "Color": "110528316162143",
+   "Normal": "138361714543223",
+   "Roughness": "133543620430381"
+  }
+ }
 }
