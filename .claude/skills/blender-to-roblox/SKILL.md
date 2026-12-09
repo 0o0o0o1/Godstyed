@@ -114,6 +114,8 @@ Studio의 후처리 스크립트가 **이름을 보고** 색·재질·충돌을 
 
 **겹침 금지 (사용자 지시 2026-11-18)**: 부재가 다른 부재를 뚫고 나오게 만들지 마세요(예: 서까래가 지붕판을 뚫음, 기둥이 벽을 관통, 파이프가 데크·난간을 관통). Roblox에서는 고칠 수 없습니다. 내보내기 전에 `mathutils.bvhtree.BVHTree.FromObject` + `overlap()`로 오브젝트 쌍별 겹침을 검사하고, 원래 붙는 접합부(파이프→밸브·탱크, 바닥 위 기둥)만 남기세요. 지붕·벽은 부재 꼭짓점이 지붕 밑면·벽 안쪽면을 넘는지 수치로도 확인하세요.
 
+**처음부터 안 겹치게: 자리 예약 장부 (2026-12-09, `scripts/place_ledger.py`)**: `shopstrip_build.py` 를 exec 하는 빌드(추모 쉼터·철골 등)에는 `LEDGER` 가 있고, `obox`·`prism`(`cyl`)·`lathe`·`gshell`/`shell`·관(`tube_path`·`hsweep`)·골판이 놓일 때 자리를 장부에 적습니다 (모델 `Acc` 마다 따로, 볼록 다면체 SAT). 기본은 **꺼짐**(`"off"`, 모양·속도 그대로). 새 빌드는 빌드 앞에 `LEDGER.reset("report")` 로 켜고 끝에 `LEDGER.summary()` 를 보면, 놓는 순간 겹친 조각이 함수 이름(`beams>…`)과 깊이로 나옵니다 — BVH 검사가 덩어리를 합쳐 못 보는 0.06 미만 겹침도 잡힘. `LEDGER.reset("fix")` 면 놓기 전에 고칩니다: 정책 `with LEDGER.opts(policy="shrink"|"push"|"skip"|"keep"):` (줄이기·밀기는 조각 자기 면 축으로만, 오목 단면·회전체·관은 감싼 상자라 기록만). 표시: `LEDGER.group()` (한 소품을 이루는 상자끼리 검사 안 함), `touch=True` (맞닿기 — 0.05 까지 허용), `base=True`·`bury=True` (땅·받침 속에 일부러 묻힘), `tag="column"` (이음 규칙용 이름표, 꺼짐이어도 기록). 이음 규칙: `a, b = LEDGER.trim_seg(A, a, b, gap=0.07)` = 보 끝을 기둥 바깥 면 + gap 에서 끊음 (플랜지 사이로 들어가면 웨브 면까지), `LEDGER.clear_cut(A, 판 상자…, gcut)` = 칸 격자 판에서 기둥 자리 비움, `LEDGER.slab_box(A, mats, 판 상자…)` = obox 판을 기둥 자리 뺀 상자들로. 철골 손 수치(기둥이 판을 지나는 H 구멍 55곳·보 끝 226개)와 같은 결과로 검증됨. 장부를 써도 마지막 `check_overlaps`·`check_coplanar` 는 그대로 합니다.
+
 **텍스처 심의 함정**: Open Cloud로 올린 이미지를 심의(Approved) 전에 SurfaceAppearance에 붙이면 Studio가 그 ID를 실패로 캐시합니다. 붙이기 전에 `GET /assets/v1/assets/<이미지ID>`로 Approved 확인. 이미 꼬였으면 픽셀 1개를 바꿔 재업로드(같은 파일은 기존 ID로 합쳐짐).
 
 상자 프록시는 메쉬의 바운딩박스 그대로라서, 상자가 아닌 모양(L자, 경사)은 **부품을 나눠서** 각 부품이 상자에 가깝게 만드세요.
