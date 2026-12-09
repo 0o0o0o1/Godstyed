@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-## 0-16. 성당 앞 추모 쉼터 (2026-12-09, **메시 완료 — place 버전 194**, 다음 = 텍스처)
+## 0-16. 성당 앞 추모 쉼터 (2026-12-09, **텍스처 완료 — place 버전 196**, 다음 = 시청 결 덩굴)
 - 0-15 취소한 자리에 사용자 결정: **추모 쉼터** · 크기 **동쪽 절반만** (서쪽 비탈은 잔디·나무로 둠) · 중심 = **추모 벽** (사진·쪽지·천이 붙은 낮은 돌벽 + 촛불·꽃·인형).
 - 조사: 성당 `Chapel_Site.Chapel` x −93..−57 z −150..−97 (피벗 (−71, 0.5, −127.5), 입구 남쪽 큰길 쪽). 묘지 철책 `PlazaDressing.Cemetery.IronFence` z −156 (x −182..−86 이어짐, 문 없음). 땅 = 풀 테라스·`Lots.Lot_050` 윗면 0.5, x −215 부터 서쪽·z −145 북쪽은 비탈로 오름. 보도 쪽 나무 `BT_Tree6` 줄기 z −102 남쪽이라 안 겹침.
 - **블록아웃** `Workspace.Memorial_Blockout` (Part 46, 충돌 있음). 원본 `scripts/memorial_blockout.lua` (그대로 execute_luau → 지우고 다시 만듦). 좌표 전부 월드, 포장 윗면 0.7.
@@ -26,7 +26,12 @@
   - 나무 (맵 것 복제, `Memorial.Dressing`, 충돌 끔 — 블록아웃 줄기가 충돌): 서쪽 잔디 `TreeB_W1` (−209.5, −136.5, 높이 14) · `TreeB_W2` (−199.5, −120.5, 12) = `Chapel_Site.Dressing.TreeB`, 화단 `DeadTree` (−160, −130, 높이 11.4, 흙 1.4) = `ServerStorage.ForestKit.Tree_DeadB_Node` (⚠ 이 Node 는 피벗이 메시에서 30 스터드 떨어져 있음 → 바운딩 가운데로 맞춤).
   - 길 찾기 `scripts/memorial_pathtest.lua` → **7/7** (블록아웃 뺀 상태).
   - 화면 확인은 아직 안 함 (보고용 캡처 안 찍음) — 텍스처 세션에서 한 번 확인 캡처.
-- **다음 할 일 (새 세션)**: 텍스처. ① 맵 SA Clone: stone·mortar = 묘지 영묘 돌 SA (117495829238370, UV 8 — 성당 CH_stone 과 같음, mortar 는 Color 를 어둡게 ×0.7), cap = 영묘 테두리 SA (124399009663796, UV 10), pave = 맵 포장 것 (광장·보도 SA 찾아서), wood = `WoodPlanks` + MV `Shop_Wood_Boards` (성당 CH_wood 와 같게), iron·rust = 성당 CH_metal 결. ② 새로 구울 것 (`scripts/shopstrip_textures.py` 방식, `exports/textures/memorial/`, 그룹 업로드 → `exports/texture_ids.json` "Memorial"): **photo 아틀라스 4×4** (바랜 인물·가족 사진, 얼굴 없이 실루엣·풍경 위주, 흰 테두리), **paper 아틀라스 4×4** (손글씨 줄 느낌만, 글자 안 읽히게, 젖고 바랜 종이), **cloth 아틀라스 4×2** (노랑·하양·검정 리본, 바랜 천), tarp (바랜 파란 방수포, 얼룩), plush·plush2 (털 천), wrap (바랜 비닐 포장지), flower (시든 꽃 갈색·검붉은). wax·glass·string·pin·ash·soil·stem 은 색만. ③ 확인 캡처 1장. 그다음 시청 결 덩굴 (담·추모 벽에 조금, `office_shop_ivy_ch.py` 방식).
+- **텍스처 완료 (2026-12-09, place 버전 196)**: 붙이는 코드 `scripts/memorial_textures_apply.lua` (execute_luau 그대로, 다시 실행 가능).
+  - 맵 것: stone·mortar = `CH_stone` SA Clone (mortar SA.Color 0.7), cap = `CH_trim` SA Clone, **pave = Concrete + MV `Sidewalk_Worn`** (맵 포장은 SA 가 아니라 보도 MV 였음, 색 = 보도 색), wood = WoodPlanks + MV `Shop_Wood_Boards` (CH_wood 색), iron·rust = Metal (rust = CH_metal 색, iron 0.2/0.19/0.18), soil Ground, frame Wood, ash Slate, stem Grass, wax SmoothPlastic, glass·string·pin 색 그대로.
+  - 새로 구움: `scripts/memorial_textures.py` → `exports/textures/memorial/` (Color·Normal·Roughness): photo 4×4 (흰 테두리, 풍경·뒷모습 실루엣, 얼굴 없음, 30% 흑백), paper 4×4 (줄 공책·색 종이, 안 읽히는 손글씨 줄, 젖은 번짐·접힌 자국), cloth 4×2 (**열마다 색 계열 노랑·하양·검정·노랑** — 갓돌 띠가 planar UV 로 칸을 넘어도 색 안 바뀜), tarp (바랜 파랑, 물 얼룩·곰팡이 점), plush·plush2 (털 결), wrap (구긴 비닐 + 옅은 물방울 무늬, 분홍/크림 1 스터드 칸), flower (시든 꽃잎, 검붉은·갈색). 그룹 업로드 24장 전부 **Approved**, `exports/texture_ids.json` "Memorial".
+  - 화단 `DeadTree` (ForestKit Tree_DeadB) 가 텍스처 없이 하얗게 보였음 → Wood + MV `Tree_Bark`, 색 (110, 98, 86).
+  - 확인 캡처 1장 (카메라 (−150, 7, −128) → (−162, 3.5, −148)): 추모 벽 판·띠·봉헌물·포장·담 정상. 나무 고친 뒤는 캡처 안 함.
+- **다음 할 일 (새 세션)**: 시청 결 덩굴 (담·추모 벽에 조금, `office_shop_ivy_ch.py` 방식 — 잎 없는 줄기 금지). (아래는 텍스처 단계 계획, 기록용) ① 맵 SA Clone: stone·mortar = 묘지 영묘 돌 SA (117495829238370, UV 8 — 성당 CH_stone 과 같음, mortar 는 Color 를 어둡게 ×0.7), cap = 영묘 테두리 SA (124399009663796, UV 10), pave = 맵 포장 것 (광장·보도 SA 찾아서), wood = `WoodPlanks` + MV `Shop_Wood_Boards` (성당 CH_wood 와 같게), iron·rust = 성당 CH_metal 결. ② 새로 구울 것 (`scripts/shopstrip_textures.py` 방식, `exports/textures/memorial/`, 그룹 업로드 → `exports/texture_ids.json` "Memorial"): **photo 아틀라스 4×4** (바랜 인물·가족 사진, 얼굴 없이 실루엣·풍경 위주, 흰 테두리), **paper 아틀라스 4×4** (손글씨 줄 느낌만, 글자 안 읽히게, 젖고 바랜 종이), **cloth 아틀라스 4×2** (노랑·하양·검정 리본, 바랜 천), tarp (바랜 파란 방수포, 얼룩), plush·plush2 (털 천), wrap (바랜 비닐 포장지), flower (시든 꽃 갈색·검붉은). wax·glass·string·pin·ash·soil·stem 은 색만. ③ 확인 캡처 1장. 그다음 시청 결 덩굴 (담·추모 벽에 조금, `office_shop_ivy_ch.py` 방식).
 
 ## 0-15. (취소됨, 기록) 작은 가게 줄 (2026-12-09)
 - **사용자 취소 (2026-12-09)**: "성당 바로 앞에 작은 가게들이 있는 게 이상하고 어색하다" → Studio 에서 `SmallShops_Blockout` 과 자리 표시 `[보조] 작은 가게 줄` 을 지움, **place 버전 192** 저장. Blender 메시는 시작 전이라 만든 것 없음. 그 자리(x −324..−134, z −134..−110 풀밭)는 다시 빈 자리 → **0-16 추모 쉼터로 결정**.
