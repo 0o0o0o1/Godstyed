@@ -168,12 +168,12 @@
 <rect x="54.0" y="140.0" width="172.0" height="54.0" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
 <rect x="64.0" y="150.0" width="152.0" height="34.0" fill="#5b6f8c" opacity="0.85"/>
 <text x="140.0" y="170.0" font-size="8.5" fill="#fff" text-anchor="middle">작은 상가 줄 ShopStrip</text>
-<rect x="728.5" y="96.2" width="139.0" height="97.5" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
-<rect x="738.5" y="106.2" width="119.0" height="77.5" fill="#5b6f8c" opacity="0.85"/>
-<text x="798.0" y="148.0" font-size="8.5" fill="#fff" text-anchor="middle">대형 마트 Mart</text>
-<rect x="728.5" y="31.0" width="139.0" height="80.0" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
-<rect x="738.5" y="41.0" width="119.0" height="60.0" fill="#5b6f8c" opacity="0.85"/>
-<text x="798.0" y="74.0" font-size="8.5" fill="#fff" text-anchor="middle">마트 주차장</text>
+<rect x="728.5" y="96.0" width="139.0" height="97.5" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="738.5" y="106.0" width="119.0" height="77.5" fill="#5b6f8c" opacity="0.85"/>
+<text x="798.0" y="147.8" font-size="8.5" fill="#fff" text-anchor="middle">대형 마트 Mart</text>
+<rect x="728.5" y="27.5" width="139.0" height="88.0" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="738.5" y="37.5" width="119.0" height="68.0" fill="#5b6f8c" opacity="0.85"/>
+<text x="798.0" y="74.5" font-size="8.5" fill="#fff" text-anchor="middle">마트 주차장</text>
 <rect x="286.2" y="251.5" width="117.5" height="77.0" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
 <rect x="296.2" y="261.5" width="97.5" height="57.0" fill="#5b6f8c" opacity="0.85"/>
 <text x="345.0" y="293.0" font-size="8.5" fill="#fff" text-anchor="middle">BK 건물</text>
@@ -186,8 +186,8 @@
 <rect x="726.2" y="253.2" width="87.5" height="83.5" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
 <rect x="736.2" y="263.2" width="67.5" height="63.5" fill="#5b6f8c" opacity="0.85"/>
 <text x="770.0" y="298.0" font-size="8.5" fill="#fff" text-anchor="middle">소방서</text>
-<rect x="805.0" y="265.0" width="80.0" height="60.0" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
-<rect x="815.0" y="275.0" width="60.0" height="40.0" fill="#5b6f8c" opacity="0.85"/>
+<rect x="810.5" y="259.5" width="69.0" height="71.0" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="820.5" y="269.5" width="49.0" height="51.0" fill="#5b6f8c" opacity="0.85"/>
 <text x="845.0" y="298.0" font-size="8.5" fill="#fff" text-anchor="middle">길모퉁이 카페</text>
 <rect x="98.5" y="316.0" width="102.5" height="64.5" fill="#7a5b8c" opacity="0.85"/>
 <text x="149.8" y="351.2" font-size="8.5" fill="#fff" text-anchor="middle">PG 건물</text>
@@ -221,7 +221,7 @@
 <rect x="450.0" y="605.0" width="60.0" height="42.0" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
 <rect x="460.0" y="615.0" width="40.0" height="22.0" fill="#3e8c6a" opacity="0.85"/>
 <text x="480.0" y="629.0" font-size="8.5" fill="#fff" text-anchor="middle">전망대</text>
-<rect x="233.0" y="619.2" width="74.0" height="91.5" fill="#7a5b8c" opacity="0.85"/>
+<rect x="226.5" y="620.0" width="87.0" height="90.0" fill="#7a5b8c" opacity="0.85"/>
 <text x="270.0" y="668.0" font-size="8.5" fill="#fff" text-anchor="middle">묘지 + 성당 + 추모 쉼터</text>
 <rect x="330.0" y="615.0" width="130.0" height="50.0" fill="none" stroke="#6b5a3a" stroke-width="0.8" stroke-dasharray="2 2"/>
 <rect x="340.0" y="625.0" width="110.0" height="30.0" fill="#c08a3e" opacity="0.85"/>

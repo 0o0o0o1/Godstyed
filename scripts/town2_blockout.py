@@ -10,6 +10,7 @@ import town2_layout as T
 L0, L1, L2, BAND = T.L0, T.L1, T.L2, T.BAND
 BOT = -1.5  # 땅 덩어리 바닥
 P = []  # 파트 줄
+BUILDINGS_CLONED = True  # 2026-12-10 ⑤: 있음·있음(묶음) 건물은 scripts/town2_buildings.lua 가 복제 → 상자 안 만듦 (잔해 띠는 그대로)
 TERRAIN_FLOOR = True  # 2026-12-10 ④: 바닥 판·절벽·비탈 파트는 Roblox 지형(scripts/town2_terrain.lua)이 대신함 → 안 만듦. False 면 예전 파트 블록아웃
 DECOR = False  # 아포칼립스 길 꾸밈(XA/XW/CB/FL/XR, 닳은 선, 데크 꾸밈). 2026-12-09 사용자: 지금은 빼고 나중에 → True 로 다시 켬
 
@@ -356,7 +357,8 @@ for b in T.B:
         continue
     x0, x1, zs, zn = T.rect(b)
     h = max(b["h"], 1)
-    box("건물", b["name"], COL[b["state"]], R(x0, x1, zs, zn), base, base + h, tr=0.5, lab=f'{b["name"]} ({b["state"]}, 높이 {b["h"]})')
+    if not (BUILDINGS_CLONED and b["state"].startswith("있음")):
+        box("건물", b["name"], COL[b["state"]], R(x0, x1, zs, zn), base, base + h, tr=0.5, lab=f'{b["name"]} ({b["state"]}, 높이 {b["h"]})')
     if b["state"] != "있음(묶음)" and not b["name"].startswith(NOBAND):
         x0, x1, zs, zn = T.rect(b, BAND)
         rb = R(x0, x1, zs, zn)
