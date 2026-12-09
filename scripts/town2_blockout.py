@@ -112,24 +112,44 @@ ROTSQ = R(cx - RW - 10, cx + RW + 10, cz - RW - 10, cz + RW + 10)
 def grow(r, d): return (r[0] - d, r[1] + d, r[2] - d, r[3] + d)
 def inside(a, b): return b[0] <= a[0] and a[1] <= b[1] and b[2] <= a[2] and a[3] <= b[3]
 HOLES = [STAIR, RAMP]
+LT = 0.025  # 차선·횡단보도 두께 (차도 윗면 위). 꾸밈 높이는 빌더 DK 표 (구멍 .04 / 땜질 .055 / 금 .07 / 맨홀 .09)
+def seed(): return (len(P) * 7919 + 13) % 99991
+CARP = {o[0]: sub(o[2], HOLES) for o in RD}   # 길 → 실제 차도 조각
+CURBS = []
+def curb_edges(r, lv):  # 보도 조각 r 의 변 중 어떤 차도(자기 길·다른 길)에 닿는 변 → (연석 사각형, 긴 축, 차도 쪽 부호, 그 차도 윗면)
+    out = []
+    for o in RD:
+        if o[6] != lv: continue
+        yc = lv + (0.1 if o[1] else 0.15)
+        for c in CARP[o[0]]:
+            a0, a1 = max(r[0], c[0]), min(r[1], c[1])
+            if a1 - a0 > 0.5:
+                if abs(r[3] - c[2]) < 0.01: out.append(((a0, a1, r[3] - 1, r[3]), "x", 1, yc))
+                if abs(r[2] - c[3]) < 0.01: out.append(((a0, a1, r[2], r[2] + 1), "x", -1, yc))
+            b0, b1 = max(r[2], c[2]), min(r[3], c[3])
+            if b1 - b0 > 0.5:
+                if abs(r[1] - c[0]) < 0.01: out.append(((r[1] - 1, r[1], b0, b1), "z", 1, yc))
+                if abs(r[0] - c[1]) < 0.01: out.append(((r[0], r[0] + 1, b0, b1), "z", -1, yc))
+    return out
 for n, horiz, car, sws, corr, rw, lv in RD:
     short = n.split(" (")[0]
     others = [o[2] for o in RD if o[0] != n and o[6] == lv]
     ew_corr = [o[4] for o in RD if o[0] != n and o[6] == lv and o[1]] if not horiz else []
     ctop = lv + (0.1 if horiz else 0.15)
-    for i, r in enumerate(sub(car, HOLES)):
+    for i, r in enumerate(CARP[n]):
         box("길", f"{short} 차도_{i}", "ROAD", r, lv, ctop, lab=short if i == 0 else None)
+        # 아포칼립스 꾸밈: 땜질·지그재그 금·포트홀·맨홀 (빌더가 씨앗으로 펼침)
+        P.append(("XA", "길꾸밈", f"{short} 차도 꾸밈", "ROAD", 0, *r, ctop, "x" if horiz else "z", seed(), 2 if rw >= 48 else 1, 1.0))
     for s in sws:
         for r in sub(s, HOLES + others + ew_corr):
             box("길", f"{short} 보도", "WALK", r, lv, lv + 0.6, cut=near_rot(r))
-            # 연석: 차도에 닿는 변
-            if horiz:
-                if abs(r[3] - car[2]) < 0.01: cb = (r[0], r[1], car[2] - 1, car[2])
-                else: cb = (r[0], r[1], car[3], car[3] + 1)
-            else:
-                if abs(r[1] - car[0]) < 0.01: cb = (car[0] - 1, car[0], r[2], r[3])
-                else: cb = (car[1], car[1] + 1, r[2], r[3])
-            box("길", f"{short} 연석", "CURB", cb, lv, lv + 0.7, cut=near_rot(cb))
+            P.append(("XW", "길꾸밈", f"{short} 보도 꾸밈", "WALK", 0, *r, lv + 0.6, seed(), 1.0))
+            # 연석: 차도에 닿는 모든 변 (교차로 모퉁이 돌아가는 연석 포함), 앞서 놓은 연석과 겹치는 곳은 뺌
+            for cb0, ax, ns, yc in curb_edges(r, lv):
+                for cb in sub(cb0, CURBS):
+                    CURBS.append(cb)
+                    if near_rot(cb): box("길", f"{short} 연석", "CURB", cb, lv, lv + 0.7, cut=True)
+                    else: P.append(("CB", "길", f"{short} 연석", "CURB", 0, *cb, lv, lv + 0.7, ax, ns, seed(), yc))
     # 차선: 가운데 노란 겹선, 넓은 길은 흰 점선
     mh = HOLES + [grow(o, 10) for o in others] + [ROTSQ]
     c = (car[2] + car[3]) / 2 if horiz else (car[0] + car[1]) / 2
@@ -139,23 +159,25 @@ for n, horiz, car, sws, corr, rw, lv in RD:
     for col, o, w, dashed in lines:
         lr = (car[0], car[1], o - w / 2, o + w / 2) if horiz else (o - w / 2, o + w / 2, car[2], car[3])
         for r in sub(lr, mh):
-            if dashed: P.append(("D", "길표시", "차선 점선", col, 0, r[0], r[1], ctop, ctop + 0.03, r[2], r[3], "x" if horiz else "z", 10, 10))
-            else: box("길표시", "차선", col, r, ctop, ctop + 0.03)
+            if dashed: P.append(("D", "길표시", "차선 점선", col, 0, r[0], r[1], ctop, ctop + LT, r[2], r[3], "x" if horiz else "z", 10, 10, seed()))
+            else: P.append(("FL", "길표시", "차선", col, 0, r[0], r[1], ctop, ctop + LT, r[2], r[3], "x" if horiz else "z", seed()))
 # 횡단보도: 교차로마다 팔 바깥에
+MASK = []
 for a in RD:
     for b in RD:
         if not (a[1] and not b[1] and a[6] == b[6]): continue
         ca, cb_, lv = a[4], b[4], a[6]
         it = (max(ca[0], cb_[0]), min(ca[1], cb_[1]), max(ca[2], cb_[2]), min(ca[3], cb_[3]))
         if it[0] >= it[1] or it[2] >= it[3] or inside(it, ROTSQ): continue
+        MASK.append(grow(it, 1))  # 교차로 안은 꾸밈 안 함 (동서·남북 차도 높이가 달라 겹침)
         for x0 in (it[0] - 9, it[1] + 1):  # 동서 길 위
             r = (x0, x0 + 8, a[2][2] + 1, a[2][3] - 1)
             if inside(r, a[2]) and not any(hit_r(r, h) for h in HOLES):
-                P.append(("Z", "길표시", "횡단보도", "LINE", 0, *r[:2], lv + 0.1, lv + 0.13, *r[2:], "z"))
+                P.append(("Z", "길표시", "횡단보도", "LINE", 0, *r[:2], lv + 0.1, lv + 0.1 + LT, *r[2:], "z", seed())); MASK.append(grow(r, 1))
         for z0 in (it[2] - 9, it[3] + 1):  # 남북 길 위
             r = (b[2][0] + 1, b[2][1] - 1, z0, z0 + 8)
             if inside(r, b[2]) and not any(hit_r(r, h) for h in HOLES):
-                P.append(("Z", "길표시", "횡단보도", "LINE", 0, *r[:2], lv + 0.15, lv + 0.18, *r[2:], "x"))
+                P.append(("Z", "길표시", "횡단보도", "LINE", 0, *r[:2], lv + 0.15, lv + 0.15 + LT, *r[2:], "x", seed())); MASK.append(grow(r, 1))
 # 로터리: 도로 원판, 보도 고리(+연석), 섬, 고리 점선, 들어오는 길 횡단보도
 arms = [o for o in RD if o[6] == L0 and hit_r(o[2], ROTSQ)]
 opens = []
@@ -167,17 +189,20 @@ P.append(("R", "길", "로터리 보도 고리", "WALK", 0, cx, cz, rr + 1, RW, 
 P.append(("R", "길", "로터리 연석 고리", "CURB", 0, cx, cz, rr, rr + 1, L0, L0 + 0.7, "", *[v for op in opens for v in op]))
 cyl("길", "로터리 섬 연석", "CURB", cx, cz, 36, L0, L0 + 1.3)
 cyl("길", "로터리 섬", "GRASS", cx, cz, 34, L0, L0 + 1.5)
-P.append(("Q", "길표시", "로터리 차선 점선", "LINE", 0, cx, cz, 70, 44, 5, 0.6, L0 + 0.2, L0 + 0.23))
-P.append(("Q", "길표시", "로터리 안쪽 선", "LINE", 0, cx, cz, 39, 60, 3.6, 0.6, L0 + 0.2, L0 + 0.23))
+P.append(("Q", "길표시", "로터리 차선 점선", "LINE", 0, cx, cz, 70, 44, 5, 0.6, L0 + 0.2, L0 + 0.2 + LT, seed()))
+P.append(("Q", "길표시", "로터리 안쪽 선", "LINE", 0, cx, cz, 39, 60, 3.6, 0.6, L0 + 0.2, L0 + 0.2 + LT, seed()))
+# 로터리 꾸밈: 도로 고리 r37..103 + 보도 고리 r105..124 (연석 고리 안쪽 모래)
+P.append(("XR", "길꾸밈", "로터리 꾸밈", "ROAD", 0, cx, cz, 37, rr - 1, L0 + 0.2, seed(), rr + 1, RW, L0 + 0.6))
 for o in arms:
     car = o[2]
     for s in (1, -1):
         if o[1]:
             x0 = cx + s * 106; r = (min(x0, x0 + s * 8), max(x0, x0 + s * 8), car[2] + 1, car[3] - 1)
-            P.append(("Z", "길표시", "횡단보도", "LINE", 0, *r[:2], L0 + 0.2, L0 + 0.23, *r[2:], "z"))
+            P.append(("Z", "길표시", "횡단보도", "LINE", 0, *r[:2], L0 + 0.2, L0 + 0.2 + LT, *r[2:], "z", seed()))
         else:
             z0 = cz + s * 106; r = (car[0] + 1, car[1] - 1, min(z0, z0 + s * 8), max(z0, z0 + s * 8))
-            P.append(("Z", "길표시", "횡단보도", "LINE", 0, *r[:2], L0 + 0.2, L0 + 0.23, *r[2:], "x"))
+            P.append(("Z", "길표시", "횡단보도", "LINE", 0, *r[:2], L0 + 0.2, L0 + 0.2 + LT, *r[2:], "x", seed()))
+        MASK.append(grow(r, 1))
 
 # ---------- 고가도로 (상자형 거더, T자 교각, 분리대, 저지 방호벽, 신축이음, 가로등, 표지판 문, 무너진 칸) ----------
 # 줄: G 데크 한 칸(a,b = 윗면 가운데 끝점, 깃발 J 이음 M 분리대 l/r 방호벽 없음) / P 교각 / LP 가로등 / S 표지판 문
@@ -191,7 +216,7 @@ def ground(h, s):
     return L2
 def G(h, s0, s1, flags, col="HWY", a=None, b=None, lab=None):
     a = a or T.hy_pt(h, s0); b = b or T.hy_pt(h, s1)
-    P.append(("G", "고가도로", h["name"] + " 데크", col, 0, *a, *b, flags, lab or ""))
+    P.append(("G", "고가도로", h["name"] + " 데크", col, 0, *a, *b, flags, lab or "", seed()))
 FALLEN_TOPS = []
 for h in T.HIGHWAYS:
     st, gaps, jn = h["stations"], h.get("gaps", []), h["junctions"]
@@ -203,6 +228,7 @@ for h in T.HIGHWAYS:
         for k, (u0, u1) in enumerate(zip(cuts, cuts[1:])):
             fl = "M" + ("J" if k == 0 and s0 not in h["nopier"] else "")
             if any(min(j) <= min(u0, u1) and max(u0, u1) <= max(j) for j in jn): fl += "l"
+            if h.get("grade_end") and u1 == st[-1]: fl += "E"  # 땅 위 접속로로 이어지는 끝: 방호벽·분리대 끝을 낮춤
             G(h, u0, u1, fl, lab=f'{h["name"]} (데크 y{T.hy_y(h, u0):.0f})' if first else None)
             first = False
     # 교각
@@ -222,7 +248,7 @@ for h in T.HIGHWAYS:
         P.append(("RU", "고가도로", h["name"] + " 잔해", "RUBBLE", 0, gx, ground(h, sf), gz, 14, 12, 1.5, 6, int(abs(sf)) % 89 + 3))
     # 떨어진 칸
     for fa, fb in h["fallen"]:
-        P.append(("G", "고가도로", h["name"] + " 떨어진 칸", "BROKEN", 0, *fa, *fb, "", h["name"] + " 무너진 칸"))
+        P.append(("G", "고가도로", h["name"] + " 떨어진 칸", "BROKEN", 0, *fa, *fb, "", h["name"] + " 무너진 칸", 0))
         P.append(("RU", "고가도로", h["name"] + " 떨어진 칸 잔해", "RUBBLE", 0, fb[0], ground(h, fb[2] if h["axis"] == "z" else fb[0]), fb[2], 16, 14, 1.5, 7, 11))
         FALLEN_TOPS.append(fa)
     # 내려앉은 칸 (gaps): 동쪽(시작 쪽) 교각에 걸리고 반대 끝이 땅에
@@ -235,7 +261,7 @@ for h in T.HIGHWAYS:
         sb = sa + run * (1 if s1 > s0 else -1)
         fa, fb = T.hy_pt(h, sa, ya), T.hy_pt(h, sb, yb)
         fb = (fb[0], fb[1], fb[2] + 3) if h["axis"] == "x" else fb  # 살짝 비틀림
-        P.append(("G", "고가도로", h["name"] + " 내려앉은 칸", "BROKEN", 0, *fa, *fb, "M", h["name"] + " 내려앉은 칸 (밑으로 지나감)"))
+        P.append(("G", "고가도로", h["name"] + " 내려앉은 칸", "BROKEN", 0, *fa, *fb, "M", h["name"] + " 내려앉은 칸 (밑으로 지나감)", 0))
         x, _, z = fb
         P.append(("RU", "고가도로", h["name"] + " 내려앉은 칸 잔해", "RUBBLE", 0, x - 8, ground(h, s1), z, 12, 12, 1.5, 6, 21))
         COLLAPSE = (fa, fb)
@@ -259,6 +285,13 @@ for h in T.HIGHWAYS:
 # 고가 밑 길 분리대
 for x0, x1, zc, w, lv in T.MEDIANS:
     box("길", "분리대", "CURB", R(x0, x1, zc - w / 2, zc + w / 2), lv, lv + 0.9)
+
+# 동쪽 고가 접속로: 보도 끝(z −1960, 밑은 절벽 홈 80 낭떠러지) 낮은 난간 + T자 정지선(북행 차로)
+for n, horiz, car, sws, corr, rw, lv in RD:
+    if not n.startswith("고가 접속로"): continue
+    for x0, x1 in ((800, car[0]), (car[1], 880)):
+        box("길", "접속로 끝 난간", "BARRIER", R(x0, x1, -1960, -1961.2), lv, lv + 1.8)
+    box("길표시", "정지선", "LINE", R((car[0] + car[1]) / 2 + 1, car[1] - 1, -2052.2, -2053.6), lv + 0.15, lv + 0.15 + LT + 0.012)
 
 # 교각 vs 실제 횡단보도 줄(Z) 검사 — 겹치면 생성 중단
 bad = []
@@ -287,6 +320,13 @@ for b in T.B:
         rb = R(x0, x1, zs, zn)
         box("잔해띠", b["name"] + " 잔해 띠", "DEBRIS", rb, base, base + 0.25, tr=0.15, cut=near_rot(rb))
 
+# ---------- 꾸밈 빼는 곳 (맨 앞 줄): 폐차 자리(⑦) · 교차로 · 횡단보도 / 로터리 원 ----------
+SLOTS = T.wreck_slots()
+KROWS = [("K", "", "", "", 0, x0, x1, zn, zs) for x0, x1, zs, zn, y, nm in SLOTS] + [("K", "", "", "", 0, *m) for m in MASK]
+KROWS.append(("KC", "", "", "", 0, cx, cz, rr + 1, RW))
+P[:0] = KROWS
+NDEC = sum(1 for p in P if p[0] in ("XA", "XW", "CB", "FL", "XR"))
+
 # ---------- Luau 출력 ----------
 def fmt(v):
     if isinstance(v, str): return '"' + v.replace('"', '\\"') + '"'
@@ -295,11 +335,12 @@ def fmt(v):
 
 CHECK = [("동쪽 고가 z-1160", 840, -1160, 40.5), ("큰길 갈림목 x800", 800, -1160, 40.5),
          ("L1 갈림목 x800", 800, -1536, T.HY_A), ("L1 고가 x400", 400, -1536, T.HY_A),
-         ("동쪽 고가 z-1700", 840, -1700, T.hy_y(T.HIGHWAYS[0], -1700)), ("큰길 고가 끝 x235", 235, -1150, 40.5)]
+         ("동쪽 고가 z-1700", 840, -1700, T.hy_y(T.HIGHWAYS[0], -1700)), ("큰길 고가 끝 x235", 235, -1150, 40.5),
+         ("고가 끝 데크 z-1957", 832, -1957, 104.65), ("접속로 z-2000", 832, -2000, L2 + 0.15), ("접속로 T 가운데", 832, -2080, L2 + 0.15)]
 chk = "{" + ",".join("{%s,%g,%g,%g}" % (fmt(n), x, z, y) for n, x, z, y in CHECK) + "}"
 rows = ",\n".join("{" + ",".join(fmt(v) for v in p) + "}" for p in P)
 tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "town2_blockout_builder.lua"), encoding="utf-8").read()
 lua = tpl.replace("--@@DATA@@", rows).replace("--@@CHECK@@", chk)
 out = os.path.join(T.ROOT, "exports", "town2_blockout.lua")
 open(out, "w", encoding="utf-8").write(lua)
-print(f"파트 줄 {len(P)}, {len(lua)} 글자 → {out}")
+print(f"파트 줄 {len(P)} (빼는 곳 {len(KROWS)}, 꾸밈 줄 {NDEC}, 폐차 자리 {len(SLOTS)}), {len(lua)} 글자 → {out}")

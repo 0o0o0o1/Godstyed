@@ -33,6 +33,9 @@ ROADS = [
     ("동쪽 길 x 440",         (408, 472, -780, -1468), 32, 16, L0),
     ("L1 앞길 (z -1536)",     (-470, 800, -1504, -1568), 32, 16, L1),
     ("L2 길 (z -2080)",       (-40, 900, -2048, -2112), 32, 16, L2),
+    # 동쪽 고가 L2 끝(z −1960 교대)에서 L2 길까지 땅 위 접속로. 차도 38 → 연석이 데크 방호벽 자리(±19)와 맞음.
+    # z 끝을 L2 길 차도 북쪽 가장자리(−2096)까지 → T자 교차로(남쪽 보도만 잘림, 북쪽 보도 그대로)
+    ("고가 접속로 (x 840)",   (805, 875, -1960, -2096), 38, 16, L2),
 ]
 ROTUNDA = (0, -1160, 104)   # 로터리 중심 x, z, 반지름 (기존 207 지름)
 
@@ -42,10 +45,11 @@ ROTUNDA = (0, -1160, 104)   # 로터리 중심 x, z, 반지름 (기존 207 지�
 HY_A = 68.5  # 동쪽 고가 층계참 높이 (= L1 고가 높이, L1 땅 위 44)
 HIGHWAYS = [
     dict(name="동쪽 고가", axis="z", c=840, w=40,
-         profile=[(-780, 40.5), (-1200, 40.5), (-1504, HY_A), (-1568, HY_A), (-1960, 104.6), (-2000, 104.6)],
+         profile=[(-780, 40.5), (-1200, 40.5), (-1504, HY_A), (-1568, HY_A), (-1960, 104.65)],
          stations=[-905, -920, -1000, -1080, -1140, -1200, -1280, -1360, -1440, -1504, -1568,
-                   -1648, -1728, -1808, -1880, -1960, -2000],
-         nopier=[-905, -1960, -2000],  # −1960 북쪽은 L2 땅이 받침
+                   -1648, -1728, -1808, -1880, -1960],
+         nopier=[-905, -1960],  # −1960 = L2 교대 (북쪽은 땅 위 접속로 "고가 접속로")
+         grade_end=True,        # 끝 칸 방호벽·분리대 낮춰 마무리
          junctions=[(-1140, -1180), (-1516, -1556)],  # 서쪽(왼쪽) 방호벽 열림
          broken=[(-905, 1)],            # 끊긴 면 (s, 바깥 방향 부호)
          fallen=[((840, 36, -903), (843, 7, -830))],  # 남쪽 무너진 칸 (윗끝, 아랫끝) — 올라가는 비탈
@@ -257,6 +261,39 @@ def check_piers():
     return errs
 
 
+def wreck_slots():
+    """⑦ 폐차·큰 잔해 자리 (길 꾸밈이 비워 둠). (x0, x1, z_south, z_north, 높이, 이름). 데크는 2D 사각형."""
+    cw, inter = crosswalks()
+    cx, cz, rr = ROTUNDA
+    avoid = [r for r, _ in cw] + [(r[0] - 12, r[1] + 12, r[2] + 12, r[3] - 12) for r, _ in inter]
+    avoid += [l[1] for l in LINKS if not l[0].startswith("고가도로")]
+    out = []
+    for n, hz, c, lv, _ in cars():
+        rw = (c[2] - c[3]) if hz else (c[1] - c[0])
+        nl = 2 if rw >= 48 else 1
+        lanes = [sg * (k + 0.5) * rw / 2 / nl for sg in (1, -1) for k in range(nl)]
+        a0, a1 = (c[0], c[1]) if hz else (c[3], c[2])
+        k, t = 0, a0 + 70
+        while t + 28 < a1 - 20:
+            o = lanes[k % len(lanes)] + ((c[2] + c[3]) / 2 if hz else (c[0] + c[1]) / 2)
+            r = (t, t + 28, o + 7, o - 7) if hz else (o - 7, o + 7, t + 28, t)
+            mx, mz = (r[0] + r[1]) / 2, (r[2] + r[3]) / 2
+            if not any(hit(r, a) for a in avoid) and (mx - cx) ** 2 + (mz - cz) ** 2 > (rr + 30) ** 2:
+                out.append((*r, lv, n.split(" (")[0])); k += 1
+            t += 230
+    for h in HIGHWAYS:
+        st = h["stations"]; sg = 1 if st[1] > st[0] else -1
+        k, s = 0, st[0] + sg * 120
+        while min(st) + 30 < s < max(st) - 30:
+            if not any(min(g) - 20 < s < max(g) + 20 for g in h.get("gaps", []))                and not any(min(j) - 10 < s < max(j) + 10 for j in h["junctions"]) and abs(s - h["gantry"]) > 20:
+                u = (13.5 if k % 2 == 0 else -5.5)
+                x, y, z = hy_pt(h, s)
+                r = (x + u - 6, x + u + 6, s + 14, s - 14) if h["axis"] == "z" else (s - 14, s + 14, z + u + 6, z + u - 6)
+                out.append((*r, round(y, 1), h["name"])); k += 1
+            s += sg * 290
+    return out
+
+
 # ---------- SVG ----------
 S = 0.5  # 1 스터드 = 0.5 px
 def X(x): return (x - MAP[0] + 60) * S
@@ -296,6 +333,8 @@ def plan_svg():
         o.append(f'<text x="{X(mx):.1f}" y="{Z(mz)-12:.1f}" font-size="10" fill="#222" text-anchor="middle">{h["name"]} y{hy_y(h, (st[0]+st[-1])/2):.0f}</text>')
     for x0, x1, zc, w, lv in MEDIANS:
         o.append(f'<rect x="{X(x0):.1f}" y="{Z(zc + w/2):.1f}" width="{(x1-x0)*S:.1f}" height="{w*S:.1f}" fill="#d8d6cf"/>')
+    for x0, x1, zs, zn, y, n in wreck_slots():  # ⑦ 폐차 자리
+        o.append(f'<rect x="{X(x0):.1f}" y="{Z(zs):.1f}" width="{(x1-x0)*S:.1f}" height="{(zs-zn)*S:.1f}" fill="none" stroke="#c0392b" stroke-width="1"/>')
     for b in B:
         x0, x1, zs, zn = rect(b, BAND)
         if b["state"] != "있음(묶음)":
@@ -346,7 +385,7 @@ if __name__ == "__main__":
     open(os.path.join(img, "town2_section.svg"), "w", encoding="utf-8").write(section_svg())
     os.makedirs(os.path.join(ROOT, "exports"), exist_ok=True)
     json.dump(dict(levels=dict(L0=L0, L1=L1, L2=L2), band=BAND, map=MAP, bands=BANDS, roads=ROADS,
-                   rotunda=ROTUNDA, highways=HIGHWAYS, medians=MEDIANS, links=LINKS, buildings=B),
+                   rotunda=ROTUNDA, highways=HIGHWAYS, medians=MEDIANS, links=LINKS, buildings=B, wreck_slots=wreck_slots()),
               open(os.path.join(ROOT, "exports", "town2_layout.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"건물 {len(B)}, 문제 {len(errs)}")
+    print(f"건물 {len(B)}, 폐차 자리 {len(wreck_slots())}, 문제 {len(errs)}")
     for e in errs: print(" -", e)

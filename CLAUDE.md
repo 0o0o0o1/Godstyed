@@ -27,6 +27,7 @@ Roblox Studio(MCP) + Blender(MCP)로 포스트 아포칼립스 맵 존을 만드
    새 세션 첫 말은 "인수인계 문서 보고 <할 일> 이어서" 면 충분하다.
 2. **반복 호출은 스크립트 하나로**: 같은 도구를 여러 번(이미지 업로드·작업 확인 폴링 등) 부르지 말고 명령 한 번으로 묶는다.
    - 이미지 업로드: `python scripts/upload_images.py <묶음키> <png...> [--prefix X_] [--lua]` — 그룹 업로드 → 승인 확인 → `exports/texture_ids.json` 기록까지 한 번. 환경 변수 `ROBLOX_API_KEY` 가 없으면 그때만 MCP `open_cloud_invoke` 로 하고, 사용자에게 키를 넣어 달라고 한 번 알린다 (키는 Claude 가 넣지 않음).
+   - 큰 Luau(수만 자)는 대화로 붙여 넣지 말고 `python scripts/upload_luau.py <이름> <lua>` → 모델 에셋으로 올려 Studio 에서 `InsertService:LoadAsset` + `loadstring` (Studio HTTP 는 localhost·github 막힘).
    - Studio 작업도 한 `execute_luau` 안에서 여러 개를 처리하고, 결과는 숫자·실패 목록만 돌려받는다.
    - 명령 출력은 `tail`·`grep` 으로 필요한 줄만, 파일은 필요한 부분만 읽는다.
 
