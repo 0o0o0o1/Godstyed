@@ -363,7 +363,7 @@ def build_trim(S, K, state, rng):
     for j in range(8):                                       # 그릴 살 8 (조각이라 찌그러짐을 따라감)
         y0 = -2.3 + j * 0.575
         K.box("Trim", xf - 0.3, xf + 0.12, y0 + 0.04, y0 + 0.535, 3.05, 3.95)
-    K.box("Trim", xr - 0.04, xr + 0.12, -1.1, 1.1, 3.0, 3.6)
+    K.box("Trim", xr - 0.12, xr + 0.12, -1.1, 1.1, 3.0, 3.6)
     if not burnt:
         K.box("Trim", xf + 0.36, xf + 0.42, -1.1, 1.1, 2.0, 2.6)
     # 전조등·후미등
@@ -467,7 +467,7 @@ def rim(K, cx, cy, cz, rr, w, seg=18):
 def drum(K, cx, cy, cz):
     s = 1 if cy > 0 else -1
     K.tube("Metal", [(cx, cy - s * 0.45, cz), (cx, cy + s * 0.2, cz)], 1.0, seg=16)
-    K.tube("Metal", [(cx, cy + s * 0.2, cz), (cx, cy + s * 0.45, cz)], 0.45, seg=10)
+    K.tube("Metal", [(cx, cy + s * 0.12, cz), (cx, cy + s * 0.45, cz)], 0.45, seg=10)
 
 
 # ---------------- 상태 ----------------
@@ -505,22 +505,29 @@ def make_field(S, state, seed):
             if dd < R:
                 p += d * dep * (1 - (dd / R) ** 2) ** 2
         if state == "Crash":
-            x0 = xf - 4.6
+            x0 = xf - 4.6                                             # 보닛 들림·처짐 구역 (위아래로만)
+            xp = S.WH["ax"][0] + S.WH["r"] + 0.32 + 0.25              # 앞뒤로 눌리는 구역은 앞바퀴 아치 앞에서 시작 (타이어 안 뚫게)
+            Lp = xf - xp
+            if c.x > xp:
+                kp = c.x - xp; tp = kp / Lp
+                push = 0.42 + 0.22 * max(0.0, -c.y / W0)
+                kc = Lp - 0.5                                         # 맨 앞 0.5 (그릴·등·범퍼 두께) 는 통째로 밀림
+                g = kp * (1 - push) if kp < kc else kc * (1 - push) + (kp - kc)
+                p.x = xp + g + (p.x - c.x)
+                p.y = p.y * (1 - 0.07 * tp * (1 if c.y < 0 else 0.3))
+                fold_y = (abs(((kp / 0.7) % 2.0) - 1.0) - 0.5) * 0.4 * tp
+            else:
+                fold_y = 0.0
             if c.x > x0:
                 k = c.x - x0; t = k / 4.6
-                push = 0.36 + 0.2 * max(0.0, -c.y / W0)
-                kc = 4.1                                              # 맨 앞 0.5 (그릴·등·범퍼 두께) 는 통째로 밀림
-                g = k * (1 - push) if k < kc else kc * (1 - push) + (k - kc)
-                p.x = x0 + g + (p.x - c.x)
-                p.y = p.y * (1 - 0.07 * t * (1 if c.y < 0 else 0.3))
                 u = min(1.0, t * 1.15)
                 tent = max(0.0, 1 - abs(u - 0.52) / 0.3)               # 보닛 가운데가 ∧ 로 꺾여 들림
                 fold = (abs(((k / 0.85) % 2.0) - 1.0) - 0.5) * 0.45 * t  # 접힘 (삼각파)
                 # 위치만의 매끈한 함수여야 부품(몸통·등·그릴)이 같이 움직임 → 높이 기준은 상수 Tref
                 wt = sstep(Tref - 1.3, Tref - 0.5, c.z)
                 p.z += (0.95 * tent * max(0.0, 1 - abs(c.y) / W0) ** 0.35 + fold * 0.6) * wt
-                p.y += fold * max(-1.0, min(1.0, c.y)) * (1 - wt)
-                p.z -= 0.22 * t * t
+                p.y += fold_y * max(-1.0, min(1.0, c.y)) * (1 - wt)
+                p.z -= 0.22 * max(0.0, (c.x - xp) / Lp) ** 2
         if state == "Burnt":
             gx = S.G
             wr = sstep(Tcab + 0.8, Tcab + 1.8, c.z)
