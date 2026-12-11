@@ -3,8 +3,8 @@
 -- 결과: Workspace.Town2_Props.RoadDamage (다시 돌리면 지우고 같은 시드로 새로). 원본은 ServerStorage.Assets.RoadDamage.
 -- 규칙: 폐차·분리대·교각·소품과 안 겹침, 횡단보도·정지선·차선 위에는 구멍 가운데가 안 걸림, 일정 간격 금지(무리 + 빈 구간),
 --       같은 변형 30 안 이웃 금지, 충돌·그림자 끔 (CanQuery 끔 → 폐차 배치 레이캐스트에 영향 없음).
-local ONLY = { "큰길" }          -- 시험 구간: 이 길만 (nil 이면 전부)
-local CLIP = { x0 = -700, x1 = -200 } -- 시험 구간 (축 방향 좌표 범위, nil 이면 길 전체)
+local ONLY = nil               -- 이 길만 (예 { "큰길" }, nil 이면 전부)
+local CLIP = nil               -- 축 방향 좌표 범위 (시험 때 { x0 = -700, x1 = -200 }), nil 이면 길 전체
 local SEED = 20261212
 local PASSES = 2 -- 길마다 걷는 횟수 (폭 넓은 길 차로 여러 개 채움)
 
