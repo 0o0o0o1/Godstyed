@@ -1021,5 +1021,12 @@
   "RoadDmg_Roughness": "106601761171090",
   "RoadDmg_Metalness": "101650638414601",
   "_note": "Color v1 117415903249510 은 너무 어두워 안 씀 (COLOR_GAIN 0.78)"
+ },
+ "RoadDmg2": {
+  "RoadDmg2_Color": "99691378234470",
+  "RoadDmg2_Normal": "80722452029726",
+  "RoadDmg2_Roughness": "126342645199485",
+  "RoadDmg2_Metalness": "96682698406628",
+  "_model": "RoadDamage_Kit2 87334523264473 (MeshPart 18)"
  }
 }
