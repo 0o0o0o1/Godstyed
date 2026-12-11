@@ -1051,9 +1051,10 @@
   "_note": "PavingStones112 CC0, MaterialVariant Town2_Sidewalk (Pavement, StudsPerTile 10, Regular)"
  },
  "SWDmg": {
-  "SWDmg_Color": "134579646627050",
+  "SWDmg_Color": "116344908892288",
+  "SWDmg_Color_v1_old": "134579646627050",
   "SWDmg_Normal": "140551079335029",
   "SWDmg_Roughness": "116848820524562",
-  "_model_SidewalkDamage_Kit5": "83232559465218"
+  "_model_SidewalkDamage_Kit5": "120431250364588"
  }
 }

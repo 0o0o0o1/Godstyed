@@ -153,7 +153,25 @@ def main():
         patch = tile_at(swC, su, sv, int(1.4 * P), SIDE_H)
         strip = np.concatenate([patch, patch[:, ::-1]] * 4, axis=1)[:, :2048 - 1088]
         yy = (np.arange(SIDE_H) / SIDE_H)[:, None, None]
-        strip = np.clip(strip * 1.12, 0, 1) * (1 - 0.35 * sstep(yy, 0.4, 0.95)) + np.tile(grC[:SIDE_H], (1, 2, 1))[:, :strip.shape[1]] * 0.5 * sstep(yy, 0.6, 1.0)
+        # (2026-12-12 사용자 "옆면이 밝고 깨끗해 튐") → 땅에 묻혀 있던 면: 전체 어둡게, 세로 물때 줄, 위 가장자리만 살짝 밝은 깨진 날,
+        # 아래로 갈수록 그늘(AO) + 흙이 덮음 (흙 섞임 문턱을 들쭉날쭉하게)
+        Wd = strip.shape[1]
+        r2 = np.random.default_rng(5150 + k)   # 전역 rng 를 쓰면 뒤 조각 모양이 바뀜 → 따로
+        gtile = np.tile(grC, (1, 2, 1))[(np.arange(SIDE_H) + 40 * k) % gs][:, :Wd]
+        streak = cv2.GaussianBlur(r2.random((1, Wd)).astype(np.float32), (0, 0), 3.0)
+        streak = (streak - streak.min()) / (np.ptp(streak) + 1e-6)          # 세로 물때 줄 0..1
+        blot = cv2.GaussianBlur(r2.random((SIDE_H, Wd)).astype(np.float32), (0, 0), 5.0)
+        blot = (blot - blot.min()) / (np.ptp(blot) + 1e-6)
+        edge = cv2.GaussianBlur(r2.random((1, Wd)).astype(np.float32), (0, 0), 6.0)
+        edge = 0.35 + 0.4 * (edge - edge.min()) / (np.ptp(edge) + 1e-6)      # 흙 시작 높이 (위에서 35~75%)
+        grey = strip.mean(2, keepdims=True)
+        conc = (strip * 0.7 + grey * 0.3) * 0.62                                 # 회색 콘크리트 → 어둡게, 채도 낮춤
+        conc *= (1 - 0.28 * streak[:, :, None] * sstep(yy, 0.05, 0.5))           # 위에서 흘러내린 물때
+        conc *= (1 - 0.45 * sstep(yy, 0.15, 1.0))                                # 아래로 갈수록 그늘
+        conc *= 1 + 0.18 * (1 - sstep(yy, 0.0, 0.08))                            # 위 가장자리 깨진 날만 살짝 밝게
+        dirt = sstep(yy, edge[:, :, None] - 0.12 + 0.12 * blot[:, :, None], edge[:, :, None] + 0.25)
+        strip = conc * (1 - 0.85 * dirt) + gtile * 0.75 * (0.7 + 0.3 * blot[:, :, None]) * 0.85 * dirt
+        strip = np.clip(strip, 0, 1)
         y0 = SIDE_Y0 + k * SIDE_H
         aC[y0:y0 + SIDE_H, 1088:2048] = strip[:, :960]; aA[y0:y0 + SIDE_H, 1088:2048] = 1
         aR[y0:y0 + SIDE_H, 1088:2048] = 0.92
