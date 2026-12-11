@@ -10,7 +10,8 @@ local CLIP = nil               -- 축 방향 좌표 범위 (시험 { x0 = -700, 
 local SEED = 20261213
 local DRAIN_CURB = 1           -- 배수구 메시에서 연석 쪽 = 지역 Z 부호 (Blender +y → Roblox +Z, Studio 에서 확인)
 -- 배수구: 쇠살 가운데에서 연석 쪽 껍데기 끝까지 (Blender y 최대, build 출력 RES). 쇠살 폭 0.96+틀 0.24 = 연석~가장자리 흰 선(1.2~1.8) 사이 홈에 맞춤
-local DRAIN_YMAX = { RD_Drain_A = 1.33, RD_Drain_B = 1.31, RD_Drain_C = 1.24, RD_Drain_D = 1.15 }
+local DRAIN_LIFT = 0.03       -- 배수구 바닥을 길 +0.034 로 (차선 표시 윗면 +0.02~0.03 보다 위)
+local DRAIN_YMAX ={ RD_Drain_A = 1.33, RD_Drain_B = 1.31, RD_Drain_C = 1.24, RD_Drain_D = 1.15 }
 local GRATE_D = 0.6            -- 쇠살 가운데의 연석에서 거리
 local PASSES = 3                -- 2026-12-12 사용자 "균열이 더 많았으면" → 2→3, 금 50→65%
 if _G.RD2 then ONLY = _G.RD2.ONLY; CLIP = _G.RD2.CLIP end   -- 시험: _G.RD2 = { ONLY = {"큰길"}, CLIP = {x0=-700,x1=-200} }
@@ -158,7 +159,8 @@ local function try(src, cf0, y, scale, kind, drainIn)
 	elseif kind ~= "Crack" and blocked(cf, sx * 0.35, sz * 0.35, true) then stat.rej_mark += 1; return false end
 	local c = src:Clone()
 	c.Size = src.Size * scale
-	c.CFrame = cf * CFrame.new(0, Z0 * scale + c.Size.Y / 2, 0)
+	-- 배수구는 차선 표시(길 +0.02) 위로: 물·흙이 표시에 가려지지 않게 (2026-12-12 사용자 "물이 차선에 가려져")
+	c.CFrame = cf * CFrame.new(0, Z0 * scale + (kind == "Drain" and DRAIN_LIFT or 0) + c.Size.Y / 2, 0)
 	c.Name = string.format("%03d_%s", #placed + 1, src.Name)
 	c:SetAttribute("Road2", kind)
 	c.Parent = out
