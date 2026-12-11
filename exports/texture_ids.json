@@ -948,7 +948,8 @@
     "Wreck_Van_Crash": "114096581247339",
     "Wreck_Van_Burnt": "133980073401868",
     "RoadDamage_Kit1": "85575469019598",
-    "RoadDamage_Kit4": "103708291094251"
+    "RoadDamage_Kit4": "103708291094251",
+    "CurbDamage_Kit8": "121957615977085"
   },
   "WreckHatch": {
     "WreckHatchBurnt": {
