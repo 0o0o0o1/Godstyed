@@ -378,7 +378,10 @@ for _, j in jobs do
 						local src = kit:FindFirstChild(v .. suf)
 						if src then
 							local m = src:Clone()
-							m.CFrame = cf * CFrame.new(OFF[v .. suf])
+							-- Studio 에 들어온 메시는 지역 Z 가 kit8_mesh.json 과 반대 (2026-12-12 확인: 깨진 면이 보도 쪽으로 보였음)
+							-- → Y 축 180° 돌리고 위치는 X 만 뒤집음 = 길이 방향 거울상, 깨진 면·덩이는 차도 쪽
+							local o = OFF[v .. suf]
+							m.CFrame = cf * CFrame.new(-o.X, o.Y, o.Z) * CFrame.Angles(0, math.pi, 0)
 							m:SetAttribute("Curb8", (suf == "" and "Face") or suf:sub(2))
 							m:SetAttribute("CurbVar", v)
 							m.Name = string.format("%04d_%s%s", stat.place + 1, v:sub(6), suf)
