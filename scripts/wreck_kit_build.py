@@ -42,6 +42,21 @@ SPECS = {
         seams_side=[3.1, -2.3, -6.4], hood_x=3.8, trunk_x=-10.55, bwrap=1.12,
         seats=dict(front=-1.7, rear=-6.2),
     ),
+    # 픽업트럭: 길이 27, 레귤러 캡(거의 선 뒷유리) + 열린 짐칸. 차체가 높음 → lift 0.75 (범퍼·그릴·번호판·등·텍스처 높이 게이트를 올림).
+    # 새 키 (이 차종만): lift, bed(짐칸 고리), handles(문손잡이 x). 세단·해치백은 키가 없어 기존 계산 그대로.
+    "Pickup": dict(
+        xf=13.5, xr=-13.5, crown=0.14, lift=0.75,
+        W=[(-13.5, 5.35), (-13.3, 5.5), (-12.5, 5.55), (-3, 5.55), (4, 5.55), (11, 5.5), (12.8, 5.35), (13.5, 5.15)],
+        F=[(-13.5, 2.9), (-12.9, 2.35), (-12.4, 2.1), (11.5, 2.1), (12.7, 2.35), (13.5, 2.95)],
+        T=[(-13.5, 5.95), (-13.3, 6.05), (-12.8, 6.1), (-3, 6.1), (4.4, 6.0), (7, 5.85), (11, 5.65), (12.9, 5.45), (13.35, 5.25), (13.5, 5.0)],
+        R=[(-2.5, 8.4), (-2.0, 9.2), (-1.2, 9.4), (0.5, 9.45), (1.6, 9.35), (4.4, 8.4)],
+        G=dict(xa=4.4, xA=1.4, xC=-1.85, xc=-2.5, inset=0.6, roof_in=1.2, pillars=[(-1.6, 0.25)], side_x0=-1.35, side_h=0.5),
+        WH=dict(r=2.05, w=1.55, track=4.45, ax=(8.7, -7.7)),
+        seams_side=[4.0, -2.3, -13.1], hood_x=4.7, trunk_x=-13.1, bwrap=1.9,
+        seats=dict(front=-0.8, rear=None), handles=[-1.5],
+        bed=dict(x0=-13.1, x1=-2.85, floor=3.5),
+        rust_dz={(1, 1): 0.05},
+    ),
 }
 
 
@@ -200,6 +215,9 @@ def stations(S):
         for k in range(-8, 9):
             xs.append(ax + r * k / 8)
     keys = [G["xa"], G["xA"], G["xC"], G["xc"], G["side_x0"], S.hood_x, S.trunk_x] + S.seams_side
+    bd = S.d.get("bed")
+    if bd:
+        keys += [bd["x0"], bd["x1"], bd["x1"] + 0.3]
     for (pc, pw) in G["pillars"]:
         keys += [pc - pw, pc + pw]
     keys = sorted(set(round(k, 4) for k in keys))
@@ -223,7 +241,15 @@ def lower_ring(S, x):
     L = [(0, f), (wi * 0.5, f), (wi, f), (wi, za), (w - 0.3, za)]
     for t, dy in ((0.12, -0.12), (0.3, -0.04), (0.5, 0.0), (0.7, -0.02), (0.88, -0.08)):
         L.append((w + dy, za + (zsh - za) * t))
-    L += [(w - 0.14, zsh), (w - 0.4, zt - 0.1), (w - 0.85, zt + c * 0.35), (w * 0.5, zt + c * 0.85), (0, zt + c)]
+    bd = S.d.get("bed")
+    if not bd:
+        L += [(w - 0.14, zsh), (w - 0.4, zt - 0.1), (w - 0.85, zt + c * 0.35), (w * 0.5, zt + c * 0.85), (0, zt + c)]
+    elif bd["x0"] - 1e-4 <= x <= bd["x1"] + 1e-4:          # 짐칸: 난간 위 → 안벽 → 바퀴집 혹 → 바닥 (점 수 = 닫힌 고리와 같음)
+        zfl = bd["floor"]; zw = max(zfl, za + 0.2); yw = S.WH["track"] - S.WH["w"] / 2 - 0.35
+        L += [(w - 0.1, zt - 0.15), (w - 0.3, zt), (w - 0.55, zt - 0.12), (w - 0.6, zw), (yw, zw), (yw - 0.3, zfl), (0, zfl)]
+    else:
+        L += [(w - 0.14, zsh), (w - 0.4, zt - 0.1), (w - 0.85, zt + c * 0.35), (w * 0.75, zt + c * 0.62), (w * 0.55, zt + c * 0.8),
+              (w * 0.3, zt + c * 0.95), (0, zt + c)]
     return L
 
 
@@ -271,7 +297,7 @@ def build_body(S, K):
         for k in range(m):
             q = [rings[i][k], rings[i][(k + 1) % m], rings[i + 1][(k + 1) % m], rings[i + 1][k]]
             ls = k if k < nh - 1 else m - 1 - k
-            key = "Interior" if (cab and ls >= nh - 3) else "Body"
+            key = "Interior" if (cab and ls >= 12) else "Body"     # 윗면 (세단·해치백 nh-3 = 12, 픽업도 앞 12점 같음)
             K.poly(key, q)
     # 앞·뒤 막음 (부채꼴)
     for idx, sgn in ((0, -1), (len(xs) - 1, 1)):
@@ -317,9 +343,10 @@ def build_interior(S, K, burnt=False):
         Mb = Matrix.Translation((xf_, 0, zt - 0.3)) @ Matrix.Rotation(math.radians(-14), 4, 'Y')
         K.box("Interior", -0.35, 0.35, y0, y1, 0.0, 2.25, Mb)                     # 등받이
         K.box("Interior", -0.25, 0.25, y0 * 0.6 + y1 * 0.4 - 0.0, y0 * 0.4 + y1 * 0.6, 2.2, 2.85, Mb)  # 머리받이
-    zr_ = T(xr_)
-    Mr = Matrix.Translation((xr_ + 0.3, 0, zr_ - 0.3)) @ Matrix.Rotation(math.radians(-8), 4, 'Y')
-    K.box("Interior", -0.4, 0.4, -3.7, 3.7, 0.0, 1.45, Mr)
+    if xr_ is not None:                                      # 픽업(레귤러 캡)은 뒷좌석 없음
+        zr_ = T(xr_)
+        Mr = Matrix.Translation((xr_ + 0.3, 0, zr_ - 0.3)) @ Matrix.Rotation(math.radians(-8), 4, 'Y')
+        K.box("Interior", -0.4, 0.4, -3.7, 3.7, 0.0, 1.45, Mr)
     # 계기판: 앞유리 밑면 아래로 따라감
     xa = G["xa"]; x0 = xa - 3.0
     prof = []
@@ -350,7 +377,8 @@ def build_interior(S, K, burnt=False):
 
 def build_trim(S, K, state, rng):
     xf, xr = S.xf, S.xr; W = S.fW; T = S.fT
-    prof = [(-0.12, 1.75), (0.3, 1.75), (0.45, 1.95), (0.45, 2.7), (0.3, 2.9), (-0.12, 2.9)]
+    lf = S.d.get("lift", 0.0)                                # 차체가 높은 차종 (픽업 0.75): 범퍼·그릴·번호판·등 높이를 올림
+    prof = [(o, z + lf) for (o, z) in [(-0.12, 1.75), (0.3, 1.75), (0.45, 1.95), (0.45, 2.7), (0.3, 2.9), (-0.12, 2.9)]]
 
     def bumper_path(front):
         xe = xf if front else xr; sg = 1 if front else -1
@@ -375,15 +403,15 @@ def build_trim(S, K, state, rng):
     # 그릴·번호판
     for j in range(8):                                       # 그릴 살 8 (조각이라 찌그러짐을 따라감)
         y0 = -2.3 + j * 0.575
-        K.box("Trim", xf - 0.3, xf + 0.12, y0 + 0.04, y0 + 0.535, 3.05, 3.95)
-    K.box("Trim", xr - 0.12, xr + 0.12, -1.1, 1.1, 3.0, 3.6)
+        K.box("Trim", xf - 0.3, xf + 0.12, y0 + 0.04, y0 + 0.535, 3.05 + lf, 3.95 + lf)
+    K.box("Trim", xr - 0.12, xr + 0.12, -1.1, 1.1, 3.0 + lf, 3.6 + lf)
     if not burnt:
-        K.box("Trim", xf + 0.36, xf + 0.42, -1.1, 1.1, 2.0, 2.6)
+        K.box("Trim", xf + 0.36, xf + 0.42, -1.1, 1.1, 2.0 + lf, 2.6 + lf)
     # 전조등·후미등
     lights = []
     for s in (1, -1):
         y0, y1 = sorted((s * 2.45, s * 4.05))
-        lights.append(("Light", (xf - 0.3, xf + 0.15, y0, y1, 3.15, 3.85)))
+        lights.append(("Light", (xf - 0.3, xf + 0.15, y0, y1, 3.15 + lf, 3.85 + lf)))
         t0 = T(xr) - 0.85
         y0, y1 = sorted((s * 2.9, s * 4.1))
         lights.append(("TailLight", (xr - 0.15, xr + 0.3, y0, y1, t0, t0 + 0.55)))
@@ -406,13 +434,14 @@ def build_trim(S, K, state, rng):
         ya, yb = sorted((s * (w + 0.4), s * (w + 1.15)))
         K.box("Trim", xm - 0.25, xm + 0.15, ya, yb, zt - 0.2, zt + 0.45)
     # 문 손잡이
-    for xh in (S.seams_side[0] - 0.9, S.seams_side[1] - 0.9):
+    for xh in S.d.get("handles") or (S.seams_side[0] - 0.9, S.seams_side[1] - 0.9):
         w = W(xh); zs = T(xh) - 0.5
         for s in (1, -1):
             ya, yb = sorted((s * (w - 0.14), s * (w + 0.07)))
             K.box("Trim", xh - 0.35, xh + 0.35, ya, yb, zs - 0.42, zs - 0.27)
     # 배기관
-    K.tube("Metal", [(xr + 1.8, -2.6, 1.45), (xr - 0.25, -2.6, 1.45)], 0.17, seg=8)
+    ze = 1.45 + lf * 0.5
+    K.tube("Metal", [(xr + 1.8, -2.6, ze), (xr - 0.25, -2.6, ze)], 0.17, seg=8)
 
 
 # ---------------- 바퀴 ----------------
@@ -596,8 +625,11 @@ def bake_body_mesh(S):
     # 밑면(안 보임)·바퀴 집 안쪽은 UV 를 줄여 보이는 면에 해상도를 몰아줌
     bm = bmesh.new(); bm.from_mesh(me); uvl = bm.loops.layers.uv.active
     bm.faces.ensure_lookup_table()
+    bd = S.d.get("bed")
     for f in bm.faces:
         nz = f.normal.z; c = f.calc_center_median()
+        if bd and bd["x0"] - 0.05 <= c.x <= bd["x1"] + 0.05 and c.z > bd["floor"] - 0.1:
+            continue                                         # 짐칸 안쪽(바닥·벽·혹)은 보이는 면
         if nz < -0.5 or (c.z < 4.2 and abs(c.y) < S.fW(c.x) - 0.5 and abs(f.normal.y) > 0.5):
             cu = sum((lp[uvl].uv for lp in f.loops), Vector((0, 0))) / len(f.loops)
             for lp in f.loops:
@@ -634,6 +666,8 @@ def build_state(name, state, seed=1):
         K.bms.pop("Glass").free()
     else:
         drop = set(rng.sample([2, 3, 4, 5], 2)) if state == "Rust" else {4}
+        have = {f[lay] for f in gl.faces}
+        drop = {p if p in have else p - 1 for p in drop}      # 픽업(옆창 한 장): 3→2, 5→4
         crack = {0} if state == "Rust" else {0, 2}
         kill = [f for f in gl.faces if f[lay] in drop]
         bmesh.ops.delete(gl, geom=kill, context='FACES')
@@ -645,7 +679,7 @@ def build_state(name, state, seed=1):
     build_trim(S, K, state, rng)
 
     def pre(c, key):
-        if state == "Crash" and key == "Trim" and c.x > S.xf - 2.6 and c.z < 2.92 and c.y < 1.0:
+        if state == "Crash" and key == "Trim" and c.x > S.xf - 2.6 and c.z < 2.92 + S.d.get("lift", 0.0) and c.y < 1.0:
             t = max(0.0, (-c.y + 1.0) / (S.fW(0) + 1.0))
             return Vector((c.x + 0.25 * t, c.y, c.z - 1.05 * t ** 1.4))
         return c
@@ -656,6 +690,7 @@ def build_state(name, state, seed=1):
         miss = (0, 1)
         dz = {(0, 1): -(r - 1.0), (0, -1): -0.3, (1, 1): -0.15, (1, -1): -0.25}
         flats = {(1, -1): 0.3, (0, -1): 0.25}
+        dz.update(S.d.get("rust_dz", {}))                    # 차종별 덮어쓰기 (픽업: 앞왼쪽이 1.05 내려가 뒷왼쪽 바퀴집이 타이어에 닿음 → 뒷왼쪽 올림)
     elif state == "Crash":
         miss = None
         dz = {(0, 1): -0.05, (0, -1): -0.4, (1, 1): 0.0, (1, -1): -0.05}
@@ -751,6 +786,7 @@ def preview(name, path, angle="front", engine='BLENDER_WORKBENCH'):
 PAINTS = {   # 선형 RGB
     "Sedan": {"White": (0.40, 0.38, 0.32), "Red": (0.20, 0.035, 0.025), "Blue": (0.075, 0.11, 0.15)},
     "Hatch": {"Green": (0.075, 0.12, 0.065), "Yellow": (0.40, 0.27, 0.05), "White": (0.38, 0.37, 0.33)},
+    "Pickup": {"Blue": (0.055, 0.095, 0.18), "Gray": (0.17, 0.17, 0.16), "Red": (0.24, 0.055, 0.032)},
 }
 TEX_OUT = "D:\\god\\exports\\textures\\wreck\\"
 
@@ -802,7 +838,8 @@ def body_mat(S, kind, paint=None, label=""):
     img = N(nt, "ShaderNodeTexImage"); img.name = "BAKE_TARGET"
     up = mrange(nt, sn, 2, 0.45, 0.85, 0.0, 1.0)
     ay = mathn(nt, "ABSOLUTE"); L(nt, sn, 1, ay, 0); side = mrange(nt, ay, 0, 0.5, 0.8, 0.0, 1.0)
-    low = mrange(nt, sp, 2, 1.7, 3.3, 1.0, 0.0)
+    lf = S.d.get("lift", 0.0)
+    low = mrange(nt, sp, 2, 1.7 + lf, 3.3 + lf, 1.0, 0.0)
     big = _nz(nt, P, 0.22, 5, 0.6, 1.0); mid = _nz(nt, P, 0.9, 8, 0.65, 2.0); fine = _nz(nt, P, 3.6, 10, 0.7, 3.0)
     # 모서리 (Bevel 법선 · 원래 법선)
     bev = N(nt, "ShaderNodeBevel"); bev.inputs["Radius"].default_value = 0.12; bev.samples = 8
@@ -814,7 +851,7 @@ def body_mat(S, kind, paint=None, label=""):
     for sx in S.seams_side:
         d = mathn(nt, "SUBTRACT", None, sx); L(nt, sp, 0, d, 0); a = mathn(nt, "ABSOLUTE"); L(nt, d, 0, a, 0)
         ln = mul(nt, mrange(nt, a, 0, 0.03, 0.055, 1.0, 0.0), 0, side, 0)
-        ln = mul(nt, ln, 0, mrange(nt, sp, 2, 1.9, 2.1, 0.0, 1.0), 0)
+        ln = mul(nt, ln, 0, mrange(nt, sp, 2, 1.9 + lf, 2.1 + lf, 0.0, 1.0), 0)
         seam = ln if seam is None else _max(nt, seam, 0, ln, 0)
     W0 = S.fW(0) - 0.75
     ayP = mathn(nt, "ABSOLUTE"); L(nt, sp, 1, ayP, 0)
