@@ -943,7 +943,10 @@
   "Wreck_Hatch_Rust": "71339217245314",
   "Wreck_Pickup_Rust": "125868479998444",
   "Wreck_Pickup_Crash": "95537369323420",
-  "Wreck_Pickup_Burnt": "102937668498280"
+  "Wreck_Pickup_Burnt": "102937668498280",
+  "Wreck_Van_Rust": "73413618689078",
+  "Wreck_Van_Crash": "114096581247339",
+  "Wreck_Van_Burnt": "133980073401868"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -987,6 +990,28 @@
    "Metalness": "135663289668928",
    "Normal": "78915591719626",
    "Roughness": "125138193955742"
+  }
+ },
+ "WreckVan": {
+  "WreckVanBurnt": {
+   "Color": "83006843688747",
+   "Metalness": "134623279799874",
+   "Normal": "91010891811842",
+   "Roughness": "95666098107146"
+  },
+  "WreckVanRustWhite": {
+   "Color": "136350406362085"
+  },
+  "WreckVanRustBeige": {
+   "Color": "122324729391247"
+  },
+  "WreckVanRustSky": {
+   "Color": "71754389485474"
+  },
+  "WreckVanRust": {
+   "Metalness": "121987498427472",
+   "Normal": "111294875268947",
+   "Roughness": "94211833030135"
   }
  }
 }

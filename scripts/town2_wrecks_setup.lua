@@ -19,6 +19,11 @@ local TEX = {   -- exports/texture_ids.json "WreckSedan"
 			Color = {Blue = 112640843786325, Gray = 98687479856112, Red = 72808626580476}},
 		Burnt = {N = 81507204366942, R = 127736090750911, M = 120651348638146, C = 116525564771420},
 	},
+	Van = {   -- "WreckVan"
+		Rust = {N = 111294875268947, R = 94211833030135, M = 121987498427472,
+			Color = {White = 136350406362085, Beige = 122324729391247, Sky = 71754389485474}},
+		Burnt = {N = 91010891811842, R = 95666098107146, M = 134623279799874, C = 83006843688747},
+	},
 }
 local PART = {  -- 키 = {재질, 색, 투명도}  (불탄 차는 _B 가 있으면 그것)
 	Glass = {Enum.Material.Glass, Color3.fromRGB(60, 70, 76), 0.35},
@@ -80,22 +85,29 @@ local function setup(src, typ, state, paint, name)
 	c1.Name = m.Name .. "_Collider"; c1.Anchored = true; c1.Transparency = 1; c1.CanCollide = true; c1.CanTouch = false; c1.CanQuery = true
 	c1.Size = Vector3.new(sz.X, lowH, sz.Z - 0.4)
 	c1.CFrame = CFrame.new(cf.Position.X, bot + lowH / 2, cf.Position.Z); c1.Parent = m
-	if typ == "Pickup" then
+	local function box(nm, x0, x1, y0, y1, z0, z1, zc)
+		local p = Instance.new("Part")
+		p.Name = m.Name .. nm; p.Anchored = true; p.Transparency = 1; p.CanCollide = true; p.CanTouch = false; p.CanQuery = true
+		p.Size = Vector3.new(x1 - x0, z1 - z0, y1 - y0)
+		p.CFrame = CFrame.new(cf.Position.X - (x0 + x1) / 2, cf.Position.Y + ((z0 + z1) / 2 - zc), cf.Position.Z + (y0 + y1) / 2); p.Parent = m
+	end
+	if typ == "Van" then
+		-- 승합: 유리방이 거의 전체 길이라 기본 객실 상자(길이 42%)로는 모자람. 높이 기준 = Body 가운데 = Blender z 6.155 (바닥 1.85 · 지붕 10.46)
+		-- 아래 몸통 · 객실(앞유리 위 끝 xA 4.6 까지) · 앞유리 밑 낮은 상자
+		c1:Destroy()
+		box("_Collider", -13.6, 13.6, -5.4, 5.4, 1.9, 5.8, 6.155)
+		box("_Collider2", -13.3, 4.8, -4.9, 4.9, 5.8, 10.3, 6.155)
+		box("_Collider3", 4.8, 7.4, -4.9, 4.9, 5.8, 8.0, 6.155)
+	elseif typ == "Pickup" then
 		-- 픽업: 짐칸이 열려 있어 상자를 나눔 (Blender 좌표 x 앞+, y 왼+, z 위; 높이는 몸통 가운데 = Blender z 5.775 기준 — 밑면 기준은 기운 차에서 낮게 잡힘)
 		-- 바닥(밑~짐칸 바닥 3.5) · 앞(보닛·캡 아래) · 캡 · 짐칸 옆벽 2 · 테일게이트
 		c1:Destroy()
-		local function box(nm, x0, x1, y0, y1, z0, z1)
-			local p = Instance.new("Part")
-			p.Name = m.Name .. nm; p.Anchored = true; p.Transparency = 1; p.CanCollide = true; p.CanTouch = false; p.CanQuery = true
-			p.Size = Vector3.new(x1 - x0, z1 - z0, y1 - y0)
-			p.CFrame = CFrame.new(cf.Position.X - (x0 + x1) / 2, cf.Position.Y + ((z0 + z1) / 2 - 5.775), cf.Position.Z + (y0 + y1) / 2); p.Parent = m
-		end
-		box("_Collider", -13.5, 13.5, -5.4, 5.4, 2.1, 3.5)
-		box("_Collider2", -2.85, 13.3, -5.4, 5.4, 3.5, 5.8)
-		box("_Collider3", -2.5, 4.2, -4.6, 4.6, 5.8, 9.2)
-		box("_Collider4", -13.5, -2.85, 4.9, 5.55, 3.5, 6.1)
-		box("_Collider5", -13.5, -2.85, -5.55, -4.9, 3.5, 6.1)
-		box("_Collider6", -13.5, -13.1, -4.9, 4.9, 3.5, 6.0)
+		box("_Collider", -13.5, 13.5, -5.4, 5.4, 2.1, 3.5, 5.775)
+		box("_Collider2", -2.85, 13.3, -5.4, 5.4, 3.5, 5.8, 5.775)
+		box("_Collider3", -2.5, 4.2, -4.6, 4.6, 5.8, 9.2, 5.775)
+		box("_Collider4", -13.5, -2.85, 4.9, 5.55, 3.5, 6.1, 5.775)
+		box("_Collider5", -13.5, -2.85, -5.55, -4.9, 3.5, 6.1, 5.775)
+		box("_Collider6", -13.5, -13.1, -4.9, 4.9, 3.5, 6.0, 5.775)
 	else
 		local c2 = c1:Clone(); c2.Name = m.Name .. "_Collider2"
 		c2.Size = Vector3.new(sz.X * 0.42, sz.Y - lowH, sz.Z - 2.0)
@@ -108,7 +120,8 @@ local function setup(src, typ, state, paint, name)
 end
 
 -- 원본이 없으면 그룹 소유 모델 에셋에서 받아 넣음 (exports/texture_ids.json "_models")
-local MODELS = {Pickup = {Rust = 125868479998444, Crash = 95537369323420, Burnt = 102937668498280}}
+local MODELS = {Pickup = {Rust = 125868479998444, Crash = 95537369323420, Burnt = 102937668498280},
+	Van = {Rust = 73413618689078, Crash = 114096581247339, Burnt = 133980073401868}}
 for typ, ids in pairs(MODELS) do
 	for state, id in pairs(ids) do
 		local nm = "Wreck_" .. typ .. "_" .. state
