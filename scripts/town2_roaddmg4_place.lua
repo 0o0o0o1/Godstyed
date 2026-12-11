@@ -9,7 +9,7 @@ local GAP = { 5, 12 }           -- 시도 간격 (길 방향). 2026-12-12 사용
 local ATT = 12                  -- 한 자리에서 위치·변형 바꿔 시도하는 횟수 (기존 손상·폐차에 많이 막힘)
 local P_TRY = 1.0               -- 시도할 확률 (처음 0.75)
 local NEAR = 30                 -- 같은 변형끼리 최소 거리 (처음 60)
-local P_LONG = 0.7              -- 긴 금 / 거북등
+local P_LONG = 0                -- 긴 금 / 거북등 (2026-12-12 사용자 "1자형 균열 없애줘" → 0.7 → 0, 긴 금 279개는 ServerStorage.Town2_RoadDamage4_ScanL_Removed 로 뺌)
 if _G.RD4 then ONLY = _G.RD4.ONLY; CLIP = _G.RD4.CLIP; if _G.RD4.GAP then GAP = _G.RD4.GAP end; if _G.RD4.NEAR then NEAR = _G.RD4.NEAR end end
 local MODEL_ID = 103708291094251
 local TEX = { Color = 97322611692383, Normal = 101785958713683, Rough = 138534933151695 }  -- 처음 올린 112193761130963 등은 Studio 렌더에서 회색(실패 캐시) → 다시 올림
