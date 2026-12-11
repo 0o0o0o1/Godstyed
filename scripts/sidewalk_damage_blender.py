@@ -1,7 +1,8 @@
 # ⑦-3b Kit5: sidewalk_damage_build.py 아틀라스로 판 맞춤 손상 메시 + FBX + 눈높이 미리보기.
 #   timeout 590 D:/blender.exe -b --factory-startup --python D:/god/scripts/sidewalk_damage_blender.py -- all|export|prev
 # 좌표: 메시 원점 = 판 (i,j) 가운데, 높이 0 = 보도 윗면. 타일 (du,dv) → Blender (x,y) = (-du, +dv)
-#   (보도 월드 x = xmax − u, z = zmax − v 이고, FBX -Z forward·Y up 이면 Roblox X = Blender x, Roblox Z = −Blender y)
+#   (보도 월드 x = xmax − u, z = zmax − v. 2026-12-12 Roblox EditableMesh 로 잼: FBX -Z forward·Y up 은 Roblox X = −Blender x, Z = +Blender y
+#    (처음 가정과 180° 반대) → do_export 에서 메시를 Z 축 180° 돌려 내보냄. 빌드·미리보기 좌표는 그대로)
 #   → Roblox 에선 회전 없이(정방향) 판 가운데에 놓으면 그 판 사진과 딱 맞음. 임의 Y 회전 금지 (사진이 어긋남).
 # 결과 exports/sidewalk/dmg/: SidewalkDamage_Kit5.fbx, kit5_mesh.json (조각마다 Roblox 지역 bbox 가운데 오프셋·크기·SA 종류),
 #   prev5_eye.png · prev5_eye2.png · prev5_topview.png
@@ -185,8 +186,8 @@ def mesh_info(obs):
     for o in obs:
         xs = [v.co.x for v in o.data.vertices]; ys = [v.co.y for v in o.data.vertices]; zs = [v.co.z for v in o.data.vertices]
         cx, cy, cz = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2
-        # Roblox 지역: X = x, Y = z, Z = -y
-        info[o.name] = {"off": [round(cx, 4), round(cz, 4), round(-cy, 4)],
+        # Roblox 지역: X = -x, Y = z, Z = y (Roblox 에서 잼; 180° 돌린 뒤의 메시 기준)
+        info[o.name] = {"off": [round(-cx, 4), round(cz, 4), round(cy, 4)],
                         "size": [round(max(xs) - min(xs), 4), round(max(zs) - min(zs), 4), round(max(ys) - min(ys), 4)],
                         "sa": o["sa"], "tris": sum(len(p.vertices) - 2 for p in o.data.polygons)}
     return info
@@ -194,6 +195,8 @@ def mesh_info(obs):
 
 def do_export():
     obs = build()
+    for o in obs:                      # Roblox 가져오기 축 보정 (위 머리말)
+        o.data.transform(Matrix.Rotation(math.pi, 4, "Z")); o.data.update()
     plain = bpy.data.materials.new("SW5_Plain")
     for o in obs:
         o.data.materials.append(plain); o.select_set(True)
