@@ -1,4 +1,4 @@
--- Town2 폐차 40대 배치 (마을 place 82342558870429, execute_luau 에 그대로)
+-- Town2 폐차 80대 배치 (40 + 길 위 추가 40, 2026-12-11) (마을 place 82342558870429, execute_luau 에 그대로)
 -- 자리: Workspace.Town2_Props.WreckSlots 의 폐차자리_* 23 + Props 안 WreckSwap=true 주차 차 17
 -- 변형 (속성 WreckType/WreckState/WreckPaint): ServerStorage.Assets.Wrecks 의 Wreck_<종>_<Rust|Crash>_<색>, Wreck_<종>_Burnt_V (앞 = 모델 −X, 피벗 바닥 가운데)
 -- 처음 실행 때 자리 상자 폴더·원래 차를 ServerStorage.Town2_WreckReplaced 로 옮김 (지우지 않음).
@@ -63,15 +63,84 @@ for _ = 1, 20 do
 end
 for _, p in park do table.insert(slots, p) end
 
--- 2) 변형 고르기: 종마다 녹 6(색마다 2)·찌 3(색마다 1)·불 1 = 40 ---------------
+-- 1-b) 길 위 추가 40 (2026-12-11 사용자: "차가 너무 적어", "너무 가지런해") -----------
+-- 무리 종류: jam = 한 차선에 줄지어 멈춘 차 (같은 방향, 간격 27~33 (차 길이 ~24), 각도 ±15° 가끔 크게)
+--            crash = 교차로 충돌 뭉치 (각도 아무렇게나), curb = 가장자리에 비뚤게 세운 차
+-- {이름, 길 축('x' 동서 / 'z' 남북), 중심 x, z, 높이 y, 대수, 종류}
+-- 길: 큰길 동서 z -1160 폭56 · 중앙 대로 x0 폭48 · 서쪽 x-440 · 동쪽 x440 · 북쪽 z-1436 (폭32)
+--     L1 앞길 z-1536 y24 · L2 길 z-2080 y104. 로터리 (0,-1160) 반지름 ~104 는 피함.
+local EXTRA = {
+	{ "큰길서_줄", "x", -690, -1146, 0, 5, "jam" },
+	{ "큰길서_충돌", "x", -440, -1160, 0, 3, "crash" },
+	{ "큰길동_줄", "x", 270, -1174, 0, 5, "jam" },
+	{ "큰길동_충돌", "x", 440, -1162, 0, 2, "crash" },
+	{ "큰길동_가", "x", 640, -1139, 0, 4, "curb" },
+	{ "중앙남_줄", "z", 12, -1390, 0, 4, "jam" },
+	{ "중앙북_줄", "z", -12, -1000, 0, 3, "jam" }, -- 검문소(z -900~-932) 앞에 줄 선 차
+	{ "서쪽길_가", "z", -431, -910, 0, 3, "curb" },
+	{ "서쪽길_충돌", "z", -440, -1300, 0, 2, "crash" },
+	{ "동쪽길_줄", "z", 448, -920, 0, 3, "jam" },
+	{ "북쪽길_가", "x", -200, -1427, 0, 3, "curb" },
+	{ "북쪽길_충돌", "x", 250, -1436, 0, 2, "crash" },
+	{ "L1앞길_줄", "x", 300, -1544, 24, 3, "jam" },
+	{ "L2길_가", "x", 350, -2071, 104, 2, "curb" },
+	{ "중앙남_가", "z", -18, -1330, 0, 2, "curb" },
+	{ "동쪽길_충돌", "z", 440, -1300, 0, 2, "crash" },
+}
+local WANT_EXTRA = 40
+local oldPos = {}
+for _, s in slots do table.insert(oldPos, s.pos) end
+local newPos = {}
+-- 원래 자리와는 24, 추가 자리끼리는 14 (충돌 뭉치는 서로 가까워야 함)
+local function freeSpot(p)
+	for _, q in oldPos do
+		if (Vector3.new(p.X, 0, p.Z) - Vector3.new(q.X, 0, q.Z)).Magnitude < 24 then return false end
+	end
+	for _, q in newPos do
+		if (Vector3.new(p.X, 0, p.Z) - Vector3.new(q.X, 0, q.Z)).Magnitude < 14 then return false end
+	end
+	return true
+end
+local extra = {}
+for _, e in EXTRA do
+	local name, ax, cx, cz, y, n, kind = table.unpack(e)
+	local along = (ax == "x") and Vector3.xAxis or Vector3.zAxis
+	local side = Vector3.yAxis:Cross(along)
+	local dirBase = (rng:NextNumber() < 0.5) and 0 or math.pi -- jam: 한 줄은 같은 방향
+	local start = -(n - 1) / 2
+	local t = 0
+	for k = 1, n do
+		local p
+		if kind == "jam" then
+			t += (k == 1) and start * 30 or rng:NextNumber(27, 33)
+			p = Vector3.new(cx, y, cz) + along * t + side * rng:NextNumber(-3, 3)
+		elseif kind == "crash" then
+			local a = (k - 1) / n * math.pi * 2 + rng:NextNumber(-0.4, 0.4)
+			p = Vector3.new(cx, y, cz) + Vector3.new(math.cos(a), 0, math.sin(a)) * rng:NextNumber(11, 14)
+		else -- curb
+			t += (k == 1) and start * 32 or rng:NextNumber(28, 36)
+			p = Vector3.new(cx, y, cz) + along * t + side * rng:NextNumber(-1.5, 1.5)
+		end
+		local spread = (kind == "jam") and 15 or (kind == "curb") and 12 or 180
+		local s = { name = ("길_%s_%d"):format(name, k), pos = p, top = y + 6, axis = along, wiggle = true,
+			label = name, spread = spread, base = (kind == "jam") and dirBase or nil, extra = true }
+		if freeSpot(p) then table.insert(extra, s); table.insert(newPos, p) end
+	end
+end
+-- 넘치면 무작위로 빼서 정확히 40
+while #extra > WANT_EXTRA do table.remove(extra, rng:NextInteger(1, #extra)) end
+assert(#extra == WANT_EXTRA, ("추가 자리 %d < %d"):format(#extra, WANT_EXTRA))
+for _, s in extra do table.insert(slots, s) end
+
+-- 2) 변형 고르기: 종마다 녹 12(색마다 4)·찌 6(색마다 2)·불 2 = 80 ---------------
 local TYPES = { "Sedan", "Hatch", "Pickup", "Van" }
 local pool = {}
 for _, t in TYPES do
 	for _, m in LIB:GetChildren() do
 		local ty, st, pt = m:GetAttribute("WreckType"), m:GetAttribute("WreckState"), m:GetAttribute("WreckPaint")
 		if ty == t and pt then
-			if st == "Rust" then table.insert(pool, m.Name); table.insert(pool, m.Name)
-			elseif st == "Crash" or st == "Burnt" then table.insert(pool, m.Name) end
+			local reps = (st == "Rust") and 4 or (st == "Crash" or st == "Burnt") and 2 or 0
+			for _ = 1, reps do table.insert(pool, m.Name) end
 		end
 	end
 end
@@ -187,10 +256,21 @@ for i, s in slots do
 	local m = LIB[pool[i]]:Clone()
 	local _, size = m:GetBoundingBox()
 	local L, Wd = size.X, size.Z
-	local base = (rng:NextNumber() < 0.5) and 0 or math.pi
+	-- 각도 (2026-12-11 "너무 가지런해" → 넓힘): 원래 길 자리 ±18° + 넷 중 하나는 30~65° 틀어짐,
+	-- 고가 ±5°, 주차 ±7°, 추가 자리는 무리 종류별 spread. 겹치면 ws 로 줄여 다시.
+	local base = s.base or ((rng:NextNumber() < 0.5) and 0 or math.pi)
 	local wig = 0
-	if s.wiggle then wig = math.rad(rng:NextNumber(-8, 8)) end
-	if s.park then wig = math.rad(rng:NextNumber(-1.5, 1.5)) end
+	if s.spread then
+		wig = math.rad(rng:NextNumber(-s.spread, s.spread))
+		if s.spread < 90 and rng:NextNumber() < 0.2 then wig = math.rad(rng:NextNumber(25, 50) * (rng:NextNumber() < 0.5 and -1 or 1)) end
+	elseif s.park then
+		wig = math.rad(rng:NextNumber(-7, 7))
+	elseif s.wiggle then
+		wig = math.rad(rng:NextNumber(-18, 18))
+		if rng:NextNumber() < 0.25 then wig = math.rad(rng:NextNumber(30, 65) * (rng:NextNumber() < 0.5 and -1 or 1)) end
+	else
+		wig = math.rad(rng:NextNumber(-5, 5))
+	end
 	m.Name = string.format("%02d_%s", i, pool[i])
 	m:SetAttribute("Slot", s.name)
 	m.Parent = out
