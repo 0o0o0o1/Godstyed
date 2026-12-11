@@ -8,7 +8,7 @@
 local ONLY = nil               -- 이 길만 (예 { "큰길" }), nil 이면 전부
 local CLIP = nil               -- 축 방향 좌표 범위 (시험 { x0 = -700, x1 = -200 }), nil 이면 길 전체
 local SEED = 20261213
-local DRAIN_CURB = -1          -- 배수구 메시에서 연석 쪽 = 지역 Z 부호 (Blender +y → Roblox −Z)
+local DRAIN_CURB = 1           -- 배수구 메시에서 연석 쪽 = 지역 Z 부호 (Blender +y → Roblox +Z, Studio 에서 확인)
 -- 배수구: 쇠살 가운데에서 연석 쪽 껍데기 끝까지 (Blender y 최대, build 출력 RES). 쇠살 폭 0.96+틀 0.24 = 연석~가장자리 흰 선(1.2~1.8) 사이 홈에 맞춤
 local DRAIN_YMAX = { RD_Drain_A = 1.33, RD_Drain_B = 1.31, RD_Drain_C = 1.24, RD_Drain_D = 1.15 }
 local GRATE_D = 0.6            -- 쇠살 가운데의 연석에서 거리
@@ -16,7 +16,7 @@ local PASSES = 2
 if _G.RD2 then ONLY = _G.RD2.ONLY; CLIP = _G.RD2.CLIP end   -- 시험: _G.RD2 = { ONLY = {"큰길"}, CLIP = {x0=-700,x1=-200} }
 
 local MODEL_ID = 87334523264473
-local TEX = { Color = 99691378234470, Normal = 80722452029726, Rough = 126342645199485, Metal = 96682698406628 }
+local TEX = { Color = 108134236156555, Normal = 73673434524916, Rough = 137803541186487, Metal = 77051305453442 } -- v2 (v1 은 Studio 가 실패를 기억해 안 보였음)
 local Z0 = 0.004
 
 local SS = game:GetService("ServerStorage")

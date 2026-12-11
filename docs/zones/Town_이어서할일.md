@@ -144,12 +144,12 @@
   - 스크립트 **`scripts/road_damage_build2.py`** (Kit1 의 도우미를 import, 따로 아틀라스): `timeout 590 D:/blender.exe -b --factory-startup --python D:/god/scripts/road_damage_build2.py -- all` (약 3.5분). 결과 `exports/roaddmg/road_damage_kit2.blend`, `RoadDmg2_{Color,Normal,Roughness,Metalness}.png` (2048, 85 px/스터드), `RoadDamage_Kit2.fbx`, 미리보기 `prev2_topA/B/C, eyeL/R.png`.
     - 꼭짓점 속성 이름은 `kM kN kQ kD kW` — **"N" 은 Cycles 가 노멀로 읽어서 전부 돌 색으로 구워졌음** (Kit1 도 `N` 을 씀 → Kit1 의 뚜껑·땜질 구역이 노멀 z 로 섞였을 수 있음, 사용자는 Kit1 '좋음' 했으니 그대로 둠).
     - 보로노이 Distance 는 칸 단위(0..1). 조각·자갈·철근·벽돌은 공유 칸(cell 1~4, UV 기준 노이즈), 금은 길이 방향 UV 섬.
-  - 업로드 (그룹 597081155, MCP open_cloud_invoke, 전부 Approved): 모델 RoadDamage_Kit2 **87334523264473** (MeshPart 18), 텍스처 texture_ids.json "RoadDmg2": Color 99691378234470, Normal 80722452029726, Roughness 126342645199485, Metalness 96682698406628.
+  - 업로드 (그룹 597081155, MCP open_cloud_invoke, 전부 Approved): 모델 RoadDamage_Kit2 **87334523264473** (MeshPart 18), 텍스처 texture_ids.json "RoadDmg2" **v2**: Color 108134236156555, Normal 73673434524916, Roughness 137803541186487, Metalness 77051305453442. (v1 은 올린 직후 SA 에 붙였더니 Studio 가 실패를 기억해 흰색 → 다시 올림. **새 이미지는 `AssetService:CreateEditableImageAsync` 성공 + 1분 뒤에 붙일 것.**)
   - 배치 **`scripts/town2_roaddmg2_place.lua`** (시드 20261213) → `Workspace.Town2_Props.RoadDamage2`, 원본 `ServerStorage.Assets.RoadDamage2`. Studio 에 소스를 `ServerStorage.RD2_PlaceSrc` (StringValue) 로 넣어 둠 → 다시 돌릴 때 `_G.RD2 = { ONLY = {"큰길"}, CLIP = {x0=-700,x1=-200} }` (전체는 `_G.RD2 = nil`) 후 `return loadstring(game.ServerStorage.RD2_PlaceSrc.Value)()`.
-    - 배수구: 큰길 가장자리 흰 선이 연석에서 1.2~1.8 (폭 0.6) → 쇠살(폭 1.2)을 연석~흰 선 사이 홈에 (쇠살 가운데 연석에서 0.6, `DRAIN_YMAX` 표 = Blender y 최대), 연석 쪽 껍데기는 연석 밑으로. 간격 40~110, 30% 건너뜀, 같은 변형 45 안 금지.
+    - 배수구 방향: **Blender +y(연석 쪽) → Roblox 지역 +Z** (`DRAIN_CURB = 1`, Studio 에서 확인). 큰길 가장자리 흰 선이 연석에서 1.2~1.8 (폭 0.6) → 쇠살(폭 1.2)을 연석~흰 선 사이 홈에 (쇠살 가운데 연석에서 0.6, `DRAIN_YMAX` 표 = Blender y 최대), 연석 쪽 껍데기는 연석 밑으로. 간격 40~110, 30% 건너뜀, 같은 변형 45 안 금지.
     - 금 50% / 자갈 28% / 파편 22%, PASSES 2. 자갈·파편 70% 는 가장자리 1.5~4. 긴 금은 길 방향 ±0.35, 가로 금은 직각. 금은 차선 표시 아래로 지나가도 됨.
     - 시험 (큰길 x −700..−200): **23개 (배수구 7, 금 10, 자갈 4, 파편 2), 폐차·⑦-1 겹침 0, CanQuery 3093 되돌림.**
-    - **막힌 곳: Kit2 텍스처가 Studio 에서 안 보임 (메시가 흰색, 같은 자리 Kit1 은 정상).** 이미지 4장 Approved·Active 확인. 기다려도 안 되면 다시 업로드하거나 Studio 를 다시 열어 볼 것.
+    - 눈높이 확인 (v2 텍스처): 배수구 쇠살이 연석~흰 선 사이, 길 쪽 흙 껍데기가 흰 선을 살짝 덮음(흙이 페인트 덮은 모양), 꺾인 가는 금 자연스러움, 타르 금은 검은 띠. 길 가장자리 지형 풀이 파편 일부를 가림. **사용자 확인 대기.**
   - 다음: 텍스처 확인 → 눈높이 확인 캡처 → 사용자 확인 → `_G.RD2 = nil` 로 전체 → 인수인계·커밋. 그다음 인도 손상 → 시설물 → 분위기 (0-19 ⑦ 기획 순서).
 
 ## 0-18. 카메라가 천장 뚫는 문제 (2026-12-09, **패키지에 넣음 — 사용자 게시 대기**)
