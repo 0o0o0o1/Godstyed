@@ -1029,5 +1029,12 @@
   "RoadDmg2_Metalness": "77051305453442",
   "_model": "RoadDamage_Kit2 87334523264473 (MeshPart 18)",
   "_note": "v1 (99691378234470 / 80722452029726 / 126342645199485 / 96682698406628) 은 올린 직후 SA 에 붙여 Studio 가 실패를 기억 → 흰색, 안 씀. 새 이미지는 CreateEditableImageAsync 성공 확인 뒤 붙일 것"
+ },
+ "RoadDmg3": {
+  "RoadDmg3_Color": "89371330617810",
+  "RoadDmg3_Normal": "70485942710022",
+  "RoadDmg3_Roughness": "129987579397602",
+  "RoadDmg3_Metalness": "109770480437113",
+  "_model": "RoadDamage_Kit3 76918119655489 (MeshPart 6)"
  }
 }
