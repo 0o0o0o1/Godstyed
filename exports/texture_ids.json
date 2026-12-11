@@ -947,7 +947,8 @@
   "Wreck_Van_Rust": "73413618689078",
   "Wreck_Van_Crash": "114096581247339",
   "Wreck_Van_Burnt": "133980073401868",
-  "RoadDamage_Kit1": "85575469019598"
+  "RoadDamage_Kit1": "85575469019598",
+  "RoadDamage_Kit4": "103708291094251"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1036,5 +1037,11 @@
   "RoadDmg3_Roughness": "129987579397602",
   "RoadDmg3_Metalness": "109770480437113",
   "_model": "RoadDamage_Kit3 76918119655489 (MeshPart 6)"
+ },
+ "RoadDmg4": {
+  "RoadDmg4_Color": "97322611692383",
+  "RoadDmg4_Normal": "101785958713683",
+  "RoadDmg4_Roughness": "138534933151695",
+  "_old_failed": "112193761130963,127947676749695,131760118851635"
  }
 }
