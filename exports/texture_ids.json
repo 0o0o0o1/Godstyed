@@ -946,7 +946,8 @@
   "Wreck_Pickup_Burnt": "102937668498280",
   "Wreck_Van_Rust": "73413618689078",
   "Wreck_Van_Crash": "114096581247339",
-  "Wreck_Van_Burnt": "133980073401868"
+  "Wreck_Van_Burnt": "133980073401868",
+  "RoadDamage_Kit1": "85575469019598"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1013,5 +1014,12 @@
    "Normal": "111294875268947",
    "Roughness": "94211833030135"
   }
+ },
+ "RoadDmg": {
+  "RoadDmg_Color": "74119151268226",
+  "RoadDmg_Normal": "120771528652551",
+  "RoadDmg_Roughness": "106601761171090",
+  "RoadDmg_Metalness": "101650638414601",
+  "_note": "Color v1 117415903249510 은 너무 어두워 안 씀 (COLOR_GAIN 0.78)"
  }
 }
