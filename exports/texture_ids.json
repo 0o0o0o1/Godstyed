@@ -1043,5 +1043,11 @@
   "RoadDmg4_Normal": "101785958713683",
   "RoadDmg4_Roughness": "138534933151695",
   "_old_failed": "112193761130963,127947676749695,131760118851635"
+ },
+ "Sidewalk": {
+  "SW_Color": "83301550109701",
+  "SW_Normal": "84413188642333",
+  "SW_Roughness": "98018428585212",
+  "_note": "PavingStones112 CC0, MaterialVariant Town2_Sidewalk (Pavement, StudsPerTile 10, Regular)"
  }
 }
