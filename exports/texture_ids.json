@@ -940,7 +940,10 @@
   "Wreck_Sedan_Rust": "109410179859144",
   "Wreck_Hatch_Burnt": "122984268003296",
   "Wreck_Hatch_Crash": "125419882679892",
-  "Wreck_Hatch_Rust": "71339217245314"
+  "Wreck_Hatch_Rust": "71339217245314",
+  "Wreck_Pickup_Rust": "125868479998444",
+  "Wreck_Pickup_Crash": "95537369323420",
+  "Wreck_Pickup_Burnt": "102937668498280"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -962,6 +965,28 @@
    "Metalness": "82428752278648",
    "Normal": "124279492116959",
    "Roughness": "126119302274406"
+  }
+ },
+ "WreckPickup": {
+  "WreckPickupBurnt": {
+   "Color": "116525564771420",
+   "Metalness": "120651348638146",
+   "Normal": "81507204366942",
+   "Roughness": "127736090750911"
+  },
+  "WreckPickupRustBlue": {
+   "Color": "112640843786325"
+  },
+  "WreckPickupRustGray": {
+   "Color": "98687479856112"
+  },
+  "WreckPickupRustRed": {
+   "Color": "72808626580476"
+  },
+  "WreckPickupRust": {
+   "Metalness": "135663289668928",
+   "Normal": "78915591719626",
+   "Roughness": "125138193955742"
   }
  }
 }
