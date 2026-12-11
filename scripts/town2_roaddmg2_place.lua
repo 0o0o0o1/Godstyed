@@ -12,7 +12,7 @@ local DRAIN_CURB = 1           -- 배수구 메시에서 연석 쪽 = 지역 Z �
 -- 배수구: 쇠살 가운데에서 연석 쪽 껍데기 끝까지 (Blender y 최대, build 출력 RES). 쇠살 폭 0.96+틀 0.24 = 연석~가장자리 흰 선(1.2~1.8) 사이 홈에 맞춤
 local DRAIN_YMAX = { RD_Drain_A = 1.33, RD_Drain_B = 1.31, RD_Drain_C = 1.24, RD_Drain_D = 1.15 }
 local GRATE_D = 0.6            -- 쇠살 가운데의 연석에서 거리
-local PASSES = 2
+local PASSES = 3                -- 2026-12-12 사용자 "균열이 더 많았으면" → 2→3, 금 50→65%
 if _G.RD2 then ONLY = _G.RD2.ONLY; CLIP = _G.RD2.CLIP end   -- 시험: _G.RD2 = { ONLY = {"큰길"}, CLIP = {x0=-700,x1=-200} }
 
 local MODEL_ID = 87334523264473
@@ -133,8 +133,8 @@ local function try(src, cf0, y, scale, kind, drainIn)
 	if avoid(p) then return false end
 	local sx, sz = src.Size.X * scale, src.Size.Z * scale
 	local rad = math.max(sx, sz) * 0.5
-	local nearR = (kind == "Crack") and rad * 0.45 or rad * 0.6
-	if tooNear(p, nearR, src.Name, kind == "Drain" and 45 or 30) then stat.rej_near += 1; return false end
+	local nearR = (kind == "Crack") and rad * 0.35 or rad * 0.6
+	if tooNear(p, nearR, src.Name, kind == "Drain" and 45 or (kind == "Crack" and 16 or 30)) then stat.rej_near += 1; return false end
 	local top = roadTop(p.X, p.Z, y)
 	if not top then stat.rej_road += 1; return false end
 	for _, o in { { 0.5, 0.5 }, { -0.5, 0.5 }, { 0.5, -0.5 }, { -0.5, -0.5 } } do
@@ -219,7 +219,7 @@ for _, r in ROADS do
 						local t = rng:NextNumber()
 						local edgeV = (rng:NextNumber() < 0.5 and -1 or 1) * (wd / 2 - rng:NextNumber(1.5, 4))
 						local anyV = rng:NextNumber(-wd / 2 + 2.5, wd / 2 - 2.5)
-						if t < 0.5 then          -- 금
+						if t < 0.65 then         -- 금
 							local q = pos + side * anyV
 							local ct = rng:NextNumber()
 							local src, cf0
@@ -227,7 +227,7 @@ for _, r in ROADS do
 							elseif ct < 0.75 then src = pick(K.CrackTrans); cf0 = yawCF(q, side, 0.35)
 							else src = pick(K.CrackAny); cf0 = yawCF(q, along, math.pi) end
 							try(src, cf0, y, rng:NextNumber(0.8, 1.3), "Crack")
-						elseif t < 0.78 then     -- 자갈
+						elseif t < 0.84 then     -- 자갈
 							local q = pos + side * (rng:NextNumber() < 0.7 and edgeV or anyV)
 							try(pick(K.Gravel), yawCF(q, along, math.pi), y, rng:NextNumber(0.7, 1.3), "Gravel")
 						else                     -- 콘크리트 파편
