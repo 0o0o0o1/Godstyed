@@ -1063,5 +1063,12 @@
     "Roughness": 111293103250909,
     "_model_RoadPaint_Kit6": 83315803494801,
     "_note": "⑦-4 닳은 차선·횡단보도 Kit6 아틀라스 1024 (ambientCG RoadLines001~005 + Asphalt026C), 그룹 597081155"
+  },
+  "Weeds7": {
+    "Weeds_Color": "100445979784531",
+    "Weeds_Normal": "129247714631631",
+    "Weeds_Roughness": "107682140192189",
+    "_model_SidewalkWeeds_Kit7": "94962769676816",
+    "_note": "⑦-3b 틈 잡초 Kit7 아틀라스 1024 (Poly Haven dandelion_01·grass_medium_02 CC0), 그룹 597081155"
   }
 }
