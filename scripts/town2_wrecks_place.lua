@@ -1,47 +1,72 @@
 -- Town2 폐차 240대 배치 (40 + 길 위 추가 200, 2026-12-11) (마을 place 82342558870429, execute_luau 에 그대로)
--- 자리: Workspace.Town2_Props.WreckSlots 의 폐차자리_* 23 + Props 안 WreckSwap=true 주차 차 17
+-- 자리: 아래 SLOT_DATA (원래 폐차자리 상자 23) + PARK_DATA (원래 주차 차 17) — 둘 다 2026-12-11 Studio 에서 지우고 표로 옮김
 -- 변형 (속성 WreckType/WreckState/WreckPaint): ServerStorage.Assets.Wrecks 의 Wreck_<종>_<Rust|Crash>_<색>, Wreck_<종>_Burnt_V (앞 = 모델 −X, 피벗 바닥 가운데)
--- 처음 실행 때 자리 상자 폴더·원래 차를 ServerStorage.Town2_WreckReplaced 로 옮김 (지우지 않음).
--- 다시 돌리면 거기서 자리를 읽어 같은 결과 (시드 고정).
+-- 다시 돌리면 같은 결과 (시드 고정). 결과: Workspace.Town2_Props.Wrecks
 local SEED = 20261211
 local SS = game:GetService("ServerStorage")
 local T2 = workspace.Town2_Props
 local LIB = SS.Assets.Wrecks
-local BK = SS:FindFirstChild("Town2_WreckReplaced") or Instance.new("Folder")
-BK.Name = "Town2_WreckReplaced"; BK.Parent = SS
 local rng = Random.new(SEED)
 
+local SLOT_DATA = { -- {이름, x, y, z, sizeX, sizeY, sizeZ, 라벨} (원래 자리 상자, 2026-12-11 지움)
+	{ "폐차자리_1", -816, 4.0999994277954102, -1153, 28, 7, 14, "큰길" },
+	{ "폐차자리_2", -586, 4.0999994277954102, -1139, 28, 7, 14, "큰길" },
+	{ "폐차자리_4", 334, 4.0999994277954102, -1181, 28, 7, 14, "큰길" },
+	{ "폐차자리_5", 564, 4.0999994277954102, -1153, 28, 7, 14, "큰길" },
+	{ "폐차자리_7", -158, 4.0999994277954102, -1444, 28, 7, 14, "북쪽 길" },
+	{ "폐차자리_8", 72, 4.0999994277954102, -1428, 28, 7, 14, "북쪽 길" },
+	{ "폐차자리_10", 532, 4.0999994277954102, -1428, 28, 7, 14, "북쪽 길" },
+	{ "폐차자리_11", 762, 4.0999994277954102, -1444, 28, 7, 14, "북쪽 길" },
+	{ "폐차자리_13", -432, 4.1500005722045898, -1320, 14, 7, 28, "서쪽 길" },
+	{ "폐차자리_14", -448, 4.1500005722045898, -860, 14, 7, 28, "서쪽 길" },
+	{ "폐차자리_16", -386, 28.099998474121094, -1528, 28, 7, 14, "L1 앞길" },
+	{ "폐차자리_17", -156, 28.099998474121094, -1544, 28, 7, 14, "L1 앞길" },
+	{ "폐차자리_19", 304, 28.099998474121094, -1544, 28, 7, 14, "L1 앞길" },
+	{ "폐차자리_20", 534, 28.099998474121094, -1528, 28, 7, 14, "L1 앞길" },
+	{ "폐차자리_22", 44, 108.10000610351562, -2072, 28, 7, 14, "L2 길" },
+	{ "폐차자리_23", 274, 108.10000610351562, -2088, 28, 7, 14, "L2 길" },
+	{ "폐차자리_25", 734, 108.10000610351562, -2088, 28, 7, 14, "L2 길" },
+	{ "폐차자리_26", 849.5, 108.14999389648438, -2012, 14, 7, 28, "고가 접속로" },
+	{ "폐차자리_28", 834.5, 74.378677368164062, -1605, 12, 7, 28, "동쪽 고가" },
+	{ "폐차자리_29", 853.5, 102.46065521240234, -1895, 12, 7, 28, "동쪽 고가" },
+	{ "폐차자리_31", 700, 72, -1522.5, 28, 7, 12, "L1 고가" },
+	{ "폐차자리_32", 410, 72, -1541.5, 28, 7, 12, "L1 고가" },
+	{ "폐차자리_34", -170, 72, -1541.5, 28, 7, 12, "L1 고가" },
+}
+local PARK_DATA = { -- {원래 Lot, 피벗 x, y, z, 긴 축 'x'|'z'} (원래 단색 주차 차, 2026-12-11 지움)
+	{ "Lot_087", 76, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_087", 88, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_087", 124, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_087", 148, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_087", 172, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_087", 196, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_087", 208, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_087", 244, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_087", 268, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_087", 316, 104.59999847412109, -2132.90966796875, "z" },
+	{ "Lot_037", 510, 104.59999847412109, -2133.447998046875, "z" },
+	{ "Lot_037", 522, 104.59999847412109, -2133.447998046875, "z" },
+	{ "Lot_037", 534, 104.59999847412109, -2133.447998046875, "z" },
+	{ "Lot_037", 570, 104.59999847412109, -2133.447998046875, "z" },
+	{ "Lot_037", 594, 104.59999847412109, -2133.447998046875, "z" },
+	{ "Lot_037", 642, 104.59999847412109, -2133.447998046875, "z" },
+	{ "Lot_037", 714, 104.59999847412109, -2133.447998046875, "z" },
+}
+
 -- 1) 자리 모으기 -------------------------------------------------------------
-local slotFolder = T2:FindFirstChild("WreckSlots") or BK:FindFirstChild("WreckSlots")
-local carBk = BK:FindFirstChild("ParkedCars") or Instance.new("Folder")
-carBk.Name = "ParkedCars"; carBk.Parent = BK
 local slots = {}
-local slotParts = slotFolder:GetChildren()
-table.sort(slotParts, function(a, b) return tonumber(a.Name:match("%d+")) < tonumber(b.Name:match("%d+")) end)
-for _, s in slotParts do
-	local label = s:GetAttribute("WreckSlot") or ""
-	local along = (s.Size.X >= s.Size.Z) and Vector3.xAxis or Vector3.zAxis
-	table.insert(slots, { name = s.Name, pos = s.Position, top = s.Position.Y + s.Size.Y / 2,
+for _, d in SLOT_DATA do
+	local name, x, y, z, sx, sy, sz, label = table.unpack(d)
+	local along = (sx >= sz) and Vector3.xAxis or Vector3.zAxis
+	table.insert(slots, { name = name, pos = Vector3.new(x, y, z), top = y + sy / 2,
 		axis = along, wiggle = not label:find("고가"), label = label })
 end
-local cars = {}
-for _, d in T2.Props:GetDescendants() do
-	if d:IsA("Model") and d:GetAttribute("WreckSwap") then table.insert(cars, d) end
-end
-for _, d in carBk:GetChildren() do table.insert(cars, d) end
-table.sort(cars, function(a, b)
-	local pa, pb = a:GetPivot().Position, b:GetPivot().Position
-	if math.abs(pa.Z - pb.Z) > 1 then return pa.Z < pb.Z end
-	return pa.X < pb.X
-end)
 local park = {}
-for _, c in cars do
-	local cf = c:GetBoundingBox()
-	local r = cf.RightVector -- 원래 차 긴 축
-	local axis = (math.abs(r.X) >= math.abs(r.Z)) and Vector3.xAxis or Vector3.zAxis
-	local p = c:GetPivot().Position
-	table.insert(park, { name = "주차_" .. (c:GetAttribute("OrigLot") or c.Parent.Name) .. "_" .. math.floor(p.X),
-		pos = p, top = p.Y + 6, axis = axis, wiggle = false, park = true, car = c })
+for _, d in PARK_DATA do
+	local lot, x, y, z, ax = table.unpack(d)
+	local p = Vector3.new(x, y, z)
+	table.insert(park, { name = "주차_" .. lot .. "_" .. math.floor(x), pos = p, top = y + 6,
+		axis = (ax == "x") and Vector3.xAxis or Vector3.zAxis, wiggle = false, park = true })
 end
 -- 같은 줄에서 12 간격으로 붙은 주차 자리는 13.6 으로 벌림 (폐차 폭 12.6~13.4)
 table.sort(park, function(a, b)
@@ -195,11 +220,7 @@ end
 local left = 0
 for i in slots do left += conflicts(i, pool[i]) end
 
--- 3) 원래 것 치우기 (지우지 않고 ServerStorage 로) ------------------------------
-if slotFolder.Parent ~= BK then slotFolder.Parent = BK end
-for _, c in cars do
-	if c.Parent ~= carBk then c:SetAttribute("OrigLot", c.Parent.Name); c.Parent = carBk end
-end
+-- 3) 결과 폴더 ------------------------------------------------------------------
 local out = T2:FindFirstChild("Wrecks") or Instance.new("Folder")
 out.Name = "Wrecks"; out:ClearAllChildren(); out.Parent = T2
 
@@ -216,7 +237,7 @@ local function notGround(inst)
 	return false
 end
 local function ground(p, top)
-	local ex = { out, BK }
+	local ex = { out }
 	local rp = RaycastParams.new()
 	rp.FilterType = Enum.RaycastFilterType.Exclude
 	for _ = 1, 6 do
@@ -230,7 +251,7 @@ end
 local op = OverlapParams.new()
 op.FilterType = Enum.RaycastFilterType.Exclude
 local function overlaps(m)
-	op.FilterDescendantsInstances = { m, workspace.Terrain, BK }
+	op.FilterDescendantsInstances = { m, workspace.Terrain }
 	local set, grass = {}, false
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") and p.CanQuery then
