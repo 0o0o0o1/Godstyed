@@ -5,11 +5,12 @@
 -- 시험: _G.RD4 = { ONLY = {"큰길"}, CLIP = {x0=-700,x1=-200} } 후 실행, 전체는 _G.RD4 = nil.
 local ONLY, CLIP = nil, nil
 local SEED = 20261215
-local GAP = { 14, 40 }          -- 시도 간격 (길 방향)
-local ATT = 8                   -- 한 자리에서 위치·변형 바꿔 시도하는 횟수 (기존 손상·폐차에 많이 막힘)
-local P_TRY = 0.75              -- 시도할 확률
+local GAP = { 5, 12 }           -- 시도 간격 (길 방향). 2026-12-12 사용자 "균열 4배" → 14..40 에서 줄임 (큰길 시험 12 → 49)
+local ATT = 12                  -- 한 자리에서 위치·변형 바꿔 시도하는 횟수 (기존 손상·폐차에 많이 막힘)
+local P_TRY = 1.0               -- 시도할 확률 (처음 0.75)
+local NEAR = 30                 -- 같은 변형끼리 최소 거리 (처음 60)
 local P_LONG = 0.7              -- 긴 금 / 거북등
-if _G.RD4 then ONLY = _G.RD4.ONLY; CLIP = _G.RD4.CLIP; if _G.RD4.GAP then GAP = _G.RD4.GAP end end
+if _G.RD4 then ONLY = _G.RD4.ONLY; CLIP = _G.RD4.CLIP; if _G.RD4.GAP then GAP = _G.RD4.GAP end; if _G.RD4.NEAR then NEAR = _G.RD4.NEAR end end
 local MODEL_ID = 103708291094251
 local TEX = { Color = 97322611692383, Normal = 101785958713683, Rough = 138534933151695 }  -- 처음 올린 112193761130963 등은 Studio 렌더에서 회색(실패 캐시) → 다시 올림
 local Z0 = 0.004
@@ -103,7 +104,7 @@ local function try(src, cf0, y, sc, kind)
 	local p = cf0.Position
 	if avoid(p) then return false end
 	for _, q in placed do
-		if q.name == src.Name and (Vector3.new(p.X, 0, p.Z) - q.p).Magnitude < 60 then stat.rej_near += 1; return false end
+		if q.name == src.Name and (Vector3.new(p.X, 0, p.Z) - q.p).Magnitude < NEAR then stat.rej_near += 1; return false end
 	end
 	local top = roadTop(p.X, p.Z, y)
 	if not top then stat.rej_road += 1; return false end

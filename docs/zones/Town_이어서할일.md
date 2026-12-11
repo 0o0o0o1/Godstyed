@@ -160,7 +160,7 @@
     - 겹침 검사는 상자 하나가 아니라 **FOOT 칸마다** (길 위·높이 같음, 폐차·⑦-1·⑦-2·소품 안 겹침, 차선 표시 밑은 됨), Kit3 끼리 칸 격자, 같은 변형 60 안 금지. 간격 14~40 마다 75% 시도, 한 자리 8번 시도, 긴 금 70% (길 방향 ±0.35, 반대 방향 50%) / 거북등 30% (±0.25), 배율 0.9~1.1.
     - 큰길 시험: **12개 (긴 금 10, 거북등 2)**, 버림 막힘 38·같은 변형 21·길밖 1, CanQuery 3231 되돌림. 눈높이 확인: 가는 긴 금 자연스러움, 타르 긴 금(D)은 중앙선 옆 검은 띠로 눈에 띔.
   - **사용자 (2026-12-12): "균열 너무 별로야, 다른 방식(텍스처 등)"** → 실사 스캔 텍스처로 다시 하기로 (사용자 선택). Workspace 의 RoadDamage3 시험 12개와 RoadDamage2 의 금 156개를 지움. `town2_roaddmg2_place.lua`·`RD2_PlaceSrc` 에 `NO_CRACK = true` (금 자리 rng 는 그대로 소비 → 나머지 자리 같음). Kit3 원본은 ServerStorage.Assets.RoadDamage3 에 남겨 둠(안 씀).
-- **⑦-2c 실사 스캔 균열 Kit4 (2026-12-12, 업로드·큰길 시험 12개 — 사용자 눈높이 확인 대기, place 저장 안 함)**
+- **⑦-2c 실사 스캔 균열 Kit4 (2026-12-12, 전체 배치 400개 끝 — place 저장(사용자) 대기)**
   - 받은 자료 (사용자 허락, ambientCG CC0, `exports/roaddmg/scan_dl/<이름>/`): **Asphalt026C_4K-JPG (씀: 갈래·거북등 균열망)**, AsphaltDamageSet001_4K-PNG (투명 오린 땜질·벗겨짐 세트, 아직 안 씀), Road012C_4K-JPG (격자 모양 잔금이라 안 씀). 다른 PC 에선 `https://ambientcg.com/get?file=Asphalt026C_4K-JPG.zip` 다시 받기.
   - 파이썬: `python -m pip install pillow opencv-python-headless scikit-image` (사용자 site 에 깔림 → `-I` 대신 **`python -E -P`** 로 실행).
   - **`scripts/road_damage_scan_build.py`** (`python -E -P D:/god/scripts/road_damage_scan_build.py`, 약 20초): 홈 = Displacement·AO 고역 통과(흐림 12px − 원본) → 이력 임계(78/96 백분위) 균열망. 스캔 한 장 = **14 스터드**(원본 292 px/스터드 → 160 작업 → 80 최종, 늘림 없음). 한 장이 14 스터드마다 되풀이되므로 **atan(1/2)·atan(1/3) 방향으로 기울여 뽑음**(되풀이 31~44 스터드, 노멀도 같이 돌림 `rot_normal`). 긴 금 = 홈 따라 최소 비용 경로(`route_through_array`) + 붙은 갈래(0.35 스터드 넘으면 흐려짐), 끝으로 갈수록 문턱 올려 가늘게. 거북등 = 균열망 × 들쭉날쭉한 타원. 색 = 사진 밝기 비(Lrel) × Town2 아스팔트 sRGB (60,60,62), 홈 ×(1−0.7A), 금 둘레 때 0.3. 균열 밖 알파 0, 노멀 평평.
@@ -172,7 +172,9 @@
   - 배치 **`scripts/town2_roaddmg4_place.lua`** (roaddmg3_place 복사, 시드 20261215, FOOT = kit4_foot.lua, 속성 `Road4`) → `Workspace.Town2_Props.RoadDamage4`, 원본 `ServerStorage.Assets.RoadDamage4` (SA 붙임). Studio 에 소스 StringValue 없음 (이번엔 execute_luau 에 붙여 실행; rbxmx 업로드 `RD4_PlaceSrc` 는 처리 중에 멈춰 안 씀) → 다시 돌릴 땐 파일을 붙여 넣거나 키 고친 뒤 `python scripts/upload_luau.py RD4_PlaceSrc scripts/town2_roaddmg4_place.lua`. 맨 위에 `_G.RD4 = { ONLY = {"큰길"}, CLIP = {x0=-700,x1=-200} }` (전체는 `_G.RD4 = nil`).
     - 큰길 시험: **12개 (긴 금 7, 거북등 5)**, 버림 막힘 27·같은 변형 가까움 8·길밖 0, CanQuery 3075 되돌림. 자리: x −673·−612·−583·−559·−523·−497·−460·−403·−375·−338·−300·−244 (z −1180..−1139).
     - 눈높이 확인: 위에서 보면 거북등은 사진 같은 잔금 무리, 긴 금은 가는 꺾인 선. 눈높이(5.5)에선 아스팔트에 묻혀 **은은하게** 보임 (안 보일 정도는 아님). 더 진하게 원하면 build.py 의 홈 어둡기(×(1−0.7A))·문턱을 올려 다시 굽기.
-  - **다음**: 사용자 눈높이 확인 → (좋으면) 전체 `_G.RD4 = nil` 로 길 8개 → place 저장(사용자). 그다음 ⑦-3 인도 손상.
+  - **전체 배치 (2026-12-12)**: 사용자 "좋아요, 균열 수 4배" → 배치 수치 GAP 14..40 → **5..12**, P_TRY 0.75 → **1.0**, ATT 8 → **12**, 같은 변형 최소 거리 60 → **NEAR 30** (`_G.RD4.NEAR` 로 바꿀 수 있음). 큰길 시험 12 → 49. **전체 `_G.RD4 = nil`: 400개 (긴 금 287, 거북등 113)** — 큰길 135, 북쪽길 63, L1 57, L2 44, 동 39, 서 31, 중앙 31. 버림 길밖 456·막힘 4063·Kit4끼리 455·같은 변형 가까움 847. 눈높이 (−480,6,−1150) 확인: 텍스처 로드됨(회색 네모 아님).
+    - Studio 에 소스 **`ServerStorage.RD4_PlaceSrc`** (StringValue, GAP 5..12 판) 넣어 둠 → 다시 돌릴 땐 `_G.RD4 = nil; return loadstring(game.ServerStorage.RD4_PlaceSrc.Value)()` (파일 고치면 StringValue 도 다시 넣을 것).
+  - **다음**: place 저장(사용자). 그다음 ⑦-3 인도 손상.
 - **(옛 계획) ⑦-2c 실사 스캔 균열**: 무료 CC0 실사 스캔(ambientCG "Asphalt…"·"Road…" 균열 많은 것, Poly Haven asphalt 류)에서 **균열 부분만 오려** 알파 데칼로. 그린 선이 아니라 사진이라 AI 티가 안 남. 순서: ① 받을 자료 고르고 다운로드 확인(사용자에게 파일 이름·크기 묻기) ② Blender 또는 Python 으로 균열 마스크(어두운 홈 + 노멀) 뽑아 아틀라스 굽기, 색은 Town2 아스팔트(COLOR_GAIN 1.25 기준)에 맞춤 ③ 얇은 판 메시(⑦-2 금처럼 길 +0.004)로 업로드(그룹 597081155) ④ 큰길 시험 → 사용자 확인 → 전체. 배치는 `town2_roaddmg3_place.lua` 의 칸(FOOT) 겹침 검사 방식을 그대로 쓸 것.
   - (옛) 다음: 사용자 확인 → 전체 (`_G.RD3 = nil`) → ⑦-2 금 일부를 Kit3 로 바꿀지 사용자에게 묻기 → 인수인계·커밋 → place 저장(사용자).
   - **다음 (새 세션)**: 사용자가 전체 268개를 보고 확인 → place 저장(사용자). 그다음 ⑦-3 인도 손상(블록 균열·들림·경계석 파손·틈 잡초) → 시설물 → 분위기 (0-19 ⑦ 기획 순서). 금 모양 규칙(AI 티 금지)은 인도 금에도 그대로.
