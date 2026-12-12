@@ -38,6 +38,7 @@ if STAGE == 1 then
 	local tr = T:CopyRegion(reg); tr.Name = "TerrainBefore"; tr.Parent = BIN
 
 	-- 1) 흙더미에 묻힐 소품 치우기 (길 끝 x 범위 ±3, z > -788)
+	--    (돌린 뒤 추가: 흙더미가 ±13 까지 퍼져 그 안에 묻힌 소품 2 (Nature10 RG_Patch_A, SidewalkWeeds7 0675) 도 옮김)
 	local moved = 0
 	for _, f in P:GetChildren() do
 		for _, m in f:GetChildren() do
@@ -84,9 +85,11 @@ if STAGE == 1 then
 	local wall = Instance.new("Part")
 	wall.Name = "SouthEdgeWall"; wall.Anchored = true; wall.CanCollide = true; wall.CanQuery = false; wall.CanTouch = false
 	wall.Transparency = 1; wall.CastShadow = false
-	wall.Size = Vector3.new(X1 - X0 + 20, 260, 2)
-	wall.CFrame = CFrame.new(0, 120, EDGE_Z - 1)
+	-- 파트 최대 2048 → 둘로 나눔 (x -1235..5 / -5..1235)
+	wall.Name = "SouthEdgeWall_W"; wall.Size = Vector3.new(1240, 260, 2)
+	wall.CFrame = CFrame.new(-615, 120, EDGE_Z - 1)
 	wall.Parent = NEW
+	local wall2 = wall:Clone(); wall2.Name = "SouthEdgeWall_E"; wall2.CFrame = CFrame.new(615, 120, EDGE_Z - 1); wall2.Parent = NEW
 
 	-- 5) 길마다 방호벽 줄 · 잔해 · 표지판
 	local function put(tpl, cf, name)
