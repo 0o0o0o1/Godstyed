@@ -18,6 +18,10 @@ def rbxmx(name, src):
 
 def main():
     name, path = sys.argv[1], sys.argv[2]
+    if "--file" in sys.argv:  # 키가 거절될 때: exports/<이름>.rbxmx 만 만들고 MCP open_cloud_invoke 로 올림 (files 의 contentType 은 꼭 "model/x-rbxm")
+        out = os.path.join(os.path.dirname(os.path.abspath(JSON_PATH)), name + ".rbxmx")
+        open(out, "wb").write(rbxmx(name, open(path, encoding="utf-8").read()))
+        print(out); return
     key = os.environ["ROBLOX_API_KEY"]
     data = rbxmx(name, open(path, encoding="utf-8").read())
     db = json.load(open(JSON_PATH, encoding="utf-8")) if os.path.exists(JSON_PATH) else {}
