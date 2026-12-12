@@ -53,7 +53,7 @@ if STAGE == 1 then
 	local wr = findPart(G, "서쪽 길 x -440 차도_0", -440, -1092)
 	backup(wr); wr.Size += Vector3.new(0, 0, 16); wr.Position += Vector3.new(0, 0, -8)      -- -1404 → -1420
 	local nr = findPart(G, "북쪽 길 차도_0", 164, -1436)
-	backup(nr); setBox(nr, -456, 1800, -1452, -1420)                                     -- 서쪽 토막 x -472..-456 잘라냄
+	backup(nr); setBox(nr, -456, 800, -1452, -1420)                                     -- 서쪽 토막 x -472..-456 잘라냄
 	-- 2) 보도
 	local ss = findPart(G, "북쪽 길 보도", -248, -1411.5)
 	local spTpl = ss:Clone()
