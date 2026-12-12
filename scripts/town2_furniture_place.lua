@@ -145,8 +145,14 @@ for _, n in { "RoadDamage", "RoadDamage2", "Wrecks", "Debris" } do
 	end
 end
 local weedsF = props:FindFirstChild("SidewalkWeeds7")
-local opW = OverlapParams.new(); opW.FilterType = Enum.RaycastFilterType.Include
-if weedsF then opW.FilterDescendantsInstances = { weedsF } end
+-- 잡초 파트는 CanQuery 꺼짐 → GetPartBoundsInBox 로 못 찾음. 위치 목록으로 직접 (잡초 = weedsF 바로 밑 자식 단위)
+local weedList = {}
+if weedsF then
+	for _, c in weedsF:GetChildren() do
+		local pos = c:IsA("BasePart") and c.Position or (c:IsA("Model") and c:GetPivot().Position)
+		if pos then table.insert(weedList, { inst = c, pos = pos }) end
+	end
+end
 
 local stat = { fail = {}, blocked = 0, weeds = 0 }
 local function bump(k) stat[k] = (stat[k] or 0) + 1 end
@@ -169,7 +175,11 @@ local function tryPlace(m, gy, foot)
 				-- 받침(윗면이 땅 근처 아래)은 무시
 				local cf, s = h.CFrame, h.Size
 				local top = cf.Y + math.abs(cf.RightVector.Y) * s.X / 2 + math.abs(cf.UpVector.Y) * s.Y / 2 + math.abs(cf.LookVector.Y) * s.Z / 2
-				if top > gy + 0.15 then m:Destroy(); stat.blocked += 1; return false, h:GetFullName() end
+				if top > gy + 0.15 then
+					local src = h; while src.Parent and src.Parent ~= workspace and src.Parent ~= props do src = src.Parent end
+					local key = "by_" .. src.Name:sub(1, 20); stat[key] = (stat[key] or 0) + 1
+					m:Destroy(); stat.blocked += 1; return false, h:GetFullName()
+				end
 			end
 		end
 	end
@@ -179,17 +189,17 @@ local function tryPlace(m, gy, foot)
 	end
 	for _, b in boxes do
 		if b.x0 < foot.x1 and b.x1 > foot.x0 and b.z0 < foot.z1 and b.z1 > foot.z0 and b.y1 > gy + 0.15 then
-			m:Destroy(); stat.blocked += 1; return false, "box"
+			m:Destroy(); stat.blocked += 1; bump("by_box"); return false, "box"
 		end
 	end
 	return true
 end
 local function clearWeeds(p, gy)
-	if not weedsF then return end
-	for _, w in workspace:GetPartBoundsInBox(CFrame.new(p.X, gy + 0.5, p.Z), Vector3.new(1.6, 2, 1.6), opW) do
-		if w.Parent then
-			local ov = Instance.new("ObjectValue"); ov.Name = "OrigParent"; ov.Value = w.Parent; ov.Parent = w
-			w:SetAttribute("FurnWeed", true); w.Parent = weedBin; stat.weeds += 1
+	for _, w in weedList do
+		local c = w.inst
+		if c.Parent == weedsF and math.abs(w.pos.X - p.X) < 0.9 and math.abs(w.pos.Z - p.Z) < 0.9 and math.abs(w.pos.Y - gy) < 2 then
+			local ov = Instance.new("ObjectValue"); ov.Name = "OrigParent"; ov.Value = weedsF; ov.Parent = c
+			c:SetAttribute("FurnWeed", true); c.Parent = weedBin; stat.weeds += 1
 		end
 	end
 end
@@ -240,10 +250,21 @@ for _, s in strips do
 		for _, e in { 1, -1 } do
 			local endDir = A * e
 			local endPt = p + endDir * (L / 2)
-			local probe = endPt + endDir * 8 + roadDir * (W / 2 - 4)
-			local r = roadAt(probe, top)
+			-- 끝 너머 8~24 를 차례로 (모퉁이 보도가 끝에 붙어 있으면 8 로는 차도에 못 닿음)
+			local r
+			for _, dist in { 8, 14, 20, 26 } do
+				r = roadAt(endPt + endDir * dist + roadDir * (W / 2 - 4), top)
+				-- 보도와 나란히 긴 차도 조각(램프 입구 등 같은 길의 다음 조각)은 교차로 아님
+				if r and r ~= "ROUND" and r ~= j.own then
+					local lx, lz = r.x1 - r.x0, r.z1 - r.z0
+					if (ax == "X" and lx > lz * 1.5) or (ax == "Z" and lz > lx * 1.5) then bump("endParallel"); r = nil end
+				end
+				if r then break end
+			end
 			local info = { dir = endDir, pt = endPt, cross = r }
+			if r == "ROUND" then bump("endRound") elseif r == nil then bump("endNone") elseif r == j.own then bump("endOwn") end
 			if r and r ~= "ROUND" and r ~= j.own then
+				bump(endDir:Dot(d) > 0.9 and "endCrossD" or "endCrossOpp")
 				-- 자기 길이 교차로 너머로 계속되나 (4거리) 아니면 끝나나 (T)
 				local o = j.own
 				local beyond = endPt + endDir * 45 + roadDir * (W / 2 + 6)
