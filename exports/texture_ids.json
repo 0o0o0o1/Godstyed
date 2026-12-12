@@ -960,7 +960,8 @@
   "Nature_Kit10": "136972920828735",
   "Puddle_Kit11": "123400600240010",
   "WallRubble_Kit12": "85979824630420",
-  "Barricade_Kit13": "117588336028802"
+  "Barricade_Kit13": "117588336028802",
+  "Boarded_Kit14": 100514838752375
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1130,5 +1131,13 @@
    "Color": "133031950002382",
    "Normal": "99443472645308"
   }
+ },
+ "Kit14": {
+  "BD_Board_Color": 93683238731126,
+  "BD_Board_Normal": 111382118756601,
+  "BD_Board_Roughness": 101156373565305,
+  "BD_Ply_Color": 70490562941677,
+  "BD_Ply_Normal": 83262031580744,
+  "BD_Ply_Roughness": 123009903967066
  }
 }
