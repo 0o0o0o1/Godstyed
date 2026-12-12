@@ -383,7 +383,7 @@
     - 드럼통: **녹슨 것 + 불탄 것 섞기** (빛바랜 파랑·빨강·국방색 녹슨 통, 속이 그을리고 찌그러진 통, 넘어진 통).
     - 철조망: 새로 (가시 달린 코일).
     - 자리: **L2 서쪽 끊긴 길 끝 D 만** (x −40 앞, 폐차 2 비스듬히 + JerseyBarrier 2 + 모래주머니 + 철조망, 끝 2~4 스터드 흙). 검문소 둘레·고가 끊긴 끝은 안 고름.
-    - **다음(새 세션)**: `scripts/barricade_build.py` (Kit12 `wall_rubble_build.py` 구조 참고, `blender -b --factory-startup --python ... -- build export bake prev`, 백그라운드) → 미리보기로 사용자 모양 확인 → 그룹 업로드 → `ServerStorage.Assets.Kit13` → D 자리 시험 배치. 드럼통 크기 기준: 지름 ≈ 2.0, 높이 ≈ 3.0 스터드(55갤런 비율), 모래주머니 한 개 ≈ 1.6×0.45×0.9.
+    - **다음(새 세션)**: `scripts/barricade_build.py` (Kit12 `wall_rubble_build.py` 구조 참고, `blender -b --factory-startup --python ... -- build export bake prev`, 백그라운드) → 미리보기로 사용자 모양 확인 → 그룹 업로드 → `ServerStorage.Assets.Kit13` → D 자리 시험 배치. 크기는 아직 안 정함 — 캐릭터 키(약 5 스터드)·기존 `Prop_OilDrum`(2.25×3.5)·JerseyBarrier(높이 3)에 맞춰 첫 단계에서 정할 것 (55갤런 통 비율 지름:높이 ≈ 0.66, 모래주머니 길이:폭:두께 ≈ 1.8:1:0.4).
   - 그 밖에 본 것: `Workspace` 바로 밑에 떨어져 나온 균열 조각 `036_RD_ScanG_B` (−527, 0.6, −1170) 하나 있음 (원래 `Town2_Props.RoadDamage4` 것, 안 건드림).
 
 ## 0-18. 카메라가 천장 뚫는 문제 (2026-12-09, **패키지에 넣음 — 사용자 게시 대기**)
