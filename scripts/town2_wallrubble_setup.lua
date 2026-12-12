@@ -11,6 +11,7 @@ local out = {}
 local function sa(p, c, n, r, a)
 	local s = Instance.new("SurfaceAppearance"); s.ColorMap = T .. c; s.NormalMap = T .. n; if r then s.RoughnessMap = T .. r end
 	if a then s.AlphaMode = Enum.AlphaMode.Transparency end
+	if a then s.Color = Color3.fromRGB(218, 198, 182) elseif p.Name:find("_White") then s.Color = Color3.fromRGB(225, 222, 220) end -- 바닥·벽 색에 맞춤
 	s.Parent = p
 end
 for _, p in ipairs(m:GetDescendants()) do
@@ -21,10 +22,10 @@ for _, p in ipairs(m:GetDescendants()) do
 		if e > .02 then table.insert(out, "크기 다름 " .. p.Name .. " " .. tostring(p.Size)) end
 		p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false; p.Material = Enum.Material.Concrete; p.Color = Color3.new(1, 1, 1)
 		if p.Name:find("_Dust") then
-			p.CastShadow = false; sa(p, 95087145356695, 117379588401797, nil, true); p.Parent = K
+			p.CastShadow = false; sa(p, 139557887497981, 132382679289017, nil, true); p.Parent = K
 		else
-			for v, c in pairs(p.Name:find("Plas") and { Plas = 113603370830331 } or { Red = 113603370830331, White = 107866318765865 }) do
-				local q = p:Clone(); q.Name = p.Name .. "_" .. v; sa(q, c, 80346612767992, 95183885802894); q.Parent = K
+			for v, c in pairs(p.Name:find("Plas") and { Plas = 96849823365336 } or { Red = 96849823365336, White = 92728494487543 }) do
+				local q = p:Clone(); q.Name = p.Name .. "_" .. v; sa(q, c, 79763964620171, 99682026274786); q.Parent = K
 			end
 		end
 	end

@@ -58,7 +58,7 @@ local function put(name, color, pos, out, yaw, k)
 		local src = KIT:FindFirstChild(name .. (suf == "" and ("_" .. color) or suf))
 		local i = INFO[name .. suf]
 		local m = src:Clone(); m.Size = src.Size * k
-		m.CFrame = base * CFrame.new(i.off[1] * k, i.off[2] * k + (suf == "" and 0 or .03 + #rects % 7 * .002), i.off[3] * k); m.Parent = ROOT
+		m.CFrame = base * CFrame.new(i.off[1] * k, i.off[2] * k + (suf == "" and 0 or .03 + #rects % 7 * .002), i.off[3] * k) * CFrame.Angles(0, math.pi, 0); m.Parent = ROOT -- 메시 자체는 벽 쪽이 지역 −Z 로 들어옴 (EditableMesh 로 확인)
 		table.insert(made, m)
 	end
 	local c, z, p = made[1].CFrame, made[1].Size, made[1].Position
@@ -74,7 +74,7 @@ local function put(name, color, pos, out, yaw, k)
 	end
 	if not why then
 		for _, g in ipairs({ { -.4, -.1 }, { .4, -.1 }, { -.4, -.45 }, { .4, -.45 }, { 0, -.45 } }) do -- 바닥이 평평한지
-			local w = (c * CFrame.new(g[1] * z.X, 0, g[2] * z.Z)).Position
+			local w = (c * CFrame.new(g[1] * z.X, 0, -g[2] * z.Z)).Position
 			local r = WS:Raycast(V(w.X, pos.Y + 6, w.Z), V(0, -12, 0), gp)
 			if not r then why = "바닥 없음" elseif math.abs(r.Position.Y - .03 - pos.Y) > .1 then why = "높이 다름 " .. r.Instance.Name end
 		end
