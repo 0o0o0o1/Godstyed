@@ -2,6 +2,53 @@
 
 > `Town_이어서할일.md` 에서 옮긴 끝난 절 (2026-12-09). 내용은 그대로, 제목·번호도 그대로.
 
+## 0-19 ⑦-5. Town2 시설물 Kit9 + 기존 가로등·벤치·방호벽 (2026-12-12, **끝 — 373개, place 저장함**)
+
+- **⑦-5 시설물 (2026-12-12 — 전체 배치 끝, place 저장 대기)**
+  - **사용자 결정: "섞어서"** — 가로등·벤치·콘크리트 방호벽은 **맵에 있는 것 재사용**(맵 결 맞춤, 가로등은 꺼진 상태), 맵에 **없는 표지판·소화전·신호등만 Blender 로 새로**.
+  - 기존 것 (Studio 조사, 원본 = 마을 place `Workspace.PlazaDressing...`, 파트 2~4 짜리 모델):
+    - `StreetLamp` 5.7×19.3×1.2 (`PlazaDressing.Street.StreetLamp`, 맵 전체 43, Town2 안 6) · `StreetLampFallen` 19.2×5.3×2.7 (`PlazaDressing.Checkpoint`, 맵 14, Town2 2) · `Bench` 6.0×3.5×2.1 (`PlazaDressing.Street`, 3, Town2 0) · `JerseyBarrier` 10×3×2.2 (`PlazaDressing.Checkpoint`, 15, Town2 7). Town2 안 것은 `Town2_Buildings` 밑에 있음.
+    - 가로등에 불빛(Light) 이 있으면 끄기, 가로등은 보도 바깥 경계석 쪽 간격 40~70 + 일부 기욺(3~12°)·쓰러짐, 같은 간격 반복 금지 (⑦ 배치 원칙).
+  - **Kit9 Blender (2026-12-12)** — `timeout 590 D:/blender.exe -b --factory-startup --python scripts/street_furniture_blender.py -- all` (약 25초; `tex`·`export`·`prev` 따로도 됨).
+    - `tex` = 소화전 페인트 타일 512 굽기 (`tex_kit.rust_mat` 빨강, 벗겨짐 경계 0.64→**0.71/0.75**·Bump 0.35 로 녹 줄임) → `exports/textures/furniture/Hydrant_*.png` → `python -E scripts/street_furniture_atlas.py` 자동 실행.
+    - **`scripts/street_furniture_atlas.py`** → `exports/furniture/Kit9_{Color,Normal(GL),Roughness,Metalness}.png` 1024 + `kit9_atlas.json` (칸 px) + `prev9_atlas.jpg`. 칸: hydrant (0,0,512²) · 글자면 100 px/스터드 stop 260² · speed 200×260 · bus 200×280 · nopark 200×260 · oneway 360×120 · blade_oak/main 400×80 · back(뒷면 알루미늄 "PUBLIC WORKS") · lens_r/y/g/b(깨짐) 112² · visor. 글자 = PIL ARIALNB/bahnschrift 4배로 그려 줄임. 손상: 알루미늄은 녹 안 슮 → 시트 바램(빨강→분홍), 가장자리 몇 군데·볼트 둘레 들뜸(맨 알루미늄), 녹물은 볼트에서 아래로만, 총알 자국(움푹+맨 금속 고리+갈라짐), 스티커 잔해(글자 없는 띠), 때는 아래쪽.
+    - 변형 12 (원점 = 기둥 밑 가운데, 땅 z 0, 기둥은 −0.5 까지 묻힘): **Sign_Stop** (정지 + OAK ST/MAIN ST 이름판, 높이 12.6) · **Sign_Speed_Bent** (1.6 위에서 뒤로 24° 휨) · **Sign_NoPark_Hang** (아래 볼트 빠져 위 볼트 하나로 33° 돌아감, 아래 말림) · **Sign_Bus** (왼쪽 아래 모서리 접힘) · **Sign_OneWay_Fallen** (밑동 0.55 남고 기둥 누움, 판이 기둥에 걸쳐 휨) · **Hydrant** (높이 2.58) · **Hydrant_CapOff** (캡 둘 땅에, 주둥이 열림) · **Hydrant_Broken** (밑동만, 몸통 옆으로 누움, 볼트 둘 끊김) · **Signal** (기둥 18, 팔 15 +x, 상자 2 at x 8.5·13.6) · **Signal_Droop** (팔 6.5 에서 26° 처짐, 바깥 상자 전선에 매달림) · **Signal_Smashed** (렌즈 깨짐·차양 휨, 바깥 상자 없음) · **Signal_Fallen** (밑동 1.1, 기둥 +y 로 누움, 상자 위 보고 누움). 기욺은 배치 때 회전으로.
+    - 물체 = 변형마다 `<변형>_Metal` (맵 가로등 철 SA **80247272746742** 쓸 것 + SA.Color: 표지판 기둥 회색, 신호등 어두운 올리브/검정 — 미리보기의 철은 비슷한 절차 재질일 뿐) + `<변형>_Kit` (Kit9 아틀라스). 소화전은 _Kit 만. 철 UV = 스터드/7 (busdepot 과 같음).
+    - 크기: 표지판판 밑면 ≥ 7.9, 기둥 r 0.14, 신호등 상자 1.15×3.3×0.85 + 뒤판 2.1×4.2, 렌즈 r 0.40.
+    - 앞(글자·렌즈) = Blender **−y**, 신호등 팔 = **+x**. FBX 는 돌리지 않음 (Kit8 처럼 180° 안 돌림). **Roblox 쪽 축은 업로드 뒤 Studio 에서 비대칭 조각(Signal 팔 방향·글자면 방향)으로 먼저 확인할 것 — Kit8 은 json 과 지역 Z 가 반대였음.**
+    - 결과: `exports/furniture/StreetFurniture_Kit9.fbx` (물체 23), `kit9_mesh.json` (물체마다 bl_center·bl_size·tris + 겹침 쌍). 삼각형 합 13.9k (변형당 644~1634). 겹침 검사 = 남은 쌍은 모두 붙는 이음(볼트↔판, 받침↔판, 주둥이↔몸통, 클램프↔팔, 문↔차양, 닻 볼트↔밑판). 고친 것: 10각 기둥과 띠 각 어긋남(띠 안지름 = 외접 + 0.004), 이름판끼리, 위 플랜지 볼트, 차양 휨 방향.
+    - 미리보기 `exports/furniture/prev9_{signs,hydrants,signals,eye,close_stop,close_hydrant,close_signal,close_fallen}.png` (가로등 19.3 대용·5 스터드 사람·연석·보도).
+  - **다음 할 일 (이 순서)**:
+    1. ~~사용자 모양 승인~~ — 2026-12-12 "좋음, 업로드".
+    2. ~~업로드~~ — **끝 (2026-12-12)**:
+       - 아틀라스 (그룹 597081155, 모두 Approved, `texture_ids.json` "Kit9"→"Kit9"): Color **109687548940082** · Normal **139804851421213** · Roughness **96747054887278** · Metalness **126568464333033**. (에셋 표시 이름이 `Kit9_Kit9_*` 로 접두어가 두 번 붙음 — 이름뿐, 상관없음.)
+       - 모델 `StreetFurniture_Kit9` **132523727210389** (Approved, `texture_ids.json` "_models", `python scripts/upload_models.py <fbx>` — 다시 올리면 같은 ID 새 버전).
+       - Studio 마을 place: **`ServerStorage.Assets.Kit9`** (Folder) → 변형마다 **Model 12** (`Sign_Stop`·`Sign_Speed_Bent`·`Sign_NoPark_Hang`·`Sign_Bus`·`Sign_OneWay_Fallen`·`Hydrant`·`Hydrant_CapOff`·`Hydrant_Broken`·`Signal`·`Signal_Droop`·`Signal_Smashed`·`Signal_Fallen`), 안에 MeshPart `<변형>_Kit`/`_Metal` (Hydrant 만 _Kit 하나). PackageLink 지움.
+       - **원점**: 모델 WorldPivot = 원점 단위 CFrame = 기둥 밑 가운데, 땅 높이 Y 0 (Blender 원점과 같음). 배치는 `m:PivotTo(CFrame.new(땅점) * CFrame.Angles(0, yaw, 0) * 기욺)`.
+       - **축 (Signal·Sign_Stop·Signal_Fallen 으로 잼)**: Roblox 지역 = (−bl.x, bl.z, bl.y). 즉 **앞(글자·렌즈) = 지역 −Z (= 피벗 LookVector)**, **신호등 팔 = 지역 −X**, Signal_Fallen 기둥은 지역 +Z 로 누움. (Kit8 처럼 json 과 반대인 것은 X·Z 가 둘 다 뒤집힌 것 = Y 180° — 거울 아님, 글자 안 뒤집힘.) 폴더 속성 `FrontLocal="-Z"`·`SignalArmLocal="-X"` 로도 적어 둠.
+       - 크기 = `kit9_mesh.json` bl_size 와 모두 같음 (Roblox Size = (bl.x, bl.z, bl.y)). 예: Signal_Metal 16.22×18.26×1.70, Sign_Stop_Kit 4.0×4.7×4.0, Hydrant_Kit 1.76×2.58×1.58.
+       - SA: `_Kit` = 새 SurfaceAppearance (위 4장). `_Metal` = 맵 가로등 `PlazaDressing.Street.StreetLamp.StreetLamp_metal.SurfaceAppearance` (Color 80247272746742 / Normal 140329234504607) Clone + SA.Color: 표지판 기둥 (150,150,146) · 신호등 (62,66,48) 어두운 올리브 · 소화전 철 (96,92,86). 색이 맞는지는 배치 시험 때 눈으로 보고 조정.
+       - 파트: Anchored, **CanCollide 꺼 둠** (CanTouch 끔) — 배치 때 서 있는 표지판 기둥·신호등 기둥·소화전은 충돌 켤지 정할 것 (충돌 Box/Hull). 텍스처 로드는 아직 화면으로 안 봄 (Edit 에서 PreloadAsync 는 원래 되는 가로등 텍스처도 Failure 라 판단 못 함) → 배치 시험 때 한 번 볼 것.
+       - place 저장 안 함 (사용자).
+    3. **배치 `scripts/town2_furniture_place.lua` (2026-12-12 전체 배치 끝 — 사용자 시험 확인 "좋음, 전체 배치")** (시드 20261220, 머리말에 규칙 전부).
+       - 실행: 스크립트를 그룹 모델 에셋 **FP9_Place 88598792739895** 로 올려 둠 (`python scripts/upload_luau.py FP9_Place scripts/town2_furniture_place.lua` — 고치면 다시 올리면 같은 ID 새 버전). Studio:
+         `local m = game:GetService("InsertService"):LoadAsset(88598792739895); local s = m:FindFirstChildWhichIsA("StringValue", true).Value; m:Destroy(); _G.FP9 = nil; return loadstring(s)()`
+         시험 = `_G.FP9 = { CLIP = {x0=-700, x1=-380, z0=-1215, z1=-1105} }` (큰길 서쪽 + x −440 교차로), 전체 = `_G.FP9 = nil`, 되돌리기 = `{ UNDO = true }`. 다시 돌리면 먼저 지우고 새로 깜.
+       - 출력 `Workspace.Town2_Props.StreetFurniture` (모델 속성 `Furn9` = 종류 Lamp/LampFallen/Bench/Barrier/Sign/SignFallen/Signal/SignalFallen/Hydrant, `FurnVar` = 변형 또는 `Tilt<도>`). 치운 잡초 → `ServerStorage.Town2_FurnWeedRemoved` (OrigParent).
+       - 맵 가로등은 MeshPart + SA 뿐 (Light 없음) → 원래 꺼진 상태, 따로 끌 것 없음. 가로등 축: 기둥 = 피벗 지역 +2.4 X, 팔 = 지역 −X → 기둥 점 먼저 정하고 `CFrame.new(기둥 밑) * 기욺 * fromMatrix(0, −roadDir, Y) * CFrame.new(−2.4,0,0)`. 벤치 앞 = 지역 −Z (등받이 +Z).
+       - 방향 규칙: roadDir = 보도→차도, d = roadDir × Y (우측 통행 옆 차로 진행 방향). 길 가운데 표지판 앞 = −d 에서 차도 쪽 5~15°. 신호등 = 팔 −X → 차도이므로 렌즈 = d 고정 → **끝 방향 = d 인 보도 끝만** (렌즈가 교차로 쪽). 정지 표지판도 같은 끝, 앞 = −끝 방향. 4거리(자기 길이 계속) = 신호등, T자(자기 길 끝남) = 정지. 로터리 모퉁이 없음, 25% 비움. (참고: Kit9 신호등은 렌즈를 마주 보면 팔이 오른쪽 — 우측 통행 '오른쪽 기둥·왼쪽 팔'과 반대라 팔이 맞은편 차로 위에 걸림. 거울은 Roblox 에서 못 하니 그대로.)
+       - 충돌: Kit9 메시는 끔 그대로, 서 있는 표지판(지름 0.45·높이 9)·신호등(0.9·17)·소화전(1.3·2.4)만 투명 원기둥 `Collision` (CanQuery·CanTouch 끔). 쓰러진 것·부러진 소화전은 충돌 없음. 가로등·벤치·방호벽은 원본 메시 충돌 그대로.
+       - 겹침: 복제 파트마다 GetPartsInPart (길·지형·RoadDamage4·SidewalkDamage5·RoadPaint·SidewalkWeeds7·길표시 빼고, 윗면 ≤ 땅+0.15 받침 무시) + **CanQuery 꺼진 파트 (RoadDamage·RoadDamage2 전부, Wrecks 3300 중 2520, Debris 일부)는 AABB 로 따로** (서 있는 것은 기둥 밑 1.6~1.8 상자만, 나머지는 모델 상자). 바닥 = 보도 Part 만 / 차도 Part 만 레이.
+       - 차도 찾기: 보도 긴 변 밖 **5** (큰길 북쪽 보도는 연석+틈 3 이라 2.5 로는 못 찾았음).
+       - 시험 결과 (2026-12-12): 모델 25 = 가로등 9·기욺 1 (첫 실행 땐 기욺 2·쓰러짐 2 — 확률), 소화전 4·캡 빠짐 1, 표지판 주차금지 3·속도 1·버스 1, 신호등 부서짐 1 (x −440 교차로), 벤치 2, 방호벽 2 (무리 1), 막힘 3 (폐차), 실패 0. 같은 표지판 변형·쓰러진 가로등 연달아 금지 넣음 (첫 실행에 쓰러진 일방통행 3개 연달아 나와서).
+       - 화면 확인: Kit9 텍스처 로드 OK (주차금지 글자·신호등 깨진 렌즈 보임), 표지판 기둥 SA 색 (150,150,146) 녹 낀 회갈색 OK, 신호등 (62,66,48) 은 거의 검정으로 보임 — 실제 신호등 색 같아 그대로.
+       - **전체 결과 (2026-12-12, `_G.FP9 = nil`)**: 모델 **373** = 가로등 106·기욺 49·쓰러짐 17 (건너뜀 14) · 소화전 45·캡 빠짐 17·부러짐 7 · 표지판 속도 25·버스 19·주차금지 16·쓰러진 일방통행 8 · 신호등 10 (Signal 4·Droop 4·Smashed 2, 정지 표지판 0 — T자 교차로 못 찾음) · 벤치 39 · 방호벽 15 (무리 10) · 잡초 치움 27 · SA 514 · 실패 0. 층별: L0 247 · L1 67 · L2 59.
+         - 막힘 340 (놓으려다 건너뛴 시도 수): 상자(AABB, CanQuery 꺼진 폐차·잔해·RoadDamage) 230 · Wrecks 103 · 건물·블록아웃 3 · 시설물끼리 4. 모델 수가 충분해 그대로 둠.
+         - 점검 (숫자): 위가 막힌(고가 밑) 31개 모두 머리 닿음 0, 가로등 뺀 것 뜸·묻힘 0. 신호등 10 자리 모두 두 방향 차도가 만나는 진짜 교차로 (주변 30 안 차도 이름으로 확인).
+       - **전체 때 고친 것 (스크립트 + FP9_Place 새 버전)**: ① 잡초 파트가 CanQuery 꺼짐이라 `GetPartBoundsInBox` 로 못 찾아 치움 0 이었음 → `SidewalkWeeds7` 자식 위치 목록으로 직접 (기둥 ±0.9, 높이 ±2). ② 보도 끝 너머 차도 찾기를 8 한 번 → **8·14·20·26** 차례로 (모퉁이 보도가 붙어 8 로는 못 닿던 끝이 많았음; 교차 끝 19→35). ③ 보도와 나란히 긴 차도 조각(램프 입구·출구 등 같은 길 다음 조각, 긴 변이 짧은 변 1.5배 넘게 보도 방향)은 교차로 아님 (`endParallel`) — 처음엔 (516,−1454)·(756,25,−1518) 에 가짜 교차로가 나왔음. ④ 결과 줄에 막힘 원인 `by_<폴더>`·끝 판정 `endCrossD/Opp/None/Round/Parallel` 집계 추가.
+       - 시험 자리 변형은 난수 순서가 바뀌어 시험 때와 조금 다름 (예: −420,−1189 는 Signal_Droop). 규칙은 그대로.
+       - **다음**: place 저장(사용자). 그다음 ⑦ 남은 것 → 사용자에게 묻기 (새 세션).
+
 ## 0-17. 공사 중 철골 건물 (2026-12-09, **완료 — 사용자 확인 후 place 저장 버전 205**)
 - 확인 (이 세션 시작 때): 0-12 마트 주차장(`Workspace.MartParking`)·0-10 카페(`Workspace.Cafe`)는 Studio 에 그대로 있음 → 그 뒤 place 저장(183·190·197)에 들어감. **0-13 몬스터**: `ServerStorage.Assets.Enemies` 에 **`OfficeHusk`** 모델이 이미 있음 — 야근 망자(OvertimeHusk)인지 다음에 확인할 것 (맞으면 0-13 끝).
 - 결정(사용자): 0-6 남은 보조 자리 중 **공사 중 철골 건물** · **한 모서리(남동) 위층 무너짐** · **타워 크레인 세움, 팔은 서쪽 (PG 보스 옥상 x 118~, y 36.5 위로 안 지나감)** · **플레이어는 2층까지만** (1층은 보도에서, 2층은 가설 계단 또는 뒤 언덕에서).
