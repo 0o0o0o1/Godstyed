@@ -24,10 +24,10 @@ local C = {
 	-- 신축이음 옆
 	P_JOINT = 0.55,
 	-- 풀
-	MAX_GRASS = 160, CRACK_N = { { 0, 0.15 }, { 1, 0.35 }, { 2, 0.32 }, { 3, 0.18 } },
+	MAX_GRASS = 600, MAX_CRACK = 340, CRACK_N = { { 0, 0.15 }, { 1, 0.35 }, { 2, 0.32 }, { 3, 0.18 } },
 	GUT_GAP = { 9, 30 }, P_GUT = 0.7, P_MED = 0.3, P_CLUMP = 0.3, END_KEEP = 6, SEP_CRACK = 1.3, SEP = 1.6,
 	-- 웅덩이
-	MAX_PUD = 40, MAX_PUD_GUT = 26, PUD_GAP = { 20, 50 }, P_PUD_GUT = 0.6, LANE_PER_1000 = 1.3, SEP_PUD = 9, SEP_PUD_GRASS = 1.2,
+	MAX_PUD = 90, MAX_PUD_GUT = 55, PUD_GAP = { 20, 50 }, P_PUD_GUT = 0.6, LANE_PER_1000 = 1.3, SEP_PUD = 9, SEP_PUD_GRASS = 1.2,
 }
 local CFG = _G.OP7 or {}
 for k, v in CFG do if C[k] ~= nil then C[k] = v end end
@@ -543,6 +543,7 @@ local function placeGrass(var, s, p, right, tag, sep)
 	return true
 end
 local nGrass = 0
+for i = #k4list, 2, -1 do local j = rng:NextInteger(1, i); k4list[i], k4list[j] = k4list[j], k4list[i] end -- 섞기: 상한에 걸려도 고르게
 for i, k in k4list do
 	local cells = FOOT[k.name]
 	local tot = 0; for _, e in C.CRACK_N do tot += e[2] end
@@ -550,7 +551,7 @@ for i, k in k4list do
 	for _, e in C.CRACK_N do r -= e[2]; if r <= 0 then n = e[1]; break end end
 	local got, last = 0, nil
 	for _ = 1, n * 4 do
-		if got >= n or nGrass >= C.MAX_GRASS then break end
+		if got >= n or nGrass >= C.MAX_CRACK then break end
 		local cell = cells[rng:NextInteger(1, #cells)]
 		local w = k.part.CFrame * Vector3.new((cell[1] + R(-0.5, 0.5)) * k.sc, 0, (cell[2] + R(-0.5, 0.5)) * k.sc)
 		local var = pickW(W_CRACK, last)
@@ -614,7 +615,7 @@ local function placePud(var, s, p, right, tag)
 	local pts = {}
 	for _, a in { -0.4, 0, 0.4 } do for _, b in { -0.4, 0, 0.4 } do table.insert(pts, { a * sx, b * sz }) end end
 	if not onPlane(fr, s.part, pts) then stat.rej_plane += 1; return false end
-	if #workspace:GetPartBoundsInBox(fr * CFrame.new(0, 0.35, 0), Vector3.new(sx * 0.75, 0.6, sz * 0.75), opPud) > 0 then stat.rej_hit += 1; return false end
+	if #workspace:GetPartBoundsInBox(fr * CFrame.new(0, 0.32, 0), Vector3.new(sx * 0.87, 0.8, sz * 0.87), opPud) > 0 then stat.rej_hit += 1; return false end
 	local m = proto:Clone()
 	m.CFrame = fr * CFrame.new(0, LIFT_W, 0)
 	finish(m, F.Puddles11, LIFT_W, "Overpass7", tag)
