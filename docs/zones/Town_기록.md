@@ -507,3 +507,26 @@
   - 확인: 8칸 모두 열린 면이 골목 쪽, 골목 가운데(z −87) 바닥~높이 8.5 사이 막힘 없음, 텍스처 로드 확인(확인용 캡처 1장). **플레이 테스트 안 함**.
 > 대상: Studio place **"마을" (placeId 82342558870429, universe 10768843846)**. 이 place 는 코드 설정(`Shared.PlaceConfig`)에 없음 — 지금 게임에서 마을로 쓰는 곳은 실내 로비 홀인 "신이 머물렀다"(133122559439695, `PlaceConfig.TOWN`).
 > 사용자가 2026-11-27 에 "②(야외 마을 place)"를 고름. 로비 홀은 이번 범위 밖.
+
+
+## 0-19 ⑦-6a Kit10 도로 틈 풀·어린 나무 — 키트 제작·업로드 기록 (2026-12-12, 인수인계에서 옮김)
+  - **⑦-6a Kit10 도로 틈 풀·어린 나무 — Blender·업로드·Studio 정리 끝, 다음 = 배치**
+    - `timeout 590 D:/blender.exe -b --factory-startup --python D:/god/scripts/nature_kit10_blender.py -- all` (약 1분; `export`·`prev` 따로도 됨). 재료는 새로 안 받음 (맵 결): 풀 = **Kit7 잡초 아틀라스** (Roblox SA = texture_ids "Weeds7": Color 100445979784531 · Normal 129247714631631 · Roughness 107682140192189), `card()` 는 `sidewalk_weeds_blender.py` 를 exec 해 그대로 씀. 나무 잎 = **맵 잎 육각 카드 + 77669247244330** (map_overgrowth.py 의 LEAF_HEX/LEAF_POS, 사분면 무작위). 줄기 = 덩굴 줄기와 같은 Wood + MV `Tree_Bark`, 색 149,140,130.
+    - 물체 21 (원점 = 뿌리, 아스팔트 윗면 z 0, 밑동 −0.05 묻힘), 삼각형 합 12.6k:
+      - 풀 7: `RG_Tuft_A` 무릎 아래 포기 (높이 1.6, 카드 20) · `RG_Tuft_B` 마른 풀 처짐 (1.0) · `RG_Tuft_C` 큰 포기+마른 잎 (1.8) · `RG_Line_A` 금 따라 3.9 길이 물결 (카드 34, 가운데 우거짐) · `RG_Line_B` 2.4 · `RG_Dand_A` 큰 민들레+꽃 2 · `RG_Patch_A` 깨진 자리 넓은 무더기 2.5×2.0. 각 104~372 삼각형. Line 은 지역 x(Blender) = 금 방향.
+      - 어린 나무 4 (각 `_Bark`·`_Leaves`·`_Grass`(밑동 둘레 풀, Kit7 재질), B·D 는 `_Chunks` 들린 아스팔트 조각 추가): **Sap_A** 외줄기 4.9 (잎 110) · **Sap_B** 세 갈래 어린 나무 7.0, 수관 5.9 (잎 628) · **Sap_C** 밑에서 다섯 줄기 덤불 3.4 (잎 361) · **Sap_D** 길 쪽(Blender **+x**)으로 기울었다 위로 5.3 (잎 313). 잎 크기 0.42~0.74, 가지 끝은 잎 뭉치 안에서 끝남 (끝 잎을 끝보다 0.06 바깥에), 가지 반지름 ≥ 0.035.
+      - `_Chunks`: 줄기에서 0.084(B)/0.087(D) 떨어짐 (kit10_mesh.json `chunk_clear`), 안쪽 들림 0.12~0.22, 두께 0.1 → Studio 에서 그 자리 도로 파트 Material·Color·MaterialVariant 복사.
+      - 가지 이음은 부모 속에서 시작 (일부러 겹침 — 떨어져 보이지 않게). 그 밖 물체끼리 겹침 없음.
+    - 결과 `exports/nature/`: `Nature_Kit10.fbx`, `kit10_mesh.json` (objects: bl_center·bl_size·tris, chunk_clear, leaf_cards), 미리보기 `prev10_eye.png`·`prev10_eye2.png`(길 눈높이, 5 스터드 사람 기둥)·`prev10_saps.png`(나무 가까이)·`prev10_grass.png`(금 따라 풀)·`prev10_top.png`. 미리보기 길 = Kit4 균열 데칼 + 아스팔트, 보도 턱 0.6.
+    - 고친 것: 첫 굽기 잎 0.6~1.15 → 큰 육각 판이 보여 0.42~0.74 로 줄이고 장 수 ×1.9; 끝가지 맨 끝이 수관 밖으로 튀어나와 끝 잎을 끝 너머로·끝 뿔 길이 2r→0.8r·잎 시작 0.3→0.15.
+    - **다음 할 일 (이 순서)**:
+      1. ~~사용자 모양 승인~~ — 2026-12-12 "좋음, 업로드".
+      2. ~~업로드·Studio 정리~~ — **끝 (2026-12-12)**:
+         - 모델 `Nature_Kit10` **136972920828735** (그룹 597081155, Approved, `texture_ids.json` "_models").
+         - Studio 마을 place **`ServerStorage.Assets.Kit10`** (Folder, 속성 `LeanLocal="-X"`·`Axis`·`AssetId`) → Model 11: 풀 `RG_Tuft_A/B/C`·`RG_Line_A/B`·`RG_Dand_A`·`RG_Patch_A` (MeshPart 하나, 이름 = 모델 이름) · 나무 `Sap_A`·`Sap_C` (`_Bark`·`_Leaves`·`_Grass`), `Sap_B`·`Sap_D` (+ `_Chunks`). PackageLink 지움.
+         - **원점**: 모델 WorldPivot = 단위 CFrame = 뿌리, 아스팔트 윗면 Y 0. 배치 `m:PivotTo(CFrame.new(땅점) * CFrame.Angles(0, yaw, 0))`.
+         - **축 (Kit9 와 같음)**: Roblox 지역 = (−bl.x, bl.z, bl.y), Size = (bl.x, bl.z, bl.y) — 21개 모두 json 과 같음. **Sap_D 기욺 = 지역 −X** (화면으로 확인) → 길 가운데 쪽을 −X 로. **RG_Line 금 방향 = 지역 X**.
+         - 재질: 풀·`_Grass` = Kit7 잡초 파트 설정 그대로 (SmoothPlastic, 흰, CastShadow 끔) + `Assets.SidewalkWeeds7` 파트 SA Clone. `_Bark` = Wood + MV `Tree_Bark` + (149,140,130), 그림자 켬. `_Leaves` = **맵 TreeA PS_Tree1_Leaves 와 똑같이** (Plastic, TextureID 77669247244330, Color (163,162,165) — 흰 아님, DoubleSided, 그림자 켬). `_Chunks` = 임시 Asphalt (70,70,72) → 배치 때 그 자리 도로 파트 Material·Color·MaterialVariant 복사.
+         - 모든 파트 Anchored, CanCollide·CanTouch 끔, 풀·잎 CanQuery 끔 (줄기·조각은 CanQuery 켬 — 겹침 검사에 잡힘). 나무 줄기 충돌은 배치 때 정할 것.
+         - 잎 색: 하늘 시험대에서 TreeA 옆에 놓고 봄 — 같은 결, 텍스처 로드 됨. 확인 물체 지움.
+      3. 배치 `scripts/town2_nature_place.lua` (새로): 풀 = **RoadDamage4 113 균열** 위 (데칼 판 안 금 줄 위 — kit4 조각 크기 w×h 와 `Road4` 종류로 긴 금은 RG_Line 을 금 방향으로 이어 붙이고, 거북등은 Tuft·Patch) + 도로 가장자리(연석 밑 0.5~1.5) 띄엄띄엄. 어린 나무 = 연석 밑·보도 빠진 판(Kit5 M)·중앙분리대 틈·폐차 옆 등 드물게 (길 하나 2~5그루, 교차로·횡단보도 안 됨), Sap_D 는 길 가운데 쪽으로 기울게. 겹침: ⑦-5 처럼 GetPartsInPart + **CanQuery 꺼진 것(RoadDamage·RoadDamage2·Wrecks 대부분·SidewalkWeeds7·Kit10 자신)은 AABB 목록** · StreetFurniture·CurbDamage8·RoadPaint 피하기 · 머리 위 고가 밑은 나무 금지 (위로 레이캐스트 8). 같은 변형 연달아·일정 간격 금지. 시험 = 큰길 서쪽 `CLIP {x0=-700,x1=-380,z0=-1215,z1=-1105}` → 사용자 확인 → 전체. 삼각형 예산: 풀 400개 이하·나무 60그루 이하 (합 15만 이하).
