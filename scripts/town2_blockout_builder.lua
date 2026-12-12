@@ -78,6 +78,30 @@ local function csg(p, cutters, n, col, tr)
 	ncsg += 1
 	return u
 end
+-- 분리대 안 교각 보호 받침 (2026-12-12, scripts/town2_pier_footing.lua 와 같은 모양 — 치수는 둘 다 고칠 것)
+-- 길 방향(X)으로 긴 여덟모, 폭 5.6, 분리대 위 0.7, 윗 모서리 경사, 밑 0.12 묻힘
+local function pierFooting(x, yMed, z, half, col, tr)
+	local W, UP, SUNK, CX, CZ, RISE = 5.6, 0.7, 0.12, 2.0, 1.7, 0.3
+	local at = Vector3.new(x, yMed + UP, z)
+	local b = boxP("b", col, tr, x - half, x + half, yMed - SUNK, yMed + UP, z - W / 2, z + W / 2)
+	local cut = {}
+	local function plane(pt, n) -- pt 를 지나는 면의 바깥(n 쪽)을 잘라 냄
+		n = n.Unit
+		local c = mk("Part", "c", col, 0); c.Size = Vector3.new(30, 30, 10)
+		c.CFrame = CFrame.lookAt(at + pt + n * 5, at + pt + n * 10, math.abs(n.Y) > 0.9 and Vector3.xAxis or Vector3.yAxis)
+		table.insert(cut, c)
+	end
+	local function slope(pt, n, inset) plane(pt - Vector3.new(0, RISE, 0), n.Unit * RISE + Vector3.new(0, inset, 0)) end
+	for _, s in {1, -1} do
+		slope(Vector3.new(0, 0, s * W / 2), Vector3.new(0, 0, s), 0.2)
+		slope(Vector3.new(s * half, 0, 0), Vector3.new(s, 0, 0), 0.55)
+		for _, t in {1, -1} do
+			local pt, n = Vector3.new(s * half, 0, t * (W / 2 - CZ)), Vector3.new(s * CZ, 0, t * CX)
+			plane(pt, n); slope(pt, n, 0.4)
+		end
+	end
+	return csg(b, cut, "기둥 밑", col, tr)
+end
 local function sgn(v) return v >= 0 and 1 or -1 end
 -- cf 기준(가운데, 데크 방향 = LookVector) 으로 붙는 조각. ox 오른쪽, oy 위, oz 뒤(+Z). w 가로, h 높이, len 길이
 local function along(f, cf, n, col, tr, ox, oy, oz, w, h, len)
@@ -758,13 +782,14 @@ for i, r in D do
 			if (r[14] or 0) > 0 then deckDeco(f, Vector3.new(r[6], r[7], r[8]), Vector3.new(r[9], r[10], r[11]), r[12], Random.new(r[14])) end
 			put(g, f, nil)
 			if r[13] ~= "" then label(f:FindFirstChild("윗판"), r[13]) end
-		elseif k == "P" then -- x z y0 top fx fz r : 기둥 + 해머헤드 머리보(폭 32, 높이 6, 끝 2.5) + 받침
+		elseif k == "P" then -- x z y0 top fx fz r [분리대 윗면 y, 받침 길이 절반] : 기둥 + 해머헤드 머리보(폭 32, 높이 6, 끝 2.5) + 받침
 			local x, z, y0, top, r0 = r[6], r[7], r[8], r[9], r[12]
 			local f = Instance.new("Folder"); f.Name = n
 			local base = Vector3.new(x, top, z)
 			local cf = CFrame.lookAt(base, base + Vector3.new(r[10], 0, r[11]))
 			cylP("기둥", col, tr, x, z, r0, y0, top - 5.5).Parent = f
-			cylP("기둥 밑", col, tr, x, z, r0 + 1.2, y0, y0 + 1.2).Parent = f
+			if r[13] then pierFooting(x, r[13], z, r[14], col, tr).Parent = f -- 분리대 위: 윗면 y, 길이 절반
+			else cylP("기둥 밑", col, tr, x, z, r0 + 1.2, y0, y0 + 1.2).Parent = f end
 			along(f, cf, "머리보", col, tr, 0, -3, 0, 14, 6, 7)
 			for _, sd in {1, -1} do
 				along(f, cf, "머리보 끝", col, tr, sd * 11.5, -1.25, 0, 9, 2.5, 7)

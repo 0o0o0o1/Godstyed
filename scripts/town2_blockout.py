@@ -251,7 +251,10 @@ for h in T.HIGHWAYS:
         g = ground(h, sp)
         top = y - DECK - BEAR
         r = 2.5 if h["axis"] == "x" else (3 if top - g < 45 else 3.5)
-        P.append(("P", "고가도로", h["name"] + " 교각", "PIER", 0, x, z, g, top, fx, fz, r))
+        # 분리대 위 교각: 받침을 분리대 안으로 (길이 9, 분리대 끝에서 0.3 안쪽까지. 빌더 pierFooting)
+        med = next((m for m in T.MEDIANS if m[0] < x < m[1] and abs(z - m[2]) < 0.5 and abs(m[4] - g) < 2), None) if h["axis"] == "x" else None
+        foot = (med[4] + 0.9, round(min(4.5, x - med[0] - 0.3, med[1] - x - 0.3), 2)) if med else ()
+        P.append(("P", "고가도로", h["name"] + " 교각", "PIER", 0, x, z, g, top, fx, fz, r, *foot))
     # 끊긴 면: 철근 + 밑 잔해
     for sf, sg in h["broken"]:
         x, y, z = T.hy_pt(h, sf)
