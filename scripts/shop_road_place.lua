@@ -1059,18 +1059,154 @@ local function runWR()
 	return string.format("WR 폐차 %d (녹 %d 찌 %d 불 %d) 막힘%d 가까움%d 길없음%d", st.n, cnt.Rust or 0, cnt.Crash or 0, cnt.Burnt or 0, st.hit, st.near, st.road)
 end
 
+
+-- ───────── 막 놓은 폐차 WX (2026-12-16 사용자 "20대쯤 늘리고 완전 랜덤, 길에도 좀 침범하고 정신없게") ─────────
+-- WR 결과(Wrecks 폴더)에 더함 (속성 Chaos = true, 다시 돌리면 그것만 지우고 새로). 자리 = 길(교차로 포함) 아무 데나,
+-- 방향 0~360° 아무렇게나, 35% 는 가장자리 밖으로 밀어 연석·보도에 걸치게 (네 점 높이로 기울임). 연석·보도·차도·페인트·바닥 키트와는
+-- 겹쳐도 되고 건물·소품·다른 폐차와는 안 겹침. 차 밑에 깔린 풀(Nature10)은 지움 (몸통을 뚫고 나와서).
+local function runWX()
+	local LIB = assets:FindFirstChild("Wrecks")
+	assert(LIB, "ServerStorage.Assets.Wrecks 없음 — scripts/shop_wrecks_setup.lua 먼저")
+	local out = props:FindFirstChild("Wrecks")
+	if not out then out = Instance.new("Folder"); out.Name = "Wrecks"; out.Parent = props end
+	for _, m in out:GetChildren() do if m:GetAttribute("Chaos") then m:Destroy() end end
+	local vars = {}
+	for _, m in LIB:GetChildren() do
+		local st0 = m:GetAttribute("WreckState")
+		if st0 and m:GetAttribute("WreckPaint") ~= nil then
+			for _ = 1, (st0 == "Rust" and 6 or st0 == "Crash" and 3 or 1) do table.insert(vars, m) end
+		end
+	end
+	table.sort(vars, function(a, b) return a.Name < b.Name end)
+	local rng = Random.new(CFG.WX_SEED or 20261216)
+	local WANT = CFG.WX_N or 20
+	local placed = {}
+	for _, m in out:GetChildren() do
+		local cf, sz = m:GetBoundingBox()
+		table.insert(placed, { p = Vector3.new(cf.X, 0, cf.Z), name = m.Name:gsub("^%d+_", ""), typ = m:GetAttribute("WreckType") })
+	end
+	local op = OverlapParams.new(); op.FilterType = Enum.RaycastFilterType.Exclude
+	local excl = { MAPROAD, MAPWALK }
+	for _, x in SKIP do if x then table.insert(excl, x) end end
+	for _, n in { "RoadDamage", "RoadDamage2", "RoadDamage4", "RoadPaint", "Nature10", "Puddles11" } do local f = props:FindFirstChild(n); if f then table.insert(excl, f) end end
+	local function hits(m)
+		op.FilterDescendantsInstances = { m, table.unpack(excl) }
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then
+				for _, h in workspace:GetPartsInPart(p, op) do
+					if not ignorable(h) then return true end
+				end
+			end
+		end
+		return false
+	end
+	local function gy(p, y0)
+		local r = workspace:Raycast(Vector3.new(p.X, y0 + 6, p.Z), Vector3.new(0, -12, 0), rpAll)
+		return r and r.Position.Y or nil
+	end
+	local total = 0
+	for _, r in ROADS do total += r.len * r.wd end
+	local st = { n = 0, curb = 0, hit = 0, ground = 0, tries = 0 }
+	local new = {}
+	while st.n < WANT and st.tries < 600 do
+		st.tries += 1
+		local pickA, r = rng:NextNumber() * total, ROADS[1]
+		for _, rr in ROADS do pickA -= rr.len * rr.wd; if pickA <= 0 then r = rr; break end end
+		local onCurb = rng:NextNumber() < 0.35
+		local v
+		if onCurb then v = (rng:NextNumber() < 0.5 and -1 or 1) * (r.wd / 2 + rng:NextNumber(-1.5, 3.5))
+		else v = rng:NextNumber(-r.wd / 2 + 4, r.wd / 2 - 4) end
+		local p = r.c0 + r.along * rng:NextNumber(-r.len / 2 + 6, r.len / 2 - 6) + r.side * v
+		if inClip(p) then
+			local pf = Vector3.new(p.X, 0, p.Z)
+			local near = false
+			for _, q in placed do if (q.p - pf).Magnitude < 13 then near = true; break end end
+			if not near then
+				local src
+				for _ = 1, 8 do
+					src = vars[rng:NextInteger(1, #vars)]
+					local ok = true
+					for _, q in placed do
+						local d = (q.p - pf).Magnitude
+						if (q.name == src.Name and d < 60) or (q.typ == src:GetAttribute("WreckType") and d < 20) then ok = false; break end
+					end
+					if ok then break end
+				end
+				local m = src:Clone()
+				local _, size = m:GetBoundingBox()
+				local L, W = size.X, size.Z
+				-- 연석 걸침은 길 방향 ±15° (한쪽 바퀴만 연석·보도 위 → 옆으로 기욺), 나머지는 0~360° 아무렇게나
+				local yaw
+				if onCurb then
+					yaw = math.atan2(-r.along.Z, r.along.X) + math.rad(rng:NextNumber(-15, 15)) + (rng:NextNumber() < 0.5 and math.pi or 0)
+					p = p - r.side * (v - math.sign(v) * (r.wd / 2 + rng:NextNumber(-1.5, 1.5))) -- 가운데를 연석 면 ±1.5 에
+				else
+					yaw = rng:NextNumber(0, math.pi * 2)
+				end
+				local f = CFrame.fromAxisAngle(Y, yaw) * Vector3.xAxis
+				local sd = Y:Cross(f)
+				local hc = gy(p, r.y)
+				-- 네 바퀴 자리 (길이 ±0.33, 폭 ±0.36) 높이로 평면 맞춤. 계단(연석)을 비스듬히 밟아 평면이 안 되면 버림
+				local c = { p + f * L * 0.33 + sd * W * 0.36, p + f * L * 0.33 - sd * W * 0.36, p - f * L * 0.33 + sd * W * 0.36, p - f * L * 0.33 - sd * W * 0.36 }
+				local h = {}
+				local okG = hc ~= nil
+				for k, q in c do h[k] = gy(q, r.y); if not h[k] then okG = false end end
+				if not okG then st.ground += 1; m:Destroy()
+				elseif math.abs(h[1] + h[4] - h[2] - h[3]) > 0.3 then st.ground += 1; m:Destroy()
+				else
+					local P = {}
+					for k = 1, 4 do P[k] = Vector3.new(c[k].X, h[k], c[k].Z) end
+					local up = (P[2] - P[3]):Cross(P[1] - P[4]); up = up.Unit; if up.Y < 0 then up = -up end
+					if up.Y < 0.95 then up = Y end
+					local fo = (f - up * f:Dot(up)).Unit
+					local y = (h[1] + h[2] + h[3] + h[4]) / 4
+					m:PivotTo(CFrame.fromMatrix(Vector3.new(p.X, y, p.Z), -fo, up))
+					if hits(m) then st.hit += 1; m:Destroy()
+					else
+						m.Name = string.format("X%02d_%s", st.n + 1, src.Name)
+						m:SetAttribute("Chaos", true); m:SetAttribute("Slot", r.name)
+						m.Parent = out
+						table.insert(placed, { p = pf, name = src.Name, typ = src:GetAttribute("WreckType") })
+						table.insert(new, m)
+						st.n += 1
+						if up.Y < 0.9995 then st.curb += 1 end
+					end
+				end
+			end
+		end
+		if st.tries % 40 == 0 then task.wait() end
+	end
+	-- 차 밑 풀 지우기
+	local cut = 0
+	local nat = props:FindFirstChild("Nature10")
+	if nat then
+		for _, m in new do
+			local cf, sz = m:GetBoundingBox()
+			for _, g in nat:GetChildren() do
+				local lp = cf:PointToObjectSpace(g:GetPivot().Position)
+				if math.abs(lp.X) < sz.X / 2 + 0.5 and math.abs(lp.Z) < sz.Z / 2 + 0.5 then g:Destroy(); cut += 1 end
+			end
+		end
+	end
+	return string.format("WX 막 놓은 폐차 %d (연석·보도 걸침 %d) 막힘%d 땅없음%d 시도%d | 차 밑 풀 지움 %d", st.n, st.curb, st.hit, st.ground, st.tries, cut)
+end
+
 -- ───────── 실행 ─────────
-local OUTN = { WR = "Wrecks", RD1 = "RoadDamage", RD2 = "RoadDamage2", RD4 = "RoadDamage4", RP6 = "RoadPaint", NP10 = "Nature10", PD11 = "Puddles11" }
+local OUTN = { WX = "Wrecks", WR = "Wrecks", RD1 = "RoadDamage", RD2 = "RoadDamage2", RD4 = "RoadDamage4", RP6 = "RoadPaint", NP10 = "Nature10", PD11 = "Puddles11" }
 if CFG.UNDO then
 	local msg = {}
 	for _, k in KITS do
 		if k == "RP6" then table.insert(msg, "RP6 되돌림 " .. undoRP6())
+		elseif k == "WX" then
+			local o, n = props:FindFirstChild("Wrecks"), 0
+			if o then for _, m in o:GetChildren() do if m:GetAttribute("Chaos") then m:Destroy(); n += 1 end end end
+			table.insert(msg, "WX 지움 " .. n)
 		else local o = props:FindFirstChild(OUTN[k]); if o then o:Destroy(); table.insert(msg, k .. " 지움") end end
 	end
 	CHS:SetWaypoint("ShopRoad undo")
 	return table.concat(msg, " | ")
 end
-local RUN = { WR = runWR, RD1 = runRD1, RD2 = runRD2, RD4 = runRD4, RP6 = runRP6, NP10 = runNP10, PD11 = runPD11 }
+local RUN = { WX = runWX, WR = runWR, RD1 = runRD1, RD2 = runRD2, RD4 = runRD4, RP6 = runRP6, NP10 = runNP10, PD11 = runPD11 }
 -- 겹침 검사 동안만 CanQuery 꺼진 파트를 켬 (끝나면 꼭 되돌림)
 local tmpQ = {}
 for _, d in workspace:GetDescendants() do
