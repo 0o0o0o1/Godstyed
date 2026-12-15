@@ -1229,12 +1229,12 @@ def mats():
     n.finish(c, .84, h, .03, bn)
     # 벽돌
     n = N(mat("Brick")); e, bn = n.edge(.03)
-    c = pick4(n, n.r, (S(150, 72, 52), S(128, 60, 46), S(166, 94, 68), S(112, 64, 54)))
+    c = pick4(n, n.r, (S(122, 66, 52), S(104, 56, 46), S(134, 82, 64), S(92, 58, 50)))
     c = n.mix(n.m("MULTIPLY", n.ss(n.noi(3, 6, .6), .3, .7), .5), c, n.mix(1, c, (.8, .76, .74), "MULTIPLY"))
     pit = n.ss(n.vor(40), .18, .04); c = n.mix(n.m("MULTIPLY", pit, .6), c, S(70, 40, 32))
     mort = n.m("MULTIPLY", n.ss(n.noi(2.5, 6, .7), .6, .66), n.m("SUBTRACT", 1, n.g))
     c = n.mix(mort, c, S(174, 168, 154))
-    c = n.mix(n.m("MULTIPLY", e, .6), c, S(178, 110, 84))
+    c = n.mix(n.m("MULTIPLY", e, .5), c, S(144, 98, 80))
     c = n.mix(n.m("MULTIPLY", n.ss(n.z, .1, 0), .6), c, S(88, 74, 58))
     c, so = soot_on(n, c)
     h = n.m("SUBTRACT", n.m("ADD", n.m("MULTIPLY", n.noi(14, 5, .7), .4), n.m("MULTIPLY", mort, .3)), n.m("MULTIPLY", pit, .3))
@@ -1242,7 +1242,7 @@ def mats():
     # 숯 장작: g 탄 정도, b 자른 면
     n = N(mat("Char")); e, bn = n.edge(.03)
     bark = n.mix(n.ss(n.noi(1, 5, .6, 0, n.stretch(1, 7, 7)), .3, .7), S(78, 64, 50), S(110, 94, 76))
-    endw = n.mix(n.ss(n.noi(6, 4), .3, .7), S(150, 118, 82), S(118, 90, 60))
+    endw = n.mix(n.ss(n.noi(6, 4), .3, .7), S(128, 102, 74), S(96, 76, 54))
     base = n.mix(n.ss(n.bb, .4, .6), bark, endw)
     crack = n.ss(n.vor(3.2, "DISTANCE_TO_EDGE", n.stretch(1.8, 4, 4)), .07, 0)
     blk = n.mix(n.ss(n.noi(8, 4, .6), .3, .7), S(22, 21, 20), S(46, 44, 42))
@@ -1261,7 +1261,7 @@ def mats():
     split = n.mix(n.ss(grain, .3, .7), S(172, 136, 92), S(200, 166, 120))
     split = n.mix(n.m("MULTIPLY", n.ss(n.noi(1.5, 5, .6), .55, .7), .6), split, S(132, 112, 86))
     wood = n.mix(n.ss(n.r, .58, .62), plank, split)
-    fis = n.ss(n.vor(2.5, "DISTANCE_TO_EDGE", n.stretch(.7, 5, 5)), .08, 0)
+    fis = n.ss(n.noi(1.3, 6, .62, .5, n.stretch(.3, 4.5, 4.5)), .52, .36)      # 결 따라 길게 파인 골 (거북등 금 무늬는 AI 티)
     barkc = n.mix(n.ss(n.noi(3, 6, .6), .3, .7), S(70, 60, 50), S(102, 90, 76)); barkc = n.mix(fis, barkc, S(34, 28, 24))
     barkc = n.mix(n.m("MULTIPLY", n.ss(n.noi(4, 5, .7), .6, .7), .7), barkc, S(106, 108, 82))
     c = n.mix(n.ss(n.bb, .4, .6), wood, barkc)
@@ -1274,10 +1274,10 @@ def mats():
     n.finish(c, .9, h, .025, bn)
     # 재
     n = N(mat("Ash"))
-    c = n.mix(n.ss(n.noi(3, 6, .65), .3, .7), S(92, 90, 86), S(168, 164, 158))
-    c = n.mix(n.m("MULTIPLY", n.ss(n.noi(1.2, 5, .6), .45, .6), .6), c, S(56, 54, 52))
+    c = n.mix(n.ss(n.noi(3, 6, .65), .3, .7), S(44, 42, 40), S(96, 93, 89))
+    c = n.mix(n.m("MULTIPLY", n.ss(n.noi(1.2, 5, .6), .42, .6), .8), c, S(34, 32, 31))
     bits = n.ss(n.vor(18), .16, .05); c = n.mix(bits, c, S(18, 17, 16))
-    c = n.mix(n.m("MULTIPLY", n.ss(n.vor(55), .12, .03), .7), c, S(212, 208, 202))
+    c = n.mix(n.m("MULTIPLY", n.ss(n.vor(55), .12, .03), .5), c, S(150, 146, 140))
     h = n.m("ADD", n.m("MULTIPLY", n.noi(25, 4, .7), .3), n.m("MULTIPLY", bits, .5))
     n.finish(c, .97, h, .015)
     # 천: r .1 매트리스(g 찢어진 속 스펀지) / .35 담요(b 줄) / .6 침낭(b 안감) / .85 배낭(b 끈)
@@ -1299,7 +1299,7 @@ def mats():
     c = pick4(n, n.r, (tick, wool, bag, pack))
     dirt = n.m("MULTIPLY", n.ss(n.z, .3, 0), n.ss(n.noi(3, 6, .65), .4, .6)); c = n.mix(n.m("MULTIPLY", dirt, .8), c, S(84, 72, 58))
     c = n.mix(n.m("MULTIPLY", n.ss(n.noi(1.6, 6, .7), .58, .7), .5), c, n.mix(1, c, (.7, .68, .64), "MULTIPLY"))
-    c = n.mix(n.m("MULTIPLY", n.ss(n.noi(2.4, 6, .7), .58, .68), n.ss(n.nz, .4, .9)), c, S(150, 140, 124))
+    c = n.mix(n.m("MULTIPLY", n.m("MULTIPLY", n.ss(n.noi(2.4, 6, .7), .56, .72), .6), n.ss(n.nz, .4, .9)), c, S(78, 68, 54))
     weave = n.m("MULTIPLY", n.m("ADD", n.wave(90, "X"), n.wave(90, "Y")), .5)
     h = n.m("ADD", n.m("ADD", n.m("MULTIPLY", weave, .1), n.m("MULTIPLY", n.noi(3, 5, .6), .4)), n.m("MULTIPLY", torn, -.3))
     n.finish(c, pick4(n, n.r, (G(.9), G(.95), G(.6), G(.85))), h, .02, bn)
@@ -1440,7 +1440,8 @@ def do_bake():
         o.hide_render = True
         if o.name.startswith("L_"):
             o.location = ((i % 8) * 16, (i // 8) * 16, 0)       # 겹쳐 있으면 AO 가 서로 가림 (재질은 Object 좌표라 영향 없음)
-    for tag in ATLASES:
+    only = os.environ.get("K15_ONLY", "")          # 일부 아틀라스만 다시: K15_ONLY=Fire,Soft (그을음 판은 건너뜀)
+    for tag in (only.split(",") if only else ATLASES):
         MODE[0] = "pbr"; mats()
         obs = [o for o in bpy.data.objects if o.name.startswith("L_") and o["atlas"] == tag]
         ao = bake_to(obs, "ao" + tag, TEX, "AO", 12)[..., :1]
@@ -1454,6 +1455,8 @@ def do_bake():
             save(mt, OUT + "K15_Metal_Metalness.png"); print("금속 평균", float(mt[..., 0].mean()), flush=True)
         for o in obs:
             o.hide_render = True
+    if only:
+        return
     MODE[0] = "pbr"; mats()
     me = bpy.data.meshes.new("dq"); me.from_pydata([(0, 0, 0), (SOOT, 0, 0), (SOOT, SOOT, 0), (0, SOOT, 0)], [], [(0, 1, 2, 3)])
     ul = me.uv_layers.new(name="UVMap")
@@ -1511,9 +1514,9 @@ LINEUP = {"CF_FireStone": (0, 0, 0), "CF_FireBrick": (7, 0, 0), "CK_StoveTop": (
           "ST_Log": (0, -9, 0), "ST_Crate": (5, -9, 0), "ST_Chair": (9, -9, 0), "ST_ChairFallen": (13, -9, 0), "ST_Pack": (18, -9, 0), "ST_Wood": (23, -9, 0)}
 OX = 60
 CAMP = {"CF_FireStone": (OX, 0, 0), "ST_Log": (OX + .3, -4.0, .1), "ST_Crate": (OX + 3.8, -2.6, .5), "ST_Chair": (OX - 3.6, -2.2, 2.11),
-        "ST_ChairFallen": (OX + 4.6, 2.4, -.6), "SL_Tarp": (OX - 1, 7.5, 0), "SL_Bedroll": (OX - .9, 9.0, -math.pi / 2),
+        "ST_ChairFallen": (OX + 4.6, 2.4, -.6), "SL_Tarp": (OX - 1, 8.0, 0), "SL_Bedroll": (OX - .9, 7.5, .04),
         "SL_Mattress": (OX + 8.5, 4.5, .3), "CK_StoveTop": (OX - 7, -1, .8), "CK_Cans": (OX - 5.2, 1.6, .3),
-        "CF_FireBrick": (OX + 9, -5, -.4), "ST_Pack": (OX - 5.5, 5.0, .7), "ST_Wood": (OX + 4.5, 8.5, .2)}
+        "CF_FireBrick": (OX + 9, -5, -.4), "ST_Pack": (OX - 5.9, 4.5, .7), "ST_Wood": (OX + 5.3, 8.9, .2)}
 
 
 def do_prev():
