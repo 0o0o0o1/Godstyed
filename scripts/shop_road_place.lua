@@ -493,6 +493,8 @@ end
 local function runRP6()
 	local kit = kitRP6()
 	local back = undoRP6()
+	-- 되돌린 원래 페인트는 스크립트 시작 때 ServerStorage 에 있어 markSet 에 없음 → 다시 모음
+	for _, d in MAPROAD:GetDescendants() do if isPaintSrc(d) then markSet[d] = true end end
 	local LIFT, TILE = 0.010, 12
 	local TINT = Color3.fromRGB(205, 200, 186) -- 상가 원래 페인트 색 (맵 결)
 	local K = { Mid = {}, EndS = {}, EndE = {}, Cross = {}, Dash10 = {}, Dash5 = {} }
@@ -504,11 +506,24 @@ local function runRP6()
 	local CELL = { Mid = { 1, 12 }, EndS = { 1, 12 }, EndE = { 1, 12 }, Cross = { 2.5, 9.2 }, Dash10 = { 1, 11 }, Dash5 = { 1, 6 } }
 	local PW = { Mid = 0.5947, EndS = 0.5947, EndE = 0.5947, Cross = 2.0, Dash10 = 0.5947, Dash5 = 0.5947 }
 	local PL = { Mid = 12, EndS = 12, EndE = 12, Cross = 8, Dash10 = 10, Dash5 = 5 }
-	local srcs = {}
+	-- 2026-12-15 사용자 "지워진 듯한 차선 어디 갔어": 조각난 SideLineWorn 마다 닳은 판을 씌우니 이중으로 닳아 거의 안 보임
+	--   → SideLineWorn 조각은 판 없이 치우고, 같은 모델의 길이 전체 SideLine(투명 Part) 자리에 이어진 닳은 선을 깖 (마을 Kit6 와 같은 모양).
+	local srcs, hide = {}, {}
 	for d in markSet do
-		if not (d.Name == "SideLine" and d:IsA("MeshPart")) and d.Parent and d:IsDescendantOf(MAPROAD) and inClip(d.Position) then table.insert(srcs, d) end
+		if not (d.Name == "SideLine" and d:IsA("MeshPart")) and d.Parent and d:IsDescendantOf(MAPROAD) and inClip(d.Position) then
+			table.insert(d.Name == "SideLineWorn" and hide or srcs, d)
+		end
+	end
+	local lineSrc = {}
+	for _, m in MAPROAD:GetChildren() do
+		if m:FindFirstChild("SurfaceWear") then
+			for _, d in m:GetChildren() do
+				if d.Name == "SideLine" and d.ClassName == "Part" and inClip(d.Position) then table.insert(lineSrc, d) end
+			end
+		end
 	end
 	table.sort(srcs, function(a, b) return a:GetFullName() .. a.Position.Z < b:GetFullName() .. b.Position.Z end)
+	table.sort(lineSrc, function(a, b) return a.Position.X + a.Position.Z * 1e-4 < b.Position.X + b.Position.Z * 1e-4 end)
 	local store = SS:FindFirstChild(PAINT_STORE) or Instance.new("Folder", SS); store.Name = PAINT_STORE
 	local rng = Random.new(20261216)
 	local out = Instance.new("Folder"); out.Name = "RoadPaint"; out.Parent = props
@@ -541,7 +556,7 @@ local function runRP6()
 		p.Size = Vector3.new(c[1] * wid / PW[kind], 0.001, zlen)
 		p.CFrame = CFrame.fromMatrix(y + up * LIFT, up:Cross(d), up, d)
 		p:FindFirstChildOfClass("SurfaceAppearance").Color = TINT
-		p.Transparency = math.clamp(src.Transparency * 0.5, 0, 0.3) -- 원래 조각마다 닳은 정도 조금 이어받음 (StopLine 은 0)
+		p.Transparency = 0 -- 판 자체가 닳은 무늬 (원래 조각 투명까지 받으면 너무 흐림)
 		p:SetAttribute("RoadPaint", kind); p:SetAttribute("SrcName", src.Name)
 		p.Parent = chunk
 		made += 1
@@ -578,7 +593,20 @@ local function runRP6()
 			st.lines += 1
 		end
 	end
+	-- 이어진 가장자리 선 (폭 = 원래 SideLineWorn 0.5)
+	for _, s in lineSrc do
+		local long, lv, _, up, top = axes(s)
+		local n = math.max(2, math.floor(long / TILE + 0.5))
+		local seg = long / n
+		local A = top - lv * (long / 2)
+		for i = 0, n - 1 do
+			local kind = (i == 0) and "EndS" or ((i == n - 1) and "EndE" or "Mid")
+			tile(pick(kind), kind, A + lv * ((i + 0.5) * seg), -lv, up, 0.5, CELL[kind][2] * seg / PL[kind], s)
+		end
+		st.lines += 1
+	end
 	flush(true)
+	for _, s in hide do table.insert(srcs, s) end
 	for _, s in srcs do
 		local ov = Instance.new("ObjectValue"); ov.Name = "OrigParent"; ov.Value = s.Parent; ov.Parent = s
 		s.Parent = store
@@ -722,7 +750,9 @@ end
 -- ───────── Kit11 물웅덩이 (town2_puddle_place) ─────────
 local function runPD11()
 	local kit = kitK11()
-	local C = { MAX = 110, MAX_GUT = 75, LIFT = 0.016, GUT_GAP = { 20, 50 }, P_GUT = 0.6, P_GUT_DRAIN = 0.9, DRAIN_R = 14, END_KEEP = 5, LANE_PER_1000 = 1.3, EDGE = 2.5, SEP = 9, SEP_GRASS = 1.2, GUT_TRY = 4 }
+	-- 2026-12-15 사용자 "물 고인 건 3배 크게, 그만큼 개수는 줄여" → S = 3 (가로·세로), 개수 1/3 쯤 (큰 웅덩이가 더 많이 막혀 확률은 1/3 보다 덜 줄임; 마을 원래 MAX 110·MAX_GUT 75·P_GUT 0.6·0.9·LANE 1.3)
+	local S = 3
+	local C = { MAX = 37, MAX_GUT = 25, LIFT = 0.016, GUT_GAP = { 20, 50 }, P_GUT = 0.35, P_GUT_DRAIN = 0.5, DRAIN_R = 14, END_KEEP = 5, LANE_PER_1000 = 0.8, EDGE = 2.5, SEP = 9, SEP_GRASS = 1.2, GUT_TRY = 4 }
 	local W_LANE = { { "PD_Small_A", 0.2 }, { "PD_Small_B", 0.2 }, { "PD_Mid_A", 0.17 }, { "PD_Mid_B", 0.15 }, { "PD_Large_A", 0.1 }, { "PD_Rut_A", 0.18 } }
 	local W_GUT = { { "PD_Gutter_A", 0.45 }, { "PD_Gutter_B", 0.35 }, { "PD_Small_B", 0.1 }, { "PD_Mid_A", 0.1 } }
 	local out = newOut("Puddles11"); out.Parent = props
@@ -774,7 +804,7 @@ local function runPD11()
 		local p = cf0.Position
 		if not inClip(p) then return false end
 		local proto = kit[var]
-		local sx, sz = proto.Size.X, proto.Size.Z
+		local sx, sz = proto.Size.X * S, proto.Size.Z * S
 		if near2(p, placed, C.SEP + math.max(sx, sz) / 2 * 0.6) then st.near += 1; return false end
 		if near2(p, grass, C.SEP_GRASS + math.min(sx, sz) * 0.4) then st.grass += 1; return false end
 		local gy = roadY(p, yHint); if not gy then st.notFlat += 1; return false end
@@ -798,6 +828,7 @@ local function runPD11()
 			if not ignorable(hit) and aabb(hit, 0).y1 > gy + 0.12 then st.blocked += 1; return false end
 		end
 		local m = proto:Clone()
+		m.Size = Vector3.new(sx, proto.Size.Y, sz)
 		m.CFrame = cf
 		m:SetAttribute("Puddle11", tag)
 		m.Parent = out
@@ -832,7 +863,7 @@ local function runPD11()
 			local face = curbFace(base, q.inward, q.y)
 			if not face then st.noCurb += 1; continue end
 			local var = pickW(W_GUT, last)
-			local sz = kit[var].Size.Z
+			local sz = kit[var].Size.Z * S
 			local cf0
 			if var:find("Gutter") then
 				local look = -q.inward
@@ -851,7 +882,7 @@ local function runPD11()
 		if math.min(r.len, r.wd) > 10 then
 			local n = math.floor(r.len * r.wd / 1000 * C.LANE_PER_1000 + rng:NextNumber())
 			for _ = 1, n do
-				local p = r.c0 + r.along * R(-r.len / 2 + C.EDGE + 3, r.len / 2 - C.EDGE - 3) + r.side * R(-r.wd / 2 + C.EDGE + 3, r.wd / 2 - C.EDGE - 3)
+				local p = r.c0 + r.along * R(-r.len / 2 + C.EDGE + 9, r.len / 2 - C.EDGE - 9) + r.side * R(-r.wd / 2 + C.EDGE + 6, r.wd / 2 - C.EDGE - 6)
 				if inClip(p) then table.insert(tries, { p = p, along = r.along, y = r.y }) end
 			end
 		end
