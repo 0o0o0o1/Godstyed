@@ -1108,15 +1108,40 @@ local function runWX()
 	for _, r in ROADS do total += r.len * r.wd end
 	local st = { n = 0, curb = 0, hit = 0, ground = 0, tries = 0 }
 	local new = {}
-	while st.n < WANT and st.tries < 600 do
+	-- 2026-12-16 사용자 "고르게, 어딘가 빈 느낌 안 들게": 길 가운데 줄을 10 마다 표본으로 두고, 매번 **가장 가까운 차가 제일 먼
+	--   표본**(가장 빈 곳) 근처에 놓음 (어긋남 ±8, 가로는 그대로 아무렇게나·연석 걸침). 빈 곳이 GAP 안으로 다 메워지고 WANT 대 이상이면 끝,
+	--   WX_MAX 상한. 한 표본에서 6번 실패하면 그 표본은 버림 (건물·소품으로 막힌 곳).
+	local GAP, MAXN = CFG.WX_GAP or 38, CFG.WX_MAX or 60
+	local samples = {}
+	for _, r in ROADS do
+		for u = -r.len / 2 + 8, r.len / 2 - 8, 10 do
+			local c = r.c0 + r.along * u
+			if inClip(c) then table.insert(samples, { r = r, u = u, c = Vector3.new(c.X, 0, c.Z), fail = 0 }) end
+		end
+	end
+	local function farthest()
+		local best, bd = nil, -1
+		for _, sm in samples do
+			if sm.fail < 6 then
+				local d = math.huge
+				for _, q in placed do d = math.min(d, (q.p - sm.c).Magnitude); if d <= bd then break end end
+				if d > bd then best, bd = sm, d end
+			end
+		end
+		return best, bd
+	end
+	st.gap = 0
+	while st.n < MAXN and st.tries < 900 do
+		local sm, gd = farthest()
+		if not sm or (gd < GAP and st.n >= WANT) then st.gap = gd or 0; break end
 		st.tries += 1
-		local pickA, r = rng:NextNumber() * total, ROADS[1]
-		for _, rr in ROADS do pickA -= rr.len * rr.wd; if pickA <= 0 then r = rr; break end end
+		local r = sm.r
 		local onCurb = rng:NextNumber() < 0.35
 		local v
 		if onCurb then v = (rng:NextNumber() < 0.5 and -1 or 1) * (r.wd / 2 + rng:NextNumber(-1.5, 3.5))
 		else v = rng:NextNumber(-r.wd / 2 + 4, r.wd / 2 - 4) end
-		local p = r.c0 + r.along * rng:NextNumber(-r.len / 2 + 6, r.len / 2 - 6) + r.side * v
+		local p = r.c0 + r.along * math.clamp(sm.u + rng:NextNumber(-8, 8), -r.len / 2 + 6, r.len / 2 - 6) + r.side * v
+		local n0 = st.n
 		if inClip(p) then
 			local pf = Vector3.new(p.X, 0, p.Z)
 			local near = false
@@ -1174,6 +1199,7 @@ local function runWX()
 				end
 			end
 		end
+		if st.n == n0 then sm.fail += 1 end
 		if st.tries % 40 == 0 then task.wait() end
 	end
 	-- 차 밑 풀 지우기
@@ -1188,7 +1214,8 @@ local function runWX()
 			end
 		end
 	end
-	return string.format("WX 막 놓은 폐차 %d (연석·보도 걸침 %d) 막힘%d 땅없음%d 시도%d | 차 밑 풀 지움 %d", st.n, st.curb, st.hit, st.ground, st.tries, cut)
+	local _, left = farthest()
+	return string.format("WX 막 놓은 폐차 %d (연석·보도 걸침 %d) 막힘%d 땅없음%d 시도%d 남은 최대 빈 거리 %.0f | 차 밑 풀 지움 %d", st.n, st.curb, st.hit, st.ground, st.tries, left or 0, cut)
 end
 
 -- ───────── 실행 ─────────
