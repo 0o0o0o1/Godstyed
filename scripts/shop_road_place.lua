@@ -545,7 +545,7 @@ local function runRP6()
 			task.wait()
 		end
 	end
-	local function tile(proto, kind, pos, d, up, wid, zlen, src)
+	local function tile(proto, kind, pos, d, up, wid, zlen, src, tint)
 		local r = workspace:Raycast(pos + up * 1.5, -up * 3, rpRoad)
 		local y
 		if r then
@@ -556,7 +556,7 @@ local function runRP6()
 		local c = CELL[kind]
 		p.Size = Vector3.new(c[1] * wid / PW[kind], 0.001, zlen)
 		p.CFrame = CFrame.fromMatrix(y + up * LIFT, up:Cross(d), up, d)
-		p:FindFirstChildOfClass("SurfaceAppearance").Color = TINT
+		p:FindFirstChildOfClass("SurfaceAppearance").Color = tint or TINT
 		p.Transparency = 0 -- 판 자체가 닳은 무늬 (원래 조각 투명까지 받으면 너무 흐림)
 		p:SetAttribute("RoadPaint", kind); p:SetAttribute("SrcName", src.Name)
 		p.Parent = chunk
@@ -594,9 +594,9 @@ local function runRP6()
 			st.lines += 1
 		end
 	end
-	-- 2026-12-15 사용자 "차선 너무 짧게 끊어져" → SurfaceWear 가운데 점선(5~7, 군데군데 빠짐)도 판 없이 치우고
-	--   같은 줄에 길이 DASH_L 점선을 DASH_P 간격으로 길 전체에 고르게 (마을은 5.9 / 17.9).
-	local DASH_L, DASH_P = 10, 22
+	-- 2026-12-15 사용자 "차선 너무 짧게 끊어져" → "중앙에 흰 선 빼고 노란 실선으로": SurfaceWear 가운데 점선(5~7, 군데군데 빠짐)은
+	--   판 없이 치우고, 같은 줄(조각 3개 이상)에 길 전체 길이 노란 실선 (닳은 실선 판 EndS/Mid/EndE, 바랜 노랑 = 마을 Kit6 TINT_Y).
+	local TINT_Y = Color3.fromRGB(212, 166, 56)
 	for _, r in ROADS do
 		local sw = r.model:FindFirstChild("SurfaceWear")
 		if sw then
@@ -612,16 +612,18 @@ local function runRP6()
 			for _, L in lines do
 				if L.n >= 3 then
 					local v = L.v / L.n
-					local u = -r.len / 2 + rng:NextNumber(2, DASH_P - DASH_L)
-					while u + DASH_L < r.len / 2 - 2 do
-						local c = r.c0 + r.along * (u + DASH_L / 2) + r.side * v
+					local long = r.len - 1
+					local n = math.max(2, math.floor(long / TILE + 0.5))
+					local seg = long / n
+					local A = r.c0 + r.side * v - r.along * (long / 2) + Y * 0.05
+					for i = 0, n - 1 do
+						local kind = (i == 0) and "EndS" or ((i == n - 1) and "EndE" or "Mid")
+						local c = A + r.along * ((i + 0.5) * seg)
 						if inClip(c) then
-							local d = rng:NextNumber() < 0.5 and r.along or -r.along
-							tile(pick("Dash10"), "Dash10", c + Y * 0.05, d, Y, L.wid, CELL.Dash10[2] * DASH_L / PL.Dash10, { Name = "CenterDash", Transparency = 0 })
-							st.dash += 1
+							tile(pick(kind), kind, c, -r.along, Y, 0.5, CELL[kind][2] * seg / PL[kind], { Name = "CenterYellow", Transparency = 0 }, TINT_Y)
 						end
-						u += DASH_P
 					end
+					st.dash += 1
 				end
 			end
 		end
@@ -644,7 +646,7 @@ local function runRP6()
 		local ov = Instance.new("ObjectValue"); ov.Name = "OrigParent"; ov.Value = s.Parent; ov.Parent = s
 		s.Parent = store
 	end
-	return string.format("RP6 원래 %d (되돌림 %d) → 판 %d | 실선조각 %d 점선 %d 정지선 %d | 묻힘 %d 길없음 %d", #srcs, back, made, st.lines, st.dash, st.stop, st.buried, st.noroad)
+	return string.format("RP6 원래 %d (되돌림 %d) → 판 %d | 흰 실선 %d 노란 실선 %d 정지선 %d | 묻힘 %d 길없음 %d", #srcs, back, made, st.lines, st.dash, st.stop, st.buried, st.noroad)
 end
 
 -- ───────── Kit10 도로 틈 풀 (town2_nature_place) ─────────
