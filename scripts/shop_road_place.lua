@@ -5,14 +5,14 @@
 --   (윗면 191.5, 일부 15° 돌아감), 연석 "Curb" (윗면 192.5), 페인트 = SurfaceWear.CenterDash/SideLineWorn, StopLine(Texture),
 --   커브 Dressing.CenterDash. 가장자리 선(SideLine, 투명 1)은 안 보여서 안 건드림. Map.Boundary.Avenues(벽 밖 길)는 대상 아님.
 -- 실행 (Studio 상가 place, execute_luau):
---   _G.SR = { KITS = { "RD1", "RD2", "RD4", "RP6", "NP10", "PD11" }, CLIP = { x0 = 5040, x1 = 5096, z0 = 262, z1 = 751 } }
+--   (폐차 키트는 먼저 scripts/shop_wrecks_setup.lua) _G.SR = { KITS = { "WR", "RD1", "RD2", "RD4", "RP6", "NP10", "PD11" }, CLIP = { x0 = 5040, x1 = 5096, z0 = 262, z1 = 751 } }
 --   KITS 순서대로 돎 (뒤 키트가 앞 키트 결과를 피함). CLIP nil = 전체. UNDO = true 면 KITS 의 결과만 지우고(페인트는 되돌림) 끝.
 -- 결과: Workspace.ShopRoadProps.<RoadDamage|RoadDamage2|RoadDamage4|RoadPaint|Nature10|Puddles11>. 원래 페인트는
 --   ServerStorage.Shop_PaintReplaced (자식 ObjectValue OrigParent). 키트 원본은 ServerStorage.Assets.<RoadDamage…|Kit10|Kit11>.
 assert(game.PlaceId == 76856589378956, "상가맵(상점 지구) place 가 아님 — 중단")
 local CFG = _G.SR or {}
 local CLIP = CFG.CLIP
-local KITS = CFG.KITS or { "RD1", "RD2", "RD4", "RP6", "NP10", "PD11" }
+local KITS = CFG.KITS or { "WR", "RD1", "RD2", "RD4", "RP6", "NP10", "PD11" }
 
 local SS = game:GetService("ServerStorage")
 local CHS = game:GetService("ChangeHistoryService")
@@ -144,7 +144,7 @@ for _, m in MAPROAD:GetChildren() do
 			end end
 		end
 		local c0 = Vector3.new(cf.X, top, cf.Z) + along * ((u0 + u1) / 2) + side * ((v0 + v1) / 2)
-		table.insert(ROADS, { name = m.Name, c0 = c0, along = along, side = side, len = u1 - u0, wd = v1 - v0, y = top, inter = m.Name:find("Intersection") ~= nil })
+		table.insert(ROADS, { model = m, name = m.Name, c0 = c0, along = along, side = side, len = u1 - u0, wd = v1 - v0, y = top, inter = m.Name:find("Intersection") ~= nil })
 	end
 end
 local function inClip(p)
@@ -511,7 +511,8 @@ local function runRP6()
 	local srcs, hide = {}, {}
 	for d in markSet do
 		if not (d.Name == "SideLine" and d:IsA("MeshPart")) and d.Parent and d:IsDescendantOf(MAPROAD) and inClip(d.Position) then
-			table.insert(d.Name == "SideLineWorn" and hide or srcs, d)
+			local cdash = d.Name == "CenterDash" and d.Parent.Name == "SurfaceWear"
+			table.insert((d.Name == "SideLineWorn" or cdash) and hide or srcs, d)
 		end
 	end
 	local lineSrc = {}
@@ -593,6 +594,38 @@ local function runRP6()
 			st.lines += 1
 		end
 	end
+	-- 2026-12-15 사용자 "차선 너무 짧게 끊어져" → SurfaceWear 가운데 점선(5~7, 군데군데 빠짐)도 판 없이 치우고
+	--   같은 줄에 길이 DASH_L 점선을 DASH_P 간격으로 길 전체에 고르게 (마을은 5.9 / 17.9).
+	local DASH_L, DASH_P = 10, 22
+	for _, r in ROADS do
+		local sw = r.model:FindFirstChild("SurfaceWear")
+		if sw then
+			local lines = {}
+			for _, d in sw:GetChildren() do
+				if d.Name == "CenterDash" then
+					local v = (d.Position - r.c0):Dot(r.side)
+					local k = math.floor(v / 2 + 0.5)
+					lines[k] = lines[k] or { v = 0, n = 0, wid = math.min(d.Size.X, d.Size.Z) }
+					lines[k].v += v; lines[k].n += 1
+				end
+			end
+			for _, L in lines do
+				if L.n >= 3 then
+					local v = L.v / L.n
+					local u = -r.len / 2 + rng:NextNumber(2, DASH_P - DASH_L)
+					while u + DASH_L < r.len / 2 - 2 do
+						local c = r.c0 + r.along * (u + DASH_L / 2) + r.side * v
+						if inClip(c) then
+							local d = rng:NextNumber() < 0.5 and r.along or -r.along
+							tile(pick("Dash10"), "Dash10", c + Y * 0.05, d, Y, L.wid, CELL.Dash10[2] * DASH_L / PL.Dash10, { Name = "CenterDash", Transparency = 0 })
+							st.dash += 1
+						end
+						u += DASH_P
+					end
+				end
+			end
+		end
+	end
 	-- 이어진 가장자리 선 (폭 = 원래 SideLineWorn 0.5)
 	for _, s in lineSrc do
 		local long, lv, _, up, top = axes(s)
@@ -645,7 +678,7 @@ local function runNP10()
 	local excl = { MAPROAD, MAPWALK, out, props:FindFirstChild("RoadDamage4"), props:FindFirstChild("RoadPaint") }
 	local opO = ovExclude(excl)
 	local boxes, cross = {}, {}
-	for _, n in { "RoadDamage", "RoadDamage2" } do
+	for _, n in { "RoadDamage", "RoadDamage2", "Wrecks" } do
 		local f = props:FindFirstChild(n)
 		if f then for _, d in f:GetDescendants() do if d:IsA("BasePart") then table.insert(boxes, aabb(d, 0)) end end end
 	end
@@ -752,7 +785,7 @@ local function runPD11()
 	local kit = kitK11()
 	-- 2026-12-15 사용자 "물 고인 건 3배 크게, 그만큼 개수는 줄여" → S = 3 (가로·세로), 개수 1/3 쯤 (큰 웅덩이가 더 많이 막혀 확률은 1/3 보다 덜 줄임; 마을 원래 MAX 110·MAX_GUT 75·P_GUT 0.6·0.9·LANE 1.3)
 	local S = 3
-	local C = { MAX = 37, MAX_GUT = 25, LIFT = 0.016, GUT_GAP = { 20, 50 }, P_GUT = 0.35, P_GUT_DRAIN = 0.5, DRAIN_R = 14, END_KEEP = 5, LANE_PER_1000 = 0.8, EDGE = 2.5, SEP = 9, SEP_GRASS = 1.2, GUT_TRY = 4 }
+	local C = { MAX = 37, MAX_GUT = 25, LIFT = 0.016, GUT_GAP = { 20, 50 }, P_GUT = 0.5, P_GUT_DRAIN = 0.7, DRAIN_R = 14, END_KEEP = 5, LANE_PER_1000 = 1.3, EDGE = 2.5, SEP = 9, SEP_GRASS = 1.2, GUT_TRY = 4 }
 	local W_LANE = { { "PD_Small_A", 0.2 }, { "PD_Small_B", 0.2 }, { "PD_Mid_A", 0.17 }, { "PD_Mid_B", 0.15 }, { "PD_Large_A", 0.1 }, { "PD_Rut_A", 0.18 } }
 	local W_GUT = { { "PD_Gutter_A", 0.45 }, { "PD_Gutter_B", 0.35 }, { "PD_Small_B", 0.1 }, { "PD_Mid_A", 0.1 } }
 	local out = newOut("Puddles11"); out.Parent = props
@@ -777,7 +810,7 @@ local function runPD11()
 	for _, n in { "RoadDamage4", "RoadPaint", "Nature10" } do table.insert(excl, props:FindFirstChild(n)) end
 	local opO = ovExclude(excl)
 	local boxes, cross, drains, grass = {}, {}, {}, {}
-	for _, n in { "RoadDamage", "RoadDamage2" } do
+	for _, n in { "RoadDamage", "RoadDamage2", "Wrecks" } do
 		local f = props:FindFirstChild(n)
 		if f then for _, d in f:GetDescendants() do if d:IsA("BasePart") then table.insert(boxes, aabb(d, 0.3)) end end end
 	end
@@ -900,8 +933,129 @@ local function runPD11()
 	return string.format("PD11 웅덩이 %d (도랑 %d 차도 %d) 막힘%d 가까움%d 횡단%d 상자%d 평평X%d 풀%d 연석없음%d 도랑후보%d 차도시도%d", #out:GetChildren(), st.gutter, st.lane, st.blocked, st.near, st.cross, st.box, st.notFlat, st.grass, st.noCurb, st.gutCand, st.laneTry)
 end
 
+
+-- ───────── 폐차 (town2_wrecks_place 의 길 위 무리 방식) ─────────
+-- 키트: ServerStorage.Assets.Wrecks (scripts/shop_wrecks_setup.lua 로 먼저 만듦). 앞 = 모델 −X, 피벗 바닥 가운데.
+-- 무리: jam(한 차선 줄 3~7) · crash(뭉치 2~4) · curb(가장자리 비뚤게 2~5) · single. 상태 비율 녹 6·찌 3·불 1.
+-- 다른 키트보다 먼저 돌림 (도로 손상·풀·웅덩이가 폐차를 피함).
+local function runWR()
+	local LIB = assets:FindFirstChild("Wrecks")
+	assert(LIB, "ServerStorage.Assets.Wrecks 없음 — scripts/shop_wrecks_setup.lua 먼저")
+	local byState = { Rust = {}, Crash = {}, Burnt = {} }
+	for _, m in LIB:GetChildren() do
+		local st0, pt = m:GetAttribute("WreckState"), m:GetAttribute("WreckPaint")
+		if st0 and pt ~= nil and byState[st0] then table.insert(byState[st0], m) end
+	end
+	for _, t in byState do table.sort(t, function(a, b) return a.Name < b.Name end) end
+	local out = newOut("Wrecks"); out.Parent = props
+	local rng = Random.new(20261211)
+	local KEEP = CFG.WR_KEEP or 1.0 -- 마을 밀도(길 30 마다 1대 쯤)에 가깝게
+	local placed = {}
+	local st = { n = 0, hit = 0, near = 0, road = 0 }
+	local op = OverlapParams.new(); op.FilterType = Enum.RaycastFilterType.Exclude
+	local excl = { workspace.Terrain, MAPWALK }
+	for _, x in SKIP do if x then table.insert(excl, x) end end
+	for _, d in roadParts do table.insert(excl, d) end
+	for d in markSet do table.insert(excl, d) end
+	for _, n in { "RoadDamage", "RoadDamage2", "RoadDamage4", "RoadPaint", "Nature10", "Puddles11" } do local f = props:FindFirstChild(n); if f then table.insert(excl, f) end end
+	local function pickVar(p)
+		local roll = rng:NextNumber()
+		local list = roll < 0.6 and byState.Rust or roll < 0.9 and byState.Crash or byState.Burnt
+		local best
+		for _ = 1, 8 do
+			local m = list[rng:NextInteger(1, #list)]
+			local ok = true
+			for _, q in placed do
+				local d = (q.p - p).Magnitude
+				if (q.name == m.Name and d < 60) or (q.typ == m:GetAttribute("WreckType") and d < 25) then ok = false; break end
+			end
+			best = m
+			if ok then break end
+		end
+		return best
+	end
+	local function hits(m)
+		op.FilterDescendantsInstances = { m, out, table.unpack(excl) }
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then
+				for _, h in workspace:GetPartsInPart(p, op) do
+					if not ignorable(h) then return true end
+				end
+			end
+		end
+		-- 이미 놓은 폐차 (CanQuery 꺼진 메시) 는 상자로
+		local cf, sz = m:GetBoundingBox()
+		for _, q in placed do
+			local a, b = cf:PointToObjectSpace(q.p), q.r
+			if math.abs(a.X) < sz.X / 2 + b * 0.6 and math.abs(a.Z) < sz.Z / 2 + b * 0.6 then return true end
+		end
+		return false
+	end
+	local function place(src, p, yaw, r)
+		local top = roadTop(p.X, p.Z, r.y)
+		if not top then st.road += 1; return false end
+		local m = src:Clone()
+		local _, size = m:GetBoundingBox()
+		local fwd = CFrame.fromAxisAngle(Y, yaw) * r.along
+		local side = Y:Cross(fwd)
+		for _, off in { 0, 0.75, -0.75, 1.5, -1.5, 2.25, -2.25, 3, -3 } do
+			local c = Vector3.new(p.X, top, p.Z) + side * off
+			m:PivotTo(CFrame.fromMatrix(c, -fwd, Y))
+			if not hits(m) then
+				m.Name = string.format("%03d_%s", #placed + 1, src.Name)
+				m:SetAttribute("Slot", r.name)
+				m.Parent = out
+				table.insert(placed, { p = Vector3.new(c.X, 0, c.Z), r = math.max(size.X, size.Z) / 2, name = src.Name, typ = src:GetAttribute("WreckType") })
+				st.n += 1
+				return true
+			end
+		end
+		m:Destroy(); st.hit += 1
+		return false
+	end
+	walkRoads(function(r)
+		local along, side, c0, len, wd = r.along, r.side, r.c0, r.len, r.wd
+		local u = -len / 2 + rng:NextNumber(10, 40)
+		while u < len / 2 - 15 do
+			local roll = rng:NextNumber()
+			local kind = roll < 0.35 and "jam" or roll < 0.55 and "crash" or roll < 0.8 and "curb" or "single"
+			if r.inter and (kind == "jam" or kind == "curb") then kind = "single" end
+			local n = kind == "jam" and rng:NextInteger(3, 7) or kind == "crash" and rng:NextInteger(2, 4) or kind == "curb" and rng:NextInteger(2, 5) or 1
+			local lat = kind == "curb" and (rng:NextNumber() < 0.5 and -1 or 1) * (wd / 2 - 7) or rng:NextNumber(-(wd / 2 - 8), wd / 2 - 8)
+			local dirBase = rng:NextNumber() < 0.5 and 0 or math.pi
+			local cc = c0 + along * u + side * lat
+			for k = 1, n do
+				local p, spread, base = nil, 180, dirBase
+				if kind == "jam" then
+					p = cc + along * (k - 1) * rng:NextNumber(26, 34) + side * rng:NextNumber(-5, 5); spread = 25
+					if rng:NextNumber() < 0.15 then base = dirBase + math.pi end
+				elseif kind == "crash" then
+					local a = (k - 1) / n * math.pi * 2 + rng:NextNumber(-0.5, 0.5)
+					p = cc + Vector3.new(math.cos(a), 0, math.sin(a)) * rng:NextNumber(11, 15)
+				elseif kind == "curb" then
+					p = cc + along * (k - 1) * rng:NextNumber(27, 36) + side * rng:NextNumber(-3, 3); spread = 20
+				else p = cc end
+				local wig = math.rad(rng:NextNumber(-spread, spread))
+				if spread < 90 and rng:NextNumber() < 0.3 then wig = math.rad(rng:NextNumber(30, 70) * (rng:NextNumber() < 0.5 and -1 or 1)) end
+				local keep = rng:NextNumber() < KEEP
+				if keep and inClip(p) and math.abs((p - c0):Dot(along)) < len / 2 - 10 then
+					local pf = Vector3.new(p.X, 0, p.Z)
+					local near = false
+					for _, q in placed do if (q.p - pf).Magnitude < 14 then near = true; break end end
+					if near then st.near += 1 else place(pickVar(pf), p, base + wig, r) end
+				end
+			end
+			u += ((kind == "jam" or kind == "curb") and n * 31 or 30) + rng:NextNumber(10, 50)
+		end
+		task.wait()
+	end)
+	local cnt = {}
+	for _, m in out:GetChildren() do local k = m:GetAttribute("WreckState") or "?"; cnt[k] = (cnt[k] or 0) + 1 end
+	return string.format("WR 폐차 %d (녹 %d 찌 %d 불 %d) 막힘%d 가까움%d 길없음%d", st.n, cnt.Rust or 0, cnt.Crash or 0, cnt.Burnt or 0, st.hit, st.near, st.road)
+end
+
 -- ───────── 실행 ─────────
-local OUTN = { RD1 = "RoadDamage", RD2 = "RoadDamage2", RD4 = "RoadDamage4", RP6 = "RoadPaint", NP10 = "Nature10", PD11 = "Puddles11" }
+local OUTN = { WR = "Wrecks", RD1 = "RoadDamage", RD2 = "RoadDamage2", RD4 = "RoadDamage4", RP6 = "RoadPaint", NP10 = "Nature10", PD11 = "Puddles11" }
 if CFG.UNDO then
 	local msg = {}
 	for _, k in KITS do
@@ -911,7 +1065,7 @@ if CFG.UNDO then
 	CHS:SetWaypoint("ShopRoad undo")
 	return table.concat(msg, " | ")
 end
-local RUN = { RD1 = runRD1, RD2 = runRD2, RD4 = runRD4, RP6 = runRP6, NP10 = runNP10, PD11 = runPD11 }
+local RUN = { WR = runWR, RD1 = runRD1, RD2 = runRD2, RD4 = runRD4, RP6 = runRP6, NP10 = runNP10, PD11 = runPD11 }
 -- 겹침 검사 동안만 CanQuery 꺼진 파트를 켬 (끝나면 꼭 되돌림)
 local tmpQ = {}
 for _, d in workspace:GetDescendants() do
