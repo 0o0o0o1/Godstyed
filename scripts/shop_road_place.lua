@@ -1111,12 +1111,16 @@ local function runWX()
 	-- 2026-12-16 사용자 "고르게, 어딘가 빈 느낌 안 들게": 길 가운데 줄을 10 마다 표본으로 두고, 매번 **가장 가까운 차가 제일 먼
 	--   표본**(가장 빈 곳) 근처에 놓음 (어긋남 ±8, 가로는 그대로 아무렇게나·연석 걸침). 빈 곳이 GAP 안으로 다 메워지고 WANT 대 이상이면 끝,
 	--   WX_MAX 상한. 한 표본에서 6번 실패하면 그 표본은 버림 (건물·소품으로 막힌 곳).
-	local GAP, MAXN = CFG.WX_GAP or 38, CFG.WX_MAX or 60
+	-- 2026-12-16 사용자 "한쪽 차선에만 몰려 있고 비어 보임" → 표본을 가운데 줄 하나가 아니라 **양쪽 차선 줄(±폭/4)** 에 따로 두고,
+	--   그 차선 줄 ±6 안에 놓음 (연석 걸침은 그 쪽 연석으로). 빈 거리 기준은 차선마다.
+	local GAP, MAXN = CFG.WX_GAP or 28, CFG.WX_MAX or 220
 	local samples = {}
 	for _, r in ROADS do
-		for u = -r.len / 2 + 8, r.len / 2 - 8, 10 do
-			local c = r.c0 + r.along * u
-			if inClip(c) then table.insert(samples, { r = r, u = u, c = Vector3.new(c.X, 0, c.Z), fail = 0 }) end
+		for _, sv in { -r.wd / 4, r.wd / 4 } do
+			for u = -r.len / 2 + 8, r.len / 2 - 8, 10 do
+				local c = r.c0 + r.along * u + r.side * sv
+				if inClip(c) then table.insert(samples, { r = r, u = u, v = sv, c = Vector3.new(c.X, 0, c.Z), fail = 0 }) end
+			end
 		end
 	end
 	local function farthest()
@@ -1136,10 +1140,10 @@ local function runWX()
 		if not sm or (gd < GAP and st.n >= WANT) then st.gap = gd or 0; break end
 		st.tries += 1
 		local r = sm.r
-		local onCurb = rng:NextNumber() < 0.35
+		local onCurb = rng:NextNumber() < 0.3
 		local v
-		if onCurb then v = (rng:NextNumber() < 0.5 and -1 or 1) * (r.wd / 2 + rng:NextNumber(-1.5, 3.5))
-		else v = rng:NextNumber(-r.wd / 2 + 4, r.wd / 2 - 4) end
+		if onCurb then v = math.sign(sm.v) * (r.wd / 2 + rng:NextNumber(-1.5, 3.5))
+		else v = math.clamp(sm.v + rng:NextNumber(-6, 6), -r.wd / 2 + 4, r.wd / 2 - 4) end
 		local p = r.c0 + r.along * math.clamp(sm.u + rng:NextNumber(-8, 8), -r.len / 2 + 6, r.len / 2 - 6) + r.side * v
 		local n0 = st.n
 		if inClip(p) then
