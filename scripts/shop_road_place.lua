@@ -653,7 +653,8 @@ end
 local function runNP10()
 	local kit = kitK10()
 	local k4 = kitRD4()
-	local C = { MAX_GRASS = 400, CRACK_N = { { 0, 0.15 }, { 1, 0.35 }, { 2, 0.32 }, { 3, 0.18 } }, GUT_GAP = { 9, 30 }, P_GUT = 0.7, P_CLUMP = 0.3, END_KEEP = 6, SEP_CRACK = 1.3, SEP = 1.6 }
+	-- 전체 깔기 (2026-12-15): 상가는 균열 628 이라 400 을 균열이 다 씀 → 균열 몫 CRACK_MAX, 전체 MAX_GRASS 600
+	local C = { MAX_GRASS = 600, CRACK_MAX = 330, CRACK_N = { { 0, 0.15 }, { 1, 0.35 }, { 2, 0.32 }, { 3, 0.18 } }, GUT_GAP = { 9, 30 }, P_GUT = 0.7, P_CLUMP = 0.3, END_KEEP = 6, SEP_CRACK = 1.3, SEP = 1.6 }
 	local HALF = { RG_Tuft_A = 1.0, RG_Tuft_B = 1.1, RG_Tuft_C = 0.85, RG_Line_A = 0.8, RG_Line_B = 0.5, RG_Dand_A = 1.0, RG_Patch_A = 1.0 }
 	local W_CRACK = { { "RG_Tuft_A", 0.24 }, { "RG_Tuft_B", 0.2 }, { "RG_Tuft_C", 0.14 }, { "RG_Patch_A", 0.2 }, { "RG_Dand_A", 0.1 }, { "RG_Line_B", 0.12 } }
 	local W_GUT = { { "RG_Line_A", 0.28 }, { "RG_Line_B", 0.24 }, { "RG_Tuft_A", 0.15 }, { "RG_Tuft_B", 0.15 }, { "RG_Dand_A", 0.1 }, { "RG_Tuft_C", 0.08 } }
@@ -722,7 +723,9 @@ local function runNP10()
 	-- 1) 균열 위
 	local nCrack = 0
 	local rd4 = props:FindFirstChild("RoadDamage4")
-	for i, c in (rd4 and rd4:GetChildren() or {}) do
+	local rd4list = rd4 and rd4:GetChildren() or {}
+	for i = #rd4list, 2, -1 do local j = rng:NextInteger(1, i); rd4list[i], rd4list[j] = rd4list[j], rd4list[i] end -- 상한에 걸려도 길마다 고르게
+	for i, c in rd4list do
 		local name = c.Name:match("RD_Scan%u_%u")
 		local cells = name and FOOT4[name]
 		if cells and inClip(c.Position) and k4:FindFirstChild(name) then
@@ -732,7 +735,7 @@ local function runNP10()
 			for _, e in C.CRACK_N do r -= e[2]; if r <= 0 then n = e[1]; break end end
 			local last, got = nil, 0
 			for _ = 1, n * 4 do
-				if got >= n or nCrack >= C.MAX_GRASS then break end
+				if got >= n or nCrack >= C.CRACK_MAX then break end
 				local cell = cells[rng:NextInteger(1, #cells)]
 				local w = c.CFrame * Vector3.new((cell[1] + R(-0.5, 0.5)) * sc, 0, (cell[2] + R(-0.5, 0.5)) * sc)
 				local var = pickW(W_CRACK, last)
