@@ -348,10 +348,10 @@ def pbag(name, R, col, s=1.0):
         if r > 1e-4:
             q *= (r - cre) / r
         g = sm(.12 * s, .44 * s, z)                                       # 위로 모은 목
-        q *= 1 - .8 * g ** 1.5
-        v.co = Vector((q.x, q.y, z + .06 * s * g))
+        q *= 1 - .65 * g ** 1.5
+        v.co = Vector((q.x, q.y, z + .015 * s * g))
     zt = max(v.co.z for v in bm.verts)
-    kn = ico(R, (.075 * s, .065 * s, .06 * s), 2, .25); xf(kn, T(0, 0, zt + .015 * s)); absorb(bm, kn)
+    kn = ico(R, (.09 * s, .075 * s, .045 * s), 2, .25); xf(kn, T(0, 0, zt - .005 * s)); absorb(bm, kn)
     for sx in (-1, 1):
         e = ico(R, (.2 * s, .03 * s, .1 * s), 2, .25)
         for v in e.verts:
@@ -499,7 +499,7 @@ def do_build():
 def mats():
     # 철사·틀: r .1 카트 아연 도금 / .6 유모차 도장 틀 / .85 캐리어 알루미늄 봉, g 녹 양 (아래쪽일수록)
     n = N(mat("Wire")); e, bn = n.edge(.012)
-    zinc = n.mix(n.ss(n.noi(5, 5, .6), .3, .7), S(150, 152, 150), S(178, 178, 174))
+    zinc = n.mix(n.ss(n.noi(5, 5, .6), .3, .7), S(168, 170, 168), S(194, 194, 190))
     zinc = n.mix(n.m("MULTIPLY", n.ss(n.noi(1.4, 6, .62), .42, .7), .75), zinc, S(118, 116, 108))
     streak = n.noi(2.2, 6, .62, 0, n.stretch(1.5, 1.5, .35))          # 아래로 흐른 녹 줄
     rust = n.ss(n.m("ADD", n.m("MULTIPLY", n.g, .5), n.m("MULTIPLY", streak, .75)), .62, .8)
@@ -514,8 +514,8 @@ def mats():
     rs = n.m("MULTIPLY", rust, pick4(n, n.r, (G(1), G(1), G(.45), G(.12))))
     c = n.mix(rs, base, rustc)
     c = n.mix(n.m("MULTIPLY", n.ss(n.z, .5, 0), .35), c, S(96, 84, 68))
-    metal = n.mix(rs, pick4(n, n.r, (G(.85), G(.85), n.mix(chip, G(0), G(.85)), G(.9))), G(0))
-    rough = n.mix(rs, pick4(n, n.r, (G(.45), G(.45), G(.62), G(.4))), G(.88))
+    metal = n.mix(rs, pick4(n, n.r, (G(.5), G(.5), n.mix(chip, G(0), G(.85)), G(.9))), G(0))
+    rough = n.mix(rs, pick4(n, n.r, (G(.55), G(.55), G(.62), G(.4))), G(.88))
     n.finish(c, rough, n.m("ADD", n.m("MULTIPLY", rs, .5), n.m("MULTIPLY", n.noi(25, 4, .7), .15)), .006, bn, metal)
     # 플라스틱: r .1 빨강(카트 손잡이·아이 의자) / .35 회색(카트 바퀴 허브) / .6 검정(유모차·캐리어)
     n = N(mat("Plastic")); e, bn = n.edge(.015)
@@ -541,8 +541,8 @@ def mats():
     mar = n.mix(n.ss(n.noi(2, 5, .6), .3, .7), S(98, 34, 42), S(114, 44, 50))
     sh = n.mix(n.ss(n.r, .3, .4), teal, mar)
     sh = n.mix(n.m("MULTIPLY", n.ss(n.nz, .2, .9), .4), sh, n.mix(1, sh, (1.5, 1.45, 1.4), "MULTIPLY"))
-    scr = n.ss(n.noi(1.2, 3, .5, 0, n.stretch(25, 2, 25)), .6, .64)
-    sh = n.mix(n.m("MULTIPLY", scr, .5), sh, S(170, 168, 160))
+    scr = n.m("MULTIPLY", n.ss(n.noi(1, 3, .5, 0, n.stretch(2.5, 2.5, 45)), .63, .655), n.ss(n.noi(1.4, 3, .5), .48, .62))   # 가로로 긴 긁힘, 일부 자리만
+    sh = n.mix(n.m("MULTIPLY", scr, .45), sh, S(150, 148, 140))
     sh = n.mix(n.m("MULTIPLY", e, .5), sh, S(150, 148, 140))
     lin = n.mix(n.ss(n.noi(6, 4, .6), .3, .7), S(70, 70, 76), S(88, 88, 94))
     lin = n.mix(n.ss(n.wave(70, "X"), .4, .6), lin, n.mix(1, lin, (.85, .85, .85), "MULTIPLY"))
