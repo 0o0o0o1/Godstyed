@@ -62,10 +62,31 @@ if STAGE == 1 then
 	end
 	assert(#deckSrc == 10 and #rebarSrc > 0 and #rubSrc > 0, "원본 수 " .. #deckSrc .. "/" .. #rebarSrc .. "/" .. #rubSrc)
 
-	-- 원래 떨어진·내려앉은 칸 → Bin
+	-- 원래 떨어진·내려앉은 칸 → Bin. 그 위에 놓인 소품(차선 RoadPaint 등)도 같이 (안 옮기면 공중에 뜸)
+	local spans = {}
 	for _, c in ipairs(BO:GetChildren()) do
-		if c.Name == "큰길 고가 떨어진 칸" or c.Name == "동쪽 고가 떨어진 칸" or c.Name == "L1 고가 내려앉은 칸" then toBin(c) end
+		if c.Name == "큰길 고가 떨어진 칸" or c.Name == "동쪽 고가 떨어진 칸" or c.Name == "L1 고가 내려앉은 칸" then table.insert(spans, c) end
 	end
+	local props = workspace:FindFirstChild("Town2_Props")
+	if props then
+		local mn, mx = V(1e9, 1e9, 1e9), V(-1e9, -1e9, -1e9)
+		for _, c in ipairs(spans) do
+			for _, p in ipairs(c:GetDescendants()) do if p:IsA("BasePart") then for _, w in ipairs(corners(p)) do mn = mn:Min(w); mx = mx:Max(w) end end end
+		end
+		local rpS = RaycastParams.new(); rpS.FilterType = Enum.RaycastFilterType.Include; rpS.FilterDescendantsInstances = spans
+		local onSpan = {}
+		for _, p in ipairs(props:GetDescendants()) do
+			if p:IsA("BasePart") then
+				local q = p.Position
+				if q.X > mn.X - 2 and q.X < mx.X + 2 and q.Z > mn.Z - 2 and q.Z < mx.Z + 2 and q.Y > mn.Y - 2 and q.Y < mx.Y + 4 then
+					local r = workspace:Raycast(q + V(0, 0.3, 0), V(0, -2, 0), rpS)
+					if r then onSpan[(p.Parent:IsA("Model") and p.Parent) or p] = true end
+				end
+			end
+		end
+		for o in pairs(onSpan) do if o.Parent then toBin(o) end end
+	end
+	for _, c in ipairs(spans) do toBin(c) end
 
 	local F = Instance.new("Folder"); F.Name = "Town2_OverpassRamps"; F.Parent = workspace
 	local function model(n, par) local m = Instance.new("Model"); m.Name = n; m.Parent = par or F; return m end
@@ -417,6 +438,25 @@ if STAGE == 2 then
 		end
 	end
 	for k in pairs(selfHits) do table.insert(out, "자기 " .. k) end
+	-- 공중에 뜬 차선·고가 소품 (밑 1.5 안에 아무것도 없음, 끝 5곳 둘레)
+	local boxes = { { 140, 232, -1190, -1130 }, { 815, 865, -910, -810 }, { -62, 62, -1560, -1510 }, { -470, -440, -1560, -1510 } }
+	local P = workspace.Town2_Props
+	local rpF = RaycastParams.new(); rpF.FilterType = Enum.RaycastFilterType.Exclude; rpF.FilterDescendantsInstances = { P }
+	local nf = 0
+	for _, kit in ipairs({ "RoadPaint", "Overpass7", "Puddles11", "RoadDamage4" }) do
+		local k = P:FindFirstChild(kit)
+		if k then
+			for _, p in ipairs(k:GetDescendants()) do
+				if p:IsA("BasePart") then
+					local q = p.Position
+					for _, b in ipairs(boxes) do
+						if q.X > b[1] and q.X < b[2] and q.Z > b[3] and q.Z < b[4] and not workspace:Raycast(q + V(0, 0.3, 0), V(0, -1.5, 0), rpF) then nf += 1 end
+					end
+				end
+			end
+		end
+	end
+	table.insert(out, "뜬 차선·바닥 소품 " .. nf)
 	local PS = game:GetService("PathfindingService")
 	local function test(a, b, label)
 		local p = PS:CreatePath({ AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = false })
