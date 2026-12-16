@@ -918,7 +918,9 @@
   "WR12_Setup": "104023157465805",
   "WR12_Place": "138461587144378",
   "ShopRoadPlace": "116871470839142",
-  "ShopWrecksSetup": "89444876728018"
+  "ShopWrecksSetup": "89444876728018",
+  "Town2HillRoad": "107024733979492",
+  "Town2OverpassWest": "126956385271704"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
