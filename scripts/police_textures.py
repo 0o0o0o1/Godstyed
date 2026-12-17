@@ -45,6 +45,7 @@ def edge_d(fx, fy, w, h):
 # 바깥벽에 긴 금 선은 안 넣음 (병원 때 사용자 "외관 벽 균열 없애줘"). 큰 벗겨짐 덩어리 대신 잘게.
 W = float(os.environ.get("POLICE_WEAR", "1.0"))
 CEIL_CLEAN = True   # 2026-12-18 사용자 "천장은 그냥 깔끔하게" → ceil 은 낡은 결 층 안 얹음 (False 면 예전 낡은 천장)
+CEIL_LIGHTS = False  # 2026-12-18 사용자 "전등 느낌은 빼줘, 전등은 직접 넣을 것" → 천장 텍스처에 매입 형광등 안 그림 (True 면 예전처럼 2개)
 
 
 def vstreak(rng, scale=12, stretch=16.0, lo=0.52, hi=0.78):
@@ -531,7 +532,7 @@ def ceil():
     col = mix(col, col * 0.62, groove * 0.8); h -= 0.3 * groove
     # 매입 형광등 4×1 (판 2개, 엇갈림): 테 + 젖빛 커버 + 관 두 줄 그림자
     light = np.zeros((N, N), bool); fr = np.zeros((N, N))
-    for (lx0, ly0) in ((3.0, 3.0), (11.0, 11.0)):
+    for (lx0, ly0) in (((3.0, 3.0), (11.0, 11.0)) if CEIL_LIGHTS else ()):
         lm = (x >= lx0) & (x < lx0 + 1.0) & (y >= ly0) & (y < ly0 + 4.0)
         light |= lm
         ld = np.minimum(np.minimum(x - lx0, lx0 + 1.0 - x), np.minimum(y - ly0, ly0 + 4.0 - y))
