@@ -113,7 +113,8 @@ local goals = {
 	{ "입구→1층 서쪽 통로", ent, at(0, 462, -1818) },
 }
 for k = 1, 5 do
-	table.insert(goals, { "입구→" .. (k + 1) .. "층 경사로 끝", ent, at(k, 655, -1860), RAMP })
+	-- 경사로 한 칸씩 (입구→위층 전체로 재면 계단이 더 짧아 경사로를 안 지나는 일이 있음)
+	table.insert(goals, { k .. "층→" .. (k + 1) .. "층 경사로", at(k - 1, 655, -1777), at(k, 655, -1860), RAMP })
 	table.insert(goals, { (k + 1) .. "층 북쪽→남쪽 통로 서", at(k, 560, -1858), at(k, k == 5 and 530 or 462, -1777) })
 	table.insert(goals, { "코어 서 1층→" .. (k + 1) .. "층", at(0, 508, -1809), at(k, 508, -1809), coreB(505) })
 	table.insert(goals, { "코어 동 1층→" .. (k + 1) .. "층", at(0, 592, -1809), at(k, 592, -1809), coreB(589) })
