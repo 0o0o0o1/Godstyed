@@ -422,6 +422,11 @@
     - 안 한 것: 화면 확인(보고용 스크린샷 안 찍음), 플레이로 걸어 보기.
   - 그 밖에 본 것: `Workspace` 바로 밑에 떨어져 나온 균열 조각 `036_RD_ScanG_B` (−527, 0.6, −1170) 하나 있음 (원래 `Town2_Props.RoadDamage4` 것, 안 건드림).
 
+- **⑦-17 전망대 (2026-12-17, 상자 모형까지 — 사용자 모양 확인 → Blender)** — 사용자: 기획 건물 6채 중 전망대 먼저, "전부 들어감".
+  - 수치는 `scripts/observatory_layout.py` 한 곳 (→ `exports/town2_observatory.lua`), Studio 쪽 `scripts/town2_observatory.lua` (`_G.OB_STAGE` 0 되돌리기 / 1 상자 모형 / 2 검사). 에셋 **89454028773280** (`python scripts/observatory_layout.py && python scripts/upload_luau.py Town2Observatory exports/town2_observatory.lua`).
+  - 출력 `Workspace.Town2_Observatory.Collision` (나중에 투명 충돌로 씀). 블록아웃 상자 `전망대` → `ServerStorage.Town2_BuildingsReplaced`.
+  - 모양: 포장 테라스 80×44 + 절벽 난간 옆 산책로(흙 꺼짐 103.3 을 덮음) + 기둥 쉼터·매점 + 옥상 전망 데크(바닥 +13, 가운데 축에 반원 발코니) + 동쪽 계단 16단 + 서쪽 무너진 슬래브 경사로(26.9°) + 북쪽 진입로.
+  - 길찾기 8길 왕복 16개 점프 없이 통과, 절벽 밑 → 옥상 583.
 - **⑦-16 옹벽 전부 + 계단 벽을 램프처럼 (2026-12-17 끝, place 저장(사용자) 대기)** — 사용자 "계단도 바꾸면서 옹벽들 모두 방금 만든 램프처럼 해줘".
   - **계단**: `town2_grand_stairs.lua` (옆벽 8 간격 판 + 남쪽 끝면 + 텍스처)·`town2_cliff_stairs.lua` (남쪽 벽면 텍스처 + 줄눈) 의 네모 판 얼룩을 `WallStain` 텍스처로. 디딤판·난간·잔해 자리는 그대로 (옛 얼룩도 만들었다 지워 난수 순서 유지). 에셋 ID 는 ⑦-14·⑦-13 과 같음.
   - **옹벽** 스크립트 `scripts/town2_retaining_walls.lua` (`_G.RW_STAGE` 0 되돌리기 / 1 만들기 / 2 검사). 에셋 **76619158334283** (`python scripts/upload_luau.py town2_retaining_walls scripts/town2_retaining_walls.lua` 로 같은 ID 갱신) → Studio: `local m=game:GetService("InsertService"):LoadAsset(76619158334283); local s=m:FindFirstChildWhichIsA("StringValue",true).Value; m:Destroy(); _G.RW_STAGE=1; return loadstring(s)()`.
