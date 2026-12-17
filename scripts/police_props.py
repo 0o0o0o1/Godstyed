@@ -11,8 +11,8 @@ PP_RGB = {"laminate": (.70, .68, .64), "seat": (.18, .20, .24), "paper": (.86, .
           "leather": (.30, .23, .18), "paint": (.52, .55, .56), "box": (.62, .52, .38), "china": (.86, .86, .83), "rubber": (.08, .08, .08),
           "cloth": (.78, .76, .70), "soil": (.22, .17, .12), "vend": (.50, .22, .20)}
 PP_UVSC = {"laminate": (6., 6.), "seat": (4., 4.), "paper": (3., 3.), "screen": (4., 4.), "fabric": (5., 5.), "leather": (5., 5.), "paint": (6., 6.),
-           "box": (4., 4.), "china": (4., 4.), "rubber": (3., 3.), "cloth": (4., 4.), "soil": (6., 6.), "vend": (7., 7.), "white": (6., 6.),
-           "dark": (6., 6.), "glass": (6., 6.)}
+           "box": (4., 4.), "china": (4., 4.), "rubber": (3., 3.), "cloth": (4., 4.), "soil": (6., 6.), "vend": (7., 7.)}
+# glass·dark·white 는 건물도 쓰는 키라 UVSC 를 안 바꿈 (exec 순서에 따라 건물 UV 가 달라지지 않게)
 RGB.update(PP_RGB); UVSC.update(PP_UVSC)
 PE = 0.03
 PP_WARN = []
@@ -575,13 +575,8 @@ def k_lockers(s, A, rng, W, D, H, o, p):
     s.b("paint", -W / 2, W / 2, -D / 2, F, .4, H)
     for i in range(n):
         u0 = -W / 2 + pt * i + .04; u1 = u0 + pt - .08
-        ang = rng.uniform(18, 32) if rng.random() < .22 else 0
-        while ang > 4 and not pp_free(s, p, [_pp_rot(c, (ang, u0, F + .06)) for c in ((u0, F + .06), (u1, F + .06), (u1, F + .14), (u0, F + .14))]):
-            ang -= 4
-        if ang > 4:                                                     # 열린 칸
+        if rng.random() < .22:                                          # 털린 칸: 문짝 떨어져 나감 (열린 문은 size 상자를 넘어서 안 만듦)
             s.b("dark", u0, u1, F, F + .06, .55, H - .15)
-            rot = (ang, u0, F + .06)
-            s.b("paint", u0, u1, F + .06, F + .14, .55, H - .15, rot=rot)
             continue
         s.b("paint", u0, u1, F, F + .08, .55, H - .15)
         for k in range(3):
@@ -816,8 +811,8 @@ def k_fridge(s, A, rng, W, D, H, o, p):
     s.b("paint", -W / 2, W / 2, -D / 2, fb, 0, H)
     for (a, b, aj) in ((H * .68, H - .08, False), (.15, H * .66, rng.random() < .35)):
         rot = (rng.uniform(6, 10), -W / 2 + .05, fb) if aj else None
-        if rot and not pp_free(s, p, [_pp_rot(c, rot) for c in ((-W / 2 + .05, fb), (W / 2 - .05, fb), (W / 2 - .05, fb + .14), (-W / 2 + .05, fb + .14))]):
-            rot = None
+        if rot and max(abs(_pp_rot(c, rot)[1]) for c in ((W / 2 - .05, fb + .14), (W / 2 - .05, fb))) > D / 2:
+            rot = None                                                  # size 상자를 넘으면 닫힌 채로
         s.b("paint", -W / 2 + .05, W / 2 - .05, fb, fb + .08, a, b, rot=rot)
         s.b("metal", W / 2 - .45, W / 2 - .3, fb + .08, fb + .14, a + .3 if a > 1 else b - 2.2, b - .3 if a > 1 else b - .3, rot=rot)
 
