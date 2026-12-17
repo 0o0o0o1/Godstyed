@@ -169,6 +169,13 @@ def blocks():
     B.append(("무너진 슬래브 턱", "roof", RAMP_X0 + 0.3, R - sm * math.sin(A) + 0.5 * math.cos(A), STRIP + sm * math.cos(A) + 0.5 * math.sin(A),
               0.6, 1.0, s1 - s0, math.degrees(A), 0, 0))
     b("안내 게시판", "prop", -24.0, -16.0, P, P + 8.0, -1948.6, -1948.0)
+    # 문짝 (18° 열림)·쓰레기통·상자 — 수치는 observatory_build.py 의 kiosk·bins 와 같게
+    r = math.radians(18)
+    B.append(("매점 문짝", "steel", -0.56 - 2.125 * math.cos(r), P + 4.6, DOOR[1] + 0.1 + 2.125 * math.sin(r), 4.2, 9.2, 0.3, 0, 18, 0))
+    for (x, z) in ((-10.5, -1946.0), (31.0, -1944.4)):
+        B.append(("쓰레기통", "cyl", x, P + 1.575, z, 3.15, 1.95, 1.95, 0, 0, 90))
+    for (x, z, sx, yaw, h) in ((2.4, -1983.4, 1.5, 8, 1.85), (4.8, -1984.0, 1.1, -14, 0.82), (9.6, -1983.9, 1.6, 4, 1.2), (12.6, -1978.0, 1.2, 33, 0.9)):
+        B.append(("상자", "prop", x, P + h / 2, z, sx, h, sx * 0.85, 0, yaw, 0))
     return B
 
 
