@@ -7,7 +7,7 @@
 -- 북쪽 옹벽 z −1500..−1497.3 (지형 둥근 면 −1498 을 덮음, 흰 선 −1497.0 은 안 가림), 윗면 25.2 + 갓돌 + 난간.
 -- 남쪽 옹벽 판 z −1468.4..−1468, 가장자리 보 −1468..−1467.85, 방호벽 −1468.95..−1467.85 (고가 방호벽 색) + 녹슨 난간.
 -- 입구: x 472..494 는 트고, `램프 입구 차도` 에서 비스듬히 올라오는 아스팔트 이음 (12°) + 콘크리트 마감벽 x 494.
--- 방호벽 뚫린 곳 = 폐차가 들이받은 자리 (O65 x 504 · O70 x 531 · O67 x 597). 폐차는 안 움직임 (램프 몸체에 박혀 떠 있던 보도 위 O66 만 앉힘).
+-- 방호벽 뚫린 곳 = 폐차가 들이받은 자리 (O65 x 504 · O70 x 531 · O67 x 597). 폐차는 안 움직임. 북쪽 길에 떠 있던 O66·O71·O69 는 앉힘 (속성 ER_OrigCF).
 -- 소품: 벽에 묻히는 손상 조각은 z 로만 조금 밀음 (속성 ER_OrigCF).
 -- _G.ER_STAGE = 0 (되돌리기) / 1 (만들기) / 2 (겹침·뜬 것·지형·길찾기 검사)
 -- Town2_Props 는 CanQuery 가 꺼진 조각이 많음 → 겹침을 볼 때 잠깐 켰다가 되돌림 (withQuery).
@@ -46,7 +46,7 @@ local function withQuery(fn)
 	for _, p in ipairs(PROPS:GetDescendants()) do
 		if p:IsA("BasePart") and not p.CanQuery then
 			local q = p.Position
-			if q.X > 455 and q.X < 825 and q.Z > -1510 and q.Z < -1440 then p.CanQuery = true; table.insert(tmp, p) end
+			if q.X > 455 and q.X < 825 and q.Z > -1510 and q.Z < -1385 then p.CanQuery = true; table.insert(tmp, p) end
 		end
 	end
 	local ok, r = pcall(fn)
@@ -284,31 +284,48 @@ if STAGE == 1 then
 		for _, h in ipairs(workspace:GetPartsInPart(p, opP)) do if h.Parent.Name ~= "RoadPaint" then return h end end
 	end
 	local nDrop, nBent, posts = 0, 0, {}
-	-- O66 은 램프 밑 보도에 떠서 (0.5~2.1) 뒤가 램프 몸체에 박혀 있었음 → 같은 자리 보도에 네 바퀴로 앉힘 (되도록 조금만 돌리고 옮김)
-	local O66 = PROPS.WrecksOverpass["O66_Wreck_Pickup_Rust_Gray"]
-	local moved = "O66 자리 못 찾음"
+	-- 램프 몫 폐차 O66·O71·O69 는 북쪽 길에 램프 기울기 그대로 떠 있었음 (0.4~2.1, O66 은 몸체에도 박힘)
+	--   → 네 바퀴 밑 땅이 같은 높이인 가장 가까운 자리에 평평하게 앉힘 (되도록 조금만 돌리고 옮김, 램프 벽은 안 넘게)
+	local moved = {}
 	withQuery(function()
-		local p0 = O66:GetPivot(); local _, yaw = p0:ToOrientation()
-		local opO = OverlapParams.new(); opO.FilterType = Enum.RaycastFilterType.Exclude
-		opO.FilterDescendantsInstances = { O66, T, PROPS.SidewalkDamage5, PROPS.SidewalkWeeds7, PROPS.RoadPaint, BOALL["길"] }
-		O66:SetAttribute("ER_OrigCF", p0)
+		local rpG = RaycastParams.new(); rpG.FilterType = Enum.RaycastFilterType.Include; rpG.FilterDescendantsInstances = { BOALL["길"], T }
 		local cand = {}
-		for ya = -40, 40, 4 do for dx = -8, 10, 1 do for dz = -4, 2, 0.5 do table.insert(cand, { ya, dx, dz, math.abs(ya) / 4 + math.abs(dx) + math.abs(dz) }) end end end
+		for ya = -40, 40, 4 do for dx = -8, 10, 1 do for dz = -4, 4, 0.5 do table.insert(cand, { ya, dx, dz, math.abs(ya) / 4 + math.abs(dx) + math.abs(dz) }) end end end
 		table.sort(cand, function(a, b) return a[4] < b[4] end)
-		for _, c in ipairs(cand) do
-			O66:PivotTo(CFrame.new(p0.X + c[2], 1.12, p0.Z + c[3]) * CFrame.Angles(0, yaw + math.rad(c[1]), 0))
-			local ok = true
-			for _, p in ipairs(O66:GetChildren()) do
-				if p:IsA("BasePart") then
-					local a, b = ext(p)
-					if b.Z > -1450 or a.Z < ZS + 0.12 then ok = false break end
-					if string.find(p.Name, "Tire") and b.Z > -1452.9 then ok = false break end
+		for _, n in ipairs({ "O66_Wreck_Pickup_Rust_Gray", "O71_Wreck_Hatch_Rust_Yellow", "O69_Wreck_Pickup_Rust_Blue" }) do
+			local car = PROPS.WrecksOverpass[n]
+			local p0 = car:GetPivot(); local _, yaw = p0:ToOrientation()
+			local tire
+			for _, p in ipairs(car:GetChildren()) do if string.find(p.Name, "Tire") then tire = p end end
+			local rel = p0:ToObjectSpace(tire.CFrame)
+			local opO = OverlapParams.new(); opO.FilterType = Enum.RaycastFilterType.Exclude
+			local ex = { car, T, BOALL["길"] }
+			for _, k in ipairs({ "SidewalkDamage5", "SidewalkWeeds7", "RoadPaint", "Nature10", "RoadDamage", "RoadDamage2", "RoadDamage4", "Puddles11" }) do table.insert(ex, PROPS:FindFirstChild(k)) end
+			opO.FilterDescendantsInstances = ex
+			local done
+			for _, c in ipairs(cand) do
+				local flat = CFrame.new(p0.X + c[2], 0, p0.Z + c[3]) * CFrame.Angles(0, yaw + math.rad(c[1]), 0)
+				local tcf = flat * rel
+				local lo, hi = 1e9, -1e9
+				for _, sx in ipairs({ -1, 1 }) do for _, f in ipairs({ 0.82, 0.96 }) do for _, sz in ipairs({ -1, 1 }) do
+					local w = tcf * V(sx * tire.Size.X / 2 * f, 0, sz * tire.Size.Z / 2 * 0.94)
+					local h = workspace:Raycast(V(w.X, 4, w.Z), V(0, -8, 0), rpG)
+					local y = h and h.Position.Y or -99
+					lo = math.min(lo, y); hi = math.max(hi, y)
+				end end end
+				if hi - lo < 0.04 then
+					local drop = (tcf * V(0, -tire.Size.Y / 2, 0)).Y
+					car:PivotTo(flat + V(0, hi - drop, 0))
+					local ok = true
+					for _, p in ipairs(car:GetChildren()) do
+						if p:IsA("BasePart") then local a = ext(p); if a.Z < ZS + 0.15 or #workspace:GetPartsInPart(p, opO) > 0 then ok = false break end end
+					end
+					if ok then done = string.format("%s 돌림 %d° 옮김 %.1f/%.1f", string.sub(n, 1, 3), c[1], c[2], c[3]); break end
 				end
 			end
-			if ok then for _, p in ipairs(O66:GetChildren()) do if p:IsA("BasePart") and #workspace:GetPartsInPart(p, opO) > 0 then ok = false break end end end
-			if ok then moved = string.format("O66 돌림 %d°, 옮김 %.1f/%.1f", c[1], c[2], c[3]); return end
+			if done then car:SetAttribute("ER_OrigCF", p0) else car:PivotTo(p0); done = string.sub(n, 1, 3) .. " 자리 못 찾음" end
+			table.insert(moved, done)
 		end
-		O66:PivotTo(p0); O66:SetAttribute("ER_OrigCF", nil)
 	end)
 	local function keep(p) if p and hitsProp(p) then p:Destroy(); nDrop += 1; return nil end return p end
 	local function barrier(a, b, col)
@@ -419,47 +436,90 @@ if STAGE == 1 then
 	end)
 	task.wait()
 
-	-- ⑦ 빗물 얼룩
+	-- ⑦ 빗물 얼룩: 텍스처 (scripts/wall_stain_textures.py, exports/texture_ids.json "WallStain")
+	--   run 72×24 세 장이 이어짐 → 판에 바로 입히고(구멍 모양대로 잘림) 벽 위 끝 기준으로 맞춤.
+	--   damp(바닥 때 72×4)·rust(녹물 2×6)는 투명한 얇은 판에. OffsetStuds 는 + 가 그림의 오른쪽·아래쪽에서 시작.
+	local RUN = { "98280302343983", "111635284427537", "103664532531623" }
+	local DAMP = { "107870287296763", "88747542207064", "124765539005528" }
+	local RUST = { "86340396766385", "130029161708107", "119495795130445", "125908196976796" }
+	local rt = Random.new(5150)
+	local function RT(a, b) return a + (b - a) * rt:NextNumber() end
 	local nSt = 0
-	local function stains(n, xa, xb, f)
-		local used = {}
-		for _ = 1, n do
-			local w = R(0.3, 1.5); local a = R(xa, xb - w)
-			local clash = false
-			for _, u in ipairs(used) do if a < u[2] + 0.2 and a + w > u[1] - 0.2 then clash = true end end
-			-- 줄눈·구멍에는 안 걸치게
-			if not clash and f(a, a + w) then table.insert(used, { a, a + w }); nSt += 1 end
-		end
+	local function tex(p, face, id, tu, tv, u0, v0, tr)
+		local t = Instance.new("Texture"); t.Name = "얼룩"; t.Texture = "rbxassetid://" .. id; t.Face = face
+		t.StudsPerTileU = tu; t.StudsPerTileV = tv; t.OffsetStudsU = u0; t.OffsetStudsV = v0; t.Transparency = tr; t.Parent = p; nSt += 1
 	end
-	local function holeHit(par, a, b, y0, y1)
-		for _, p in ipairs(par:GetChildren()) do
-			if p.Name == "판 깨짐" then
-				local q, s = p.Position, p.Size / 2
-				if a < q.X + s.X + 0.2 and b > q.X - s.X - 0.2 then return true end
+	local function film(p)
+		if p then p.Transparency = 1; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false; p.Material = Enum.Material.SmoothPlastic end
+		return p
+	end
+	local BK, FR = Enum.NormalId.Back, Enum.NormalId.Front
+	local low = {} -- 구멍 밑 깨진 조각 (녹물 시작)
+	for _, w in ipairs({ { WN, X0 }, { WS, XF } }) do
+		for _, p in ipairs(w[1]:GetChildren()) do
+			if p.Name == "판" or p.Name == "판 깨짐" then
+				local x0, y1 = p.Position.X - p.Size.X / 2, p.Position.Y + p.Size.Y / 2
+				local d = p.Position.X - w[2]
+				local k = math.floor(d / 8)
+				local ref = w[1] == WN and TOPW or sy(w[2] + 8 * (k + 1)) - 1.5
+				tex(p, BK, RUN[math.floor(d / 24) % 3 + 1], 24, 24, (x0 - w[2]) % 24, ref - y1, w[1] == WN and 0.05 or 0.12)
+				if p.Name == "판 깨짐" then
+					local y0 = p.Position.Y - p.Size.Y / 2
+					if (math.abs(y0 - 0.5) < 0.1 or math.abs(y0 - 13.07) < 0.1) and p.Size.Y > 0.5 then table.insert(low, { p.Position.X, y1, w[1] == WN and ZN or ZS }) end
+				end
 			end
 		end
 	end
-	local function stCol() return rng:NextNumber() < 0.3 and Color3.fromRGB(88, 85, 76) or shade(C_WALL, R(0.4, 0.75)) end
-	stains(170, X0 + 1, X1 - 1, function(a, b)
-		local k = (a - X0) % 8; if k + (b - a) > 7.9 or k < 0.1 then return false end
-		local low = sy(b) + 0.25; local top = TOPW - R(0.05, 0.3)
-		local len = math.min(R(2.5, 13), top - low)
-		if len < 1 or holeHit(WN, a, b) then return false end
-		box(ST, "벽 얼룩", a, b, top - len, top, ZN, ZN + 0.06, CON, stCol()).Transparency = R(0.45, 0.7); return true
-	end)
-	stains(150, XF + 12, XE - 1, function(a, b)
-		local k = (a - XF) % 8; if k + (b - a) > 7.9 or k < 0.1 then return false end
-		for _, w in ipairs(weeps) do if a < w[1] + 3.6 and b > w[1] + 2.8 then return false end end
-		local top = sy(a) - 1.62; local low = 1.4
-		local len = math.min(R(2, 12), top - low)
-		if len < 1 or holeHit(WS, a, b) then return false end
-		box(ST, "벽 얼룩", a, b, top - len, top, ZS, ZS + 0.06, CON, stCol()).Transparency = R(0.45, 0.7); return true
-	end)
-	for _, w in ipairs(weeps) do
-		local top = w[2] - 0.28
-		if top > 1.5 and rng:NextNumber() < 0.8 and not holeHit(WS, w[1] + 3, w[1] + 3.5) then
-			box(ST, "물구멍 얼룩", w[1] + 3, w[1] + 3.4, 1.15, top, ZS, ZS + 0.05, CON, Color3.fromRGB(96, 78, 62)); nSt += 1
+	-- 방호벽·가장자리 보
+	for _, par in ipairs({ B, WS }) do
+		for _, p in ipairs(par:GetChildren()) do
+			local v0 = ({ ["방호벽"] = 0, ["방호벽 밑단"] = 1.65, ["가장자리 보"] = 2.5, ["보 깨짐"] = 2.8 })[p.Name]
+			if v0 and p.ClassName == "Part" then
+				tex(p, BK, RUN[rt:NextInteger(1, 3)], 24, 7, RT(0, math.max(0.1, 24 - p.Size.X)), v0, RT(0.15, 0.4))
+				if p.Name == "방호벽" then tex(p, FR, RUN[rt:NextInteger(1, 3)], 24, 6, RT(0, math.max(0.1, 24 - p.Size.X)), 0, RT(0.2, 0.45)) end
+			elseif p.Name == "끝 방호벽" then
+				tex(p, Enum.NormalId.Left, RUN[rt:NextInteger(1, 3)], 24, 6, RT(0, 14), 0, RT(0.2, 0.4))
+			end
 		end
+	end
+	-- 바닥 때 (구멍 자리는 건너뜀)
+	local function holeHit(par, a, b)
+		for _, p in ipairs(par:GetChildren()) do
+			if p.Name == "판 깨짐" and a < p.Position.X + p.Size.X / 2 and b > p.Position.X - p.Size.X / 2 then return true end
+		end
+	end
+	local function dampRun(par, org, n, fn)
+		for i = 0, n - 1 do
+			for q = 0, 3 do -- 2 스터드씩 (구멍만 피하게)
+				local a = org + 8 * i + 2 * q
+				if not holeHit(par, a, a + 2) then
+					local p, h = fn(a, a + 2)
+					if p then film(p); tex(p, BK, DAMP[math.floor((a - org) / 24) % 3 + 1], 24, 4, (a - org) % 24, 4 - h, 0.1) end
+				end
+			end
+		end
+	end
+	dampRun(WN, X0, 36, function(a, b)
+		local h = math.min(4, TOPW - sy(b) - 0.05); if h < 0.3 then return end
+		local xm = (a + b) / 2
+		return mk(ST, "바닥 때", V((b - a) / COS, h, 0.03), CFrame.new(xm, sy(xm), ZN + 0.03) * CFrame.Angles(0, 0, TH) * CFrame.new(0, h / 2 + 0.01, 0)), h
+	end)
+	dampRun(WS, XF + 2, 38, function(a, b)
+		local yb = a >= 512 and 1.1 or 0.6
+		local h = math.min(4, sy(a) - 1.55 - yb); if h < 0.4 or b > XE then return end
+		return mk(ST, "바닥 때", V(b - a, h, 0.03), CFrame.new((a + b) / 2, yb + h / 2 + 0.01, ZS + 0.03)), h
+	end)
+	-- 녹물: 드러난 철근 밑 · 물구멍 밑 · 북쪽 난간 기둥 밑
+	local function rustAt(x, y, z, sc, tr)
+		local yb = z == ZN and sy(x + 1) + 0.02 or (x >= 511 and 1.12 or 0.62)
+		local h = math.min(6 * sc, y - yb); if h < 0.4 then return end
+		local p = film(mk(ST, "녹물", V(2 * sc, h, 0.02), CFrame.new(x, y - h / 2, z + 0.065)))
+		tex(p, BK, RUST[rt:NextInteger(1, 4)], 2 * sc, 6 * sc, 0, 0, tr)
+	end
+	for _, q in ipairs(low) do if rt:NextNumber() < 0.75 then rustAt(q[1], q[2] - 0.02, q[3], RT(0.45, 0.85), RT(0.05, 0.3)) end end
+	for _, w in ipairs(weeps) do if not holeHit(WS, w[1] + 2.4, w[1] + 4) then rustAt(w[1] + 3.2, w[2] - 0.24, ZS, RT(0.5, 0.9), RT(0, 0.3)) end end
+	for _, p in ipairs(Rl:GetChildren()) do
+		if p.Position.Z < -1498 and (p.Name == "난간 기둥" or p.Name == "난간 밑동") and rt:NextNumber() < 0.28 then rustAt(p.Position.X, TOPW - 0.02, ZN, RT(0.6, 1.1), RT(0.2, 0.5)) end
 	end
 
 	-- ⑧ 벽에 묻히는 손상·풀 조각은 z 로만 밀기
@@ -569,7 +629,7 @@ if STAGE == 1 then
 		end
 	end
 	local np = 0; for _, p in ipairs(F:GetDescendants()) do if p:IsA("BasePart") then np += 1 end end
-	return string.format("파트 %d | 판 구멍 %d, 갓돌 빠짐 %d, 얼룩 %d, 폐차에 닿아 뺀 조각 %d, 큰 토막 %d, 잔해 %d, 풀 %d, 민 조각 %d, 선 %d | %s", np, nHole, #capGone, nSt, nDrop, nBig, nRub, nTuft, nMv, #ln, moved)
+	return string.format("파트 %d | 판 구멍 %d, 갓돌 빠짐 %d, 얼룩 %d, 폐차에 닿아 뺀 조각 %d, 큰 토막 %d, 잔해 %d, 풀 %d, 민 조각 %d, 선 %d | %s", np, nHole, #capGone, nSt, nDrop, nBig, nRub, nTuft, nMv, #ln, table.concat(moved, ", "))
 end
 
 if STAGE == 2 then
@@ -581,7 +641,7 @@ if STAGE == 2 then
 		local op = OverlapParams.new(); op.FilterType = Enum.RaycastFilterType.Exclude; op.FilterDescendantsInstances = { F, T }
 		local hits, n, seam = {}, 0, 0
 		for _, p in ipairs(F:GetDescendants()) do
-			if p:IsA("BasePart") and not p:IsDescendantOf(F["풀·차선"]) then
+			if p:IsA("BasePart") and not p:IsDescendantOf(F["풀·차선"]) and p.Parent.Name ~= "얼룩" then -- 얼룩 = 투명한 얇은 막
 				for _, h in ipairs(workspace:GetPartsInPart(p, op)) do
 					if p.Name == "입구 이음" and (h.Name == "램프 입구 차도" or h == PAVE or h.Name == "동쪽 램프 밑") then seam += 1
 					elseif h.Parent.Name ~= "RoadPaint" then
@@ -595,7 +655,7 @@ if STAGE == 2 then
 		table.insert(out, "겹침(밖) " .. n .. " / 입구 이음이 땅에 박힘(정한 것) " .. seam)
 	end)
 	local op2 = OverlapParams.new(); op2.FilterType = Enum.RaycastFilterType.Include; op2.FilterDescendantsInstances = { F }
-	local function skip(p) return p.Name == "철근" or p.Parent.Name == "난간" or p:IsDescendantOf(F["풀·차선"]) end
+	local function skip(p) return p.Parent.Name == "얼룩" or p.Name == "철근" or p.Parent.Name == "난간" or p:IsDescendantOf(F["풀·차선"]) end
 	local nin, ex = 0, {}
 	for _, p in ipairs(F:GetDescendants()) do
 		if p:IsA("BasePart") and not skip(p) then
@@ -619,7 +679,7 @@ if STAGE == 2 then
 	end
 	-- 철근·방호벽: 다른 조각에 닿아 있는지
 	local nr = 0
-	for _, par in ipairs({ "잔해", "방호벽", "난간", "북쪽 옹벽", "남쪽 옹벽", "얼룩" }) do
+	for _, par in ipairs({ "잔해", "방호벽", "난간", "북쪽 옹벽", "남쪽 옹벽" }) do
 		for _, p in ipairs(F[par]:GetChildren()) do
 			if par ~= "잔해" or p.Name == "철근" then
 				local o3 = OverlapParams.new(); o3.FilterType = Enum.RaycastFilterType.Exclude; o3.FilterDescendantsInstances = { p, T, PROPS }
@@ -628,6 +688,23 @@ if STAGE == 2 then
 		end
 	end
 	table.insert(out, "뜬 조각 " .. nf .. ", 안 붙은 조각 " .. nr .. " " .. table.concat(fx, " | ", 1, math.min(#fx, 12)))
+	-- 폐차 바퀴 밑 틈
+	local rpW = RaycastParams.new(); rpW.FilterType = Enum.RaycastFilterType.Include; rpW.FilterDescendantsInstances = { BOALL["길"], T }
+	for _, c in ipairs(PROPS.WrecksOverpass:GetChildren()) do
+		local id = string.sub(c.Name, 1, 3)
+		if id == "O66" or id == "O69" or id == "O71" then
+			local s = id .. " 바퀴 밑 틈"
+			for _, p in ipairs(c:GetChildren()) do
+				if string.find(p.Name, "Tire") then
+					for _, sx in ipairs({ -1, 1 }) do for _, sz in ipairs({ -1, 1 }) do
+						local w = p.CFrame * V(sx * p.Size.X / 2 * 0.85, -p.Size.Y / 2, sz * p.Size.Z / 2 * 0.94)
+						local h = workspace:Raycast(w + V(0, 3, 0), V(0, -10, 0), rpW); s ..= h and string.format(" %.2f", w.Y - h.Position.Y) or " 없음"
+					end end
+				end
+			end
+			table.insert(out, s)
+		end
+	end
 	-- 3) 지형: 찻길·참·출구 위, 옹벽 앞면으로 나온 것
 	local rpT = RaycastParams.new(); rpT.FilterType = Enum.RaycastFilterType.Include; rpT.FilterDescendantsInstances = { T }
 	local nt, ne, nw, ext2 = 0, 0, 0, {}
