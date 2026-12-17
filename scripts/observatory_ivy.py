@@ -131,7 +131,7 @@ drape(Q, "P2N", -15.5, 6, P + 1.6, 1.5, 5, 4.0); drape(Q, "P3N", 18, 8, P + 1.6,
 for (x, z, r) in ((-34, -1984, 2.6), (-34.4, -1976, 2.2), (-33.6, -1969, 2.2), (-17, -1991.5, 1.5), (-13.4, -1991.5, 1.2), (14, -1991.5, 1.5), (20.5, -1991.5, 1.6)):
     tuft(Q, x, z, r, P + 1.3)
 for (x, z, r) in ((-28.6, -1986.8, 1.7), (-27.4, -1974, 1.4), (27.6, -1984, 2.0), (27.4, -1977, 1.6), (21, -1987.2, 1.7), (15, -1987, 1.2), (27.4, -1959, 1.6), (37.5, -1990.5, 2.0),
-                  (2.4, -1951.3, 1.1), (-14.6, -1981.5, 1.6), (-38, -1962, 1.6), (38.5, -1973, 1.7), (38.6, -1957, 1.5)):
+                  (2.4, -1951.3, 1.1), (-14.6, -1981.5, 1.6), (-38, -1962, 1.6), (38.5, -1973, 1.7)):
     tuft(Q, x, z, r, P)
 for g in Q.gs[:-1] + [Q.gs[-1]]:
     print(g.finish())
@@ -152,6 +152,25 @@ for o in iv:                                       # 잎 앞면이 벽 바깥을
             if f.normal.dot(d) < 0:
                 f.normal_flip(); nf += 1
         bm.to_mesh(o.data); bm.free(); print("FLIP", o.name, nf)
+# 외톨이 잎 지우기: 가운데끼리 1.5 안으로 이어진 무리가 8장보다 적으면 (NOGO·겹침으로 잘리고 남은 조각)
+LO = [o for o in iv if o.name.endswith("Leaves")]
+AL = [(o.name, p.index, p.center.copy()) for o in LO for p in o.data.polygons]
+kd = KDTree(len(AL)); [kd.insert(c, i) for i, (_, _, c) in enumerate(AL)]; kd.balance()
+seen, lone = set(), {o.name: set() for o in LO}
+for i in range(len(AL)):
+    if i in seen:
+        continue
+    grp, todo = [], [i]; seen.add(i)
+    while todo:
+        j = todo.pop(); grp.append(j)
+        for _, k, _ in kd.find_range(AL[j][2], 1.5):
+            if k not in seen:
+                seen.add(k); todo.append(k)
+    if len(grp) < 8:
+        for j in grp:
+            lone[AL[j][0]].add(AL[j][1])
+for o in LO:
+    print("LONE", o.name, trim(o, lambda f: f.index in lone[o.name]))
 leaf_c = [p.center.copy() for o in iv if o.name.endswith("Leaves") for p in o.data.polygons]
 kd = KDTree(len(leaf_c))
 for i, p in enumerate(leaf_c):

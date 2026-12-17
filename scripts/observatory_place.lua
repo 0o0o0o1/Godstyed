@@ -27,7 +27,7 @@ local C3 = Color3.new
 local function E(n) return SHOP.East:FindFirstChild("ShopE_" .. n, true) end
 local steel, mw = SF.SFB_steel2, SHOP.West
 local M = { -- 재질: {원본, SA 색} 또는 {Material, Color, 투명}
-	conc = { SF.SFB_conc }, cap = { E("trim") }, roof = { E("roof") }, ceil = { E("ceil") }, wall = { E("ext") }, floor = { E("floor") },
+	conc = { Enum.Material.Concrete, RGB(120, 115, 107) }, cap = { E("trim") }, roof = { E("roof") }, ceil = { E("ceil") }, wall = { E("ext") }, floor = { E("floor") },
 	pave = { MEM.Memorial_pave }, steel = { steel, C3(.74, .68, .6) }, shade = { steel, C3(.8, .62, .48) }, sign = { steel, C3(.5, .68, .74) },
 	vend = { steel, C3(.86, .4, .34) }, viewer = { steel, C3(.42, .62, .74) }, rebar = { steel, C3(.7, .46, .36) }, metal = { E("metal") },
 	shutter = { E("shutter") }, wood = { MEM.Memorial_wood }, box = { E("box") }, paper = { MEM.Memorial_paper }, photo = { MEM.Memorial_photo },
@@ -35,8 +35,11 @@ local M = { -- 재질: {원본, SA 색} 또는 {Material, Color, 투명}
 	dark = { Enum.Material.SmoothPlastic, RGB(26, 26, 27) }, lamp = { Enum.Material.SmoothPlastic, RGB(206, 206, 196) }, canvas = { Enum.Material.Fabric, RGB(112, 98, 78) },
 	brass = { Enum.Material.Metal, RGB(122, 102, 61) }, lockA = { Enum.Material.Metal, RGB(140, 52, 46) }, lockB = { Enum.Material.Metal, RGB(150, 146, 136) },
 	IvyLeaves = { mw:FindFirstChild("ShopW_CH_I1_IvyLeaves", true) }, IvyStems = { mw:FindFirstChild("ShopW_CH_I1_IvyStems", true) },
-	Moss = { workspace.PlazaDressing.HillCorner.WaterTower.WaterTower_Moss },
 }
+for _, d in workspace:GetDescendants() do -- 투명 이끼 (2×2 아틀라스 89838256211209, 테두리가 자연스러움)
+	local sa = d:IsA("MeshPart") and d.Name:find("_Moss") and d:FindFirstChildOfClass("SurfaceAppearance")
+	if sa and sa.ColorMap:find("89838256211209") then M.Moss = { d }; break end
+end
 local NOSHADOW = { paper = true, photo = true, glass = true, lockA = true, lockB = true, brass = true, Moss = true, lamp = true }
 local F = workspace.Town2_Observatory
 local out = {}
@@ -146,6 +149,7 @@ local function film(x0, x1, y0, y1, z0, z1, faces, tu, tv, tr, ids)
 		t.StudsPerTileU = tu; t.StudsPerTileV = tv; t.OffsetStudsU = rng:NextNumber(0, tu); t.Transparency = tr; t.Parent = p
 	end
 	p.Parent = st
+	return p
 end
 local e = .04
 film(-28, 38, R - 2.1, R + .55, -1988 - e, -1988 - e + .02, { N_.Front }, 22, 2.7, .1, RUN)
@@ -156,6 +160,21 @@ for _, c in { { -25.5, -1985.5 }, { -12, -1985.5 }, { -12, -1973 }, { -12, -1960
 end
 film(-.4 - e, -.4 - e + .02, P + .6, R - 1.5, -1976.2, -1973.9, { N_.Left }, 9, 10.9, .2, RUN)
 film(1, 24.6, P + .6, P + 3.3, -1972.6 + e - .02, -1972.6 + e, { N_.Back }, 14, 2.7, .25, RUN)
+for i = 0, 13 do -- 반원 발코니 앞면
+	local a = math.pi * (i + .5) / 14
+	local w = 2 * 10.06 * math.tan(math.pi / 28)
+	local p = film(-w / 2, w / 2, R - 2.1, R + .55, -.01, .01, { N_.Back }, 7, 2.7, .1, { RUN[i % 3 + 1] })
+	p.CFrame = CFrame.new(0, R - .775, -1958) * CFrame.Angles(0, a - math.pi / 2, 0) * CFrame.new(0, 0, 10.06)
+end
+film(36.16, 37.84, P + .1, R - 1.6, -1986.34, -1984.66, { N_.Front, N_.Back, N_.Left, N_.Right }, 7, 11.4, .1, RUN) -- 윗참 기둥
+do -- 참 받침 (계단 가운데 벽)
+	local b = F.Collision["참 받침"]; local c, z = b.Position, b.Size
+	film(c.X - z.X / 2 - .04, c.X + z.X / 2 + .04, P + .05, c.Y + z.Y / 2 - .05, c.Z - z.Z / 2 - .04, c.Z + z.Z / 2 + .04, { N_.Left, N_.Right, N_.Front, N_.Back }, 10, z.Y, .1, RUN)
+end
+for i = 1, 9 do -- 난간 밑 녹물
+	local x = -24 + i * 6 + rng:NextNumber(-1.5, 1.5); local sc = rng:NextNumber(.5, .9)
+	film(x - sc, x + sc, R - 1.9, R + .5, -1988.08, -1988.06, { N_.Front }, 2 * sc, 2.4, rng:NextNumber(.1, .35), RUST)
+end
 st.Parent = F
 for _, d in F:GetDescendants() do if d:IsA("PackageLink") or d:IsA("LuaSourceContainer") then d:Destroy() end end
 game:GetService("ChangeHistoryService"):SetWaypoint("전망대 배치")

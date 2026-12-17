@@ -295,9 +295,13 @@ def ramp(A, rng):
             if rng.random() < .75:
                 bar("rail", x0 + .18, x0 + .42, s, s + .24, 1.0 + d, 1.0 + d + rng.uniform(1.4, 2.4))
             s += 3.0
+    for s in cuts[1:3]:                                            # 금 사이로 드러난 철근 (조각을 이어 줌)
+        for k in range(7):
+            a = x0 + 1.4 + 1.95 * k + rng.uniform(-.3, .3); t = -rng.uniform(.35, .6)
+            tube_path(A, "rebar", [tuple(ramp_pt(a, s - .7, t)), tuple(ramp_pt(a + rng.uniform(-.05, .05), s, t - .03)), tuple(ramp_pt(a, s + .7, t))], .06, seg=5)
     for k in range(9):                                             # 동쪽 부서진 변 철근
         s = 9.8 + 1.65 * k + rng.uniform(0, .8); q = ramp_pt(x1 + .02, s, -rng.uniform(.45, 1.0)); L = rng.uniform(.4, .7)
-        tube_path(A, "rebar", [tuple(q), tuple(q + Vector((L * .55, rng.uniform(-.1, .15), 0))), tuple(q + Vector((L, rng.uniform(-.4, .4), rng.uniform(-.2, .2))))], .06, seg=5)
+        tube_path(A, "rebar", [tuple(q - Vector((.55, 0, 0))), tuple(q + Vector((L * .55, rng.uniform(-.1, .15), 0))), tuple(q + Vector((L, rng.uniform(-.4, .4), rng.uniform(-.2, .2))))], .06, seg=5)
 
 
 def rebars(A, rng):
@@ -310,7 +314,7 @@ def rebars(A, rng):
         tube_path(A, "rebar", [(x, y, z), (x - L * .6, y - .03, z), (x - L, y - rng.uniform(.1, .8), z + rng.uniform(-.25, .25))], .06, seg=5)
     x, z = -25.5, Y.COLZ[1]
     for (dx, dz) in ((-.55, -.55), (.55, -.55), (-.55, .55), (.55, .55), (0, .55)):
-        tube_path(A, "rebar", [(x + dx * .9, P + 3.62, z + dz * .9), (x + dx * 1.1, P + 4.05, z + dz * 1.0), (x + dx * 1.7, P + 4.25, z + dz * 1.1)], .06, seg=5)
+        tube_path(A, "rebar", [(x + dx * .9, P + 2.2, z + dz * .9), (x + dx * 1.1, P + 4.05, z + dz * 1.0), (x + dx * 1.7, P + 4.25, z + dz * 1.1)], .06, seg=5)
 
 
 CHUNKS = []
@@ -355,7 +359,7 @@ def rubble(A, rng):
                     x += rng.uniform(-.3, .3); z += rng.uniform(-.22, .22)
             if j == 0:
                 h = H - .03 - rng.uniform(0, .12)
-            row.append((x, P + (max(h, .03) if j < nz else 0.0), z))
+            row.append((x, P + (max(h, .03) if j < nz else .01), z))
         g.append(row)
     for j in range(nz):
         for i in range(nx):
@@ -364,11 +368,11 @@ def rubble(A, rng):
                 A.face("conc", t, (0, 1, 0))
         for i, s in ((0, -1), (nx, 1)):
             a, b = g[j][i], g[j + 1][i]
-            A.face("conc", [a, b, (b[0], P, b[2]), (a[0], P, a[2])], (s, 0, 0))
+            A.face("conc", [a, b, (b[0], P + .008, b[2]), (a[0], P + .008, a[2])], (s, 0, 0))
     # 쓰러진 기둥: 두 토막
     f = Fr((-34.0, P, -1956.2), 12)
     f.box(A, {"*": "conc", "-y": None}, -4.5, 1.3, -.8, .8, 0, 1.6)
-    f2 = Fr(f.p(3.35, 0, .2), 17); f2.box(A, {"*": "conc", "-y": None}, -1.5, 1.3, -.8, .8, 0, 1.6)
+    f2 = Fr(f.p(3.35, 0, 0), 17); f2.box(A, {"*": "conc", "-y": None}, -1.5, 1.3, -.8, .8, 0, 1.6)
     for (v, w) in ((-.5, .4), (.5, .5), (-.45, 1.25), (.4, 1.2)):
         tube_path(A, "rebar", [f.p(-4.52, v, w), f.p(-4.9, v * 1.1, w + .05), f.p(-5.2, v * 1.3, w + .3)], .06, seg=5)
     CHUNKS.extend([(-37.5, -1955.5, 2.2), (-34, -1956.2, 2.6), (-30.5, -1957.0, 2.2), (-25.5, Y.COLZ[1], 1.4), (-25.5, Y.COLZ[0], 1.4),
@@ -567,7 +571,7 @@ def shade(A, rng):
         z1 = S["zn"] + 9.5 if i == 12 else S["zs"] + 1.4           # 12번은 부러짐
         box(A, "shade", x - .09, x + .09, y + .5, y + .95, S["zn"] - .9, z1)
     Fr((10.6, R, -1982.4), 24).box(A, {"*": "shade", "-y": None}, -4.6, 4.6, -.09, .09, 0, .45)        # 바닥에 떨어진 살
-    a, b = Vector((24.2, R + .17, -1966.4)), Vector((24.2, y - .2, -1972.5)); d = (b - a).normalized()    # 보에 기댄 살
+    a, b = Vector((24.2, R + .07, -1966.4)), Vector((24.2, y - .2, -1972.5)); d = (b - a).normalized()    # 보에 기댄 살
     obox(A, "shade", tuple((a + b) / 2), (1, 0, 0), tuple(d.cross(Vector((1, 0, 0)))), tuple(d), .09, .12, (b - a).length / 2)
 
 
@@ -599,7 +603,8 @@ def kiosk(A, rng):
           bend=lambda x, yy: .75 * max(0.0, 1 - abs(x - xm) / 3.0) * max(0.0, (yt - 1.0 - yy) / 4.0) ** 1.3)
     for x in (2.6, 6.5, 10.4):                                     # 차양: 꺾쇠 + 찢어진 천
         tube_path(A, "steel", [(x, P + 8.7, zs + .02), (x, P + 8.0, zs + 2.9)], .06, seg=6)
-        tube_path(A, "steel", [(x, P + 6.9, zs + .02), (x, P + 7.8, zs + 2.45)], .05, seg=6)
+        if x != 6.5:                                              # 가운데는 창이라 벽이 없음
+            tube_path(A, "steel", [(x, P + 6.9, zs + .02), (x, P + 8.03, zs + 2.6)], .05, seg=6)
     out = [(2.3, zs + .06), (10.7, zs + .06), (10.7, zs + 3.0)]; xx = 10.7
     while xx > 3.2:
         xx -= rng.uniform(.4, .8); out.append((max(xx, 2.4), zs + rng.choice((3.0, 2.95, 2.6, 2.2))))
