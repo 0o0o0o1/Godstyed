@@ -96,6 +96,8 @@ if STAGE == 1 then
 	-- 지형: 앞 두 칸 비움 (맨 밑 칸은 보도 밑 땅으로 남김)
 	local trG = T:CopyRegion(Region3int16.new(Vector3int16.new(-120, -2, -371), Vector3int16.new(-116, 7, -344)))
 	trG.Name = "TB_G"; trG:SetAttribute("Corner", V(-120, -2, -371)); trG.Parent = bin
+	local trE = T:CopyRegion(Region3int16.new(Vector3int16.new(198, -2, -369), Vector3int16.new(226, 7, -360)))
+	trE.Name = "TB_E"; trE:SetAttribute("Corner", V(198, -2, -369)); trE.Parent = bin
 	for i, w in ipairs(BIG) do
 		local c0 = Vector3int16.new(w.x0 / 4 - 1, -1, -370)
 		local tr = T:CopyRegion(Region3int16.new(c0, Vector3int16.new(w.x1 / 4 + 1, 7, -366)))
@@ -115,6 +117,17 @@ if STAGE == 1 then
 		end end end
 		T:WriteVoxels(r3, 4, m, o)
 	end
+	do -- 옹벽24_2 앞 흙더미 (x 804..844, 높이 8 까지): 벽 밑은 바닥까지, 남쪽으로 갈수록 덜 깎아 비스듬히
+		local r3 = Region3.new(V(800, -4, -1468), V(900, 28, -1448))
+		local m, o = T:ReadVoxels(r3, 4)
+		local TOP = { 5.2, 3.5, 1.4, 0, 0 } -- z 칸마다 윗면 한도 (−1466 이 1 번째 = 벽 쪽)
+		for a = 1, o.Size.X do for b = 1, o.Size.Y do for c = 1, o.Size.Z do
+			local lim = b == 1 and (c <= 2 and 0.6 or 1) or math.clamp((TOP[6 - c] - (b - 2) * 4) / 4, 0, 1)
+			if o[a][b][c] > lim then o[a][b][c] = lim; if lim <= 0 then m[a][b][c] = Enum.Material.Air end end
+		end end end
+		T:WriteVoxels(r3, 4, m, o)
+	end
+	task.wait(0.4) -- 지형 레이는 쓴 다음 프레임부터 바뀜
 
 	local F = Instance.new("Folder"); F.Name = "Town2_RetainingWalls"; F.Parent = workspace
 	local function model(n) local x = Instance.new("Model"); x.Name = n; x.Parent = F; return x end
@@ -617,7 +630,9 @@ if STAGE == 1 then
 		local todo = {}
 		for _, w in ipairs(hw) do
 			w.n0, w.h0 = over(w)
-			if w.n0 > 0 then table.insert(todo, w); w.b0 = back(w) end
+			if w.n0 > 0 then
+				table.insert(todo, w); w.b0 = back(w)
+			end
 		end
 		-- 소품(풀 따위) 밑 땅 높이를 미리 재 둠
 		local items = {}
@@ -652,26 +667,28 @@ if STAGE == 1 then
 		for _, w in ipairs(todo) do
 			local r3 = Region3.new(V(w.c0.X, w.c0.Y, w.c0.Z) * 4, V(w.c1.X, w.c1.Y, w.c1.Z) * 4)
 			local tUsed, n, hi = 9, w.n0, w.h0
-			-- 길 판이 벽 앞면까지 닿아 있어 그 밑은 깊이 파도 안 보임 → 앞 칸을 깊게 파서 벽 뒤 흙은 되도록 남김
-			for _, st in ipairs({ { 0.5, 0.8 }, { -0.5, 1 }, { -0.5, 2.5 }, { -1.2, 3 }, { -2, 3 }, { -2.8, 3 }, { -3.6, 3 }, { -4.5, 1 } }) do
+			-- 길 판이 벽 앞면까지 닿아 있어 그 밑은 깊이 파도 안 보임 → 앞 칸은 깊게 파고,
+			-- 그래도 벽 앞에 남으면 벽 뒤 칸까지 팜 (벽 뒤는 풀 비탈로 낮아짐. 흙색 파트로 메워 보니 상자처럼 보여 어색 → 그대로 둠)
+			for _, st in ipairs({ { 0.5, 0.8, 1 }, { -0.5, 1, 1 }, { -0.5, 2.5, 1 }, { -1.2, 3, 1 }, { -2, 3, 1 }, { -2.8, 3, 1 }, { -3.6, 3, 1 }, { -4.5, 3, 1 } }) do
 				local t = st[1]
 				local m, o = T:ReadVoxels(r3, 4)
 				for x = 1, o.Size.X do for y = 1, o.Size.Y do for z = 1, o.Size.Z do
 					if o[x][y][z] > 0 then
 						local c = V(w.c0.X + x - 0.5, w.c0.Y + y - 0.5, w.c0.Z + z - 0.5) * 4
 						local l = w.cf:PointToObjectSpace(c); local lat = l.X * w.side - 0.6
-						if lat > t and lat < 9 and math.abs(l.Z) < w.s.Z / 2 + 2 then
+						if lat > -4.6 and lat < 9 and math.abs(l.Z) < w.s.Z / 2 + 2 then
 							local lim = math.clamp((roadY(w, l.Z) - st[2] - (c.Y - 2)) / 4, 0, 1)
+							if lat <= t then lim = math.max(lim, st[3]) end
 							if lim < o[x][y][z] then o[x][y][z] = lim; if lim <= 0 then m[x][y][z] = Enum.Material.Air end end
 						end
 					end
 				end end end
 				T:WriteVoxels(r3, 4, m, o)
 				task.wait(0.15) -- 지형 레이는 쓴 다음 프레임부터 바뀜
-				tUsed = t; n, hi = over(w)
+				tUsed = t .. "/" .. st[2]; n, hi = over(w)
 				if n == 0 then break end
 			end
-			table.insert(log, string.format("(%.0f,%.0f L%.0f) %d/%.1f→%d/%.1f t%.1f 뒤 %.1f→%.1f", w.cf.X, w.cf.Z, w.s.Z, w.n0, w.h0, n, hi, tUsed, w.b0, back(w)))
+			table.insert(log, string.format("(%.0f,%.0f L%.0f) %d/%.1f→%d/%.1f %s 뒤 %.1f→%.1f", w.cf.X, w.cf.Z, w.s.Z, w.n0, w.h0, n, hi, tUsed, w.b0, back(w)))
 		end
 		local nIt = 0
 		for _, it in ipairs(items) do
@@ -903,7 +920,7 @@ if STAGE == 2 then
 	local nt, ng, ntop, te = 0, 0, 0, {}
 	for _, w in ipairs(BIG) do
 		for x = w.x0 + 1, w.x1 - 1, 2 do
-			for y = 2, 25 do if workspace:Raycast(V(x, y, ZF + 4), V(0, 0, -4), rpT) then nt += 1; if #te < 5 then table.insert(te, x .. "/" .. y) end end end
+			for _, dz in ipairs({ 0.4, 1.5, 3 }) do local h = workspace:Raycast(V(x, 24, ZF + dz), V(0, -22.4, 0), rpT); if h then nt += 1; if #te < 5 then table.insert(te, string.format("%d/%.1f", x, h.Position.Y)) end end end
 			for z = -1477.5, -1468.5, 1.5 do if workspace:Raycast(V(x, 30, z), V(0, -5.2, 0), rpT) then ntop += 1 end end
 		end
 	end
