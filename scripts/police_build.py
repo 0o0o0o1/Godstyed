@@ -12,10 +12,24 @@ exec(_src, globals())
 import police_layout as Y
 
 OUT = r"D:\god\exports"
-F1, F2, R, FH, TH, G = Y.F1, Y.F2, Y.R, Y.FH, Y.TH, Y.G
+F1, F2, F3, R, FH, TH, G = Y.F1, Y.F2, Y.F3, Y.R, Y.FH, Y.TH, Y.G
 X0, X1, Z0, Z1, IX0, IX1, IZ0, IZ1 = Y.X0, Y.X1, Y.Z0, Y.Z1, Y.IX0, Y.IX1, Y.IZ0, Y.IZ1
+ZN, IZN = Y.ZN, Y.IZN                         # 2026-12-17 키움: 북쪽 바깥면 = ZN, Z0 줄 = 남쪽 동·북관 사이 안벽
 ORG = (-636.0, F1, -870.0)                    # y = 1층 바닥 → 벽 v 가 층 바닥에서 시작
-LOBX = -606.0                                 # 이보다 동쪽 = 로비 (로비 회반죽·돌 바닥)
+LOBX = -606.0                                 # 이보다 동쪽 = 로비 (로비 회반죽·돌 바닥) — 남쪽 동(z > Z0)·1~2층(y < F3)만
+
+
+def lobby_split(ax, t, u0, u1, y0, y1):
+    """벽 안쪽 반을 로비/일반 회반죽으로 나눔 → [(u0,u1,y0,y1,코드)]."""
+    us = sorted({u0, u1} | {c for c in ((LOBX,) if ax == "x" else (Z0,)) if u0 < c < u1})
+    ys = sorted({y0, y1} | ({F3} if y0 < F3 < y1 else set()))
+    out = []
+    for a, b in zip(us, us[1:]):
+        for c, d in zip(ys, ys[1:]):
+            m = (a + b) / 2
+            x, z = (m, t) if ax == "x" else (t, m)
+            out.append((a, b, c, d, LOBC if (x > LOBX and z > Z0 and d <= F3 + 1e-6) else PLC))
+    return out
 RGB = {"ext": (.60, .60, .58), "band": (.55, .53, .50), "trim": (.75, .74, .72), "plaster": (.82, .80, .76), "lobby": (.84, .82, .76),
        "floor": (.42, .42, .40), "stone": (.30, .29, .28), "tile": (.70, .68, .63), "carpet": (.26, .30, .36), "ceil": (.85, .84, .80),
        "roof": (.45, .45, .44), "conc": (.56, .55, .52), "yard": (.50, .49, .46), "asph": (.20, .20, .21), "walk": (.62, .61, .58),
@@ -113,7 +127,7 @@ def _home(w):
         return ((Y.GX0 + Y.GX1) / 2, (Y.GZ0 + Y.GZ1) / 2)
     if w["name"].startswith("머리집"):
         return (-660.0, -886.0)
-    return ((X0 + X1) / 2, (Z0 + Z1) / 2)
+    return ((X0 + X1) / 2, (ZN + Z1) / 2)
 
 
 def walls():
@@ -134,13 +148,17 @@ def walls():
                 if w["name"].startswith("차고"):
                     put(GINC, u0, u1, y0, y1, t, t + s * th / 2)
                 else:
-                    for (a, b, cd) in ((u0, min(u1, LOBX), PLC), (max(u0, LOBX), u1, LOBC)) if w["ax"] == "x" else ((u0, u1, LOBC if t > LOBX else PLC),):
-                        if b > a + 1e-6:
-                            put(cd, a, b, y0, y1, t, t + s * th / 2)
-                    # 층 사이 띠 (바깥 반, 평평)
-                    ya, yb = max(y0, F2 - 1.4), min(y1, F2 + 0.2)
-                    if yb > ya + 1e-6 and not w["name"].startswith("머리집"):
-                        put(TRIMC, u0, u1, ya, yb, t - s * th / 2, t)
+                    for (a, b, c, d, cd) in lobby_split(w["ax"], t, u0, u1, y0, y1):
+                        put(cd, a, b, c, d, t, t + s * th / 2)
+                    # 층 사이 띠 (바깥 반, 평평) — 1·2층 사이, 2·3층 사이
+                    for fy in (F2, F3):
+                        ya, yb = max(y0, fy - 1.4), min(y1, fy + 0.2)
+                        if yb > ya + 1e-6 and not w["name"].startswith("머리집"):
+                            put(TRIMC, u0, u1, ya, yb, t - s * th / 2, t)
+            elif w["name"].startswith("북관 경계벽"):                       # 남쪽 동·북관 사이 (두께 T): 북쪽 반 회반죽, 남쪽 반은 로비 쪽만 로비 회반죽
+                put(PLC, u0, u1, y0, y1, t - th / 2, t)
+                for (a, b, c, d, cd) in lobby_split("x", Z0 + 1.0, u0, u1, y0, y1):
+                    put(cd, a, b, c, d, t, t + th / 2)
             elif w["mat"] == "plasB":                                        # 로비 쪽 반 = 로비 회반죽
                 put(PLC, u0, u1, y0, y1, t - th / 2, t); put(LOBC, u0, u1, y0, y1, t, t + th / 2)
             else:
@@ -149,8 +167,9 @@ def walls():
 
 # ---------------- 슬래브 ----------------
 ROOMS = {   # 바닥 윗면 재질 (기본 floor)
-    "1층 바닥": [((LOBX, IX1, IZ0, IZ1), STC), ((IX0, -666.0, IZ0, IZ1), TLC), ((-654.0, -630.0, Y.CS, IZ1), TLC)],
-    "2층 바닥": [((LOBX, IX1, IZ0, IZ1), STC), ((-666.0, -642.0, Y.CS, IZ1), CPC)],
+    "1층 바닥": [((LOBX, IX1, IZ0, IZ1), STC), ((IX0, -666.0, IZ0, IZ1), TLC), ((-654.0, -630.0, Y.CS, IZ1), TLC), ((-666.0, -642.0, Y.NCS, Z0), TLC)],
+    "2층 바닥": [((LOBX, IX1, IZ0, IZ1), STC), ((-666.0, -642.0, Y.CS, IZ1), CPC), ((-630.0, -606.0, IZN, Y.NCN), TLC)],
+    "3층 바닥": [((-606.0, IX1, Y.NCS, Z0), TLC)],
 }
 SLABC = {"floor1": FLC, "floor2": FLC, "roof": ROOFC, "garage": GFLC, "yard": YARDC, "asph": ASPHC, "walk": WALKC, "cano": ROOFC, "wallb": LOBC}
 
@@ -161,7 +180,7 @@ def slabs():
             if s["mat"] == "para":
                 gadd(EXTC, x0, x1, s["y0"], s["y1"] - 0.3, z0, z1)
                 gadd(TRIMC, x0 - (0.1 if x0 <= X0 + 1e-6 else 0), x1 + (0.1 if x1 >= X1 - 1e-6 else 0), s["y1"] - 0.3, s["y1"],
-                     z0 - (0.1 if z0 <= Z0 + 1e-6 else 0), z1 + (0.1 if z1 >= Z1 - 1e-6 else 0))
+                     z0 - (0.1 if z0 <= ZN + 1e-6 else 0), z1 + (0.1 if z1 >= Z1 - 1e-6 else 0))
                 continue
             if s["mat"] == "step":
                 code = STEPC if (IX0 - 1e-6 <= x0 and x1 <= IX1 + 1e-6 and IZ0 - 1e-6 <= z0 and z1 <= IZ1 + 1e-6) else OSTEPC
@@ -200,7 +219,7 @@ def ramp(A, rng):
         # 앞뒤 끝(금)은 z 를 따라 들쭉날쭉
         e0 = [s0 + (0 if i == 0 else rng.uniform(0, .3)) for _ in zs]
         e1 = [s1 - (0 if i == 2 else rng.uniform(0, .3)) for _ in zs]
-        dt = (0.0, -.05, 0.0)[i]
+        dt = (0.0, -.05, .06)[i]                                     # 마지막 조각: 아래 끝이 3층 바닥과 딱 맞닿던 것 → 0.026 띄움 (부스러기가 가림)
         if i == 0:
             bot0 = None
         for j in range(len(zs) - 1):
@@ -230,9 +249,9 @@ def ramp(A, rng):
             z = z0 + 1.5 + 2.3 * k + rng.uniform(-.3, .3); t = -rng.uniform(.35, .6)
             q0, q1, q2 = pt(s - .7, t), pt(s, t - .03), pt(s + .7, t)
             tube_path(A, "rebar", [(q0.x, q0.y, z), (q1.x, q1.y, z + rng.uniform(-.05, .05)), (q2.x, q2.y, z)], .06, seg=5)
-    # 부스러기 비탈 (경사로 아래 끝 → 2층 바닥)
+    # 부스러기 비탈 (경사로 아래 끝 → 3층 바닥)
     xa, xb = Y.RAMP_END + .02, Y.RAMP_END + Y.WEDGE + .6
-    H = Y.RAMP_ENDY - F2; nz, nx = 14, 5; g = []
+    H = Y.RAMP_ENDY - F3; nz, nx = 14, 5; g = []
     for j in range(nz + 1):
         row = []
         for i in range(nx + 1):
@@ -243,7 +262,7 @@ def ramp(A, rng):
                 h *= 1 + rng.uniform(-.12, .12); x += rng.uniform(-.12, .12)
             if i == 0:
                 h = H - .04 - rng.uniform(0, .1)
-            row.append((x, F2 + (max(h, .04) if i < nx else .03), z))
+            row.append((x, F3 + (max(h, .04) if i < nx else .03), z))
         g.append(row)
     for j in range(nz):
         for i in range(nx):
@@ -252,7 +271,7 @@ def ramp(A, rng):
     for j, sg in ((0, -1), (nz, 1)):
         for i in range(nx):
             a_, b_ = g[j][i], g[j][i + 1]
-            A.face("conc", [a_, b_, (b_[0], F2 + .03, b_[2]), (a_[0], F2 + .03, a_[2])], (0, 0, sg))
+            A.face("conc", [a_, b_, (b_[0], F3 + .03, b_[2]), (a_[0], F3 + .03, a_[2])], (0, 0, sg))
     # 지붕 구멍 가장자리 철근 (북·동 변)
     for k in range(12):
         x = Y.RHOLE[0] + 1.2 + 2.0 * k + rng.uniform(-.3, .3)
@@ -511,7 +530,7 @@ def cell_bars(A):
             if d0 > u + .2:
                 bars_row(A, u + .1, d0 - .1, y0, y1, z, skip=sk)
                 for yy in (y0 + .05, y0 + 4.5, y1 - .12):
-                    box(A, "steel", u, d0, yy - .07 if yy > y0 + .1 else y0, yy + .07, *fz)
+                    box(A, {"*": "steel", "-y": None} if yy < y0 + .1 else "steel", u, d0, yy - .07 if yy > y0 + .1 else y0, yy + .07, *fz)   # 바닥에 놓인 밑 가로대는 밑면 없음
             if st:
                 bars_row(A, d0 + .1, d1 - .1, y0 + 9.0, y1, z)
                 box(A, "steel", d0, d1, y0 + 8.9, y0 + 9.1, *fz); box(A, "steel", d0, d1, y1 - .19, y1 - .05, *fz)
@@ -659,7 +678,9 @@ def export():
 
 VIEWS = {"1_ne": ((-520, 60, -960), (-620, 12, -875)), "2_sw": ((-760, 70, -790), (-660, 15, -870)), "3_se": ((-520, 45, -790), (-620, 15, -860)),
          "4_nw": ((-800, 55, -950), (-700, 12, -870)), "5_roof": ((-620, R + 30, -840), (-670, R, -870)), "6_lobby": ((-574, F1 + 9, -846), (-600, F1 + 5, -880)),
-         "7_corr2": ((-604, F2 + 6, -870), (-690, F2 + 3, -870)), "8_ramp": ((-668, F2 + 9, -846), (-695, F2 + 6, -856)), "10_hole": ((-668, R + 16, -858), (-684, R - 6, -853)), "9_cells": ((-667, F1 + 9, -870), (-700, F1 + 3, -887))}
+         "7_corr2": ((-604, F2 + 6, -870), (-690, F2 + 3, -870)), "8_ramp": ((-668, F3 + 9, -846), (-695, F3 + 6, -856)), "10_hole": ((-668, R + 16, -858), (-684, R - 6, -853)), "9_cells": ((-667, F1 + 9, -870), (-700, F1 + 3, -887)),
+         "11_north": ((-560, 70, -1010), (-640, 20, -930)), "12_annex1": ((-575, F1 + 6, -919.5), (-690, F1 + 4, -919.5)), "13_corr3": ((-574, F3 + 6, -870), (-690, F3 + 3, -870)),
+         "14_porch": ((-540, 12, -935), (-571, 6, -920)), "15_annex3": ((-604, F3 + 8, -938), (-690, F3 + 3, -930)), "16_nw": ((-740, 20, -935), (-702, 6, -919))}
 
 
 def preview(folder):
