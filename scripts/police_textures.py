@@ -44,6 +44,7 @@ def edge_d(fx, fy, w, h):
 # 바탕(위 rng)은 그대로 두고, 함수마다 따로 rng(seed+1000)로 낡은 층만 얹음. 세기 = 환경 변수 POLICE_WEAR (기본 1).
 # 바깥벽에 긴 금 선은 안 넣음 (병원 때 사용자 "외관 벽 균열 없애줘"). 큰 벗겨짐 덩어리 대신 잘게.
 W = float(os.environ.get("POLICE_WEAR", "1.0"))
+CEIL_CLEAN = True   # 2026-12-18 사용자 "천장은 그냥 깔끔하게" → ceil 은 낡은 결 층 안 얹음 (False 면 예전 낡은 천장)
 
 
 def vstreak(rng, scale=12, stretch=16.0, lo=0.52, hi=0.78):
@@ -542,6 +543,9 @@ def ceil():
     h = np.where(light, 0.4 + 0.2 * fr, h)
     col = mix(col, col * rgb((160, 155, 145)), 0.15 * smooth(0.55, 0.9, fbm(150, 5, rng=rng)))
     rough = np.where(light, 0.35, 0.95)
+    if CEIL_CLEAN:                                                                # 2026-12-18 사용자 "천장은 그냥 깔끔하게"
+        save("ceil", col, h, rough, 4.0)
+        return
     # ===== 낡은 결 =====  물 샌 고리 얼룩·누렇게 처진 장·빠진 장(검은 구멍)·곰팡이 점, 등 하나 커버 깨짐
     rw = np.random.default_rng(1210)
     lit = lambda i, j: (j == 3 and 1 <= i <= 3) or (j == 11 and 5 <= i <= 7)     # 등 칸 (ty, tx)
