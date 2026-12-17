@@ -52,6 +52,21 @@ for _, d in workspace:GetDescendants() do -- 투명 이끼 (2×2 아틀라스 89
 	local sa = d:IsA("MeshPart") and d.Name:find("_Moss") and not d:IsDescendantOf(F) and d:FindFirstChildOfClass("SurfaceAppearance")
 	if sa and sa.ColorMap:find("89838256211209") then M.Moss = { d }; break end
 end
+-- 경찰서 전용 텍스처 (scripts/police_textures.py, 2026-12-18, 그룹 업로드 = texture_ids.json "Police"): {Color, Normal, Roughness, Metalness}
+-- M 의 원본을 Clone 한 뒤 SurfaceAppearance 지도만 이것으로 바꿈 (UV 크기는 원본 빌드 UVSC 그대로, 색 = 흰색)
+local POL = {
+	ext = { 118984408482404, 72722486351191, 80857622162184, nil },
+	band = { 114137072103860, 135991363941996, 115350828474161, nil },
+	trim = { 118803979024956, 102545565916007, 81932950416583, nil },
+	sign = { 101985086787260, 104680820177561, 132741448424585, 84270945449598 },
+	lobby = { 102408327718173, 118270505181613, 95247139740759, nil },
+	stone = { 129333941433955, 95773693792703, 134776498197870, 122016870349075 },
+	tile = { 82745305806942, 100096082552137, 138471567918131, nil },
+	plaster = { 80528735429093, 112118921627813, 88552355265074, nil },
+	floor = { 79889198473475, 73624571659000, 114517160845242, nil },
+	ceil = { 111570801894851, 78299840735555, 99184103096438, nil },
+	roof = { 127104006677876, 125836771675658, 78958726535727, nil },
+}
 local NOSHADOW = { paper = true, glass = true, Moss = true, screen = true, cloth = true }
 local out = {}
 local src = {}
@@ -76,6 +91,14 @@ for name, c in CEN do
 		for _, d in p:GetChildren() do if not d:IsA("SurfaceAppearance") then d:Destroy() end end
 		local sa = p:FindFirstChildOfClass("SurfaceAppearance")
 		if spec[2] then if sa then sa.Color = spec[2] else p.Color = spec[2] end end
+		local pt = POL[key]
+		if pt then
+			if sa then sa:Destroy() end
+			sa = Instance.new("SurfaceAppearance"); sa.Name = "PoliceSA"
+			local A = function(i) return pt[i] and ("rbxassetid://" .. pt[i]) or "" end
+			sa.ColorMap = A(1); sa.NormalMap = A(2); sa.RoughnessMap = A(3); sa.MetalnessMap = A(4)
+			sa.Parent = p; p.Color = Color3.new(1, 1, 1)
+		end
 	else
 		p = s:Clone(); p:ClearAllChildren(); p.TextureID = ""
 		p.Material = spec[1]; p.Color = spec[2]; p.Transparency = spec[3] or 0

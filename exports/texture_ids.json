@@ -1225,5 +1225,65 @@
   "rust_4": {
    "Id": "125908196976796"
   }
+ },
+ "Police": {
+  "band": {
+   "Color": "114137072103860",
+   "Normal": "135991363941996",
+   "Roughness": "115350828474161"
+  },
+  "ceil": {
+   "Color": "111570801894851",
+   "Normal": "78299840735555",
+   "Roughness": "99184103096438"
+  },
+  "ext": {
+   "Color": "118984408482404",
+   "Normal": "72722486351191",
+   "Roughness": "80857622162184"
+  },
+  "floor": {
+   "Color": "79889198473475",
+   "Normal": "73624571659000",
+   "Roughness": "114517160845242"
+  },
+  "lobby": {
+   "Color": "102408327718173",
+   "Normal": "118270505181613",
+   "Roughness": "95247139740759"
+  },
+  "plaster": {
+   "Color": "80528735429093",
+   "Normal": "112118921627813",
+   "Roughness": "88552355265074"
+  },
+  "roof": {
+   "Color": "127104006677876",
+   "Normal": "125836771675658",
+   "Roughness": "78958726535727"
+  },
+  "sign": {
+   "Color": "101985086787260",
+   "Metalness": "84270945449598",
+   "Normal": "104680820177561",
+   "Roughness": "132741448424585"
+  },
+  "stone": {
+   "Color": "129333941433955",
+   "Metalness": "122016870349075",
+   "Normal": "95773693792703",
+   "Roughness": "134776498197870"
+  },
+  "tile": {
+   "Color": "82745305806942",
+   "Normal": "100096082552137",
+   "Roughness": "138471567918131"
+  },
+  "trim": {
+   "Color": "118803979024956",
+   "Normal": "102545565916007",
+   "Roughness": "81932950416583"
+  },
+  "_note": "경찰서(Town2) 전용 바탕 텍스처 (scripts/police_textures.py, 2026-12-18). 그룹 597081155 소유, 35장 전부 Approved. ext band trim sign lobby stone tile plaster floor ceil roof — UV 는 police_build.py UVSC 그대로 (FBX 다시 안 구움). 배치 scripts/police_place.lua POL 표."
  }
 }
