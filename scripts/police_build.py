@@ -365,14 +365,14 @@ def window(A, rng, f, u0, u1, y0, y1, st, inner=False):
             u = u0 + (u1 - u0) * k / n
             f.box(A, nof(f, "steel", "y-", "y+"), u - .05, u + .05, y0, y1, -sd * (th / 2 - .05), -sd * (th / 2 - .15))
     if st == "p":                                                   # 판자 (바깥쪽, 벽 두께 안)
-        dd = -sd * (th / 2 - .14); hgt = y1 - y0; n = max(3, int(hgt / 1.6))
+        dd = -sd * (d1 + .03 + .06); hgt = y1 - y0; n = max(3, int(hgt / 1.6))   # 틀 앞 0.03 (예전 th/2−.14 는 0.10~0.25 떠 있었음)
         for k in range(n):
             yc = y0 + .5 + (hgt - 1.0) * k / (n - 1)
-            ang = math.radians(rng.uniform(-7, 7)); L = (u1 - u0 - .5) / 2 / math.cos(ang) - .4 * abs(math.tan(ang))
-            hb = .38
+            hb = .38                                                # 양 끝 모서리가 틀 세로대 (u0..u0+.18) 위에 얹히게
+            ang = math.radians(rng.uniform(-7, 7)); L = (u1 - u0 - .18) / 2 / math.cos(ang) - hb * abs(math.tan(ang))
             ca, sa = math.cos(ang), math.sin(ang)
             # 판은 벽 면 안에서 기욺: u·y 평면에서 돌림
-            c = Vector(f.p((u0 + u1) / 2 + rng.uniform(-.15, .15), yc, dd))
+            c = Vector(f.p((u0 + u1) / 2 + rng.uniform(-.03, .03), yc, dd))
             ax = Vector(f.vec(ca, 0)) + Vector((0, sa, 0)); ax.normalize()
             ay = Vector(f.vec(-sa, 0)) * 1 + Vector((0, ca, 0)); ay.normalize()
             az = ax.cross(ay)

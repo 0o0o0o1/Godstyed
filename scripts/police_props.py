@@ -643,13 +643,14 @@ def k_sinkunit(s, A, rng, W, D, H, o, p):
         s.oct(A, "dark", cu, .15, .22, "uv", 3.5, 3.56, caps=(False, True))
         s.b("metal", cu - .08, cu + .08, b0 + .15, b0 + .3, 3.2, 3.85)
         s.b("metal", cu - .06, cu + .06, b0 + .3, b0 + .75, 3.72, 3.84)
-    s.b("metal", -W / 2 + .3, W / 2 - .3, b0, b0 + .06, 4.4, 7.4)
+    mb = b0 - o.get("mb", 0.0)                                      # 거울은 벽 면까지 (몸체는 충돌 상자 자리 그대로) — 2026-12-18 뜬 거울 고침
+    s.b("metal", -W / 2 + .3, W / 2 - .3, mb, mb + .06, 4.4, 7.4)
     if rng.random() < .5:
-        s.b("glass", -W / 2 + .4, W / 2 - .4, b0 + .06, b0 + .12, 4.5, 7.3)
+        s.b("glass", -W / 2 + .4, W / 2 - .4, mb + .06, mb + .12, 4.5, 7.3)
     else:
         a, b = -W / 2 + .4, W / 2 - .4
         pts = [(a, 4.5), (b, 4.5), (b, 7.3), (b - rng.uniform(1, 2.5), 7.3), ((a + b) / 2 + rng.uniform(-1, 1), rng.uniform(5.2, 6.6)), (a, rng.uniform(4.8, 6.0))]
-        s.pr(A, "glass", pts, "uw", b0 + .06, b0 + .12, caps=(False, True))
+        s.pr(A, "glass", pts, "uw", mb + .06, mb + .12, caps=(False, True))
 
 
 def k_gunrack(s, A, rng, W, D, H, o, p):
@@ -1012,6 +1013,7 @@ def k_sign(s, A, rng, W, D, H, o, p):
         s.b("white", -W / 2 + .7, W / 2 - .7, min(sg * .3, sg * .36), max(sg * .3, sg * .36), 1.15, 1.35)
 
 
+WALL_HUNG, WALL_HUNG_IN = ("board", "map", "tv", "screens"), 0.15
 UP_OK = ("desk", "board", "map", "tv", "screens", "console", "sinkunit", "file", "crate", "counter", "tbench", "drum", "mast", "table")
 PP_OVER = []
 KINDS = {}
@@ -1054,12 +1056,15 @@ def props(AS, seed, cull):
         w_, d_, h_ = Y.size(p["k"], p["o"])
         p["_side"] = _pp_side(p, -1 if p["k"] == "console" else 1)
         A = _pp_acc(AS, p, cull)
-        fr = Fr((p["x"], p["f"], p["z"]), p["yaw"])
+        px, pz = p["x"], p["z"]
+        if p["k"] in WALL_HUNG:                                      # 벽걸이: 뒤를 벽 면 0.03 앞까지 (자리표는 판 두께 0.3 가운데라 0.18 떠 있었음)
+            r_ = math.radians(p["yaw"]); px -= math.sin(r_) * WALL_HUNG_IN; pz -= math.cos(r_) * WALL_HUNG_IN
+        fr = Fr((px, p["f"], pz), p["yaw"])
         s = PK(fr, p["k"], p["f"]); s.tilted = False
         fn = KINDS.get(p["k"], k_default)
         fn(s, A, rng, w_ - 2 * PE, d_ - 2 * PE, h_, p["o"], p)
         s.emit(A)
-        if not s.tilted and (s.ext[0] > w_ / 2 + .01 or s.ext[1] > d_ / 2 + .01):
+        if not s.tilted and (s.ext[0] > w_ / 2 + .01 or s.ext[1] > d_ / 2 + .01 + p["o"].get("mb", 0.0)):
             over.append("%s#%d 바닥 넘침 %.2f/%.2f %.2f/%.2f" % (p["k"], i, s.ext[0], w_ / 2, s.ext[1], d_ / 2))
         elif s.ext[2] > h_ + .01 and p["k"] not in UP_OK:
             over.append("%s#%d 위 넘침 %.2f/%.2f" % (p["k"], i, s.ext[2], h_))
