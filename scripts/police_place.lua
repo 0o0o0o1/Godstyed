@@ -124,12 +124,12 @@ for i, L in LEAVES do
 	p.CFrame = CFrame.new(cx, L[1] + .1 + 3.75, cz) * CFrame.Angles(0, math.atan2(-a.Z, a.X), 0)
 	p:SetAttribute("Leaf", true); p.Parent = COL; nl += 1
 end
-local bench -- 유치장 북쪽 벤치: 메시가 서쪽 반만 (x −684.5..−681.2)
+local bench -- 유치장 북쪽 벤치: 창살 앞 (감방 문 사이) 으로 옮김 (④, police_layout −676.5, −881.0, 길이 5)
 for _, p in COL:GetChildren() do
-	if p.Name == "benchL" and math.abs(p.Position.Z + 878.6) < .2 and math.abs(p.Position.X + 681) < 2.5 then bench = p end
+	if p.Name == "benchL" and math.abs(p.Position.Y - 2.9) < .5 and p.Position.X > -686 and p.Position.X < -671 and p.Position.Z < -876 and p.Position.Z > -883 then bench = p end
 end
 if bench then
-	bench.Size = V(3.3, bench.Size.Y, bench.Size.Z); bench.Position = V(-682.85, bench.Position.Y, bench.Position.Z)
+	bench.Size = V(5, bench.Size.Y, bench.Size.Z); bench.Position = V(-676.5, bench.Position.Y, -881.0)
 else table.insert(out, "벤치 상자 못 찾음") end
 for _, p in COL:GetChildren() do p.Transparency = 1; p.CastShadow = false end
 COL:SetAttribute("Hidden", true)

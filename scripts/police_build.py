@@ -544,19 +544,30 @@ def cell_bars(A):
                     sg = 1 if z > -870 else -1
                     sd = -sg
                     f = WF(dict(t=z, ax="x", mat="plas", name="x", th=.3))
-                    a = math.radians(70); L = d1 - d0 - .2
-                    au, ad = -math.cos(a), sd * math.sin(a)
-                    cu, cd = d1 - .1 + au * L / 2, ad * L / 2 + sd * .15
+                    a = math.radians(85); L = d1 - d0 - .2   # ④: 70° 는 문틈 2.8 이라 길찾기(반지름 1.5)가 감방에 못 들어감
+                    # 복도 쪽으로 열림. 앞 문짝(DOOR_LEAVES)과 겹치면 감방 안쪽으로 (④: 유치장 동벽 문짝 14 ~ 동쪽 감방 문.
+                    #   서쪽 경첩으로 돌리면 문짝 14 와 틈 1.9 라 감방에 못 들어감)
+                    for s2 in (sd, -sd):
+                        hu0, au, ad = d1 - .1, -math.cos(a), s2 * math.sin(a)
+                        cu, cd = hu0 + au * L / 2, ad * L / 2 + s2 * .15
+                        qg = Y._quad(cu, z + cd, L, .4, -math.degrees(math.atan2(ad, au)))
+                        if all(Y._sep(qg, q2) >= -.01 for (yq, q2) in DOOR_LEAVES if abs(yq - y0) < 1):
+                            break
                     hy = 4.4
                     for pu in (-L / 2 + .06, L / 2 - .06):
                         f.obox(A, "steel", cu + au * pu, y0 + .1 + hy, cd + ad * pu, au, ad, .06, hy, .06)
-                    nu, nd = -ad * .12, au * .12
+                    k12 = .12 if -ad * au > 0 else -.12                     # 가로대는 경첩(옆 창살) 반대쪽 면에 (85° 면 남쪽 문이 옆 창살 가로대에 닿음)
+                    nu, nd = -ad * k12, au * k12
                     for yy in (-hy + .1, hy - .1, 0):
                         f.obox(A, "steel", cu + nu, y0 + .1 + hy + yy, cd + nd, au, ad, L / 2, .07, .05)
                     m = int(L / .45)
                     for kk in range(1, m):
                         pu = -L / 2 + L * kk / m
                         f.obox(A, "steel", cu + au * pu, y0 + .1 + hy, cd + ad * pu, au, ad, .04, hy, .04)
+                    if s2 != sd:                                            # 안쪽으로 연 문: 감방 쪽에는 창살 가로대가 없어 문이 뜸 (틈 0.1) → 짧은 가로대 토막으로 이음
+                        fz2 = tuple(sorted((z - cs * .06, z - cs * .2)))
+                        for yy in (y0 + .05, y0 + 4.5, y1 - .12):
+                            box(A, {"*": "steel", "-y": None} if yy < y0 + .1 else "steel", d1, d1 + .5, yy - .07 if yy > y0 + .1 else y0, yy + .07, *fz2)
                     DOOR_LEAVES.append((y0, Y._quad(cu, z + cd, L, .4, -math.degrees(math.atan2(ad, au)))))
             u = d1
 

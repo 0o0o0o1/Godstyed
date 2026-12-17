@@ -83,6 +83,18 @@ local n = 0
 for k in hits do n += 1; if n <= 25 then table.insert(out, "겹침 " .. k) end end
 table.insert(out, "겹침(밖) " .. n)
 for _, p in changed do p.CanQuery = false end
+-- 문짝 충돌(속성 Leaf, police_place.lua 가 넣음)끼리 · 다른 충돌 상자와 겹침
+local opC = OverlapParams.new(); opC.FilterType = Enum.RaycastFilterType.Include; opC.FilterDescendantsInstances = { F.Collision }
+local nlv, nll, nlb = 0, 0, 0
+for _, p in F.Collision:GetChildren() do
+	if p:GetAttribute("Leaf") then
+		nlv += 1
+		for _, q in workspace:GetPartsInPart(p, opC) do
+			if q:GetAttribute("Leaf") then nll += 1 else nlb += 1; table.insert(out, "문짝x상자 " .. p.Name .. " ~ " .. q.Name) end
+		end
+	end
+end
+table.insert(out, ("문짝 충돌 %d, 문짝끼리 %d쌍, 문짝x상자 %d"):format(nlv, nll / 2, nlb))
 local PS = game:GetService("PathfindingService")
 local a, b, c, r, o = 4.6, 20.6, 36.6, 52.6, 3.4
 local lobby, road = V(-588, a, -870), V(-464, 3, -870)
@@ -110,6 +122,9 @@ local goals = {
 	{ "3층→강당", V(-640, c, -870), V(-660, c, -929) }, { "3층→북관 샤워실", V(-640, c, -870), V(-588, c, -910) },
 	{ "서문→마당", V(-695, a, -870), V(-712, o, -870) }, { "마당→차고", V(-712, o, -870), V(-760, o, -878) }, { "차고→견사", V(-760, o, -878), V(-764, o, -846) },
 	{ "앞마당→마당(남쪽 길)", V(-520, o, -850), V(-714, o, -850) }, { "탈의실→남쪽 길", V(-640, a, -847), V(-643, o, -832) }, { "탈의실→남쪽 길 2", V(-647, a, -850), V(-700, o, -834) },
+	-- ④ (2026-12-18) 감방 4칸 — 51길로는 못 잡던 막힘 (벤치·창살문 70°·문짝 14)
+	{ "유치장→북쪽 감방 동", V(-684, a, -870), V(-670.5, a, -891) }, { "유치장→북쪽 감방 서", V(-684, a, -870), V(-693, a, -888) },
+	{ "유치장→남쪽 감방 동", V(-684, a, -870), V(-669, a, -852) }, { "유치장→남쪽 감방 가운데", V(-684, a, -870), V(-681, a, -852) },
 }
 local bad = 0
 for _, g in goals do
