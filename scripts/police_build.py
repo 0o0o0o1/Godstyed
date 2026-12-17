@@ -267,7 +267,7 @@ def wheel_ramp(A):
     e = next(e for e in Y.EXTRA if e[1] == "wedge")
     _, _, cx, cy, cz, sx, sy, sz = e[:8]
     x0, x1 = cx - sx / 2, cx + sx / 2; y0, y1 = cy - sy / 2, cy + sy / 2; za, zb = cz - sz / 2, cz + sz / 2
-    prism(A, {"*": "conc", 1: "conc"}, [(za, y0), (zb, y0), (za, y1)], lambda a, b, t: (t, b, a), x0, x1, (1, 0, 0))
+    prism(A, {"*": "conc", 0: None, 2: None}, [(za, y0), (zb, y0), (za, y1)], lambda a, b, t: (t, b, a), x0, x1, (1, 0, 0))
 
 
 # ---------------- 창·문·셔터 (벽 좌표: u = 벽 따라, d = 두께 방향(+ = 세계 +z 또는 +x), y) ----------------
@@ -295,9 +295,18 @@ class WF:
         obox(A, mats, s.p(u, y, d), tuple(a), (0, 1, 0), tuple(b), hl, hy, ht)
 
 
+def nof(f, mat, *keys):
+    """벽 구멍 면에 맞닿는 면은 안 만듦. keys: 'u-' 'u+' 'y-' 'y+' 'd-' 'd+'."""
+    m = {"*": mat}
+    for k in keys:
+        ax = {"u": "x" if f.x else "z", "y": "y", "d": "z" if f.x else "x"}[k[0]]
+        m[k[1] + ax] = None
+    return m
+
+
 def wframe(A, f, u0, u1, y0, y1, d0, d1, w=.18, mat="metal", mull=True):
-    f.box(A, mat, u0, u0 + w, y0, y1, d0, d1); f.box(A, mat, u1 - w, u1, y0, y1, d0, d1)
-    f.box(A, mat, u0 + w, u1 - w, y0, y0 + w, d0, d1); f.box(A, mat, u0 + w, u1 - w, y1 - w, y1, d0, d1)
+    f.box(A, nof(f, mat, "u-", "y-", "y+"), u0, u0 + w, y0, y1, d0, d1); f.box(A, nof(f, mat, "u+", "y-", "y+"), u1 - w, u1, y0, y1, d0, d1)
+    f.box(A, nof(f, mat, "y-"), u0 + w, u1 - w, y0, y0 + w, d0, d1); f.box(A, nof(f, mat, "y+"), u0 + w, u1 - w, y1 - w, y1, d0, d1)
     if mull and u1 - u0 > 4.5:
         m = (u0 + u1) / 2; f.box(A, mat, m - w * .35, m + w * .35, y0 + w, y1 - w, d0 + .03, d1 - .03)
         return [(u0 + w, m - w * .35), (m + w * .35, u1 - w)]
@@ -322,7 +331,7 @@ def broken_glass(A, rng, f, a, b, y0, y1, d):
 def window(A, rng, f, u0, u1, y0, y1, st, inner=False):
     th = f.w["th"]; sd = f.ins or 1
     d0, d1 = -.15, .15
-    panes = wframe(A, f, u0, u1, y0, y1, d0, d1, mull=st != "h")
+    panes = wframe(A, f, u0, u1, y0, y1, d0, d1, mull=st in ("g", "p"))
     w = .18
     for (a, b) in panes:
         if st in ("g", "h", "p") or inner:
@@ -333,7 +342,7 @@ def window(A, rng, f, u0, u1, y0, y1, st, inner=False):
         n = max(2, int((u1 - u0) / .55))
         for k in range(1, n):
             u = u0 + (u1 - u0) * k / n
-            f.box(A, "steel", u - .05, u + .05, y0, y1, -sd * (th / 2 - .05), -sd * (th / 2 - .15))
+            f.box(A, nof(f, "steel", "y-", "y+"), u - .05, u + .05, y0, y1, -sd * (th / 2 - .05), -sd * (th / 2 - .15))
     if st == "p":                                                   # 판자 (바깥쪽, 벽 두께 안)
         dd = -sd * (th / 2 - .14); hgt = y1 - y0; n = max(3, int(hgt / 1.6))
         for k in range(n):
@@ -433,8 +442,8 @@ def leaf(A, rng, f, u0, u1, y0, kind, h):
 def door(A, rng, f, u0, u1, y0, y1, o):
     th = f.w["th"]
     jw = .15
-    f.box(A, "trim", u0, u0 + jw, y0, y1, -th / 2, th / 2); f.box(A, "trim", u1 - jw, u1, y0, y1, -th / 2, th / 2)
-    f.box(A, "trim", u0 + jw, u1 - jw, y1 - jw, y1, -th / 2, th / 2)
+    f.box(A, nof(f, "trim", "u-", "y-", "y+"), u0, u0 + jw, y0, y1, -th / 2, th / 2); f.box(A, nof(f, "trim", "u+", "y-", "y+"), u1 - jw, u1, y0, y1, -th / 2, th / 2)
+    f.box(A, nof(f, "trim", "y+"), u0 + jw, u1 - jw, y1 - jw, y1, -th / 2, th / 2)
     k = o.get("leaf")
     if not k:
         return 0
@@ -448,9 +457,9 @@ def door(A, rng, f, u0, u1, y0, y1, o):
 def shutter(A, rng, f, u0, u1, y0, y1, st):
     """차고 셔터. 통은 안쪽 위."""
     th = f.w["th"]; sd = f.ins
-    f.box(A, "metal", u0 - .3, u1 + .3, y1, y1 + 1.3, sd * th / 2, sd * (th / 2 + 1.3))
-    for (a, b) in ((u0, u0 + .2), (u1 - .2, u1)):                       # 레일
-        f.box(A, "steel", a, b, y0, y1, -.2, .2)
+    f.box(A, nof(f, "metal", "d-" if sd > 0 else "d+"), u0 - .3, u1 + .3, y1, y1 + 1.3, sd * th / 2, sd * (th / 2 + 1.3))
+    for (a, b, k) in ((u0, u0 + .2, "u-"), (u1 - .2, u1, "u+")):          # 레일
+        f.box(A, nof(f, "steel", k, "y-", "y+"), a, b, y0, y1, -.2, .2)
     if st == "open":
         return
     yb = y0 if st == "shut" else y0 + 6.4
@@ -490,7 +499,7 @@ def bars_row(A, x0, x1, y0, y1, z, step=.5, r=.06, skip=()):
         x = x0 + (x1 - x0) * k / n
         if any(abs(x - q) < .4 + r + .02 for q in skip):
             continue
-        box(A, "steel", x - r, x + r, y0, y1, z - r, z + r)
+        box(A, {"*": "steel", "-y": None}, x - r, x + r, y0, y1, z - r, z + r)
 
 
 def cell_bars(A):
@@ -527,6 +536,7 @@ def cell_bars(A):
                     for kk in range(1, m):
                         pu = -L / 2 + L * kk / m
                         f.obox(A, "steel", cu + au * pu, y0 + .1 + hy, cd + ad * pu, au, ad, .04, hy, .04)
+                    DOOR_LEAVES.append((y0, Y._quad(cu, z + cd, L, .4, -math.degrees(math.atan2(ad, au)))))
             u = d1
 
 
@@ -546,8 +556,8 @@ def palisade(A, a, b, y0, h, posts=8.0, pick=.42):
         u = L * k / m
         if min(abs(u - L * i / n) for i in range(n + 1)) < .3:
             continue
-        f.box(A, {"*": "steel", "-y": None}, u - .05, u + .05, -.05, .05, .1, h - .45)
-        prism(A, "steel", [(-.05, h - .45), (.05, h - .45), (0, h - .1)], lambda p, q, t: f.p(u + p, t, q), -.05, .05, tuple(f.v))
+        f.box(A, {"*": "steel", "-y": None, "+y": None}, u - .05, u + .05, -.05, .05, .1, h - .45)
+        prism(A, {"*": "steel", 0: None}, [(-.05, h - .45), (.05, h - .45), (0, h - .1)], lambda p, q, t: f.p(u + p, t, q), -.05, .05, tuple(f.v))
 
 
 def yard(A, rng):
@@ -559,14 +569,14 @@ def yard(A, rng):
         box(A, "metal", x - .2, x + .2, P, P + .3, Y.Z1 - 1.35, Y.Z1 - 1.05)
     K = Y.KEN
     for x in K["x"]:                                                      # 견사 칸막이 (창살 판)
-        box(A, "steel", x - .12, x + .12, P, P + K["h"], K["z0"], K["z0"] + .24)
-        box(A, "steel", x - .12, x + .12, P, P + K["h"], K["z1"] - .24, K["z1"])
+        box(A, {"*": "steel", "-y": None}, x - .12, x + .12, P, P + K["h"], K["z0"], K["z0"] + .24)
+        box(A, {"*": "steel", "-y": None}, x - .12, x + .12, P, P + K["h"], K["z1"] - .24, K["z1"])
         for yy in (.1, K["h"] - .2):
             box(A, "steel", x - .1, x + .1, P + yy, P + yy + .15, K["z0"] + .24, K["z1"] - .24)
         n = int((K["z1"] - K["z0"]) / .5)
         for k in range(1, n):
             z = K["z0"] + (K["z1"] - K["z0"]) * k / n
-            box(A, "steel", x - .04, x + .04, P + .25, P + K["h"] - .2, z - .04, z + .04)
+            box(A, {"*": "steel", "-y": None, "+y": None}, x - .04, x + .04, P + .25, P + K["h"] - .2, z - .04, z + .04)
     for i in range(3):
         x0, x1 = K["x"][i] + .15, K["x"][i + 1] - .15
         segs = [(x0, x0 + 4.4)] + ([(x0 + 4.4, x1)] if i == 1 else [])
@@ -578,6 +588,8 @@ def yard(A, rng):
         if i != 1:                                                       # 열린 칸 문 (밖으로 열림)
             f = Fr((x0 + 4.4, P, K["z1"]), -70 if i == 0 else -110)
             f.box(A, "steel", .3, x1 - x0 - 4.6, .05, .15, .1, K["h"] - .3)
+            c = f.p((x1 - x0 - 4.3) / 2, .1, 0)
+            DOOR_LEAVES.append((P, Y._quad(c[0], c[2], x1 - x0 - 4.9, .3, -70 if i == 0 else -110)))
     a, b = K["x"][0] - .5, K["x"][-1] + .5
     corrugated(A, "shutter", Vector((a, P + K["h"] + .25, K["z0"])), Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)),
                0, b - a, 0, K["z1"] + .8 - K["z0"], P=.8, d=.12, t=.04, edge_mat="shutter")
@@ -641,12 +653,13 @@ def export():
         c = [(min(v[k] for v in vs) + max(v[k] for v in vs)) / 2 for k in range(3)]
         C[o.name] = [round(-c[0], 4), round(c[2], 4), round(c[1], 4)]
     json.dump(C, open(os.path.join(OUT, "Police_centers.json"), "w"), indent=1)
+    json.dump([dict(y=y, quad=[[round(a, 3), round(b, 3)] for a, b in q]) for y, q in DOOR_LEAVES], open(os.path.join(OUT, "Police_leaves.json"), "w"), indent=0)
     return "내보냄 %d" % len(obs)
 
 
 VIEWS = {"1_ne": ((-520, 60, -960), (-620, 12, -875)), "2_sw": ((-760, 70, -790), (-660, 15, -870)), "3_se": ((-520, 45, -790), (-620, 15, -860)),
          "4_nw": ((-800, 55, -950), (-700, 12, -870)), "5_roof": ((-620, R + 30, -840), (-670, R, -870)), "6_lobby": ((-574, F1 + 9, -846), (-600, F1 + 5, -880)),
-         "7_corr2": ((-604, F2 + 6, -870), (-690, F2 + 3, -870)), "8_ramp": ((-650, F2 + 8, -847), (-690, F2 + 8, -856)), "9_cells": ((-667, F1 + 9, -870), (-700, F1 + 3, -887))}
+         "7_corr2": ((-604, F2 + 6, -870), (-690, F2 + 3, -870)), "8_ramp": ((-668, F2 + 9, -846), (-695, F2 + 6, -856)), "10_hole": ((-668, R + 16, -858), (-684, R - 6, -853)), "9_cells": ((-667, F1 + 9, -870), (-700, F1 + 3, -887))}
 
 
 def preview(folder):
@@ -654,7 +667,7 @@ def preview(folder):
     for o in [o for o in bpy.data.objects if o.name in ("Cube", "Light", "Camera")]:
         bpy.data.objects.remove(o)
     sc.render.engine = "BLENDER_WORKBENCH"
-    sh = sc.display.shading; sh.light = "STUDIO"; sh.color_type = "MATERIAL"; sh.show_cavity = True; sh.show_shadows = True; sh.show_backface_culling = True
+    sh = sc.display.shading; sh.light = "STUDIO"; sh.color_type = "MATERIAL"; sh.show_cavity = True; sh.show_shadows = os.environ.get("NOSHADOW") is None; sh.show_backface_culling = True
     sc.render.resolution_x, sc.render.resolution_y = 1200, 700
     cam = bpy.data.objects.new("C", bpy.data.cameras.new("C")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 24; cam.data.clip_end = 2000
     B = lambda p: Vector((-(p[0] - ORG[0]), p[2] - ORG[2], p[1] - ORG[1]))
@@ -675,7 +688,7 @@ if __name__ == "__main__" and "--" in sys.argv:
     print("BUILD", build())
     if "check" in args:
         exec(open(r"D:\god\scripts\coplanar_check.py", encoding="utf-8").read(), globals())
-        print("COPL", check_coplanar(["Police"], limit=25))
+        print("COPL", check_coplanar(["Police"], limit=int(os.environ.get("OVL", "25"))))
     if "export" in args:
         print(export())
     if "prev" in args:
