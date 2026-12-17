@@ -929,7 +929,8 @@
   "Town2Observatory": "89454028773280",
   "ObservatoryPlace": "71294466664271",
   "Town2Police": "101122794971888",
-  "PolicePlace": "138265315480405"
+  "PolicePlace": "138265315480405",
+  "Town2PoliceCars": "97024300162436"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -980,7 +981,11 @@
   "Observatory": "91901413567636",
   "Observatory_IvyCH": "107413434898708",
   "Police": "129330033927235",
-  "Police_IvyCH": "129025065648318"
+  "Police_IvyCH": "129025065648318",
+  "Wreck_Patrol_Rust": "91521195267439",
+  "Wreck_Patrol_Crash": "78990209414066",
+  "Wreck_PVan_Rust": "100714318397570",
+  "Wreck_PVan_Crash": "88961391455708"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1285,5 +1290,18 @@
    "Roughness": "111943126549214"
   },
   "_note": "경찰서(Town2) 전용 바탕 텍스처 (scripts/police_textures.py, 2026-12-18). 그룹 597081155 소유, 35장 전부 Approved. ext band trim sign lobby stone tile plaster floor ceil roof — UV 는 police_build.py UVSC 그대로 (FBX 다시 안 구움). 배치 scripts/police_place.lua POL 표."
+ },
+ "WreckPolice": {
+  "WreckPatrolRustStd": {
+   "Color": "137400435765601"
+  },
+  "WreckPatrolRust": {
+   "Normal": "135073325359686",
+   "Roughness": "81461222196190",
+   "Metalness": "119538944029276"
+  },
+  "WreckPVanRustStd": {
+   "Color": "76475061355253"
+  }
  }
 }

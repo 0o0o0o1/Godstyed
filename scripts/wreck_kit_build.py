@@ -690,6 +690,8 @@ def build_state(name, state, seed=1):
         bmesh.ops.delete(gl, geom=[f for f in gl.faces if f[lay] in crack], context='FACES')
     build_interior(S, K, burnt=state == "Burnt")
     build_trim(S, K, state, rng)
+    if "EXTRA_PARTS" in globals():                          # 차종별 덧붙임 부품 (경광등 등) — 찌그러짐·기울기를 몸통과 같이 받음
+        EXTRA_PARTS(S, K, state)
 
     def pre(c, key):
         if state == "Crash" and key == "Trim" and c.x > S.xf - 2.6 and c.z < 2.92 + S.d.get("lift", 0.0) and c.y < 1.0:
@@ -816,7 +818,7 @@ def _nz(nt, vec, scale, detail=5, rough=0.6, w=0.0, aniso=None):
         nt.links.new(vec.outputs[0] if hasattr(vec, "outputs") else vec, vm.inputs[0]); vm.inputs[1].default_value = aniso
         v = vm
     n = N(nt, "ShaderNodeTexNoise"); n.noise_dimensions = '4D'
-    nt.links.new(v.outputs[0], n.inputs["Vector"]); n.inputs["W"].default_value = w
+    nt.links.new(v.outputs[0], n.inputs["Vector"]); n.inputs["W"].default_value = w + globals().get("NOISE_W", 0.0)   # 녹·얼룩 자리 바꾸기
     n.inputs["Scale"].default_value = scale; n.inputs["Detail"].default_value = detail; n.inputs["Roughness"].default_value = rough
     return n
 
@@ -889,9 +891,9 @@ def body_mat(S, kind, paint=None, label=""):
         rustm = mrange(nt, ragged, 0, 0.62, 0.7, 0.0, 1.0)
         primer = mul(nt, mrange(nt, madd(nt, mid, "Fac", 0.7, mul(nt, fine, "Fac", fine, "Fac"), 0), 0, 0.69, 0.72, 0.0, 1.0), 0,
                      mrange(nt, rustm, 0, 0, 1, 1, 0), 0)
-        pc = rgb(nt, paint)
-        bleach = mix(nt, mul(nt, up, 0, mrange(nt, big, "Fac", 0.3, 0.7, 0.35, 0.65), 0), 0, pc, rgb(nt, (0.42, 0.40, 0.34)))
-        dustn = mrange(nt, mid, "Fac", 0.25, 0.75, 0.1, 0.6)
+        pc = paint(nt, sp, sn) if callable(paint) else rgb(nt, paint)      # 함수면 도색 무늬 (경찰차 = police_car_build.py)
+        bleach = mix(nt, mul(nt, up, 0, mrange(nt, big, "Fac", 0.3, 0.7, *globals().get("BLEACH", (0.35, 0.65))), 0), 0, pc, rgb(nt, (0.42, 0.40, 0.34)))
+        dustn = mrange(nt, mid, "Fac", 0.25, 0.75, *globals().get("DUST", (0.1, 0.6)))
         c1 = mix(nt, dustn, 0, bleach, rgb(nt, (0.21, 0.18, 0.12)))
         c2 = mix(nt, primer, 0, c1, rgb(nt, (0.30, 0.29, 0.27)))
         rc = mix(nt, mrange(nt, fine, "Fac", 0.35, 0.65, 0.0, 1.0), 0, rgb(nt, (0.25, 0.105, 0.04)), rgb(nt, (0.10, 0.045, 0.022)))
