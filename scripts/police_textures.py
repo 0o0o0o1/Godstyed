@@ -572,8 +572,8 @@ def ceil():
 # ---------- 옥상: 녹색 우레탄 방수 ----------
 def roof():
     rng = np.random.default_rng(211)
-    col = fill((90, 104, 84)) * (0.96 + 0.05 * fbm(260, 5, rng=rng))[..., None]
-    col = mix(col, rgb((128, 140, 122)), 0.3 * fbm(25, 5, rng=rng))   # 햇빛에 바램
+    col = fill((102, 102, 80)) * (0.96 + 0.05 * fbm(260, 5, rng=rng))[..., None]   # 2026-12-18 (90,104,84)→ 올리브 회색: Studio 에서 청록으로 보여
+    col = mix(col, rgb((140, 138, 118)), 0.3 * fbm(25, 5, rng=rng))   # 햇빛에 바램
     col *= (0.97 + 0.05 * noise(2.0, rng=rng))[..., None]                         # 롤러·흙손 잔결
     h = 0.5 + 0.03 * fbm(4, 3, rng=rng)
     # 도막 잔금 (아주 가는 그물, 옅게)
