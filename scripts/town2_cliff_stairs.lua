@@ -6,7 +6,7 @@
 -- 계단 한 줄(x −56..56, 112): 처음 평지 6 → [오름 5단(디딤 2.8) → 참 11] ×4 → 오름 5단 → 끝 평지 6. 25단, 단 높이 0.8 (띠0 은 0.788).
 -- 띠 k≥1 밑은 콘크리트 몸체(24.5 → h0−0.3)로 채움 = 절벽을 파고 만든 옹벽 계단. 디딤판 0.3 (앞코 0.2 내밈), 남쪽 가장자리 연석 + 녹슨 난간.
 -- 낡음: 띠마다 바깥(남쪽) 가장자리 한 구간 무너짐(폭 3.5~5.5, 연석·난간 없음, 철근·떨어진 덩어리), 난간 기둥 빠짐·휨·손잡이 끊김,
---       갈라진 디딤판·앞코 깨짐, 참에 절벽에서 떨어진 바위, 벽 밑 잔해. 걷는 폭은 늘 9.5 이상.
+--       벽 줄눈 + 빗물 자국 텍스처 (⑦-16), 갈라진 디딤판·앞코 깨짐, 참에 절벽에서 떨어진 바위, 벽 밑 잔해. 걷는 폭은 늘 9.5 이상.
 -- _G.CS_STAGE = 1 (만들기) / 2 (겹침·뜬 것·지형 덮음·단 높이·길찾기 검사)
 -- 레이캐스트: Exclude {Town2_Props} 금지(Studio 멈춤).
 local STAGE = _G.CS_STAGE or 1
@@ -114,6 +114,27 @@ if STAGE == 1 then
 		return mk(par, name, V(x1 - x0, y1 - y0, z1 - z0), CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), mat, col)
 	end
 	local function shade(c, a) return c:Lerp(Color3.fromRGB(92, 88, 82), a) end
+
+	-- 빗물 얼룩 텍스처 (⑦-16, 동쪽 램프와 같은 WallStain). 난수는 따로(rt) — 계단·난간·잔해 난수 순서는 그대로
+	local RUN = { "98280302343983", "111635284427537", "103664532531623" }
+	local DAMP = { "107870287296763", "88747542207064", "124765539005528" }
+	local RUST = { "86340396766385", "130029161708107", "119495795130445", "125908196976796" }
+	local rt = Random.new(61618)
+	local function RT(a, b) return a + (b - a) * rt:NextNumber() end
+	local STN = Instance.new("Model"); STN.Name = "얼룩"; STN.Parent = F
+	local C_JOINT = Color3.fromRGB(66, 63, 58)
+	local nTex = 0
+	local function tex(p, face, id, tu, tv, u0, v0, tr)
+		local t = Instance.new("Texture"); t.Name = "얼룩"; t.Texture = "rbxassetid://" .. id; t.Face = face
+		t.StudsPerTileU = tu; t.StudsPerTileV = tv; t.OffsetStudsU = u0; t.OffsetStudsV = v0; t.Transparency = tr; t.Parent = p; nTex += 1
+	end
+	local function film(p)
+		p.Transparency = 1; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false; p.Material = Enum.Material.SmoothPlastic
+		return p
+	end
+	local BK = Enum.NormalId.Back
+	local function uOf(x) return x + 72 end
+	local function runId(x) return RUN[math.floor(uOf(x) / 24) % 3 + 1] end
 
 	-- 느슨한 조각 놓기: 방향 정하고 밑 지지면에 가장 낮은 꼭짓점이 닿게, 겹치면 다시 뽑음
 	local opP = OverlapParams.new(); opP.FilterType = Enum.RaycastFilterType.Exclude
@@ -276,7 +297,7 @@ if STAGE == 1 then
 			end
 		end
 
-		-- 벽 빗물 얼룩: 이 띠 남쪽 벽면(띠0 = L1 에서 보이는 앞면, 그 밖 = 아래 띠 위로 드러난 옹벽)에 위에서 흘러내린 세로 줄
+		-- 옛 네모 판 얼룩 (난수 순서·잔해 자리를 지키려고 만들어 두고 끝에서 지움): 이 띠 남쪽 벽면(띠0 = L1 에서 보이는 앞면, 그 밖 = 아래 띠 위로 드러난 옹벽)에 위에서 흘러내린 세로 줄
 		local function surfX(stt, ivv, x)
 			local lowA, lowB = (stt.dir == 1) and -68 or 56, (stt.dir == 1) and -56 or 68
 			if x >= lowA and x <= lowB then return stt.hs end
@@ -306,6 +327,95 @@ if STAGE == 1 then
 					box(S, "벽 얼룩", x0, x0 + w, topY - len, topY, zA + 0.005, zA + 0.05, Enum.Material.Concrete,
 						dark and Color3.fromRGB(78, 76, 66) or shade(C_WALL, R(0.35, 0.7)))
 					nSt += 1
+				end
+			end
+		end
+
+		-- 빗물 자국 텍스처 + 줄눈 (⑦-16). 단 몸체·참 몸체 = 앞면에 바로, 밑 몸체 = 얇은 막으로 이어 흘러내림
+		for _, p in ipairs(S:GetChildren()) do
+			if p.Name == "단 몸체" or p.Name == "참 몸체" then
+				-- 24 칸 경계를 넘는 조각은 가운데 기준 그림을 이어 붙임 (되풀이 폭 24)
+				tex(p, BK, runId(p.Position.X), 24, 24, uOf(p.Position.X - p.Size.X / 2) % 24, 0, 0.05)
+			end
+		end
+		local function floorAt(x) return (k >= 1) and surfX(stP, ivP, x) or L1 end
+		local function wallFilm(name, x0, x1, y0, y1, dz)
+			return film(mk(STN, name, V(x1 - x0, y1 - y0, 0.02), CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, zA + dz)))
+		end
+		if k >= 1 then
+			local segs = { { lowX0, lowX1, st.hs }, { hiX0, hiX1, st.he } }
+			for _, it in ipairs(iv) do local a, b2 = xOf(st, it[1]), xOf(st, it[2]); table.insert(segs, { math.min(a, b2), math.max(a, b2), it[3] }) end
+			for _, g in ipairs(segs) do
+				local off = math.max(0, g[3] - 0.3 - st.base)
+				local y0 = math.max(st.base - (24 - off), math.min(floorAt(g[1] + 0.05), floorAt(g[2] - 0.05)))
+				if st.base - y0 > 0.4 then
+					tex(wallFilm("흐른 자국", g[1], g[2], y0, st.base, 0.02), BK, runId((g[1] + g[2]) / 2), 24, 24, uOf(g[1]) % 24, off, 0.05)
+				end
+			end
+			-- 바닥 때: 아래 띠 디딤판마다
+			local psegs = { { stP.dir == 1 and -68 or 56, stP.dir == 1 and -56 or 68, stP.hs }, { stP.dir == 1 and 56 or -68, stP.dir == 1 and 68 or -56, stP.he } }
+			for _, it in ipairs(ivP) do local a, b2 = xOf(stP, it[1]), xOf(stP, it[2]); table.insert(psegs, { math.min(a, b2), math.max(a, b2), it[3] }) end
+			for _, g in ipairs(psegs) do
+				local top = math.min(surfX(st, iv, g[1] + 0.05), surfX(st, iv, g[2] - 0.05)) - 0.35
+				local h = math.min(3.4, top - g[3])
+				if h > 0.5 then tex(wallFilm("바닥 때", g[1], g[2], g[3] + 0.01, g[3] + h, 0.04), BK, DAMP[math.floor(uOf((g[1] + g[2]) / 2) / 24) % 3 + 1], 24, 3.4, uOf(g[1]) % 24, 3.4 - h, 0.1) end
+			end
+		else
+			for _, g in ipairs({ { -56, -48 }, { -48, -24 }, { -24, 0 }, { 0, 24 }, { 24, 48 }, { 48, 68 } }) do
+				-- 무너진 구간(앞면이 파임)은 비우고 2 스터드씩
+				for xx = g[1], g[2] - 2, 2 do
+					local s0 = xx + 56
+					if not (s0 + 2 > zone[1] - 3 and s0 < zone[2] + 3) then
+						local h = math.min(3.4, surfX(st, iv, xx + 0.05) - 0.35 - L1)
+						if h > 0.5 then tex(wallFilm("바닥 때", xx, xx + 2, L1 + 0.01, L1 + h, 0.04), BK, DAMP[math.floor(uOf(xx + 1) / 24) % 3 + 1], 24, 3.4, uOf(xx) % 24, 3.4 - h, 0.1) end
+					end
+				end
+			end
+		end
+		-- 줄눈: 세로 8 간격 + 몸체 윗선
+		local function joint(x0, x1, y0, y1)
+			if x1 - x0 < 0.05 or y1 - y0 < 0.3 then return end
+			local p = mk(STN, "줄눈", V(x1 - x0, y1 - y0, 0.06), CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, zA + 0.03), Enum.Material.Concrete, C_JOINT)
+			p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
+		end
+		for xx = -64, 64, 8 do
+			local s0 = (dir == 1) and (xx + 56) or (56 - xx)
+			local top = math.min(surfX(st, iv, xx - 0.1), surfX(st, iv, xx + 0.1)) - 0.32
+			if s0 > zone[1] - 3 and s0 < zone[2] + 3 then top = math.min(top, st.base) end
+			joint(xx - 0.06, xx + 0.06, math.max(floorAt(xx - 0.1), floorAt(xx + 0.1)) + 0.01, top)
+		end
+		if k >= 1 then
+			-- 몸체 윗선이 보이는 곳 (아래 띠 면보다 위)
+			for xx = -68, 60, 8 do
+				if st.base > math.max(floorAt(xx + 0.1), floorAt(xx + 7.9)) + 0.5 then
+					local p = mk(STN, "줄눈", V(8, 0.12, 0.06), CFrame.new(xx + 4, st.base, zA + 0.031), Enum.Material.Concrete, C_JOINT)
+					p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
+				end
+			end
+		end
+		-- 녹물: 난간 기둥 밑
+		for i, p in ipairs(posts) do
+			if p.s <= 112 and rt:NextNumber() < 0.25 then
+				local sc, xx = RT(0.6, 1.1), xOf(st, p.s)
+				local h = math.min(6 * sc, p.h - floorAt(xx) - 0.4)
+				if h > 0.8 then tex(wallFilm("녹물", xx - sc, xx + sc, p.h - 0.02 - h, p.h - 0.02, 0.06), BK, RUST[rt:NextInteger(1, 4)], 2 * sc, 6 * sc, 0, 0, RT(0.2, 0.5)) end
+			end
+		end
+		-- 녹물: 무너진 면 철근 밑
+		for _, p in ipairs(D:GetChildren()) do
+			if p.Name == "철근" and rt:NextNumber() < 0.8 then
+				local q = p.CFrame * V(0, 0, p.Size.Z / 2) -- 벽에 박힌 쪽 끝
+				local sv = (dir == 1) and (q.X + 56) or (56 - q.X)
+				for i, it in ipairs(iv) do
+					if sv >= it[1] and sv < it[2] and cuts[i] > 0 then
+						local sc = math.min(RT(0.4, 0.8), (it[2] - it[1]) / 2)
+						local h = math.min(6 * sc, q.Y - st.base - 0.05)
+						local xx = math.clamp(q.X, math.min(xOf(st, it[1]), xOf(st, it[2])) + sc, math.max(xOf(st, it[1]), xOf(st, it[2])) - sc)
+						if h > 0.5 then
+							local f2 = film(mk(STN, "녹물", V(2 * sc, h, 0.02), CFrame.new(xx, q.Y - h / 2, zA - cuts[i] + 0.03)))
+							tex(f2, BK, RUST[rt:NextInteger(1, 4)], 2 * sc, 6 * sc, 0, 0, RT(0.05, 0.3))
+						end
+					end
 				end
 			end
 		end
@@ -364,6 +474,8 @@ if STAGE == 1 then
 		x += 3.6
 	end
 
+	for _, p in ipairs(F:GetDescendants()) do if p.Name == "벽 얼룩" then p:Destroy() end end
+	table.insert(log, "얼룩 텍스처 " .. nTex)
 	F:SetAttribute("PF_Start", "-62,27,-1870")
 	F:SetAttribute("PF_End", "-62,107,-1947")
 	table.insert(log, 1, string.format("Bin: 블록아웃 %d, 소품 %d / 파트 %d, 느슨한 조각 %d", binned - binnedProps, binnedProps, #F:GetDescendants(), loose))
@@ -377,7 +489,7 @@ if STAGE == 2 then
 	local op = OverlapParams.new(); op.FilterType = Enum.RaycastFilterType.Exclude; op.FilterDescendantsInstances = { F, T }
 	local hits = {}
 	for _, p in ipairs(F:GetDescendants()) do
-		if p:IsA("BasePart") then
+		if p:IsA("BasePart") and p.Parent.Name ~= "얼룩" then
 			for _, h in ipairs(workspace:GetPartsInPart(p, op)) do
 				if h.Parent.Name ~= "잔해띠" then
 					local key = h:GetFullName() .. " ← " .. p.Parent.Name .. "/" .. p.Name
@@ -393,9 +505,9 @@ if STAGE == 2 then
 	local opS = OverlapParams.new(); opS.FilterType = Enum.RaycastFilterType.Include; opS.FilterDescendantsInstances = { F }
 	local selfN, selfEx = 0, {}
 	for _, p in ipairs(F:GetDescendants()) do
-		if p:IsA("BasePart") and p.Name ~= "철근" and p.Parent.Name ~= "난간" and p.Parent.Name ~= "위 가장자리" then
+		if p:IsA("BasePart") and p.Name ~= "철근" and p.Parent.Name ~= "난간" and p.Parent.Name ~= "위 가장자리" and p.Parent.Name ~= "얼룩" then
 			for _, h in ipairs(workspace:GetPartsInPart(p, opS)) do
-				if h.Name ~= "철근" and h.Parent.Name ~= "난간" and h.Parent.Name ~= "위 가장자리" then
+				if h.Name ~= "철근" and h.Parent.Name ~= "난간" and h.Parent.Name ~= "위 가장자리" and h.Parent.Name ~= "얼룩" then
 					selfN += 1; if #selfEx < 8 then table.insert(selfEx, p:GetFullName() .. " ↔ " .. h:GetFullName()) end
 				end
 			end
