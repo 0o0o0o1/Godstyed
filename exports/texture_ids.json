@@ -926,7 +926,8 @@
   "Town2GrandStairs": "124216173122573",
   "Town2EastRamp": "131854261923677",
   "town2_retaining_walls": "76619158334283",
-  "Town2Observatory": "89454028773280"
+  "Town2Observatory": "89454028773280",
+  "ObservatoryPlace": "71294466664271"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -973,7 +974,9 @@
   "Barricade_Kit13": "117588336028802",
   "Boarded_Kit14": 100514838752375,
   "Campfire_Kit15": "132351580632933",
-  "Abandoned_Kit16": "133464137230293"
+  "Abandoned_Kit16": "133464137230293",
+  "Observatory": "91901413567636",
+  "Observatory_IvyCH": "107413434898708"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
