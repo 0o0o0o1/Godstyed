@@ -63,6 +63,8 @@ GINC = _c("gin", "trim", "conc", "conc")
 YARDC = _c("yard", "yard", "conc", "conc")
 ASPHC = _c("asph", "asph", "conc", "conc")
 WALKC = _c("walk", "walk", "trim", "conc")
+SIGNBC = _c("signb", "trim", "sign", "trim")          # 동쪽 층 띠 = 파란 띠 (옆면만 sign)
+CANOC = _c("cano", "roof", "sign", "ceil")            # 현관 지붕 = 옆면 파란 띠
 GROUND_MATS = ("yard", "asph", "walk")
 
 
@@ -154,7 +156,7 @@ def walls():
                     for fy in (F2, F3):
                         ya, yb = max(y0, fy - 1.4), min(y1, fy + 0.2)
                         if yb > ya + 1e-6 and not w["name"].startswith("머리집"):
-                            put(TRIMC, u0, u1, ya, yb, t - s * th / 2, t)
+                            put(SIGNBC if w["name"].startswith("동벽") else TRIMC, u0, u1, ya, yb, t - s * th / 2, t)
             elif w["name"].startswith("북관 경계벽"):                       # 남쪽 동·북관 사이 (두께 T): 북쪽 반 회반죽, 남쪽 반은 로비 쪽만 로비 회반죽
                 put(PLC, u0, u1, y0, y1, t - th / 2, t)
                 for (a, b, c, d, cd) in lobby_split("x", Z0 + 1.0, u0, u1, y0, y1):
@@ -171,7 +173,7 @@ ROOMS = {   # 바닥 윗면 재질 (기본 floor)
     "2층 바닥": [((LOBX, IX1, IZ0, IZ1), STC), ((-666.0, -642.0, Y.CS, IZ1), CPC), ((-630.0, -606.0, IZN, Y.NCN), TLC)],
     "3층 바닥": [((-606.0, IX1, Y.NCS, Z0), TLC)],
 }
-SLABC = {"floor1": FLC, "floor2": FLC, "roof": ROOFC, "garage": GFLC, "yard": YARDC, "asph": ASPHC, "walk": WALKC, "cano": ROOFC, "wallb": LOBC}
+SLABC = {"floor1": FLC, "floor2": FLC, "roof": ROOFC, "garage": GFLC, "yard": YARDC, "asph": ASPHC, "walk": WALKC, "cano": CANOC, "wallb": LOBC}
 
 
 def slabs():
@@ -650,6 +652,13 @@ def build(seed=18, cull=True):
     X = (lambda k, d: AS[k] if k in AS else AS[d])
     ramp(X("Xramp", "main"), rng); wheel_ramp(AS["ground"])
     op = openings({"main": X("Xops", "main"), "garage": X("Xops", "garage")}, rng); cell_bars(X("Xbars", "main")); rails(X("Xrails", "main"), rng); yard(X("Xfence", "garage"), rng)
+    exec(open(r"D:\god\scripts\police_props.py", encoding="utf-8").read(), globals())   # 소품 (난수 따로 seed+100)
+    pr = props(AS, seed, cull)
+    print("PROPS", pr)
+    for w_ in PP_WARN[:int(os.environ.get("PPW", "15"))]:
+        print("  PPWARN", w_)
+    for w_ in PP_OVER[:int(os.environ.get("PPW", "15"))]:
+        print("  PPOVER", w_)
     cu = sum(cull_hidden(A) for A in AS.values()) if cull else 0
     rep = []
     for A in AS.values():
@@ -680,7 +689,10 @@ VIEWS = {"1_ne": ((-520, 60, -960), (-620, 12, -875)), "2_sw": ((-760, 70, -790)
          "4_nw": ((-800, 55, -950), (-700, 12, -870)), "5_roof": ((-620, R + 30, -840), (-670, R, -870)), "6_lobby": ((-574, F1 + 9, -846), (-600, F1 + 5, -880)),
          "7_corr2": ((-604, F2 + 6, -870), (-690, F2 + 3, -870)), "8_ramp": ((-668, F3 + 9, -846), (-695, F3 + 6, -856)), "10_hole": ((-668, R + 16, -858), (-684, R - 6, -853)), "9_cells": ((-667, F1 + 9, -870), (-700, F1 + 3, -887)),
          "11_north": ((-560, 70, -1010), (-640, 20, -930)), "12_annex1": ((-575, F1 + 6, -919.5), (-690, F1 + 4, -919.5)), "13_corr3": ((-574, F3 + 6, -870), (-690, F3 + 3, -870)),
-         "14_porch": ((-540, 12, -935), (-571, 6, -920)), "15_annex3": ((-604, F3 + 8, -938), (-690, F3 + 3, -930)), "16_nw": ((-740, 20, -935), (-702, 6, -919))}
+         "14_porch": ((-540, 12, -935), (-571, 6, -920)), "15_annex3": ((-604, F3 + 8, -938), (-690, F3 + 3, -930)), "16_nw": ((-740, 20, -935), (-702, 6, -919)),
+         "17_letters": ((-538, 15, -862), (-558, 14.4, -870)), "18_sign": ((-462, 7, -878), (-478.6, 3.5, -892)), "19_detect2": ((-608, F2 + 8, -846), (-630, F2 + 2, -856)),
+         "20_evidence": ((-632, F1 + 9, -877), (-648, F1 + 2, -890)), "21_locker": ((-632, F1 + 9, -845), (-648, F1 + 2, -858)), "22_situation": ((-608, F2 + 8, -877), (-622, F2 + 2, -892)),
+         "23_hall3": ((-636, F3 + 9, -927), (-680, F3 + 2, -936)), "24_garage": ((-745, 9, -862), (-780, 2, -885)), "25_front": ((-500, 30, -870), (-575, 12, -880))}
 
 
 def preview(folder):
