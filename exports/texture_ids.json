@@ -928,7 +928,8 @@
   "town2_retaining_walls": "76619158334283",
   "Town2Observatory": "89454028773280",
   "ObservatoryPlace": "71294466664271",
-  "Town2Police": "101122794971888"
+  "Town2Police": "101122794971888",
+  "PolicePlace": "138265315480405"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -977,7 +978,9 @@
   "Campfire_Kit15": "132351580632933",
   "Abandoned_Kit16": "133464137230293",
   "Observatory": "91901413567636",
-  "Observatory_IvyCH": "107413434898708"
+  "Observatory_IvyCH": "107413434898708",
+  "Police": "129330033927235",
+  "Police_IvyCH": "129025065648318"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
