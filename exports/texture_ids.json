@@ -1306,5 +1306,13 @@
   "WreckPVanRustStd": {
    "Color": "76475061355253"
   }
+ },
+ "RustDark": {
+  "RustDark": {
+   "Color": "106584985356432",
+   "Normal": "92241606959129",
+   "Roughness": "113049773656308",
+   "Metalness": "96342938345245"
+  }
  }
 }
