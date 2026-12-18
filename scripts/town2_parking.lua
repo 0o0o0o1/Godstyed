@@ -151,13 +151,14 @@ for _, g in goals do
 	end
 end
 table.insert(out, "길 실패 " .. bad .. " / " .. #goals * 2)
--- 차 상자 훑기 (parking_layout.py FLOW, 13.4×4×27, 지상 바닥 위 0.15..4.15): 맵 전체 파트 (지형·경사로 1층 판 빼고, CanQuery 꺼진 것 잠깐 켬)
+-- 차 상자 훑기 (parking_layout.py FLOW, 13.4×4×27, 지상 바닥 위 0.15..4.15): 맵 전체 파트 (지형·경사로 1층 판·Town2_Parking.Mesh 빼고, CanQuery 꺼진 것 잠깐 켬)
 local FLOW = {
 --@FLOW@
 }
 local chg = {}
 for _, p in workspace:GetDescendants() do
-	if p:IsA("BasePart") and not p.CanQuery and p.Position.X > 420 and p.Position.X < 760 and p.Position.Z < -1740 and p.Position.Z > -1890 then
+	if p:IsA("BasePart") and not p.CanQuery and p.Position.X > 420 and p.Position.X < 760 and p.Position.Z < -1740 and p.Position.Z > -1890
+		and not (F:FindFirstChild("Mesh") and p:IsDescendantOf(F.Mesh)) then -- 건물 메시는 충돌 없음 (CanCollide 꺼짐), 경계 상자가 차로를 다 덮어 가짜로 걸림 → 뺌 (메시 겹침은 정밀 복사본 검사로)
 		p.CanQuery = true; table.insert(chg, p)
 	end
 end
