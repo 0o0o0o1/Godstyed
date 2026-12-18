@@ -75,7 +75,13 @@
 2. **면마다 UV 엇갈림** `scripts/tile_uv.py`: `planar_uv` 에서 평면 열쇠로 `shift(key, step, flip)`. 줄눈이 있으면 step 을 줄눈 간격에 맞추고, 높이가 정해진 벽은 세로를 안 움직임. 주차 칸·거푸집처럼 칸이 있으면 `split_rect` 로 잘라 칸마다 뒤집기.
 3. **큰 얼룩 = 낡음 조각** (알파 아틀라스 4×4): `tile_uv.Scatter` 로 자리·방향·크기를 다르게. 벽·기둥에 걸치거나 다른 재질에 닿거나 서로 겹치면 알아서 뺌. 면에서 0.03 띄움, 충돌·쿼리·그림자 끔. 겹침 검사(`check_*`) 뒤에 붙일 것.
    - **SurfaceAppearance AlphaMode = Transparency 만으로는 알파 0.5 에서 딱딱하게 잘림 → MeshPart.Transparency = 0.02 로 주면 부드럽게 섞임.**
-예: `parking_textures.py` (conc_base·wearf·wearw), `parking_build.py` (planar_uv·pshell·wear), `parking_place.lua`.
+4. **얼룩을 빼기만 하면 "너무 깔끔해" 보임 (2026-12-19 사용자 피드백: 불규칙하게 지저분하고 오래돼 보여야 함).** 조각을 아끼지 말 것 (주차 빌딩 4,854개 = 삼각형 1만):
+   - 타일에도 1 스터드보다 작은 찌든 때·긁힘은 남김 (세게 하면 고른 점무늬가 되니 약하게).
+   - 겹 4개: 넓은 얼룩(8~34 스터드) → 벽·기둥 밑 흙때·물때 → 기름·웅덩이·이끼 → 부스러기. 크기는 작은 것이 많고 큰 것은 드물게, 큰 것 옆에 작은 것.
+   - 자리는 `tile_uv.patchy` 밀도 지도로 몰리고 비게. 벽 밑·모서리·기둥 둘레·난간에서 흘러내린 자리 먼저. 바깥 큰 벽은 층 높이에 줄 맞추지 말 것.
+   - 윗변이 딱 잘린 물때(wearg)는 난간·벽 꼭대기에서만, 벽 중간은 위가 사라지는 것(wearw).
+   - 지붕 위 지붕(계단탑)·무너진 판·바깥 짧은 띠까지, 깨끗하게 남은 면이 없는지 네 방향에서 확인.
+예: `parking_textures.py` (conc_base·wearf·wearw·wearg), `parking_build.py` (planar_uv·pshell·wear), `parking_place.lua`.
 
 ## 6. 색 변형별 주의
 - 밝은 바탕색(DirtyWhite 등)에는 **흰 글씨가 묻혀 안 보입니다.** 밝은 색 변형은 글씨를 짙은 남색(38, 46, 68)으로 바꿔서 굽습니다. 셰이더의 글씨 색 Mix 노드 이름은 `TEXTMIX`입니다.

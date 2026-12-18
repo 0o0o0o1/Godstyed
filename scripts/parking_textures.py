@@ -80,6 +80,12 @@ def conc_base(T, seed, roof=False):
     rough = rough + W * (0.06 * dirt + 0.08 * grit)
     if roof:   # 옥상: 바램 (이끼는 wearf 조각)
         col = mix(col, rgb((168, 164, 152)), W * 0.25 * smooth(0.3, 0.8, fb(P(6), 5, rng=rw)))
+    # 찌든 때 (1 스터드 안쪽 크기만 → 반복 안 보임): 구멍에 낀 검은 때·긁힌 밝은 자국 (2026-12-18 사용자 "너무 깔끔해")
+    g1 = smooth(0.42, 0.7, fb(P(0.22), 5, rng=rw)); g2 = smooth(0.5, 0.72, fb(P(0.07), 4, rng=rw))
+    col = mix(col, col * rgb((150, 142, 128)), W * 0.38 * g1)
+    col = mix(col, col * 0.62, W * 0.3 * g2 * (0.4 + 0.6 * g1))
+    scr = smooth(0.62, 0.8, fb(P(0.12), 4, aniso=(6.0, 1.0), rng=rw)); col = mix(col, col * 1.18, W * 0.35 * scr)
+    h -= 0.05 * g2; rough = rough + W * 0.05 * g1
     col = TT.flatten(col, 1.0 / T)                                                  # 1 스터드보다 큰 얼룩 걷어냄
     return col, h, rough
 
@@ -186,6 +192,9 @@ def core():
     rough = 0.7 + 0.08 * fb(P(1), 3, rng=rng) + 0.1 * joint
     # ===== 낡은 결 =====
     rw = np.random.default_rng(1304)
+    g1 = smooth(0.45, 0.7, fb(P(0.2), 5, rng=rw)); g2 = smooth(0.55, 0.75, fb(P(0.06), 4, rng=rw))   # 찌든 때·잔 까짐 (작은 크기만)
+    col = mix(col, col * rgb((178, 166, 142)), W * 0.55 * g1); col = mix(col, rgb((120, 116, 108)), W * 0.4 * g2)
+    col = mix(col, rgb((74, 68, 58)), W * 0.45 * joint * smooth(0.35, 0.6, fb(P(0.3), 4, rng=rw)))   # 줄눈에 낀 때
     grime = smooth(2.2, 0.5, hf) * smooth(0.35, 0.7, fb(P(1.5), 4, rng=rw))          # 바닥 쪽 흙때
     col = mix(col, rgb((70, 64, 54)), W * 0.45 * grime)
     scuff = smooth(0.62, 0.8, fb(P(0.6), 4, aniso=(5.0, 1.0), rng=rw)) * smooth(1.0, 1.6, hf) * smooth(3.6, 3.0, hf)
@@ -376,6 +385,7 @@ def ceil():
     rough = 0.85 + 0.06 * fb(P(1), 3, rng=rng)
     rw = np.random.default_rng(1307)
     col = mix(col, rgb((70, 68, 64)), W * 0.2 * smooth(0.5, 0.85, fb(P(0.6), 5, rng=rw)))   # 옅은 그을음 (큰 물 얼룩은 wearw 조각)
+    g1 = smooth(0.45, 0.7, fb(P(0.22), 5, rng=rw)); col = mix(col, col * rgb((168, 158, 138)), W * 0.3 * g1)   # 찌든 때 (작은 크기만)
     col = TT.flatten(col, 1.0 / T)
     K.save("ceil", col, h, rough, 3.0)
 
@@ -408,12 +418,12 @@ def wearf():
     dx, dy, k, r, edge, big, fine = _cells(rng); row = k // 4
     blob = smooth(0.74, 0.3, r); n = fb(10, 4, rng=rng); gr = (0.85 + 0.3 * nz(2, rng=rng))[..., None]
     ring = smooth(0.5, 0.66, r) * smooth(0.76, 0.69, r)
-    oil = blob * (0.5 + 0.45 * n)
-    pud = 0.26 * smooth(0.74, 0.62, r) + 0.3 * ring
+    oil = blob * (0.6 + 0.5 * n)
+    pud = (0.34 + 0.2 * n) * smooth(0.74, 0.6, r) + 0.35 * ring
     t = smooth(0.17, 0.07, np.abs(np.abs(dy + 0.06 * np.sin(2 * dx + k)) - 0.5) + 0.02 * fine)
     tire = t * smooth(0.95, 0.35, np.abs(dx)) * smooth(0.25, 0.7, fb(16, 4, aniso=(5.0, 1.0), rng=rng)) * 0.75
     moss = smooth(0.72, 0.45, r + 0.10 * fine) * smooth(0.3, 0.55, n + 0.2 * blob) * 0.9
-    dust = smooth(0.78, 0.25, r) * smooth(0.25, 0.75, n) * 0.6
+    dust = smooth(0.78, 0.25, r) * smooth(0.25, 0.7, n) * 0.85
     sel = [row == 0, row == 1, row == 2, (k == 12) | (k == 13), k >= 14]
     a = np.select(sel, [oil, pud, tire, moss, dust]) * edge
     col = np.select([m[..., None] for m in sel], [np.ones(a.shape + (3,)) * rgb(c) for c in
@@ -429,11 +439,11 @@ def wearw():
     dx, dy, k, r, edge, big, fine = _cells(rng); row = k // 4
     n = fb(10, 4, rng=rng); gr = (0.85 + 0.3 * nz(2, rng=rng))[..., None]
     ring = smooth(0.52, 0.66, r) * smooth(0.76, 0.7, r); eff = ring * smooth(0.45, 0.65, n)
-    leak = 0.35 * smooth(0.74, 0.6, r) * (0.6 + 0.6 * n) + 0.4 * ring
-    soot = 0.5 * smooth(0.8, 0.15, r) * (0.5 + 0.7 * n)
+    leak = 0.5 * smooth(0.74, 0.6, r) * (0.6 + 0.6 * n) + 0.4 * ring
+    soot = 0.65 * smooth(0.8, 0.15, r) * (0.5 + 0.7 * n)
     v = (dy + 1) / 2                                                                  # 0 = 위
     col1 = smooth(0.42, 0.66, fb(9, 4, aniso=(1.0, 14.0), rng=rng))
-    run = 0.6 * col1 * smooth(0.02, 0.12, v) * smooth(0.95, 0.2, v + 0.12 * big) * smooth(0.85, 0.4, np.abs(dx))
+    run = 0.85 * col1 * smooth(0.02, 0.12, v) * smooth(0.95, 0.2, v + 0.12 * big) * smooth(0.85, 0.4, np.abs(dx))
     peel = smooth(0.60, 0.57, r + 0.05 * fine); lip = smooth(0.68, 0.6, r + 0.05 * fine) * (1 - peel)
     sel = [row == 0, row == 1, row == 2, row == 3]
     a = np.select(sel, [np.maximum(leak, 0.6 * eff), soot, run, np.maximum(0.95 * peel, 0.35 * lip)]) * edge
@@ -445,7 +455,31 @@ def wearw():
     _save_wear("wearw", col, a, 0.5 - 0.12 * peel * (row == 3), 0.85 + 0 * a)
 
 
-ALL = ["wearf", "wearw", "deck", "roof", "stall", "rstall", "ramp", "ceil", "core", "hazard", "stripe",
+def wearg():
+    """찌든 때: 0~3 벽·기둥 밑에 쌓인 흙때 (아래쪽 진함) · 4~7 넓게 번진 얼룩 (아주 크게 깖) · 8~11 난간에서 흘러내린 긴 물때 (위쪽 진함) · 12~15 부스러기·낙엽."""
+    setN(1024); rng = np.random.default_rng(353)
+    dx, dy, k, r, edge, big, fine = _cells(rng); row = k // 4
+    v = (dy + 1) / 2; side = smooth(0.98, 0.6, np.abs(dx) + 0.06 * big)
+    n = fb(12, 5, rng=rng); n = (n - n.mean()) / n.std()
+    pile = smooth(0.15, 1.0, v + 0.13 * big + 0.05 * n) ** 1.5 * (0.8 + 0.12 * n) * side * smooth(0.0, 0.12, v)
+    m2 = fb(40, 6, rng=rng); m2 = (m2 - m2.mean()) / m2.std()
+    mott = 0.68 * smooth(-1.2, 1.8, m2 + 0.25 * n) * smooth(1.0, 0.35, np.sqrt(dx ** 2 + dy ** 2) + 0.12 * big) * edge
+    s1 = fb(7, 4, aniso=(1.0, 30.0), rng=rng); s1 = (s1 - s1.mean()) / s1.std()
+    ln = nz(14, aniso=(1.0, 60.0), rng=rng); ln = (ln - ln.mean()) / ln.std()     # 줄마다 길이가 다름
+    runs = 0.85 * smooth(-0.2, 1.6, s1 + 0.4 * ln) * smooth(0.0, -0.75, v - 0.62 - 0.2 * ln) ** 0.8 * side * smooth(0.99, 0.85, v)
+    rd = np.sqrt(dx ** 2 + dy ** 2) + 0.2 * big
+    bits = np.maximum(K.spots(rng, 9000, 0.8, 1.9), K.spots(rng, 2200, 1.9, 4.2))
+    bits = bits * smooth(0.62, 0.5, rd + 0.9 * (nz(7, rng=rng) - 0.4)) * edge
+    a = np.select([row == 0, row == 1, row == 2, row == 3], [pile, mott, runs, 0.95 * bits])
+    J = lambda c: np.ones(a.shape + (3,)) * rgb(c)
+    tone = nz(5, rng=rng)[..., None]
+    c1 = np.select([(k == i)[..., None] for i in (4, 5, 6)], [J((52, 48, 42)), J((76, 64, 46)), J((58, 58, 50))], J((46, 44, 42)))
+    cb = np.where(tone > 0.5, J((96, 68, 38)), J((54, 48, 40)))
+    col = np.select([(row == i)[..., None] for i in range(4)], [J((62, 54, 42)), c1, J((50, 46, 40)), cb]) * (0.8 + 0.4 * nz(2, rng=rng))[..., None]
+    _save_wear("wearg", col, np.clip(a, 0, 0.95), 0.5 + 0.1 * bits * (row == 3), 0.93 + 0 * a)
+
+
+ALL = ["wearf", "wearw", "wearg", "deck", "roof", "stall", "rstall", "ramp", "ceil", "core", "hazard", "stripe",
        "signa", "signb", "signc", "signd", "signe", "signf", "psign"]
 
 if __name__ == "__main__":

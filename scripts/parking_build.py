@@ -130,62 +130,158 @@ def pshell(AS, skip):
     GOPS.clear()
 
 
-# ---------------- 낡음 조각 (기름·물웅덩이·타이어·이끼 = wearf, 천장 물 얼룩·그을음·벽 물때·벗겨짐 = wearw) ----------------
+# ---------------- 낡음 조각 (기름·물웅덩이·타이어·이끼 = wearf, 천장 물 얼룩·그을음·벽 벗겨짐 = wearw, 찌든 때 = wearg) ----------------
 def wear(col, seed=23):
-    """타일에 없는 큰 얼룩을 자리·방향·크기 다르게 흩뿌림 (텍스처 parking_textures.py wearf·wearw, 4 × 4 칸)."""
+    """타일에 없는 큰 얼룩·때를 불규칙하게: 넓은 얼룩(겹 0) → 벽·기둥 밑 흙때·물때(1) → 기름·웅덩이·이끼(2) → 부스러기(3).
+    자리는 patchy 밀도 지도로 몰리고 비게, 큰 것 옆에 작은 것이 딸림. 텍스처 parking_textures.py wearf·wearw·wearg (4 × 4 칸)."""
     rng = random.Random(seed); A = Acc("ParkingWear", ORG); U = rng.uniform
-    S = TU.Scatter([o for o in col.objects if o.type == "MESH"])
     W = lambda p: (ORG[0] - p.x, p.z + ORG[1], p.y + ORG[2])             # Blender 로컬 → 월드
     L = lambda x, y, z: Vector((ORG[0] - x, z - ORG[2], y - ORG[1]))
+    cols = [(r[2] - r[5] / 2, r[2] + r[5] / 2, r[3] - r[6] / 2, r[3] + r[6] / 2, r[4] - r[7] / 2, r[4] + r[7] / 2) for r in Y.build() if r[1] == "col"]
+    def solid(p):
+        x, y, z = W(p)
+        return any(c[0] < x < c[1] and c[2] <= y <= c[3] + .7 and c[4] < z < c[5] for c in cols)
+    S = TU.Scatter([o for o in col.objects if o.type == "MESH"], solid=solid)
     rep = {}
     def go(kind, mat, cells, x, y, z, n, up, w, h, allow, **k):
         nb = Vector((-n[0], n[2], n[1]))
         ok = S.add(lambda m, q, uv: A.face(m, [W(p) for p in q], n, uv=uv), mat, rng.choice(cells), L(x, y, z), nb,
                    Vector((-up[0], up[2], up[1])), w, h, allow, flipu=rng.random() < .5, **k)
         rep[kind] = rep.get(kind, 0) + ok
+        return ok
     def spin():
         a = U(0, 2 * math.pi); return (math.cos(a), 0, math.sin(a))
-    FL = ("deck", "stall", "roof", "rstall")
+    def size(lo, hi):                                                    # 작은 것이 많고 큰 것은 드묾
+        return lo * (hi / lo) ** (rng.random() ** 1.6)
+    FL = ("deck", "stall", "roof", "rstall"); UP = (0, 1, 0); WALL = ("conc", "core")
+    def line(k, y, ax, c, a0, a1, n, hw, dens, floor=True, top=None):
+        """벽 한 줄 (축 ax 를 따라 a0..a1, 다른 축 자리 c, 바깥 n, 높이 hw): 밑 흙때(바닥) + 벽 아래 때 + 위에서 흘러내린 물때."""
+        P = lambda t, off: (t, c + n[2] * off) if ax == 0 else (c + n[0] * off, t)
+        t = a0 + U(0, 6)
+        while t < a1:
+            w = U(6, 20); m = t + w / 2; q = TU.patchy(*P(m, 0), key=k, scale=.05); x, z = P(m, 0)
+            if floor and m + w / 2 < a1 and rng.random() < dens * (.35 + .9 * q):
+                h = U(1.5, 3) + 4 * q * rng.random(); fx, fz = P(m, h / 2 + .02)
+                go("밑 흙때", "wearg", range(0, 4), fx, y, fz, UP, n, w, h, FL, shrink=.95, layer=1, gap=0)
+                if q > .5:
+                    fx, fz = P(m + U(-5, 5), U(1.5, 5)); d = U(3, 7); go("부스러기", "wearg", range(12, 16), fx, y, fz, UP, spin(), d, d, FL, layer=3, gap=.3)
+            if floor and rng.random() < dens * .6:
+                ww = U(4, 12); h = min(hw * .8, U(1, 3.2)); go("벽 밑 때", "wearg", range(0, 4), x, y + h / 2, z, n, UP, ww, h, WALL, shrink=.95, clear=.3, layer=0, gap=0)
+            t += w * U(.5, 1.3)
+        t = a0 + U(0, 4); yt = y + hw if top is None else top
+        while t < a1:
+            w = U(2.5, 9); q = TU.patchy(*P(t, 0), key=k + 20, scale=.06); x, z = P(t, 0)
+            if rng.random() < dens * (.3 + .9 * q):
+                h = min(hw * .97, U(1.6, 4) + 5 * q * rng.random()); go("벽 물때", "wearg", range(8, 12), x, yt - h / 2 - .01, z, n, UP, w, h, WALL, shrink=.95, clear=.3, layer=1, gap=0)
+            t += w * U(.5, 1.6)
     for k in range(6):
-        y, top = YL[k], k == 5
-        for i in range(12):                                              # 주차 칸 기름: 칸마다 있을 수도 없을 수도
+        y, top = YL[k], k == 5; x0, x1, z0, z1 = Y.X0 + 3, Y.LW0 - 2, Y.RN - 19, Y.RS + 19
+        # 겹 0: 넓게 번진 얼룩 (톤이 고르지 않게)
+        for _ in range(60 if top else 42):
+            w = U(14, 34); x, z = U(x0, x1), U(z0, z1)
+            go("넓은 얼룩", "wearg", range(4, 8), x, y, z, UP, spin(), w, w * U(.5, .9), FL, layer=0, gap=.3)
+        # 겹 1: 바깥 난간벽 안쪽·가르는 벽·코어 둘레
+        line(k, y, 0, -1767.0, 449, 643, (0, 0, -1), Y.PARA, .95); line(k, y, 0, -1869.0, 449, 643, (0, 0, 1), Y.PARA, .95)
+        line(k, y, 2, 449.0, -1869, -1767, (1, 0, 0), Y.PARA, .95); line(k, y, 2, 643.0, -1848, -1788, (-1, 0, 0), Y.PARA if top else 11.0, .9)
+        for _, ca in Y.CORES:
+            bx0, bx1, bz0, bz1 = Y.core_box(ca); hw = 10.0 if top else 11.0
+            line(k, y, 0, bz1, bx0, bx1, (0, 0, 1), hw, .9); line(k, y, 0, bz0, bx0, bx1, (0, 0, -1), hw, .9)
+            line(k, y, 2, bx0, bz0, bz1, (-1, 0, 0), hw, .9); line(k, y, 2, bx1, bz0, bz1, (1, 0, 0), hw, .9)
+            for (n, fx) in (((0, 0, 1), None), ((0, 0, -1), None), ((-1, 0, 0), bx0), ((1, 0, 0), bx1)):   # 칠 벗겨짐·곰팡이 무리
+                for _ in range(rng.choice((1, 2, 3, 5))):
+                    w = size(1, 6); h = w * U(.6, 1.1); cy = y + (U(h / 2 + .2, 4) if rng.random() < .4 else U(h / 2 + .2, max(h / 2 + .3, hw - 1 - h / 2)))
+                    cx, cz = (U(bx0 + w / 2, bx1 - w / 2), bz1 if n[2] > 0 else bz0) if fx is None else (fx, U(bz0 + w / 2, bz1 - w / 2))
+                    go("벽 벗겨짐", "wearw", rng.choice((range(12, 16), range(12, 16), (6, 7))), cx, cy, cz, n, UP, w, h, ("core",), clear=.3, layer=2, gap=.2)
+        # 바깥 면 (난간 + 슬래브 옆): 위에서 흘러내린 물때
+        bot = y - (TH if k else 0); hw = y + Y.PARA - bot
+        line(k + 6, bot, 0, -1766.0, 448, 668, (0, 0, 1), hw, 1.0, floor=False); line(k + 6, bot, 0, -1870.0, 448, 668, (0, 0, -1), hw, 1.0, floor=False)
+        line(k + 6, bot, 2, 448.0, -1870, -1766, (-1, 0, 0), hw, 1.0, floor=False)
+        # 기둥: 옆면 물때·둘레 흙때
+        for c in cols:
+            if abs(c[2] - y) > .1 or c[3] - c[2] < 8:
+                continue
+            for (n, cx, cz) in (((0, 0, 1), (c[0] + c[1]) / 2, c[5]), ((0, 0, -1), (c[0] + c[1]) / 2, c[4]), ((1, 0, 0), c[1], (c[4] + c[5]) / 2), ((-1, 0, 0), c[0], (c[4] + c[5]) / 2)):
+                if rng.random() < .4:
+                    h = U(3, 8); go("기둥 물때", "wearg", range(8, 12), cx, c[3] - .62 - h / 2, cz, n, UP, 1.96, h, ("conc",), shrink=.95, clear=.3, layer=1, gap=0)
+                if rng.random() < .45:
+                    h = U(1, 2.6); go("기둥 흙때", "wearg", range(0, 4), cx + n[0] * (h / 2 + .02), y, cz + n[2] * (h / 2 + .02), UP, n, U(2.6, 5), h, FL, shrink=.9, layer=1, gap=0)
+        # 겹 2: 주차 칸 기름 (큰 것 + 딸린 작은 방울)
+        for i in range(12):
             for j in range(2):
-                if rng.random() < (.2 if top else .38):
-                    d = U(3, 6.5)
-                    go("기름", "wearf", range(0, 4), SX0 + 14 * i + 7 + U(-1.6, 1.6), y, SZ0 + 30 * j + rng.choice((U(5, 9), U(21, 25))), (0, 1, 0), spin(), d, d, FL)
-        for kind, cells, cnt, lo, hi in (("물웅덩이", range(4, 8), 26 if top else 14, 5, 12), ("흙먼지", (14, 15), 26 if top else 18, 6, 13),
-                                         ("이끼", (12, 13), 40 if top else (6 if k == 4 else 0), 3, 8)):
-            for _ in range(cnt):
-                d = U(lo, hi); go(kind, "wearf", cells, U(Y.X0 + 4, Y.LW0 - 3), y, U(Y.RN - 18, Y.RS + 18), (0, 1, 0), spin(), d, d * U(.75, 1.1), FL)
-        for _ in range(5 if top else 12):                                # 타이어 줄: 남·북 통로 = x 방향, 서쪽 통로 = z 방향
-            t = rng.random()
-            if t < .75:
-                go("타이어", "wearf", range(8, 12), U(470, 640), y, rng.choice((-1777.0, -1859.0)) + U(-3, 3), (0, 1, 0), (U(-.08, .08), 0, 1), U(12, 18), 8, FL)
+                if rng.random() > (.4 if top else .75):
+                    continue
+                cx, cz = SX0 + 14 * i + 7 + U(-2.5, 2.5), SZ0 + 30 * j + rng.choice((U(4, 10), U(20, 26))); d = size(2.2, 8.5)
+                go("기름", "wearf", range(0, 4), cx, y, cz, UP, spin(), d, d * U(.6, 1), FL, layer=2, gap=0)
+                for _ in range(rng.choice((0, 1, 2, 4))):
+                    e = d * U(.18, .5); go("기름 방울", "wearf", range(0, 4), cx + U(-1, 1) * d, y, cz + U(-1, 1) * d, UP, spin(), e, e, FL, layer=2, gap=0)
+        for kind, mat, cells, cnt, lo, hi, lay in (("물웅덩이", "wearf", range(4, 8), 46 if top else 26, 3, 17, 2), ("흙먼지", "wearf", (14, 15), 50 if top else 36, 4, 18, 2),
+                                                   ("이끼", "wearf", (12, 13), 110 if top else (16 if k == 4 else 5), 1.5, 9, 2), ("부스러기", "wearg", range(12, 16), 46 if top else 34, 2.5, 9, 3)):
+            for t in range(cnt * 3):
+                x, z = U(x0, x1), U(z0, z1)
+                if cnt <= 0 or rng.random() > TU.patchy(x, z, key=k * 5 + len(kind), sharp=4) ** 2:
+                    continue
+                d = size(lo, hi); cnt -= go(kind, mat, cells, x, y, z, UP, spin(), d, d * U(.55, 1.1), FL, layer=lay, gap=.25)
+        for _ in range(8 if top else 18):                                # 타이어 줄: 남·북 통로 = x 방향, 서쪽 통로 = z 방향
+            w = U(10, 22)
+            if rng.random() < .75:
+                go("타이어", "wearf", range(8, 12), U(465, 640), y, rng.choice((-1777.0, -1859.0)) + U(-5, 5), UP, (U(-.22, .22), 0, 1), w, U(7, 9), FL, layer=2, gap=0)
             else:
-                go("타이어", "wearf", range(8, 12), 462.0 + U(-2, 2), y, U(-1846, -1790), (0, 1, 0), (1, 0, U(-.08, .08)), U(12, 18), 8, FL)
+                go("타이어", "wearf", range(8, 12), 462.0 + U(-4, 4), y, U(-1850, -1786), UP, (1, 0, U(-.22, .22)), w, U(7, 9), FL, layer=2, gap=0)
         if k < 5:
-            sl = (YL[k + 1] - YL[k]) / (Y.RN - Y.RS); nr = Vector((0, 1, -sl)).normalized()   # 경사로 (남 낮음 → 북 높음)
-            for kind, cells, cnt in (("경사로 기름", range(0, 4), 3), ("경사로 흙", (14, 15), 3), ("경사로 타이어", range(8, 12), 3)):
+            sl = (YL[k + 1] - YL[k]) / (Y.RN - Y.RS); nr = tuple(Vector((0, 1, -sl)).normalized())   # 경사로 (남 낮음 → 북 높음)
+            for kind, mat, cells, cnt, lay in (("경사로 얼룩", "wearg", range(4, 8), 6, 0), ("경사로 기름", "wearf", range(0, 4), 5, 2), ("경사로 흙", "wearf", (14, 15), 6, 2),
+                                               ("경사로 타이어", "wearf", range(8, 12), 6, 2), ("부스러기", "wearg", range(12, 16), 5, 3)):
                 for _ in range(cnt):
-                    z = U(Y.RN + 8, Y.RS - 8); x = U(Y.LW1 + 5, Y.X1 - T - 5); w = U(10, 14) if "타이어" in kind else U(3, 7)
-                    go(kind, "wearf", cells, x, YL[k] + (z - Y.RS) * sl, z, tuple(nr), (1, 0, 0) if "타이어" in kind else spin(), w, min(w, 8), ("ramp",))
+                    z = U(Y.RN + 8, Y.RS - 8); x = U(Y.LW1 + 4, Y.X1 - T - 4); tire = "타이어" in kind; w = U(10, 16) if tire or lay == 0 else size(2, 8)
+                    go(kind, mat, cells, x, YL[k] + (z - Y.RS) * sl, z, nr, (1, U(-.1, .1), 0) if tire else spin(), w, min(w, 8), ("ramp",), layer=lay, gap=0)
             yc = YL[k + 1] - TH
-            for kind, cells, cnt, lo, hi in (("천장 물", range(0, 4), 26 + 8 * (k == 4), 3, 9), ("천장 그을음", range(4, 8), 22, 6, 13)):
-                for _ in range(cnt):
-                    d = U(lo, hi); go(kind, "wearw", cells, U(Y.X0 + 4, Y.LW0 - 3), yc, U(Y.RN - 18, Y.RS + 18), (0, -1, 0), spin(), d, d * U(.7, 1.1), ("ceil",), clear=.3)
-        for _, ca in Y.CORES:                                            # 코어 바깥 벽 네 면
-            x0, x1, z0, z1 = Y.core_box(ca); ht = 11.0 if k < 5 else 8.0
-            for (n, fx) in (((0, 0, 1), None), ((0, 0, -1), None), ((-1, 0, 0), x0), ((1, 0, 0), x1)):
-                for kind, cells, cnt in (("벽 물때", range(8, 12), 3), ("벽 벗겨짐", range(12, 16), 2), ("벽 곰팡이", (6, 7), 1)):
-                    for _ in range(cnt):
-                        w = U(2.5, 5); h = U(4, 7) if kind == "벽 물때" else w * U(.7, 1.1)
-                        cy = y + (ht - .7 - h / 2 if kind == "벽 물때" else U(4.2 + h / 2, max(4.3 + h / 2, ht - 1 - h / 2)) if kind == "벽 벗겨짐" else U(h / 2, 4))
-                        cx, cz = (U(x0 + w / 2, x1 - w / 2), z1 if n[2] > 0 else z0) if fx is None else (fx, U(z0 + w / 2, z1 - w / 2))
-                        go(kind, "wearw", cells, cx, cy, cz, n, (0, 1, 0), w, h, ("core",))
-    out = A.finish(col)
+            for kind, mat, cells, cnt, lo, hi, lay in (("천장 넓은 얼룩", "wearg", range(4, 8), 34, 12, 26, 0), ("천장 물", "wearw", range(0, 4), 60 + 25 * (k == 4), 1.8, 13, 2),
+                                                       ("천장 그을음", "wearw", range(4, 8), 40, 4, 16, 1)):
+                for _ in range(cnt * 3):
+                    x, z = U(x0, x1), U(z0, z1)
+                    if cnt <= 0 or lay and rng.random() > TU.patchy(x, z, key=k * 5 + 40, sharp=4) ** 1.5:
+                        continue
+                    d = size(lo, hi); cnt -= go(kind, mat, cells, x, yc, z, (0, -1, 0), spin(), d, d * U(.55, 1.1), ("ceil",), clear=.3, layer=lay, gap=.25)
+    # 무너진 옥상판 · 계단탑 지붕
+    HTOP = max(r[3] + r[6] / 2 for r in Y.build() if r[0].startswith("코어"))
+    for kind, mat, cells, cnt, lo, hi, lay in (("판 얼룩", "wearg", range(4, 8), 26, 8, 20, 0), ("판 웅덩이", "wearf", range(4, 8), 14, 3, 12, 2), ("판 이끼", "wearf", (12, 13), 34, 1.5, 8, 2),
+                                               ("판 흙먼지", "wearf", (14, 15), 14, 4, 13, 2), ("부스러기", "wearg", range(12, 16), 24, 2.5, 8, 3)):
+        for _ in range(cnt):
+            d, sc = size(lo, hi), U(1, Y.HL - 1)
+            go(kind, mat, cells, *ppt(sc, 0, U(450, 501), .04 if sc > 39.5 else 0.0), (0, PCA, -PSA), spin(), d, d * U(.55, 1), ("roof",), layer=lay, gap=.2)
+        for _, ca in Y.CORES:
+            x0, x1, z0, z1 = Y.core_box(ca)
+            for _ in range(cnt // 3):
+                d = size(lo, min(hi, 14)); go(kind, mat, cells, U(x0, x1), HTOP, U(z0, z1), UP, spin(), d, d * U(.55, 1), ("conc", "roof", "core"), layer=lay, gap=.2)
+    # 바깥 벽 전체·경사로 안벽: 층 줄에 안 맞춘 넓은 얼룩, 꼭대기에서 길게 흘러내린 물때, 벽 중간 물때 (높이·길이 제각각)
+    ytop = YL[5] + Y.PARA
+    for n, ax, c, a0, a1, big in (((1, 0, 0), 2, 668.0, -1848, -1788, 1), ((0, 0, 1), 0, -1766.0, 448, 668, 0), ((0, 0, -1), 0, -1870.0, 448, 668, 0), ((-1, 0, 0), 2, 448.0, -1870, -1766, 0), ((1, 0, 0), 2, 668.0, -1870, -1848, 3), ((1, 0, 0), 2, 668.0, -1788, -1766, 3),
+                                  ((1, 0, 0), 2, 644.0, -1848, -1788, 2), ((-1, 0, 0), 2, 667.0, -1848, -1788, 2), ((-1, 0, 0), 2, 643.0, -1848, -1788, 2)):
+        P = lambda t: (t, c) if ax == 0 else (c, t)
+        def put(kind, mat, cells, t, yy, w, h, **kw):
+            x, z = P(t); go(kind, mat, cells, x, yy, z, n, UP, w, h, WALL, shrink=.95, clear=.2, gap=0, **kw)
+        if big in (1, 2):
+            for _ in range(60):
+                w = U(8, 26); put("외벽 얼룩", "wearg", range(4, 8), U(a0, a1), U(G + 2, ytop - 2), w, w * U(.5, 1.2), layer=0)
+            for _ in range(46):
+                w, h = U(3, 12), size(4, 26); hi = big == 1 and rng.random() < .55      # 꼭대기에서 시작 = wearg (윗변 딱 붙음), 벽 중간 = wearw (위가 스르르 사라짐)
+                put("외벽 긴 물때", *(("wearg", range(8, 12)) if hi else ("wearw", range(8, 12))), U(a0, a1), ytop - h / 2 - .02 if hi else U(G + h / 2, ytop - h / 2), w, h, layer=1)
+            for _ in range(26):
+                d = size(1, 6); put("외벽 이끼", "wearf", (12, 13), U(a0, a1), G + U(.3, 1) * 8 * rng.random() + d / 2, d, d * U(.5, 1), layer=2)
+            t = a0 + 2
+            while t < a1 and big == 1:
+                w = U(7, 18); h = U(2, 6); put("외벽 밑 때", "wearg", range(0, 4), t + w / 2, G + .5 + h / 2, w, h, layer=1); t += w * U(.5, .9)
+        else:
+            for _ in range(70 if big == 3 else 260):                                         # 난간 바깥: 띠 안에서만 (걸치면 알아서 빠짐)
+                k = rng.randrange(6); w = U(4, 16); h = U(2.2, 4.2); t = U(a0, a1)
+                if rng.random() < .3 + .8 * TU.patchy(*P(t), key=k + 60, scale=.04):
+                    put("난간 얼룩", "wearg", range(4, 8), t, YL[k] + 1.2 + U(-.3, .1), w, h, layer=0)
+                    if rng.random() < .6:
+                        h = U(2.4, 4.3); put("난간 물때", "wearg", range(8, 12), t + U(-3, 3), YL[k] + Y.PARA - h / 2 - .01, U(3, 11), h, layer=2)
+    A.finish(col)
     for o in col.objects:
         if o.name.startswith("ParkingWear"):
-            o.data.materials[0].diffuse_color = (.2, .12, .05, 1) if "wearf" in o.name else (.2, .3, .6, 1)
+            o.data.materials[0].diffuse_color = {"f": (.2, .12, .05, 1), "w": (.2, .3, .6, 1), "g": (.35, .3, .1, 1)}[o.name[-1]]
     return "낡음 조각 %d (못 놓음 %d) %s" % (S.n, S.miss, rep)
 
 
