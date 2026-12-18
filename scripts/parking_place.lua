@@ -6,7 +6,7 @@
 -- 메시 = 그룹 모델 86267868527617 (Parking, 56). 받은 모델은 ServerStorage.Assets.Parking 에 둠 (있으면 바꿈).
 -- CFrame = 원점 (558, 24.5, −1818) * 가운데 (exports/Parking_centers.json → CEN). 메시는 충돌·쿼리·터치 끔.
 -- 재질 = 맵 것 Clone (conc·step·cap·metal 등, UV 크기 같음) + 전용 텍스처 16 (PK 표: 바닥·경사로·옥상·주차 칸·천장·코어 벽·노란 띠·차단기·층 표시·P 간판).
--- 충돌 더함: 코어 문짝 + 떨어진 차단기 팔 18 (exports/Parking_leaves.json → LEAVES, 속성 Leaf, 투명).
+-- 충돌 더함: 코어 문짝 17 + 입구 섬 위에 떨어진 차단기 팔 1 = 18 (exports/Parking_leaves.json → LEAVES, 속성 Leaf, 투명).
 local SS, IS = game:GetService("ServerStorage"), game:GetService("InsertService")
 local V, RGB = Vector3.new, Color3.fromRGB
 local ORIGIN = CFrame.new(558, 24.5, -1818)
@@ -35,6 +35,7 @@ local M = { -- {원본} 또는 {원본, SA 색} 또는 {Material, Color, 투명}
 }
 for _, k in { "hazard", "stripe", "psign", "signa", "signb", "signc", "signd", "signe", "signf" } do M[k] = { S("Observatory_conc") } end -- PK 로 SA 바꿈
 M.pipe = { S("Observatory_steel"), RGB(150, 52, 44) } -- 스프링클러 관 빨강
+M.paint = { S("RP_Cross_B") } -- 지상 바닥 화살표·EXIT 글자 = 도로 칠 (Town2 RoadPaint 낡은 흰 칠 SA, 2026-12-18 입구·출구 나눔)
 -- 주차 빌딩 전용 텍스처 (scripts/parking_textures.py, 2026-12-18 낡은 결, 그룹 업로드 = texture_ids.json "Parking"): {Color, Normal, Roughness, Metalness}
 -- M 의 원본(MeshPart)을 Clone 한 뒤 SA 를 이것으로 바꿈 → PK 키는 M 에서 꼭 Instance 원본이어야 함. 나머지(conc·step·cap 등)는 맵 것 그대로 (UV 크기 같음).
 local PK = {
@@ -55,7 +56,7 @@ local PK = {
 	signf = { 100637896448498, 71983100738925, 108865744306657, 107305244411916 },
 	psign = { 102649337047113, 134271564935893, 111635615389833, 94441230799274 },
 }
-local NOSHADOW = { glass = true }
+local NOSHADOW = { glass = true, paint = true }
 local out = {}
 
 -- 모델 받기 → ServerStorage.Assets.Parking
@@ -68,6 +69,7 @@ local src = {}
 for _, d in asset:GetDescendants() do if d:IsA("MeshPart") then src[d.Name] = d end end
 
 local old = F:FindFirstChild("Mesh"); if old then old:Destroy() end
+local hold = SS:FindFirstChild("Town2_ParkingMeshHold"); if hold then hold:Destroy() end -- 입구·출구 나눔 때 잠깐 빼 둔 옛 메시
 local mesh = Instance.new("Model"); mesh.Name = "Mesh"
 local n = 0
 for name, c in CEN do

@@ -23,7 +23,7 @@ SX0, SX1, SZ0, SZ1 = 475.0, Y.LW0, Y.RN, Y.RS          # 주차 칸 두 줄 (x 4
 RGB = {"conc": (.58, .57, .54), "deck": (.47, .47, .45), "stall": (.50, .50, .48), "rstall": (.44, .44, .42), "roof": (.42, .42, .40),
        "ceil": (.66, .65, .62), "cap": (.68, .67, .63), "hazard": (.80, .66, .18), "core": (.70, .70, .64), "step": (.55, .54, .51),
        "ramp": (.40, .40, .39), "dark": (.08, .08, .09), "metal": (.42, .43, .44), "lift": (.55, .56, .57), "door": (.36, .42, .40),
-       "rail": (.30, .22, .18), "rebar": (.42, .26, .18), "glass": (.6, .72, .74), "booth": (.74, .73, .68), "stripe": (.75, .20, .18),
+       "rail": (.30, .22, .18), "rebar": (.42, .26, .18), "glass": (.6, .72, .74), "booth": (.74, .73, .68), "stripe": (.75, .20, .18), "paint": (.93, .90, .82),
        "jersey": (.70, .69, .65), "sand": (.55, .48, .36), "lamp": (.88, .88, .84), "pipe": (.62, .18, .15), "psign": (.15, .30, .60),
        "signa": (.30, .50, .70), "signb": (.30, .60, .45), "signc": (.70, .60, .25), "signd": (.65, .35, .30), "signe": (.50, .40, .65), "signf": (.45, .45, .45)}
 UVSC = {"conc": (9., 9.), "deck": (16., 16.), "roof": (16., 16.), "ceil": (16., 16.), "cap": (10., 10.), "hazard": (4., 4.), "core": (12., 12.),
@@ -456,19 +456,24 @@ def lamp(A, rng, x, z):
 
 
 def barriers(A, rng):
+    """요금소 차단기 두 벌 (parking_layout 의 BAR_OUT·BAR_IN·ISL·ISL_IN). 차로에는 아무것도 두지 않음 (2026-12-18 입구·출구 나눔)."""
     g = G + .8
-    ax0, ax1 = 669.6, 670.4                                              # 나가는 쪽 (남) 내려간 팔: 상자 모형 x 669.5..670.5, z −1775.6..−1767
-    box(A, {"*": "metal", "-y": None}, 671.1, 672.1, g, g + 2.8, -1776.8, -1775.8)            # 섬 남쪽 끝 함 (팔 축)
-    box(A, {"*": "metal", "-x": None, "+x": None}, ax1, 671.1, G + 2.95, G + 3.45, -1776.5, -1776.0)   # 축 (함 → 팔)
-    box(A, {"*": "stripe", "+z": "metal"}, ax0, ax1, G + 3.0, G + 3.4, -1776.6, -1767.2)
-    box(A, {"*": "metal", "-y": None, "+y": None}, 669.85, 670.15, G, G + 3.0, -1767.8, -1767.5)   # 끝 받침
-    # 들어오는 쪽 (북): 상자 모형 '차단기 기둥' 자리 함 + 부러진 팔 (토막 + 길에 떨어진 것)
-    box(A, {"*": "metal", "-y": None}, 671.4, 672.4, g, g + 3.2, -1779.4, -1778.4)
-    box(A, {"*": "metal", "-x": None, "+x": None}, 670.7, 671.4, G + 3.1, G + 3.5, -1779.1, -1778.7)
-    box(A, {"*": "stripe", "-z": "metal"}, 670.3, 670.7, G + 3.1, G + 3.5, -1781.4, -1778.6)
-    f = Fr((674.5, G, -1784.0), 14)
-    f.box(A, {"*": "stripe", "-y": None}, -.2, .2, -2.9, 2.9, 0, .4)
-    LEAVES.append((G, G + .4, [(lambda q: (q[0], q[2]))(f.p(a, b, 0)) for a, b in ((-.2, -2.9), (.2, -2.9), (.2, 2.9), (-.2, 2.9))]))
+    # 출구 (남쪽 섬 동쪽 끝 남쪽 가장자리): 함 + 축 머리 + 위로 들린 채 녹슬어 멈춘 팔 (충돌 '출구 차단기 (들림)' x +0.3..−0.3, y G+3.4..G+19.4, z ISL[3]−0.9..−0.5)
+    bx0, bx1 = Y.BAR_OUT; bz0, bz1 = Y.ISL[3] - 1.2, Y.ISL[3] - .2
+    box(A, {"*": "metal", "-y": None}, bx0, bx1, g, G + 4.0, bz0, bz1)
+    box(A, {"*": "metal", "-y": None}, bx0 + .15, bx1 - .15, G + 4.0, G + 4.45, bz0 + .15, bz1 - .15)          # 축 머리
+    ax0, ax1, az0, az1 = bx0 + .3, bx1 - .3, Y.ISL[3] - .9, Y.ISL[3] - .5
+    box(A, {"*": "stripe", "-y": None, "+y": None}, ax0, ax1, G + 4.45, G + 19.15, az0, az1)
+    box(A, {"*": "metal", "-y": None}, ax0 - .03, ax1 + .03, G + 19.15, G + 19.4, az0 - .03, az1 + .03)      # 팔 끝 고무 마개
+    # 입구 (북쪽 섬 서쪽 끝 북쪽 가장자리): 함 + 축 + 부러진 팔 토막 (섬 쪽으로 꺾임) + 섬 위에 떨어진 팔
+    bx0, bx1 = Y.BAR_IN; bz0, bz1 = Y.ISL_IN[2] + .2, Y.ISL_IN[2] + 1.2
+    box(A, {"*": "metal", "-y": None}, bx0, bx1, g, G + 4.0, bz0, bz1)
+    zc = (bz0 + bz1) / 2
+    box(A, {"*": "metal", "-x": None, "+x": None}, bx1, bx1 + .15, G + 3.1, G + 3.4, zc - .15, zc + .15)        # 축 (함 → 토막)
+    box(A, {"*": "stripe", "-x": None, "+z": "dark"}, bx1 + .15, bx1 + .55, G + 3.05, G + 3.45, zc - .2, zc + 1.1)  # 토막 (부러진 끝 = 어둠)
+    f = Fr((679.6, g, (Y.ISL_IN[2] + Y.ISL_IN[3]) / 2 + .5), 96)                # 떨어진 팔: 길이 5.6 (v 방향 ≈ 동쪽), 섬 위 (차로 밖)
+    f.box(A, {"*": "stripe", "-y": None, "-z": "dark", "+z": "dark"}, -.2, .2, -2.8, 2.8, 0, .4)
+    LEAVES.append((g, g + .4, [(lambda q: (q[0], q[2]))(f.p(a, b, 0)) for a, b in ((-.2, -2.8), (.2, -2.8), (.2, 2.8), (-.2, 2.8))]))
 
 
 def psign(A):
@@ -487,10 +492,62 @@ def psign(A):
 
 
 def booth_bits(A):
-    x0, x1, z0, z1, g = 677.0, 683.0, Y.ISL[2] + .3, Y.ISL[3] - .3, G + .8
-    a, b = x0 + .6, (x0 + x1) / 2 - .1
-    box(A, {"*": None, "-z": "glass", "+z": "glass"}, a, b, g + 3.4, g + 6.8, z0 + .1, z0 + .15)          # 남은 유리 한 장
-    box(A, {"*": "booth", "-y": None, "+z": None}, x0 + .6, x1 - 1.6, g + .3, g + 3.0, z1 - .25 - .8, z1 - .25)   # 안쪽 계산대
+    """부스 두 벌: 남은 유리 한 장 (차로 반대쪽 창) + 안쪽 계산대 (차로 쪽 창 밑). 출구 = 차로 남쪽(+z), 입구 = 차로 북쪽(−z)."""
+    g = G + .8
+    for (isl, (x0, x1), lane) in ((Y.ISL, Y.BOOTH, 1), (Y.ISL_IN, Y.BOOTH_IN, -1)):
+        z0, z1 = isl[2] + .3, isl[3] - .3
+        a, b = ((x0 + .6, (x0 + x1) / 2 - .1) if lane > 0 else ((x0 + x1) / 2 + .1, x1 - .6))
+        zg = z0 + .1 if lane > 0 else z1 - .15
+        box(A, {"*": None, "-z": "glass", "+z": "glass"}, a, b, g + 3.4, g + 6.8, zg, zg + .05)
+        if lane > 0:
+            box(A, {"*": "booth", "-y": None, "+z": None}, x0 + .6, x1 - 1.6, g + .3, g + 3.0, z1 - .25 - .8, z1 - .25)
+        else:
+            box(A, {"*": "booth", "-y": None, "-z": None}, x0 + .6, x1 - 1.6, g + .3, g + 3.0, z0 + .25, z0 + .25 + .8)
+
+
+ARROWS = [  # 지상 바닥 방향 화살표 (x, z, yaw: 0 남 · 90 동 · −90 서 · 180 북) — 차 흐름 = 입구 북쪽 통로 서쪽으로 → 서쪽 통로 남쪽으로 → 남쪽 통로 동쪽으로
+    (632.0, -1857.5, -90), (560.0, -1857.5, -90), (488.0, -1857.5, -90),
+    (462.5, -1836.0, 0), (462.5, -1800.0, 0),
+    (492.0, -1777.5, 90), (560.0, -1777.5, 90), (626.0, -1777.5, 90),
+    (659.0, -1777.5, 90)]                                                # 경사로 밑 '출구' 화살표 (EXIT 글자 뒤)
+PAINT_Y = 0.02                                                           # 바닥 윗면 위 (겹침·깜빡임 없게)
+
+
+def _pface(A, pts, c, d, ha, hl, swap=False):
+    """칠 UV = Town2 RoadPaint 아틀라스 (126065911713552) 의 횡단보도 판 RP_Cross_B (u 0.703..0.801 · Roblox v 0..0.359) 가운데
+    u 0.726..0.782 · Roblox v 0.09..0.31 — 알파를 세어 보니 81..100% 칠 (가장자리는 닳음). F 판(31%)은 거의 안 보였음.
+    모양 하나(가운데 c, 진행 방향 d, 반폭 ha·반길이 hl)를 그 자리 안에 맞춤. swap = 진행 방향을 u 로 (넓은 글자)."""
+    out = []
+    for p in pts:
+        rx, rz = p[0] - c[0], p[2] - c[1]
+        al, ac = (rx * d[0] + rz * d[1]) / hl, (-rx * d[1] + rz * d[0]) / ha
+        if swap:
+            al, ac = ac, al
+        out.append((0.754 + 0.028 * ac, 0.80 + 0.11 * al))                # Blender v = 1 − Roblox v
+    A.face("paint", pts, (0, 1, 0), uv=out)
+
+
+def arrows(A):
+    y = YL[0] + PAINT_Y
+    for (x, z, yaw) in ARROWS:
+        f = Fr((x, y, z), yaw)
+        P = lambda u, v: f.p(u, v, 0)
+        d = (f.v.x, f.v.z); c = f.p(0, .1, 0); c = (c[0], c[2])
+        _pface(A, [P(-.45, -3.6), P(.45, -3.6), P(.45, 1.2), P(-.45, 1.2)], c, d, 1.45, 3.7)
+        _pface(A, [P(-1.45, 1.2), P(1.45, 1.2), P(0, 3.8)], c, d, 1.45, 3.7)
+    # EXIT 글자 (경사로 밑, 동쪽으로 가는 운전자가 읽게 — Studio 화면으로 방향 확인함, 글자 x → 월드 +z (운전자 오른쪽 = 남) · 글자 y → 월드 +x (먼 쪽 = 동))
+    cu = bpy.data.curves.new("exit_txt", "FONT"); cu.body = "EXIT"; cu.size = 2.6; cu.align_x = "CENTER"; cu.align_y = "CENTER"
+    for fp in (r"C:\Windows\Fonts\ariblk.ttf", r"C:\Windows\Fonts\arialbd.ttf"):
+        try:
+            cu.font = bpy.data.fonts.load(fp); break
+        except Exception:
+            pass
+    ob = bpy.data.objects.new("exit_txt", cu); bpy.context.scene.collection.objects.link(ob)
+    dg = bpy.context.evaluated_depsgraph_get(); me = ob.evaluated_get(dg).to_mesh()
+    cx, cz = 652.5, -1777.5
+    for poly in me.polygons:
+        _pface(A, [(cx + 2.0 * me.vertices[i].co.y, y, cz + me.vertices[i].co.x) for i in poly.vertices], (cx, cz), (1.0, 0.0), 4.2, 2.0, True)   # 운전 방향(동)으로 2배 늘림 (바닥 글자)
+    ob.evaluated_get(dg).to_mesh_clear(); bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
 
 
 def build(seed=19, cull=True):
@@ -518,7 +575,7 @@ def build(seed=19, cull=True):
             jersey(P, f) if "방호벽" in r[0] else sandbags(P, f, rng)
         elif r[0] == "옥상 가로등":
             lamp(P, rng, r[2], r[4])
-    barriers(P, rng); psign(P); booth_bits(P); pipes(P)
+    barriers(P, rng); psign(P); booth_bits(P); pipes(P); arrows(P)
     cu = sum(cull_hidden(A) for A in AS.values()) if cull else 0
     rep = []
     for A in AS.values():
@@ -554,7 +611,8 @@ VIEWS = {"1_se": ((725, 52, -1735), (660, 32, -1782)), "2_nw": ((405, 105, -1900
          "5_ramp": ((655.5, 42.5, -1782), (655.5, 46, -1848)), "6_door": ((523, 32, -1790), (517, 29.5, -1806)),
          "7_lift": ((516, 32, -1808.5), (530, 29.5, -1811.5)), "8_aisle": ((452, 43, -1777), (600, 39, -1779)),
          "9_roof": ((690, 125, -1715), (560, 85, -1820)), "10_stub": ((492, 78.5, -1808), (462, 75, -1818)),
-         "11_south": ((560, 62, -1690), (560, 50, -1766)), "12_booth": ((700, 32, -1760), (680, 28, -1777)),
+         "11_south": ((560, 62, -1690), (560, 50, -1766)), "12_booth": ((702, 33, -1760), (683, 28, -1785)), "15_inbooth": ((702, 33, -1872), (680, 28, -1850)),
+         "16_arrows": ((672, 40, -1760), (600, 25, -1790)), "17_arrowsN": ((640, 40, -1868), (560, 25, -1857)),
          "13_stair": ((511, 33, -1808.5), (511, 34, -1822)), "14_lamp": ((600, 92, -1850), (620, 86, -1860))}
 
 
