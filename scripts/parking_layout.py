@@ -54,15 +54,17 @@ GAPS = [("S", 507.0, 515.0), ("S", 591.0, 599.0), ("W", -1840.0, -1826.0)]
 # 차 크기 (폐차 키트 실제 크기, 길이·높이·폭)
 CAR = {"sedan": (26.8, 7.7, 12.9), "hatch": (23.4, 7.7, 12.6), "pickup": (27.8, 9.1, 13.4), "van": (28.0, 10.3, 13.2)}
 # 폐차 자리 (층, x, z, yaw, 종류). yaw 0 = 앞이 남쪽(+z), 90 = 동쪽. 칸 가운데 x = 칸 시작 + 7 / + 21, 줄 가운데 z = −1803 / −1833
+#   2026-12-19 폐차 배치: 칸에 딱 맞춰 나란하던 것을 비뚤게·앞뒤 섞어 (칸 혼자 쓰는 차만 크게), 변형 = ServerStorage.Assets.Wrecks 의 Wreck_<종>_<변형>
+#   찌그러진 승합 (지붕 10.43) 은 기둥 줄 보 밑면 (바닥 위 10.4) 에 걸려 쓰지 않음
 CARS = [
-    (0, 482.0, -1803.0, 0, "sedan"), (0, 496.0, -1833.0, 180, "van"), (0, 552.0, -1803.0, 4, "hatch"), (0, 566.0, -1833.0, 176, "sedan"),
-    (0, 622.0, -1803.0, -3, "pickup"), (0, 540.0, -1833.0, 174, "sedan"),                      # 비뚤게 대고 버린 차 (예전 남쪽 통로 자리는 이제 차 도는 길)
-    (1, 496.0, -1803.0, 2, "hatch"), (1, 538.0, -1833.0, 180, "pickup"), (1, 580.0, -1803.0, -5, "sedan"), (1, 635.0, -1833.0, 178, "van"),
-    (2, 482.0, -1833.0, 181, "sedan"), (2, 552.0, -1803.0, 0, "van"), (2, 580.0, -1833.0, 175, "hatch"), (2, 622.0, -1803.0, 3, "sedan"),
-    (2, 600.0, -1859.0, 97, "sedan"),                                                           # 북쪽 통로에서 기둥 박은 차
-    (3, 494.0, -1803.5, -2, "pickup"), (3, 566.0, -1833.0, 180, "sedan"), (3, 636.0, -1803.0, 2, "hatch"),
-    (4, 538.0, -1803.0, 0, "sedan"), (4, 622.0, -1833.0, 183, "van"),
-    (5, 566.0, -1800.0, 30, "sedan"), (5, 628.0, -1830.0, -12, "pickup"),                        # 옥상: 칸 무시하고 아무렇게나
+    (0, 485.0, -1802.0, 188, "sedan", "Rust_Blue"), (0, 492.0, -1834.5, 172, "van", "Rust_Beige"), (0, 547.0, -1801.0, 15, "hatch", "Crash_Green"),
+    (0, 569.0, -1833.0, -5, "sedan", "Burnt_V"), (0, 624.0, -1802.5, -9, "pickup", "Rust_Red"), (0, 542.0, -1833.0, 167, "sedan", "Rust_White"),
+    (1, 494.0, -1800.5, 192, "hatch", "Burnt_V"), (1, 541.0, -1833.0, 187, "pickup", "Rust_Gray"), (1, 576.0, -1803.0, -12, "sedan", "Crash_White"), (1, 632.0, -1834.0, 174, "van", "Rust_Sky"),
+    (2, 485.0, -1832.5, 171, "sedan", "Crash_Red"), (2, 547.0, -1801.5, 5, "van", "Rust_White"), (2, 577.0, -1834.5, -17, "hatch", "Rust_Yellow"), (2, 626.0, -1803.0, 192, "sedan", "Burnt_V"),
+    (2, 601.3, -1859.0, 97, "sedan", "Crash_Blue"),                                             # 북쪽 통로에서 기둥 박은 차
+    (3, 490.0, -1802.0, -7, "pickup", "Crash_Blue"), (3, 571.0, -1835.0, 185, "sedan", "Rust_Blue"), (3, 633.0, -1800.0, -14, "hatch", "Rust_White"),
+    (4, 542.0, -1800.0, 170, "sedan", "Crash_Red"), (4, 626.0, -1834.5, 188, "van", "Burnt_V"),
+    (5, 566.0, -1800.0, 30, "sedan", "Rust_White"), (5, 628.0, -1830.0, -12, "pickup", "Burnt_V"),   # 옥상: 칸 무시하고 아무렇게나
 ]
 # 옥상 바리케이드 (경사로 올라오는 북쪽 끝 막음, 생존자 망루 자리): (x, z, yaw, 종류)
 JERSEY = (9.0, 3.4, 2.2)
@@ -249,7 +251,7 @@ def build():
     b("입구 요금소", "booth", BOOTH_IN[0], BOOTH_IN[1], G + 0.8, G + 9.0, ISL_IN[2] + 0.3, ISL_IN[3] - 0.3)
     b("입구 차단기 기둥", "rail", BAR_IN[0], BAR_IN[1], G + 0.8, G + 4.0, ISL_IN[2] + 0.2, ISL_IN[2] + 1.2)
     # --- 차 자리 ---
-    for (k, x, z, yaw, c) in CARS:
+    for (k, x, z, yaw, c, _v) in CARS:
         Ln, H, W = CAR[c]
         B.append(("폐차 " + c, "car", x, Y[k] + H / 2, z, W, H, Ln, 0, yaw, 0))
     for (x, z, yaw, c) in ROOF_PROPS:
@@ -373,6 +375,9 @@ def main():
     src = src.replace("--@DATA@", ",\n".join(rows))
     src = src.replace("--@FLOW@", ",\n".join("{%s,%.2f,%.2f,%.2f,%.2f,%.1f}" % (json.dumps(f[0], ensure_ascii=False), *f[1:]) for f in FLOW))
     open(os.path.join(root, "exports", "town2_parking.lua"), "w", encoding="utf-8").write(src)
+    cs = open(os.path.join(root, "scripts", "parking_cars.lua"), encoding="utf-8").read()     # 폐차 배치 코드 (execute_luau 에 그대로)
+    cs = cs.replace("--@CARS@", "\n".join('\t{ %d, %.2f, %.2f, %.1f, "Wreck_%s_%s" },' % (k, x, z, yaw, c.capitalize(), v) for (k, x, z, yaw, c, v) in CARS))
+    open(os.path.join(root, "exports", "parking_cars.lua"), "w", encoding="utf-8").write(cs)
     e = check()
     print("블록 %d, 차 %d, 경사로 %.1f°, 무너진 판 %.1f° 끝 z %.2f 높이차 %.2f, 문제 %d" % (len(rows), len(CARS), math.degrees(RA), math.degrees(A), H_END, H_ENDY - Y[4], len(e)))
     for x in e:

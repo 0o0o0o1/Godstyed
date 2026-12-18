@@ -54,7 +54,8 @@ if STAGE == 1 then
 		p.Parent = r[2] == "car" and cars or m
 	end
 	if hidden then m:SetAttribute("Hidden", true) end
-	m.Parent = f; cars.Parent = f
+	m.Parent = f
+	if f:FindFirstChild("Cars") then cars:Destroy() else cars.Parent = f end   -- 실제 폐차(parking_cars.lua)가 있으면 빨간 상자는 안 만듦
 	local moved = 0
 	for _, o in OLD do
 		local box = workspace.Town2_Blockout[o[1]]:FindFirstChild(o[2])
@@ -77,6 +78,7 @@ task.wait()
 local op = OverlapParams.new(); op.FilterDescendantsInstances = { F }; op.MaxParts = 400
 local hits = {}
 local mine = F.Collision:GetChildren()
+if F:FindFirstChild("Cars") then for _, p in F.Cars:GetDescendants() do if p:IsA("BasePart") and p.CanQuery then table.insert(mine, p) end end end
 if F:FindFirstChild("CarSlots") then for _, p in F.CarSlots:GetChildren() do table.insert(mine, p) end end
 for _, p in mine do
 	for _, q in workspace:GetPartsInPart(p, op) do
