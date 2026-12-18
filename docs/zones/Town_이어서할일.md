@@ -68,7 +68,7 @@
 - **⑤ 폐차 22대**: `CARS` 표에 변형까지 적음 (녹 11·찌그러짐 6·불탐 5), 각도 ±5~17°·앞뒤 섞음. 코드 `scripts/parking_cars.lua` (다시 실행하면 새로 만듦, 검사 포함: 바닥 5점·건물 메시 정밀 복사본·충돌 상자·차끼리).
   결과 문제 0, STAGE 2 겹침 0·길찾기 66/66·차 상자 283곳 막힘 0. 빨간 상자는 `ServerStorage.Town2_ParkingCarSlots` (필요 없으면 지워도 됨). 찌그러진 승합은 지붕 10.43 > 보 밑면 10.4 라 안 씀.
 - 낡음 조각 메시 `ParkingWear_*` 는 바닥에서 0.02~0.08 떠 있음 — 바닥 높이 잴 때 빼야 함.
-- 본 것 (안 고침): 불탄 폐차의 바퀴 휠·하부가 선명한 빨강 — 길 위 폐차와 같은 값 (`Town_RustDark` × Color 252,157,100). 바꾸려면 폐차 키트 전체를 같이.
+- 불탄 폐차 휠 빨강 고침 (2026-12-19): `*_Wheel_Hub` Color 252,157,100 → **105,88,78** (CorrodedMetal, override `Town_RustDark`). Assets.Wrecks 4 · Town2_Props.Wrecks 24 · Town2_Parking.Cars 5 = 33개. 하부 `Metal` 252,192,149 는 그대로. place 저장은 사용자.
 
 ### 함정 (건물 만들 때)
     - 주의: 편집 모드 `ContentProvider:PreloadAsync` 는 잘 보이는 기존 텍스처도 Failure 를 줌 → 텍스처 확인은 `AssetService:CreateEditableImageAsync` (열리면 정상).
