@@ -148,7 +148,8 @@ if STAGE == 1 then
 					nCol += 1
 					local onRoad = dmin <= ymin.w / 2 + 1
 					local steep = math.abs(h - ho) > 5 and not onRoad
-					local mat = onRoad and Enum.Material.Ground or (steep and Enum.Material.Rock or Enum.Material.Ground)
+					-- (2026-12-19) 길을 받치려 채운 칸(h > ho)이 Rock 이면 길 옆 평평한 파란 회색 얼룩이 아스팔트가 번진 것처럼 보임 → 깎은 칸만 Rock
+					local mat = onRoad and Enum.Material.Ground or ((steep and h < ho) and Enum.Material.Rock or Enum.Material.Ground)
 					for iy = 1, NY do
 						local cb = y0 + (iy - 1) * 4
 						local o = math.clamp((h - 2 - cb) / 4, 0, 1)
@@ -222,55 +223,178 @@ if STAGE == 1 then
 		end
 		return h, n, dir
 	end
-	for i = 1, #pts - 1 do
-		local a, b = pts[i].p, pts[i + 1].p
-		local w = (pts[i].w + pts[i + 1].w) / 2
-		local L = (b - a).Magnitude
-		local cf = CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, -TH / 2, 0)
-		local ov = (i < #pts - 1) and math.min(2.5, L * 0.3) or 0
-		local seg = part("차도_" .. i, V(w, TH, L + ov), cf * CFrame.new(0, 0, -ov / 2), Enum.Material.Asphalt, ASPH, road)
-		-- 가운데 노란 점선 (L2 길과 만나는 넓힌 구간 빼고)
-		if w < 21 then
-			local nd = math.floor(L / 10)
-			for k = 0, nd - 1 do
-				local t = (k * 10 + 2) / L
-				if t * L + 4 <= L then
-					local c = a:Lerp(b, t + 2 / L)
-					part("점선", V(0.5, 0.05, 3.6), CFrame.lookAt(c, c + (b - a)) * CFrame.new(0, 0.03, 0), Enum.Material.SmoothPlastic, Color3.fromRGB(196, 164, 62), paint, false).Transparency = 0.35
+	-- 2026-12-19 다시 씀: 상자 겹치기(굽은 곳 바깥 삼각 틈·경사 턱) → 가장자리 점을 이은 띠.
+	--   곧은 칸 = 직사각 판 하나, 굽은 칸 = 삼각형 2개(WedgePart 2개씩) → 윗면이 끊김 없이 이어짐.
+	--   가장자리(연석·방호벽·옹벽)도 같은 단면 점을 따라 가고, 종류는 짧게 번갈지 않게 다듬음.
+	local rib = sample(2)
+	-- 곧은 구간은 촘촘할 필요 없음: 방향이 그대로인 점은 8 간격까지 솎음 (가장자리 판정 단위)
+	do
+		local keep = { rib[1] }
+		for i = 2, #rib - 1 do
+			local a, b, c = keep[#keep].p, rib[i].p, rib[i + 1].p
+			local d1 = V(b.X - a.X, 0, b.Z - a.Z).Unit; local d2 = V(c.X - b.X, 0, c.Z - b.Z).Unit
+			local g1 = (b.Y - a.Y) / math.max(1e-6, V(b.X - a.X, 0, b.Z - a.Z).Magnitude)
+			local g2 = (c.Y - b.Y) / math.max(1e-6, V(c.X - b.X, 0, c.Z - b.Z).Magnitude)
+			if d1:Dot(d2) < 0.99999 or math.abs(g1 - g2) > 1e-4 or (b - a).Magnitude >= 8 or math.abs(rib[i].w - keep[#keep].w) > 0.01 then
+				table.insert(keep, rib[i])
+			end
+		end
+		table.insert(keep, rib[#rib]); rib = keep
+	end
+	-- 단면: 진행 방향(수평) 법선
+	for i, q in ipairs(rib) do
+		local a = rib[math.max(1, i - 1)].p; local b = rib[math.min(#rib, i + 1)].p
+		local d = V(b.X - a.X, 0, b.Z - a.Z).Unit
+		q.d = d; q.n = V(-d.Z, 0, d.X)
+	end
+	-- 굽은 점은 앞뒤 칸 방향 평균, 곧은 점(앞뒤 같은 방향)은 그 방향 → 곧은 칸 단면이 칸과 수직
+	local function edgeP(q, side, off) return q.p + q.n * side * off end
+	local function tri(a, b, c, parent, name)
+		-- 윗면이 a,b,c 평면인 두께 TH 삼각형 (WedgePart 2개)
+		local ab, ac, bc = b - a, c - a, c - b
+		local abd, acd, bcd = ab:Dot(ab), ac:Dot(ac), bc:Dot(bc)
+		if abd > acd and abd > bcd then c, a = a, c elseif acd > bcd and acd > abd then a, b = b, a end
+		ab, ac, bc = b - a, c - a, c - b
+		local right = ac:Cross(ab).Unit
+		local up = bc:Cross(right).Unit
+		local back = bc.Unit
+		local h = math.abs(ab:Dot(up))
+		local nUp = right.Y > 0 and right or -right
+		local sh = -nUp * (TH / 2)
+		for k = 1, 2 do
+			local w = Instance.new("WedgePart"); w.Name = name; w.Anchored = true
+			w.Material = Enum.Material.Asphalt; w.Color = ASPH
+			w.TopSurface = Enum.SurfaceType.Smooth; w.BottomSurface = Enum.SurfaceType.Smooth
+			if k == 1 then
+				w.Size = V(TH, h, math.abs(ab:Dot(back)))
+				w.CFrame = CFrame.fromMatrix((a + b) / 2 + sh, right, up, back)
+			else
+				w.Size = V(TH, h, math.abs(ac:Dot(back)))
+				w.CFrame = CFrame.fromMatrix((a + c) / 2 + sh, -right, up, -back)
+			end
+			w.Parent = parent
+		end
+	end
+	local nQuad, nTri = 0, 0
+	for i = 1, #rib - 1 do
+		local A, B = rib[i], rib[i + 1]
+		local la, ra = edgeP(A, -1, A.w / 2), edgeP(A, 1, A.w / 2)
+		local lb, rb = edgeP(B, -1, B.w / 2), edgeP(B, 1, B.w / 2)
+		local dAB = V(B.p.X - A.p.X, 0, B.p.Z - A.p.Z).Unit
+		if A.d:Dot(dAB) > 0.99999 and B.d:Dot(dAB) > 0.99999 and math.abs(A.w - B.w) < 0.01 then
+			local L = (B.p - A.p).Magnitude
+			part("차도_" .. i, V(A.w, TH, L), CFrame.lookAt((A.p + B.p) / 2, B.p) * CFrame.new(0, -TH / 2, 0), Enum.Material.Asphalt, ASPH, road)
+			nQuad += 1
+		else
+			tri(la, ra, rb, road, "차도_" .. i); tri(la, rb, lb, road, "차도_" .. i)
+			nTri += 2
+		end
+		if i % 40 == 0 then task.wait() end
+	end
+	-- 가운데 노란 점선: 길이 따라 10 마다 3.6 (넓힌 구간 빼고)
+	do
+		local acc, sPrev = 0, 0
+		local total = 0
+		for i = 1, #rib - 1 do
+			local A, B = rib[i], rib[i + 1]
+			local L = (B.p - A.p).Magnitude
+			if A.w < 21 and B.w < 21 then
+				local t0 = total
+				local k = math.ceil((t0 - 2) / 10)
+				while k * 10 + 2 + 3.6 <= t0 + L do
+					local s0 = k * 10 + 2
+					if s0 >= t0 then
+						local c = A.p:Lerp(B.p, (s0 + 1.8 - t0) / L)
+						part("점선", V(0.5, 0.05, 3.6), CFrame.lookAt(c, c + (B.p - A.p)) * CFrame.new(0, 0.05, 0), Enum.Material.SmoothPlastic, Color3.fromRGB(196, 164, 62), paint, false).Transparency = 0.35
+					end
+					k += 1
 				end
 			end
+			total += L
 		end
-		-- 양옆
-		local skipEdge = ((a + b) / 2).X > -66 or i == 1 -- 바리케이드 D 자리(L2 길 끝과 이어지는 넓힌 칸) · 첫 칸(C 흙더미 속)
-		for _, side in ipairs(skipEdge and {} or { -1, 1 }) do
-			local th, n, dir = terrainNear(a, b, side, w)
-			local top = math.min(a.Y, b.Y)
-
-			local mid = (a + b) / 2 + n * (w / 2 + 0.6)
-			local yaw = CFrame.lookAt(mid, mid + dir)
-			if th > math.max(a.Y, b.Y) + 1.5 then
-				-- 깎은 쪽: 옹벽 (수직, 길 밑에서 지형 위까지)
-				local bot = top - TH - 0.5; local tp = th + 0.4
-				part("옹벽", V(1.2, tp - bot, L + 0.6), yaw + V(0, (bot + tp) / 2 - mid.Y, 0), Enum.Material.Concrete, CONC, edge)
-				nWall += 1
-			elseif th < top - 1.5 then
-				-- 떨어지는 쪽: 방호벽 (길 기울기 따라)
-				local c2 = CFrame.lookAt(a + n * (w / 2 + 0.6), b + n * (w / 2 + 0.6))
-				part("방호벽", V(1.2, 3, L + 0.6), c2 * CFrame.new(0, 1.5, 0), Enum.Material.Concrete, CONC, edge)
-				-- 밑 옹벽(채운 흙이 무너지지 않게 보이는 면)
-				local bot = math.max(th - 1, top - 40)
-				if top - TH - bot > 1 then part("받침벽", V(1.2, top - bot, L + 0.6), yaw + V(0, (bot + top) / 2 - mid.Y, 0), Enum.Material.Concrete, Color3.fromRGB(116, 113, 108), edge) end
-				nBar += 1
-			else
-				local c2 = CFrame.lookAt(a + n * (w / 2 + 0.5), b + n * (w / 2 + 0.5))
-				part("연석", V(1, 0.7, L + 0.4), c2 * CFrame.new(0, 0.35, 0), Enum.Material.Concrete, CONC, edge)
-				nCurb += 1
+	end
+	-- 가장자리: 칸마다 종류 정하고(지형 높이), 3칸보다 짧은 덩어리는 앞 덩어리에 붙임
+	local skipFrom = 1
+	for side = -1, 1, 2 do
+		local kinds, info = {}, {}
+		for i = 1, #rib - 1 do
+			local A, B = rib[i], rib[i + 1]
+			local mid = (A.p + B.p) / 2
+			local skip = mid.X > -66 or i <= skipFrom * 2 -- 바리케이드 D 칸 · 첫 칸(C 흙더미 속)
+			if skip then kinds[i] = "none" else
+				local h = -math.huge
+				for _, off in ipairs({ 3, 6 }) do
+					for _, t in ipairs({ 0, 0.5, 1 }) do
+						local q = A.p:Lerp(B.p, t); local nn = (A.n:Lerp(B.n, t)).Unit
+						q = q + nn * side * ((A.w + B.w) / 4 + off)
+						local y = terrainY(q.X, q.Z, 220); if y then h = math.max(h, y) end
+					end
+				end
+				info[i] = h
+				local top = math.min(A.p.Y, B.p.Y)
+				kinds[i] = (h > math.max(A.p.Y, B.p.Y) + 1.5) and "wall" or ((h < top - 1.5) and "bar" or "curb")
+			end
+			if i % 60 == 0 then task.wait() end
+		end
+		-- 짧은 덩어리 다듬기 (길이 기준 6 미만)
+		for _ = 1, 3 do
+			local i = 1
+			while i <= #kinds do
+				local j = i
+				while j + 1 <= #kinds and kinds[j + 1] == kinds[i] do j += 1 end
+				local len = 0
+				for k = i, j do len += (rib[k + 1].p - rib[k].p).Magnitude end
+				if kinds[i] ~= "none" and len < 6 then
+					local rep = (i > 1 and kinds[i - 1] ~= "none") and kinds[i - 1] or ((j < #kinds and kinds[j + 1] ~= "none") and kinds[j + 1] or kinds[i])
+					for k = i, j do kinds[k] = rep end
+				end
+				i = j + 1
 			end
 		end
-		if i % 20 == 0 then task.wait() end
+		-- 옹벽 윗면은 덩어리 안에서 이웃 칸과 평균 (톱니 방지)
+		for i = 1, #rib - 1 do
+			local k = kinds[i]
+			if k ~= "none" then
+				local A, B = rib[i], rib[i + 1]
+				local off = (k == "curb") and 0.5 or 0.6
+				local ea, eb = edgeP(A, side, A.w / 2 + off), edgeP(B, side, B.w / 2 + off)
+				local L = (eb - ea).Magnitude
+				local ext = (k == "curb") and 0.25 or 0.35 -- 굽은 곳 바깥 이음 틈 덮기
+				local cf = CFrame.lookAt(ea, eb)
+				local mid = (ea + eb) / 2
+				if k == "curb" then
+					part("연석", V(1, 0.7, L + ext), cf * CFrame.new(0, 0.35, -L / 2), Enum.Material.Concrete, CONC, edge)
+					nCurb += 1
+				elseif k == "bar" then
+					part("방호벽", V(1.2, 3, L + ext), cf * CFrame.new(0, 1.5, -L / 2), Enum.Material.Concrete, CONC, edge)
+					local th = info[i]
+					local top = math.min(A.p.Y, B.p.Y)
+					local bot = math.max(th - 1, top - 40)
+					if top - TH - bot > 1 then
+						local yaw = CFrame.lookAt(mid, mid + V(eb.X - ea.X, 0, eb.Z - ea.Z))
+						local Lh = V(eb.X - ea.X, 0, eb.Z - ea.Z).Magnitude
+						part("받침벽", V(1.2, top - bot, Lh + ext), yaw + V(0, (bot + top) / 2 - mid.Y, 0), Enum.Material.Concrete, Color3.fromRGB(116, 113, 108), edge)
+					end
+					nBar += 1
+				else
+					local hs = { info[i] }
+					if kinds[i - 1] == "wall" and info[i - 1] then table.insert(hs, info[i - 1]) end
+					if kinds[i + 1] == "wall" and info[i + 1] then table.insert(hs, info[i + 1]) end
+					local th = 0; for _, v in ipairs(hs) do th += v end; th /= #hs
+					local top = math.min(A.p.Y, B.p.Y)
+					local bot = top - TH - 0.5; local tp = math.max(th + 0.4, math.max(A.p.Y, B.p.Y) + 1.5)
+					local yaw = CFrame.lookAt(mid, mid + V(eb.X - ea.X, 0, eb.Z - ea.Z))
+					local Lh = V(eb.X - ea.X, 0, eb.Z - ea.Z).Magnitude
+					part("옹벽", V(1.2, tp - bot, Lh + ext), yaw + V(0, (bot + tp) / 2 - mid.Y, 0), Enum.Material.Concrete, CONC, edge)
+					nWall += 1
+				end
+			end
+			if i % 60 == 0 then task.wait() end
+		end
 	end
+	_G.HR_RIB = { quad = nQuad, tri = nTri }
 	fold.Parent = workspace
-	return string.format("지형 칸 %d 바뀜 | 판 %d 옹벽 %d 방호벽 %d 연석 %d | 오르막 길이 %.0f 경사 %.1f%% | 치운 소품 %d: %s",
+	return string.format("띠: 곧은 판 %d, 삼각 %d | ", _G.HR_RIB.quad, _G.HR_RIB.tri) .. string.format("지형 칸 %d 바뀜 | 판 %d 옹벽 %d 방호벽 %d 연석 %d | 오르막 길이 %.0f 경사 %.1f%% | 치운 소품 %d: %s",
 		nCol, #road:GetChildren(), nWall, nBar, nCurb, sB - sA, (Y2 - Y1) / (sB - sA) * 100, #moved, table.concat(moved, ", "))
 end
 
@@ -282,7 +406,15 @@ if STAGE == 2 then
 	local hits = {}
 	for _, p in ipairs(F:GetDescendants()) do
 		if p:IsA("BasePart") and p.CanCollide and p.Parent.Name ~= "차선" then
-			for _, h in ipairs(workspace:GetPartBoundsInBox(p.CFrame, p.Size - V(0.3, 0.3, 0.3), op)) do
+			local list
+			if p:IsA("WedgePart") then
+				-- 쐐기는 상자로 물으면 빈 반쪽까지 잡힘 → 0.15 줄인 복사본으로 정밀
+				local c = p:Clone(); c.Size = p.Size - V(math.min(0.3, p.Size.X * 0.5), 0.3, 0.3); c.Parent = nil
+				list = workspace:GetPartsInPart(c, op); c:Destroy()
+			else
+				list = workspace:GetPartBoundsInBox(p.CFrame, p.Size - V(0.3, 0.3, 0.3), op)
+			end
+			for _, h in ipairs(list) do
 				local a = h; while a.Parent ~= workspace and a.Parent.Parent ~= workspace do a = a.Parent end
 				local k = a:GetFullName() .. " ← " .. p.Name
 				hits[k] = (hits[k] or 0) + 1
@@ -299,6 +431,67 @@ if STAGE == 2 then
 		if not y or y < q.p.Y - TH - 2 then gap += 1 end
 	end
 	table.insert(out, string.format("중심선 %d점: 지형이 덮음 %d, 밑 빔 %d", #pts, over, gap))
+	-- (2026-12-19) 길 폭 전체: 윗면 구멍·높이 어긋남·지형 덮음 (단면 9줄)
+	do
+		local rp = RaycastParams.new(); rp.FilterType = Enum.RaycastFilterType.Include; rp.FilterDescendantsInstances = { F["차도"] }
+		local fine = sample(1)
+		local hole, off, tOver, n, worst = 0, 0, 0, 0, 0
+		local tEx = {}
+		for i = 2, #fine - 1 do
+			local q = fine[i]
+			local a, b = fine[i - 1].p, fine[i + 1].p
+			local d = V(b.X - a.X, 0, b.Z - a.Z).Unit; local nn = V(-d.Z, 0, d.X)
+			for k = -4, 4 do
+				local o = nn * (k / 4) * (q.w / 2 - 0.3)
+				local pp = q.p + o
+				n += 1
+				local r = workspace:Raycast(pp + V(0, 3, 0), V(0, -6, 0), rp)
+				if not r then hole += 1 else
+					local e = math.abs(r.Position.Y - q.p.Y); worst = math.max(worst, e)
+					if e > 0.06 then off += 1 end
+				end
+				local ty = terrainY(pp.X, pp.Z, q.p.Y + 30)
+				if ty and ty > q.p.Y + 0.05 then tOver += 1; if #tEx < 8 then table.insert(tEx, string.format("(%.0f,%.0f)+%.2f", pp.X, pp.Z, ty - q.p.Y)) end end
+			end
+			if i % 200 == 0 then task.wait() end
+		end
+		table.insert(out, string.format("폭 전체 %d점: 구멍 %d, 높이 어긋남(>0.06) %d (최대 %.3f), 지형이 덮음 %d %s", n, hole, off, worst, tOver, table.concat(tEx, " ")))
+	end
+	-- 벽 밑이 뜸 (받침벽·옹벽 아래 지형까지 1 넘게 빔)
+	do
+		local fl = 0
+		for _, p in ipairs(F["가장자리"]:GetChildren()) do
+			if p.Name == "받침벽" or p.Name == "옹벽" then
+				-- 벽 윗면 위에서 내려 첫 지형 면이 벽 밑보다 1 넘게 낮으면 뜸 (벽 양옆 1.2 두 곳 중 높은 쪽)
+				local bot, tp = p.Position.Y - p.Size.Y / 2, p.Position.Y + p.Size.Y / 2
+				local best = -math.huge
+				for _, sx in ipairs({ -1.2, 1.2 }) do
+					local o = (p.CFrame * CFrame.new(sx, 0, 0)).Position
+					local ty = terrainY(o.X, o.Z, tp + 2); if ty then best = math.max(best, ty) end
+				end
+				if best < bot - 1 then fl += 1 end
+			end
+		end
+		table.insert(out, "벽 밑 뜸: " .. fl)
+	end
+	-- 차선 상자 (폭 차선−1.6)×4×6 을 두 차선 가운데로 (가장자리·다른 것에 막힘)
+	do
+		local opc = OverlapParams.new(); opc.FilterType = Enum.RaycastFilterType.Exclude; opc.FilterDescendantsInstances = { F["차도"], F["차선"], T }
+		local fine = sample(6)
+		local blk, nb, ex = 0, 0, {}
+		for i = 2, #fine - 1 do
+			local q = fine[i]
+			local a, b = fine[i - 1].p, fine[i + 1].p
+			for _, s in ipairs({ -1, 1 }) do
+				local d = V(b.X - a.X, 0, b.Z - a.Z).Unit; local nn = V(-d.Z, 0, d.X)
+				local c = q.p + nn * s * (q.w / 4) + V(0, 2.3, 0)
+				local hs = workspace:GetPartBoundsInBox(CFrame.lookAt(c, c + (b - a)), V(q.w / 2 - 1.6, 4, 6), opc) -- 차선 안으로 들어온 것만 (굽은 곳에서 긴 상자는 원래 삐져나감)
+				nb += 1
+				if #hs > 0 then blk += 1; if #ex < 6 then table.insert(ex, string.format("(%.0f,%.0f) %s", c.X, c.Z, hs[1]:GetFullName())) end end
+			end
+		end
+		table.insert(out, string.format("차 상자 %d곳 막힘 %d %s", nb, blk, table.concat(ex, " | ")))
+	end
 	-- 길찾기
 	local PS = game:GetService("PathfindingService")
 	local function test(a, b, label)

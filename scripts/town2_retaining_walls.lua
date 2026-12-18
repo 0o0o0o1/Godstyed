@@ -516,15 +516,19 @@ if STAGE == 1 then
 	local rpR = RaycastParams.new(); rpR.FilterType = Enum.RaycastFilterType.Include; rpR.FilterDescendantsInstances = { RD }
 	-- 길이 있는 쪽 (+1 = 파트의 오른쪽)
 	local function roadSide(p, yRoad)
-		local best, bd = nil, 1e9
-		for _, r in ipairs(roads) do
-			local l = p.CFrame:PointToObjectSpace(r.Position)
-			if math.abs(r.Position.Y - yRoad) < 3 and math.abs(l.Z) < (r.Size.Z + p.Size.Z) / 2 then
-				local d = math.abs(math.abs(l.X) - r.Size.X / 2 - 0.6) + math.abs(l.Z) * 0.05
-				if d < bd then best, bd = l.X > 0 and 1 or -1, d end
+		-- (2026-12-19) 언덕길 바닥이 삼각형 띠(WedgePart)로 바뀌어 크기로 못 찾음 → 양옆 1.5~3 에 레이
+		local hit = { [1] = 0, [-1] = 0 }
+		for _, sd in ipairs({ 1, -1 }) do
+			for _, z in ipairs({ -0.3, 0, 0.3 }) do
+				for _, off in ipairs({ 1.5, 3 }) do
+					local o = (p.CFrame * CFrame.new(sd * (p.Size.X / 2 + off), 0, z * p.Size.Z)).Position
+					local r = workspace:Raycast(V(o.X, yRoad + 3, o.Z), V(0, -6, 0), rpR)
+					if r then hit[sd] += 1 end
+				end
 			end
 		end
-		return best
+		if hit[1] == 0 and hit[-1] == 0 then return nil end
+		return hit[1] >= hit[-1] and 1 or -1
 	end
 	local nW, nSup, nBar, bad, uAcc = 0, 0, 0, 0, 0
 	local hw = {}
@@ -534,7 +538,7 @@ if STAGE == 1 then
 			local side = roadSide(p, p.Position.Y - s.Y / 2 + 1.1)
 			if not side then bad += 1 else
 				nW += 1
-				local straight = s.Z > 10
+				local straight = s.Z > 5 -- (2026-12-19) 언덕길 곧은 칸이 8 길이로 바뀜
 				local H, L = s.Y, s.Z - 0.6
 				local yRoad = 1.7 -- 벽 밑에서 길 윗면까지 (낮은 쪽)
 				setBody(p, V(0.8, H, straight and L or s.Z), cf * CFrame.new(-side * 0.2, 0, 0), C_CORE)

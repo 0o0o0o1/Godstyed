@@ -40,17 +40,38 @@ local ISL = {x0 = 674, x1 = 692, z0 = -1788, z1 = -1784.4}      -- 출구 섬 (�
 local ISL_IN = {x0 = 674, x1 = 692, z0 = -1851.6, z1 = -1848}   -- 입구 섬 (들어옴 차로 z −1867..−1851.6)
 local ISLS = {ISL, ISL_IN}
 -- 가운데 연석 화단 섬: 두 틈 사이 경사로 바깥벽(x 667..668, z −1848..−1788) 앞 빈 자리
-local PL = {x0 = 668.05, x1 = 710, z0 = -1844, z1 = -1792, r = 3}
+-- 2026-12-19 사용자 "주차 앞마당 차도는 입구랑 사이즈가 안 맞아": 차로를 건물 틈에 딱 맞춤
+--   들어옴 차로 z −1867..−1848 (북쪽 틈 19) · 나감 차로 −1788..−1767 (남쪽 틈 21), 그 사이 막힌 벽 앞은 전부 화단
+--   북쪽 끝 −1870 → −1867 (+ 연석·보도 띠), 남쪽 −1758.5 → −1767 (건물 남쪽 면 앞은 보도), 두 모서리 곡선
+local PL = {x0 = 668.15, x1 = 710, z0 = -1847.9, z1 = -1788.1, r = 3}   -- x0: 건물 벽 낡음 조각(ParkingWear_wearf)이 0.1 안쪽까지 나옴. 섬(z −1851.6..−1848 / −1788..−1784.4) 과 0.1 띄움
+local NZ = -1867                      -- 앞마당 차도 북쪽 끝 (입구 틈 북쪽 면)
+local FZS = -1767                     -- 앞마당 나감 차로 남쪽 끝 (출구 틈 남쪽 면)
+--   들어옴 차로는 요금소 섬 구간(x ..692)만 틈 폭 19, 그 동쪽은 S자(반지름 8 두 호)로 −1870 까지 넓힘 — 진입로에서 올라와 왼쪽으로 도는 차 (차 상자 13.4×27) 자리
+local NZW = -1870                     -- 넓힌 북쪽 끝 (건물 북쪽 면 줄)
+local SX0, SR = 692, 8                -- S자 시작 x · 반지름
+local SA = math.acos(1 - (NZ - NZW) / (2 * SR))            -- 한 호의 각 (35.7°)
+local SC1 = Vector2.new(SX0, NZ - SR)                      -- 첫 호 가운데 (보도 쪽) (692, −1875)
+local SC2 = Vector2.new(SX0 + 2 * SR * math.sin(SA), NZW + SR)   -- 둘째 호 가운데 (차도 쪽) (701.3, −1862)
+local SX1 = SC2.X                     -- S자 끝 x
+local RNE = 8                         -- 북동 모서리 (차도 쪽 볼록) 연석 면 반지름
+local CNE = Vector2.new(AX1 - RNE, NZW + RNE)  -- (725, −1862)
+local function northEdge(x)           -- 들어옴 차로 북쪽 연석 면 z
+	if x <= SX0 then return NZ elseif x >= SX1 then return NZW end
+	local xm = SX0 + SR * math.sin(SA)
+	if x <= xm then return SC1.Y + math.sqrt(math.max(0, SR * SR - (x - SC1.X) ^ 2)) end
+	return SC2.Y - math.sqrt(math.max(0, SR * SR - (x - SC2.X) ^ 2))
+end
+local RS2 = 6                         -- 남서 모서리 (보도 쪽 볼록) 연석 면 반지름
+local CS = Vector2.new(AX0 - RS2, FZS + RS2)   -- (697, −1761)
 local LANE_IN, LANE_OUT = -1859.3, -1775.7   -- 들어옴 / 나감 차로 가운데 z
-local RN = 6                          -- 앞마당 서북 모서리 반지름
-local CN = Vector2.new(AX0 - RN, FZ1 + RN)  -- (697, −1752.5)
+-- (옛 RN·CN 앞마당 서북 모서리 (697, −1752.5) 는 남서 모서리 CS 로 바뀜)
 local SWX0, SWX1 = 696, 702           -- 서쪽 보도 (사무실 잔해 띠 x ≤ 695.5)
 local SEX0, SEX1 = 734, 740           -- 동쪽 보도
 local MED0, MED1 = 698, 738           -- 중앙분리대 틈
 local PAINT_Y = 24.605
 local Y_FLOOR = 25.0                  -- 주차 지상층 바닥 (충돌 '바닥 1층' 윗면)
 local TX1 = 671                       -- 입구 문턱 경사 동쪽 끝 (x 668 → 671)
-local TZ0, TZ1 = -1788, -1766         -- 출구(남쪽 틈) 문턱 z (경사로 바깥벽 남쪽 끝 ~ 난간벽)
+local TZ0, TZ1 = -1788, -1767         -- 출구(남쪽 틈) 문턱 z (경사로 바깥벽 남쪽 끝 ~ 난간벽 안쪽 면) — 2026-12-19 −1766 → −1767 (틈과 같게)
 local TNZ0, TNZ1 = -1867, -1848       -- 입구(북쪽 틈) 문턱 z (끝 기둥 ~ 경사로 바깥벽 북쪽 끝)
 
 local function stash()
@@ -246,20 +267,27 @@ local function build()
 
 	-- 1) 차도 (24.5..24.6)
 	local y0, y1 = Y_ROAD - 0.1, Y_ROAD
-	box(tAsph, "주차 진입로 차도", AX0, AX1, y0, y1, FZ1, ZE, fR)
+	box(tAsph, "주차 진입로 차도", AX0, AX1, y0, y1, FZS, ZE, fR)
 	-- 앞마당 (x 668..733, z −1870..−1758.5): 섬 둘·화단 자리만 비움 (옛 섬 구멍은 메움)
 	--  섬 메시 옆면(노란 띠, 두께 없는 판)·건물 벽 메시와 딱 닿으면 정밀 충돌 조각이 부풀어 겹침으로 잡힘
 	--  → 섬 둘레 0.1, 건물 면 0.02 띄움 (0.05 는 아직 잡혔음, 위에서 안 보임)
 	local G = 0.1
 	local XW = FX0 + 0.02
 	local function yard(x0, x1, z0, z1) box(tAsph, "주차 앞마당 차도", x0, x1, y0, y1, z0, z1, fR) end
-	yard(XW, AX1, FZN, ISL_IN.z0 - G)
-	yard(XW, ISL_IN.x0 - G, ISL_IN.z0 - G, ISL_IN.z1 + G); yard(ISL_IN.x1 + G, AX1, ISL_IN.z0 - G, ISL_IN.z1 + G)
+	yard(XW, SX1, NZ, CNE.Y); yard(SX1, CNE.X, NZW, CNE.Y); yard(XW, AX1, CNE.Y, ISL_IN.z0 - G)
+	do -- S자 넓힘 (z −1867 줄 위쪽): (SX1, NZ) 에서 부채꼴
+		local deg = math.deg(SA)
+		local pts = arcPts(SC1, SR, 90, 90 - deg, 6)
+		for _, q in arcPts(SC2, SR, -90 - deg, -90, 6) do table.insert(pts, q) end
+		fan(tAsph, "앞마당 들어옴 넓힘 차도", Vector2.new(SX1, NZ), pts, y0, y1, fR)
+	end
+	fan(tAsph, "앞마당 북동 모서리 차도", CNE, arcPts(CNE, RNE, -90, 0, 8), y0, y1, fR)
+	yard(XW, ISL_IN.x0 - G, ISL_IN.z0 - G, math.min(ISL_IN.z1 + G, PL.z0)); yard(ISL_IN.x1 + G, AX1, ISL_IN.z0 - G, ISL_IN.z1 + G)
 	yard(XW, AX1, ISL_IN.z1 + G, PL.z0)
-	yard(PL.x1, AX1, PL.z0, PL.z1)
+	yard(math.max(PL.x1, ISL_IN.x1 + G), AX1, ISL_IN.z1 + G, ISL.z0 - G)
 	yard(XW, AX1, PL.z1, ISL.z0 - G)
-	yard(XW, ISL.x0 - G, ISL.z0 - G, ISL.z1 + G); yard(ISL.x1 + G, AX1, ISL.z0 - G, ISL.z1 + G)
-	yard(XW, AX1, ISL.z1 + G, FZ1)
+	yard(XW, ISL.x0 - G, math.max(ISL.z0 - G, PL.z1), ISL.z1 + G); yard(ISL.x1 + G, AX1, ISL.z0 - G, ISL.z1 + G)
+	yard(XW, AX0, ISL.z1 + G, FZS); yard(AX0, AX1, ISL.z1 + G, FZS)
 	-- 화단 동쪽 둥근 모서리 바깥 차도
 	local PCN = Vector2.new(PL.x1 - PL.r, PL.z0 + PL.r)   -- 북동 모서리 중심 (707, −1841)
 	local PCS = Vector2.new(PL.x1 - PL.r, PL.z1 - PL.r)   -- 남동 모서리 중심 (707, −1795)
@@ -268,23 +296,27 @@ local function build()
 	-- 모서리 채움 (삼각형 부채꼴)
 	fan(tAsph, "교차로 모서리 차도", Vector2.new(AX0, ZE), arcPts(CW, R, 0, 90, 10), y0, y1, fR)
 	fan(tAsph, "교차로 모서리 차도", Vector2.new(AX1, ZE), arcPts(CE, R, 90, 180, 10), y0, y1, fR)
-	fan(tAsph, "앞마당 모서리 차도", Vector2.new(AX0, FZ1), arcPts(CN, RN, -90, 0, 6), y0, y1, fR)
+	fan(tAsph, "앞마당 남서 모서리 차도", Vector2.new(AX0, FZS), arcPts(CS, RS2, -90, 0, 6), y0, y1, fR)
 
 	-- 2) 연석
 	curbArc(tCurb, "교차로 모서리 연석", CW, R - 1, R, 0, 90, 10, fR)
 	curbArc(tCurb, "교차로 모서리 연석", CE, R - 1, R, 90, 180, 10, fR)
-	curbArc(tCurb, "앞마당 모서리 연석", CN, RN - 1, RN, -90, 0, 6, fR)
+	curbArc(tCurb, "앞마당 남서 모서리 연석", CS, RS2 - 1, RS2, -90, 0, 6, fR)
+	curbArc(tCurb, "앞마당 북동 모서리 연석", CNE, RNE, RNE + 1, -90, 0, 8, fR)
 	-- 진입로 서쪽 (턱 낮춤 자리는 낮춤)
 	box(tCurb, "주차 진입로 연석", AX0 - 1, AX0, CY0, CY1, ZC1, ZT, fR)
 	box(tCurb, "주차 진입로 낮춘 연석", AX0 - 1, AX0, CY0, Y_LOWC, ZC0, ZC1, fR)
-	box(tCurb, "주차 진입로 연석", AX0 - 1, AX0, CY0, CY1, CN.Y, ZC0, fR)
+	box(tCurb, "주차 진입로 연석", AX0 - 1, AX0, CY0, CY1, CS.Y, ZC0, fR)
 	-- 진입로 동쪽 (앞마당 북쪽 끝까지)
 	box(tCurb, "주차 진입로 연석", AX1, AX1 + 1, CY0, CY1, ZC1, ZT, fR)
 	box(tCurb, "주차 진입로 낮춘 연석", AX1, AX1 + 1, CY0, Y_LOWC, ZC0, ZC1, fR)
-	box(tCurb, "주차 진입로 연석", AX1, AX1 + 1, CY0, CY1, FZN - 1, ZC0, fR)
+	box(tCurb, "주차 진입로 연석", AX1, AX1 + 1, CY0, CY1, CNE.Y, ZC0, fR)
 	-- 앞마당 남쪽 (잔해 띠 쪽) · 북쪽 (건물 북쪽 면 줄)
-	box(tCurb, "주차 앞마당 연석", FX0, CN.X, CY0, CY1, FZ1, FZ1 + 1, fR)
-	box(tCurb, "주차 앞마당 연석", FX0, AX1, CY0, CY1, FZN - 1, FZN, fR)
+	box(tCurb, "주차 앞마당 연석", XW, CS.X, CY0, CY1, FZS, FZS + 1, fR)       -- 나감 차로 남쪽 (건물 남쪽 면 앞)
+	box(tCurb, "주차 앞마당 연석", XW, SX0, CY0, CY1, NZ - 1, NZ, fR)          -- 들어옴 차로 북쪽 (요금소 구간)
+	curbArc(tCurb, "앞마당 들어옴 넓힘 연석", SC1, SR - 1, SR, 90, 90 - math.deg(SA), 5, fR)
+	curbArc(tCurb, "앞마당 들어옴 넓힘 연석", SC2, SR, SR + 1, -90 - math.deg(SA), -90, 5, fR)
+	box(tCurb, "주차 앞마당 연석", SX1, CNE.X, CY0, CY1, NZW - 1, NZW, fR)
 	-- 가운데 화단 섬 테두리 (벽 쪽은 없음, 동쪽 한 토막 깨져 빠짐)
 	local fG = Instance.new("Folder"); fG.Name = "Planter"; fG.Parent = root
 	local BRK0, BRK1 = -1816.2, -1814.4   -- 동쪽 테두리 빠진 자리
@@ -307,20 +339,29 @@ local function build()
 	-- 모서리 안쪽 (반지름 R−1 부채꼴)
 	fan(tWalk, "교차로 모서리 보도", CW, arcPts(CW, R - 1, 0, 90, 10), wy0, Y_WALK, fR)
 	fan(tWalk, "교차로 모서리 보도", CE, arcPts(CE, R - 1, 90, 180, 10), wy0, Y_WALK, fR)
-	fan(tWalk, "앞마당 모서리 보도", CN, arcPts(CN, RN - 1, -90, 0, 6), wy0, Y_WALK, fR)
+	fan(tWalk, "앞마당 남서 모서리 보도", CS, arcPts(CS, RS2 - 1, -90, 0, 6), wy0, Y_WALK, fR)
+	fan(tWalk, "앞마당 북동 모서리 보도", Vector2.new(AX1 + 1, NZW - 1), arcPts(CNE, RNE + 1, -90, 0, 8), wy0, Y_WALK, fR)
 	-- 서쪽
 	box(tWalk, "주차 진입로 보도", CW.X, SWX1, wy0, Y_WALK, ZC1, ZT, fR)
 	box(tWalk, "주차 진입로 보도", CW.X, SWX1 - RW, wy0, Y_WALK, -1568, ZC1, fR)
 	box(tWalk, "주차 진입로 보도", SWX0, SWX1 - RW, wy0, Y_WALK, ZC0, -1568, fR)
 	rampX(tWalk, SWX1 - RW, SWX1, ZC0, ZC1, fR)
-	box(tWalk, "주차 진입로 보도", SWX0, SWX1, wy0, Y_WALK, CN.Y, ZC0, fR)
-	box(tWalk, "주차 진입로 보도", SWX0, CN.X, wy0, Y_WALK, FZ1 + 1, CN.Y, fR)
+	box(tWalk, "주차 진입로 보도", SWX0, SWX1, wy0, Y_WALK, CS.Y, ZC0, fR)
+	box(tWalk, "주차 앞마당 보도", XW, SWX0, wy0, Y_WALK, FZS + 1, FZ1 + 1, fR)   -- 건물 남쪽 면 앞 (옛 앞마당 남쪽 차도 자리)
+	box(tWalk, "주차 앞마당 보도", SWX0, CS.X, wy0, Y_WALK, FZS + 1, CS.Y, fR)
 	-- 동쪽
 	box(tWalk, "주차 진입로 보도", SEX0, CE.X, wy0, Y_WALK, ZC1, ZT, fR)
 	box(tWalk, "주차 진입로 보도", SEX0 + RW, CE.X, wy0, Y_WALK, -1568, ZC1, fR)
 	box(tWalk, "주차 진입로 보도", SEX0 + RW, SEX1, wy0, Y_WALK, ZC0, -1568, fR)
 	rampX(tWalk, SEX0 + RW, SEX0, ZC0, ZC1, fR)
-	box(tWalk, "주차 진입로 보도", SEX0, SEX1, wy0, Y_WALK, FZN - 1, ZC0, fR)
+	box(tWalk, "주차 진입로 보도", SEX0, SEX1, wy0, Y_WALK, NZW - 1, ZC0, fR)
+	box(tWalk, "주차 앞마당 보도", XW, SX0, wy0, Y_WALK, NZW - 1, NZ - 1, fR)     -- 들어옴 차로 북쪽 띠 (−1871..−1868, 요금소 구간)
+	do -- S자 연석 뒤 보도 (z −1871 까지)
+		local deg = math.deg(SA)
+		local pts = arcPts(SC1, SR - 1, 90, 90 - deg, 5)
+		for _, q in arcPts(SC2, SR + 1, -90 - deg, -90, 5) do table.insert(pts, q) end
+		fan(tWalk, "앞마당 들어옴 넓힘 보도", Vector2.new(SX0, NZW - 1), pts, wy0, Y_WALK, fR)
+	end
 	-- 점자 블록 (턱 낮춤 위 끝, 노랑)
 	for _, xr in {{SWX1 - RW - 0.8, SWX1 - RW}, {SEX0 + RW, SEX0 + RW + 0.8}} do
 		local p = box(tWalk, "점자 블록", xr[1], xr[2], Y_WALK, Y_WALK + 0.04, ZC0 + 0.5, ZC1 - 0.5, fR)
@@ -381,8 +422,8 @@ local function build()
 	local ZYEL = PL.z1 + 2                -- 노란 겹선 끝 (−1790)
 	line(yel, "RP_가운데선", CXL - 0.7, ZLINE0, CXL - 0.7, ZYEL)
 	line(yel, "RP_가운데선", CXL + 0.7, ZLINE0, CXL + 0.7, ZYEL)
-	line(wht, "RP_가장자리선", AX0 + 2, ZLINE0, AX0 + 2, CN.Y + 2)
-	line(wht, "RP_가장자리선", AX1 - 2, ZLINE0, AX1 - 2, FZN + 8)
+	line(wht, "RP_가장자리선", AX0 + 2, ZLINE0, AX0 + 2, CS.Y)
+	line(wht, "RP_가장자리선", AX1 - 2, ZLINE0, AX1 - 2, CNE.Y)
 	-- 정지선 (나가는 차로 = 서쪽 차로, 폭 1.6)
 	tile(crs, "RP_정지선", (AX0 + 0.6 + CXL - 1.2) / 2, ZSTOP, math.pi / 2, (CXL - 1.2) - (AX0 + 0.6), 1.6)
 	-- 횡단보도 7줄 (2.5 × 9.2, 4 간격)
@@ -512,13 +553,13 @@ local function build()
 	place("RoadDamage4", "351_RD_ScanG_A", self(g1), roadAt(711, -1660, 90), g1)
 	local g2 = Vector3.new(662.9, 0, -1546.8)
 	place("RoadDamage4", "349_RD_ScanG_A", self(g2), roadAt(726, -1728, -90), g2)
-	place("RoadDamage4", "349_RD_ScanG_A", self(g2), roadAt(684, -1764, 180), g2)
+	place("RoadDamage4", "349_RD_ScanG_A", self(g2), roadAt(724, -1776, 180), g2)   -- (684, −1764) 은 보도가 됨
 	local pm = Vector3.new(693.0, 0, -1548.8)
 	place("Puddles11", "PD_Mid_A", self(pm), roadAt(709, -1740, 90), pm)
 	-- 앞마당 북쪽 연석 가 (연석 선 기준, L1 북쪽 연석과 같은 쪽: 차도가 +z)
 	local tbN = Vector3.new(685.2, 0, -1550.5)
-	for _, x in {680, 699, 716, 727} do
-		place("Nature10", "RG_Tuft_B", curbRef(tbN.X), CFrame.new(x, 0, FZN - 0.5), tbN)
+	for _, x in {680, 699, 716} do
+		place("Nature10", "RG_Tuft_B", curbRef(tbN.X), CFrame.new(x, 0, northEdge(x) - 0.5), tbN)
 	end
 	-- 가운데 화단 섬: 흙 (GrandStairs '화단 흙' 결) + 맵 풀 Kit10 무더기 (어린 나무 없음), 깨진 테두리 토막·흘러나온 흙
 	do
@@ -835,8 +876,8 @@ local function check()
 		for z = -1548, -1745, -4 do try(lane[1], lane[2], z, 0) end
 	end
 	-- 앞마당 들어옴: 화단 동쪽으로 내려감 (x 714.8..728.2)
-	for z = -1760, -1856, -4 do try("앞마당 들어옴", 721.5, z, 0) end
-	-- 화단 북동 모서리 돌기 (반지름 15, 가운데 (706.5, −1844.3)): 남쪽으로 가다 서쪽으로
+	for z = -1760, -1848, -4 do try("앞마당 들어옴", 721.5, z, 0) end
+	-- 화단 북동 모서리 돌기 (반지름 15, 가운데 (706.5, −1844.3) — 화단 모서리(707,−1844.9 r3)가 안쪽 반경 8.3 안): 북쪽으로 가다 서쪽으로
 	for _, th in {15, 30, 45, 60, 75} do
 		local t = math.rad(th)
 		try("입구로 돌기", 706.5 + 15 * math.cos(t), -1844.3 - 15 * math.sin(t), th)
@@ -845,10 +886,10 @@ local function check()
 	for x = 712, 650, -3 do try("입구 차로", x, LANE_IN, 90) end
 	-- 출구 차로: 건물 안 → 남쪽 틈 → 앞마당
 	for x = 650, 700, 3 do try("출구 차로", x, LANE_OUT, 90) end
-	-- 나와서 진입로 서쪽 차로로 꺾기: 뒷바퀴 축이 반지름 12 로 돎 (가운데 (698.5, −1763.7)), 차 가운데 = 축 + 앞으로 9
+	-- 나와서 진입로 서쪽 차로로 꺾기: 뒷바퀴 축이 남서 모서리 연석과 같은 가운데로 반지름 13.5 (연석 6 + 차 반폭 6.7 + 0.8), 차 가운데 = 축 + 앞으로 9
 	for _, th in {0, 15, 30, 45, 60, 75, 90} do
 		local t = math.rad(th)
-		local ax, az = 698.5 + 12 * math.sin(t), -1763.7 - 12 * math.cos(t)
+		local ax, az = CS.X + 13.5 * math.sin(t), CS.Y - 13.5 * math.cos(t)
 		try("나와서 돌기", ax + 9 * math.cos(t), az + 9 * math.sin(t), 90 - th)
 	end
 	for z = -1772, -1748, 4 do try("나와서 서쪽 차로", AX0 + 2 + 6.5, z, 0) end
@@ -867,6 +908,11 @@ local function check()
 		for _, i in ISLS do if x > i.x0 - 0.11 and x < i.x1 + 0.11 and z > i.z0 - 0.11 and z < i.z1 + 0.11 then return true end end
 		if x < PL.x1 + 0.05 and z > PL.z0 - 0.05 and z < PL.z1 + 0.05 then return true end
 		if x < TX1 + 0.05 then return true end
+		if z < northEdge(x) + 0.05 or (z > FZS - 0.05 and x < AX0 + 0.05) then return true end   -- 보도·연석 자리
+		local dn = Vector2.new(x, z) - CNE
+		if x > CNE.X and z < CNE.Y and dn.Magnitude > RNE - 0.05 then return true end
+		local ds = Vector2.new(x, z) - CS
+		if x > CS.X - 0.05 and z > CS.Y - 0.05 and x < AX0 + 0.05 and ds.Magnitude < RS2 + 0.05 then return true end
 		return false
 	end
 	local bad, pts, ymin, ymax = 0, 0, 99, -99
@@ -885,7 +931,7 @@ local function check()
 		end
 	end
 	for x = FX0 + 0.25, AX1 - 0.25, 1 do
-		for z = FZN + 0.25, FZ1 - 0.25, 1 do
+		for z = NZW + 0.25, FZ1 - 0.25, 1 do
 			if not holeAt(x, z) then probe(x, z) end
 		end
 	end
