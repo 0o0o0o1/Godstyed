@@ -41,6 +41,9 @@ local SWX0, SWX1 = 696, 702           -- 서쪽 보도 (사무실 잔해 띠 x �
 local SEX0, SEX1 = 734, 740           -- 동쪽 보도
 local MED0, MED1 = 698, 738           -- 중앙분리대 틈
 local PAINT_Y = 24.605
+local Y_FLOOR = 25.0                  -- 주차 지상층 바닥 (충돌 '바닥 1층' 윗면)
+local TX1 = 671                       -- 입구 문턱 경사 동쪽 끝 (x 668 → 671)
+local TZ0, TZ1 = -1788, -1766         -- 입구 문턱 z (경사로 바깥벽 남쪽 끝 ~ 난간벽)
 
 local function stash()
 	local s = SS:FindFirstChild("Town2_ParkingRoadStash")
@@ -347,6 +350,61 @@ local function build()
 	end
 	-- 앞마당: 요금소 섬 끝에서 들어옴/나감 가르는 선
 	line(wht, "RP_앞마당선", IS.x1 + 0.6, (IS.z0 + IS.z1) / 2, AX0 + 4, (IS.z0 + IS.z1) / 2)
+	-- 6b) 건물 입구 문턱 (사용자 "건물 들어가는 차도도 건물 옆에서 뚝 끊겨 있어")
+	--  앞마당 차도 24.6 ↔ 지상층 바닥 25.0 (충돌 '바닥 1층') 0.4 턱 + 아스팔트가 건물 면에서 끝남
+	--  → 콘크리트 문턱 경사 x 671→668 (24.6→25.0), 그 앞 트렌치 배수구 덮개, 들어옴/나감 가름 선을 건물 안까지
+	local SLOPE = math.atan2(Y_FLOOR - Y_ROAD, TX1 - FX0)
+	local ap = Instance.new("WedgePart")
+	copyLook(ap, tCurb)
+	ap.Name = "입구 문턱 경사"
+	ap.Color = Color3.fromRGB(104, 101, 95)   -- 연석 색은 안 바닥보다 너무 밝아 따로 떠 보임 → 안 바닥 쪽으로 어둡게
+	ap.Size = Vector3.new(TZ1 - TZ0, Y_FLOOR - Y_ROAD, TX1 - FX0)
+	-- 웨지는 로컬 +Z 쪽이 높음 → 높은 쪽이 건물 면(x 668)을 향하게
+	ap.CFrame = CFrame.new((FX0 + TX1) / 2, (Y_ROAD + Y_FLOOR) / 2, (TZ0 + TZ1) / 2) * CFrame.Angles(0, -math.pi / 2, 0)
+	ap.Parent = fR
+	-- 트렌치 배수구 (x 671.15..672.05, 요금소 섬 자리는 건너뜀): 검은 홈 + 가로 쇠살 + 양쪽 테
+	local GX0, GX1 = TX1 + 0.15, TX1 + 1.05
+	local nG = 0
+	local function gpart(name, x0, x1, ya, yb, z0, z1, mat, col)
+		local p = Instance.new("Part")
+		p.Anchored = true; p.CanCollide = false; p.CastShadow = false
+		p.Material = mat; p.Color = col
+		p.TopSurface = Enum.SurfaceType.Smooth; p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Name = name
+		p.Size = Vector3.new(x1 - x0, yb - ya, z1 - z0)
+		p.CFrame = CFrame.new((x0 + x1) / 2, (ya + yb) / 2, (z0 + z1) / 2)
+		p.Parent = fD
+		nG += 1
+	end
+	local grey, rust = Color3.fromRGB(22, 21, 20), Color3.fromRGB(78, 64, 52)
+	for _, zr in {{TZ0 + 0.3, IS.z0 - 0.25}, {IS.z1 + 0.25, TZ1 - 0.3}} do
+		gpart("입구 배수구 홈", GX0, GX1, Y_ROAD, Y_ROAD + 0.008, zr[1], zr[2], Enum.Material.SmoothPlastic, grey)
+		for _, ex in {{GX0, GX0 + 0.1}, {GX1 - 0.1, GX1}} do
+			gpart("입구 배수구 테", ex[1], ex[2], Y_ROAD, Y_ROAD + 0.04, zr[1], zr[2], Enum.Material.CorrodedMetal, rust)
+		end
+		local nb = math.floor((zr[2] - zr[1]) / 0.42)
+		local st = (zr[2] - zr[1]) / nb
+		for i = 0, nb - 1 do
+			local zc = zr[1] + st * (i + 0.5)
+			gpart("입구 배수구 살", GX0 + 0.1, GX1 - 0.1, Y_ROAD, Y_ROAD + 0.035, zc - 0.07, zc + 0.07, Enum.Material.CorrodedMetal, rust)
+		end
+	end
+	-- 가름 선: 요금소 섬 서쪽 끝 → 문턱 경사 위(기울여) → 건물 안 x 652
+	local zMid = (IS.z0 + IS.z1) / 2
+	local s0 = wht[rnd:NextInteger(1, #wht)]
+	local onSlope = s0:Clone()
+	onSlope.Name = "RP_입구선"
+	local slen = (TX1 - FX0) / math.cos(SLOPE)
+	onSlope.Size = Vector3.new(s0.Size.X, s0.Size.Y, slen - 0.1)
+	onSlope.CFrame = CFrame.new((FX0 + TX1) / 2, (Y_ROAD + Y_FLOOR) / 2 + 0.005, zMid) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(SLOPE, 0, 0)
+	onSlope.Parent = fP; nP += 1
+	local n = math.ceil((FX0 - 652) / 12)
+	local seg = (FX0 - 652) / n
+	for i = 0, n - 1 do
+		local c = tile(wht, "RP_입구선", FX0 - seg * (i + 0.5), zMid, math.pi / 2, seg - 0.15)
+		c.Position = Vector3.new(c.Position.X, Y_FLOOR + 0.005, c.Position.Z)
+	end
+	log(string.format("입구 문턱: 경사 1 · 배수구 파트 %d", nG))
 	log("칠 판 " .. nP)
 
 	-- 6) 꾸밈 (입구 띠를 치우기 전에 원본을 찾아 복제)
@@ -555,7 +613,7 @@ local function check()
 	local near = {}
 	for _, f in {PROPS, WS.Town2_Parking, root, WS.Town2_Blockout} do
 		for _, q in f:GetDescendants() do
-			if q:IsA("BasePart") and q.Position.X > 650 and q.Position.X < 780 and q.Position.Z > -1810 and q.Position.Z < -1515 then
+			if q:IsA("BasePart") and q.Position.X > 600 and q.Position.X < 780 and q.Position.Z > -1810 and q.Position.Z < -1515 then
 				local a, b = worldAABB(q)
 				table.insert(near, {q, a, b})
 			end
@@ -601,6 +659,15 @@ local function check()
 		nb += 1
 		if #l > 0 then table.insert(blocked, string.format("분리대 틈 x%.0f: %s", x, table.concat(l, ", "))) end
 	end
+	-- 건물 입구 (문턱 경사를 걸쳐 선 차, 기둥·경사로 바깥벽 사이 z −1787..−1767)
+	-- (x 655 보다 동쪽은 요금소: 나감 차로는 차단기가 내려가 있고 들어옴 차로엔 넘어진 차단기 팔 — 건물 설계 그대로)
+	for _, z in {-1782.5, -1778, -1774.5} do
+		for x = 640, 655, 3 do
+			local l = sweep("입구", x, z, 26, 11)
+			nb += 1
+			if #l > 0 then table.insert(blocked, string.format("입구 x%.0f z%.1f: %s", x, z, table.concat(l, ", "))) end
+		end
+	end
 	log(string.format("차 상자 막힘 %d / %d", #blocked, nb) .. (#blocked > 0 and ("\n  " .. table.concat(blocked, "\n  ", 1, math.min(#blocked, 25))) or ""))
 
 	-- (다) 높이 이어짐: 길·L1 차도만 맞힘, 입구 둘레 격자
@@ -624,6 +691,29 @@ local function check()
 		end
 	end
 	log(string.format("높이 이어짐: 어긋남 %d / %d점 (최저 %.2f 최고 %.2f)", bad, pts, ymin, ymax))
+
+	-- (다-2) 입구 턱: 앞마당 → 건물 안, 0.25 간격 윗면 높이에서 이웃 점 차이 최대 (차도·문턱·건물 충돌만)
+	local rpE = RaycastParams.new()
+	rpE.FilterType = Enum.RaycastFilterType.Include
+	local incE = {root.Road}
+	for _, c in WS.Town2_Parking.Collision:GetChildren() do
+		if c.Name:match("^바닥") or c.Name:match("^경사로 1층") then table.insert(incE, c) end
+	end
+	rpE.FilterDescendantsInstances = incE
+	for _, z in {-1786, -1783, -1777.6, -1772, -1768.5} do
+		local prev, worst, wx, y0e, y1e = nil, 0, 0, nil, nil
+		for x = 680, 648, -0.25 do
+			local h = WS:Raycast(Vector3.new(x, 33, z), Vector3.new(0, -12, 0), rpE)
+			local y = h and h.Position.Y or -1
+			if x > IS.x0 - 0.1 and x <= IS.x1 and z > IS.z0 and z < IS.z1 then y = nil end -- 요금소 섬 자리
+			if y then
+				y0e = y0e or y; y1e = y
+				if prev and math.abs(y - prev) > worst then worst = math.abs(y - prev); wx = x end
+				prev = y
+			else prev = nil end
+		end
+		log(string.format("입구 턱 z%.1f: 최대 단차 %.3f (x %.2f), 앞마당 %.2f → 안 %.2f", z, worst, wx, y0e or -1, y1e or -1))
+	end
 
 	-- (라) 뜬 꾸밈: 입구·진입로 차도 위 소품 중 바닥이 차도 + 0.2 보다 높은 것
 	local fl = {}
