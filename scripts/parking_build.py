@@ -31,6 +31,7 @@ UVSC = {"conc": (9., 9.), "deck": (16., 16.), "roof": (16., 16.), "ceil": (16., 
         "booth": (6., 6.), "stripe": (2., 2.), "jersey": (9., 9.), "sand": (4., 4.), "lamp": (4., 4.), "dark": (4., 4.), "pipe": (4., 4.)}
 SEE_THROUGH = ("glass",)
 CHUNKS = []
+LEAVES = []                                                              # 충돌 없는 문짝·떨어진 팔 자리 (y0, y1, 월드 4점) → Parking_leaves.json
 
 # 칸 재질 코드 → (윗면, 옆면, 밑면)
 CM = {}
@@ -141,6 +142,8 @@ def grid(rows, rng):
                 cuts.append((a, b, y0 + 3.4, y1 - 1.4, z0, z0 + .25)); cuts.append((a, b, y0 + 3.4, y1 - 1.4, z1 - .25, z1))
             cuts.append((x0, x0 + .25, y0 + 3.4, y1 - 1.4, z0 + .7, z1 - .7))
             cuts.append((x1 - .25, x1, y0 + .3, y1 - 1.4, z0 + .9, z1 - .9))
+    for _, ca in Y.CORES:                                               # 지상 코어 안 바닥 = 계단 콘크리트 (주차선 안 들어가게)
+        gadd(STEPC, ca, ca + 24.0, YL[0] - 0.5, YL[0], Y.CN, Y.CS)
     # 보 (층 슬래브 밑, z 기둥 줄마다 x 를 따라, 깊이 0.6 — 밴 10.3 < 층 안 높이 10.4)
     for k in range(1, 6):
         yb = YL[k] - TH
@@ -172,9 +175,9 @@ def grid(rows, rng):
             if q < 0.3:
                 pass
             elif q < 0.7:
-                fn(a, b, rng.uniform(0.3, 1.0), y5 - rng.uniform(0.3, 0.65))
+                fn(a, b, rng.uniform(0.2, 0.5), y5 - rng.uniform(0.3, 0.65))
             else:
-                fn(a, b, rng.uniform(0.3, 1.1), y5 - TH)
+                fn(a, b, rng.uniform(0.2, 0.5), y5 - TH)
             a = b
     notches(449.0, Y.HX1, lambda a, b, d, yy: cuts.append((a, b, yy, y5, -1848.0 - d, -1848.0)))
     notches(-1848.0, Y.HZ - 0.6, lambda a, b, d, yy: cuts.append((Y.HX1, Y.HX1 + d, yy, y5, a, b)))
@@ -210,12 +213,12 @@ def plate(A, AR, rng):
     N, D = (0, PCA, -PSA), (0, -PSA, -PCA)                               # 판 위 방향 / 비탈 아래 방향 (월드)
     hinge = TH * PSA / PCA + 0.06                                        # 경첩 금: 밑 모서리가 남은 지붕(z > HZ) 안으로 안 들어가게
     cuts = [0.0, 20.0, 39.5, Y.HL]
-    xs = jag(rng, 449.3, 500.9, 1.4, 3.0)
+    xs = jag(rng, 449.15, 501.85, 1.4, 3.0)
     for i in range(3):
         lift = 0.04 if i == 2 else 0.0                                   # 마지막 조각: 5층 바닥에서 0.04 띄움 (부스러기가 가림)
         e0 = [cuts[i] + (hinge + rng.uniform(0, .25) if i == 0 else 0.06 + rng.uniform(0, .35)) for _ in xs]
         e1 = [cuts[i + 1] - (0.06 + rng.uniform(0, .35) if i < 2 else 0.0) for _ in xs]
-        X = list(xs); X[0] += rng.uniform(0, .25); X[-1] -= rng.uniform(0, .3)
+        X = list(xs); X[0] += rng.uniform(0, .1); X[-1] -= rng.uniform(0, .1)
         for j in range(len(X) - 1):
             xa, xb = X[j], X[j + 1]
             top = [ppt(e0[j], 0, xa, lift), ppt(e1[j], 0, xa, lift), ppt(e1[j + 1], 0, xb, lift), ppt(e0[j + 1], 0, xb, lift)]
@@ -240,7 +243,7 @@ def plate(A, AR, rng):
 
 def rubble(A, rng):
     """판 아래 끝 → 5층 바닥 부스러기 비탈 (높이판, 밑면 없음)."""
-    x0, x1 = 449.4, 500.8
+    x0, x1 = 449.2, 501.7
     za, zb = Y.H_END - 0.03, Y.H_END - Y.WEDGE - 0.9
     H = Y.H_ENDY - YL[4]; nz, nx = 7, 26; g = []
     for j in range(nz + 1):
@@ -291,7 +294,7 @@ def stub(A, AR, rng, x, z, y0):
         tube_path(AR, "rebar", [(x + dx, y0 - .4, z + dz), (x + dx, hc + L * .6, z + dz), (x + dx * 1.6, hc + L, z + dz * 1.5 + rng.uniform(-.2, .2))], .06, seg=5)
 
 
-PBRK = 1.5
+PBRK = Y.PBRK
 
 
 def parapet_ends(A, rng):
@@ -299,12 +302,13 @@ def parapet_ends(A, rng):
     y5 = YL[5]
     for (zend, sgn) in ((-1848.0, -1), (Y.HZ, 1)):
         zc = zend + sgn * PBRK
+        aim = lambda u: Y.PARA - 1.0 * u / (PBRK / 2) if u <= PBRK / 2 else 2.2 - 2.0 * (u - PBRK / 2) / (PBRK / 2)
         top = [(0.0, Y.PARA)]
         u = 0.0
-        while u < PBRK - .2:
-            u = min(PBRK, u + rng.uniform(.18, .38)); top.append((u, max(.25, top[-1][1] - rng.uniform(.15, 1.0))))
+        while u < PBRK - .2:                                             # 앞 반 2.4..3.4 (충돌 있음), 뒤 반 0.2..2.2 (충돌 열림)
+            u = min(PBRK, u + rng.uniform(.18, .32)); top.append((u, min(Y.PARA, max(.2, aim(u) + rng.uniform(-.3, .3)))))
         if top[-1][0] < PBRK:
-            top.append((PBRK, max(.2, top[-1][1] - rng.uniform(.1, .5))))
+            top.append((PBRK, rng.uniform(.2, .45)))
         prof = [(0.0, 0.0), (PBRK, 0.0)] + top[::-1]
         mats = {"*": "conc", "cap": "conc", 0: None, len(prof) - 1: None}
         prism(A, mats, prof, lambda a, b, t: (t, y5 + b, zc - sgn * a), Y.X0, Y.X0 + T, (1, 0, 0))
@@ -318,9 +322,9 @@ def edge_rebar(AR, rng):
             break
         yy = y5 - rng.uniform(.3, .75); L = rng.uniform(.8, 1.9)
         tube_path(AR, "rebar", [(x, yy, -1849.6), (x, yy - .02, -1848.0 + L * .55), (x + rng.uniform(-.2, .2), yy - rng.uniform(.25, .9), -1848.0 + L)], .06, seg=5)
-    for k in range(26):                                                  # 동쪽 가장자리 (판과 안 닿게 z < −1793, 끝 x ≥ 501.2)
+    for k in range(26):                                                  # 동쪽 가장자리 (판과 안 닿게 z < −1800 — 판 윗면이 0.9 아래, 끝 x ≥ 501.25)
         z = -1846.5 + 2.1 * k + rng.uniform(-.4, .4)
-        if z > -1793.0:
+        if z > -1800.0:
             break
         yy = y5 - rng.uniform(.3, .75); L = rng.uniform(.4, .75)
         tube_path(AR, "rebar", [(Y.HX1 + 1.6, yy, z), (Y.HX1 - L * .55, yy - .02, z), (Y.HX1 - L, yy - rng.uniform(.15, .45), z + rng.uniform(-.2, .2))], .06, seg=5)
@@ -352,12 +356,15 @@ def core_details(AD, AR, rng):
             box(AD, {"*": "metal", "-z": None, "-x": None, "+x": None}, x0, x1, y + H, y + H + .45, zf, zf + .1)
             if rng.random() < .75:                                       # 서쪽 짝: 안으로 90° 열려 벽 쪽에
                 box(AD, {"*": "door", "-y": None}, x0 + .1, x0 + .25, y, y + H - .1, zi - 5.0, zi - .05)
+                LEAVES.append((y, y + H - .1, [(x0 + .1, zi - 5.0), (x0 + .25, zi - 5.0), (x0 + .25, zi - .05), (x0 + .1, zi - .05)]))
             q = rng.random()
             if q < .55:                                                  # 동쪽 짝: 밖으로 180° 젖혀져 벽에 붙음
                 box(AD, {"*": "door", "-y": None}, x1 + .5, x1 + 5.0, y, y + H - .1, zf + .14, zf + .29)
+                LEAVES.append((y, y + H - .1, [(x1 + .5, zf), (x1 + 5.0, zf), (x1 + 5.0, zf + .29), (x1 + .5, zf + .29)]))
             elif q < .8:                                                 # 경첩 하나 빠져 기운 채 벽에 기댐
-                f = Fr((x1 + 3.0, y, zf + .95), 0, ("u", -6.0))
-                f.box(AD, "door", -2.45, 2.45, -.08, .08, 0.1, H - .4)
+                f = Fr((x1 + 3.0, y, zf + .80), 0, ("u", -6.0))         # 밑 모서리 바닥, 윗 뒷모서리가 벽에서 0.006
+                f.box(AD, {"*": "door", "-y": None}, -2.45, 2.45, 0.0, .16, 0.0, H - .4)
+                LEAVES.append((y, y + H, [(x1 + .55, zf), (x1 + 5.45, zf), (x1 + 5.45, zf + .96), (x1 + .55, zf + .96)]))
             if k < 5:                                                    # 승강기 문 (홈 안, 살짝 벌어짐)
                 zw = Y.CS - Y.LAND; ex0, ex1 = elev_x(ca)
                 box(AD, {"*": "lift", "-z": None, "-x": None, "+y": None, "-y": None}, ex0, ex0 + 2.6, y, y + 8.0, zw - .23, zw - .1)
@@ -445,7 +452,7 @@ def lamp(A, rng, x, z):
     if rng.random() < .75:
         f.box(A, {"*": "metal", "+y": None, "-y": "lamp"}, 1.6, 2.8, -.4, .4, 12.7, 13.0)
     else:                                                                # 등갓 떨어짐: 전선만 늘어짐
-        tube_path(A, "dark", [f.p(2.6, 0, 13.0), f.p(2.7, .05, 12.2), f.p(2.6, .1, 11.6)], .03, seg=4, caps=(False, True))
+        tube_path(A, "dark", [f.p(2.6, 0, 13.0), f.p(2.7, .05, 12.2), f.p(2.55, .12, 11.5)], .035, seg=6, caps=(False, True))
 
 
 def barriers(A, rng):
@@ -461,6 +468,7 @@ def barriers(A, rng):
     box(A, {"*": "stripe", "-z": "metal"}, 670.3, 670.7, G + 3.1, G + 3.5, -1781.4, -1778.6)
     f = Fr((674.5, G, -1784.0), 14)
     f.box(A, {"*": "stripe", "-y": None}, -.2, .2, -2.9, 2.9, 0, .4)
+    LEAVES.append((G, G + .4, [(lambda q: (q[0], q[2]))(f.p(a, b, 0)) for a, b in ((-.2, -2.9), (.2, -2.9), (.2, 2.9), (-.2, 2.9))]))
 
 
 def psign(A):
@@ -486,7 +494,7 @@ def booth_bits(A):
 
 
 def build(seed=19, cull=True):
-    GOPS.clear(); CHUNKS.clear()
+    GOPS.clear(); CHUNKS.clear(); LEAVES.clear()
     col = _col("Parking"); rng = random.Random(seed)
     AS = {k: Acc("Parking" + k[0].upper() + k[1:], ORG) for k in ("frameW", "frameE", "ramp", "ruin", "detail")}
     if not cull:                                                         # 검사: 종류별로 따로 (겹침 목록에 이름이 남게)
@@ -536,7 +544,9 @@ def export():
         c = [(min(v[k] for v in vs) + max(v[k] for v in vs)) / 2 for k in range(3)]
         C[o.name] = [round(-c[0], 4), round(c[2], 4), round(c[1], 4)]
     json.dump(C, open(os.path.join(OUT, "Parking_centers.json"), "w"), indent=1)
-    return "내보냄 %d" % len(obs)
+    json.dump([dict(y0=round(a, 3), y1=round(b, 3), quad=[[round(p, 3), round(q, 3)] for p, q in Q]) for a, b, Q in LEAVES],
+              open(os.path.join(OUT, "Parking_leaves.json"), "w"), indent=0)
+    return "내보냄 %d, 문짝·팔 자리 %d" % (len(obs), len(LEAVES))
 
 
 VIEWS = {"1_se": ((725, 52, -1735), (660, 32, -1782)), "2_nw": ((405, 105, -1900), (478, 80, -1828)),
