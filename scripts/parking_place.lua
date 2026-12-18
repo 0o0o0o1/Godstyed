@@ -5,7 +5,7 @@
 --   (PK_STAGE=1 을 다시 하면 Collision 이 새로 생겨 문짝 상자가 없어지므로 이 스크립트도 다시 실행)
 -- 메시 = 그룹 모델 86267868527617 (Parking, 56). 받은 모델은 ServerStorage.Assets.Parking 에 둠 (있으면 바꿈).
 -- CFrame = 원점 (558, 24.5, −1818) * 가운데 (exports/Parking_centers.json → CEN). 메시는 충돌·쿼리·터치 끔.
--- 재질 = 지금은 맵 것 Clone / 기본 재질 임시 (다음 세션 ④ 에서 재질 키 31 전용 텍스처로 바꿈 — PK 표 자리).
+-- 재질 = 맵 것 Clone (conc·step·cap·metal 등, UV 크기 같음) + 전용 텍스처 16 (PK 표: 바닥·경사로·옥상·주차 칸·천장·코어 벽·노란 띠·차단기·층 표시·P 간판).
 -- 충돌 더함: 코어 문짝 + 떨어진 차단기 팔 18 (exports/Parking_leaves.json → LEAVES, 속성 Leaf, 투명).
 local SS, IS = game:GetService("ServerStorage"), game:GetService("InsertService")
 local V, RGB = Vector3.new, Color3.fromRGB
@@ -24,20 +24,36 @@ for _, d in workspace:GetDescendants() do
 end
 local function S(n) return cache[n] or error("재질 원본 없음 " .. n) end
 local SM, PL = Enum.Material.SmoothPlastic, Enum.Material.Plastic
-local M = { -- {원본} 또는 {원본, SA 색} 또는 {Material, Color, 투명}  (임시)
+local M = { -- {원본} 또는 {원본, SA 색} 또는 {Material, Color, 투명}
 	conc = { S("Observatory_conc") }, step = { S("Observatory_conc") }, cap = { S("Observatory_cap") },
 	deck = { S("Office_F1_conc") }, ramp = { S("Office_F1_conc") }, stall = { S("Office_F1_conc") }, rstall = { S("Office_F1_conc") },
 	roof = { S("Observatory_roof") }, ceil = { S("Observatory_ceil") }, core = { S("Observatory_wall") }, booth = { S("Observatory_wall") },
 	metal = { S("Observatory_metal") }, lift = { S("ShopE_metal") }, door = { S("ShopE_metal") }, pipe = { S("Observatory_steel") },
 	rebar = { S("Observatory_rebar") }, lamp = { S("StreetLamp_metal") }, jersey = { S("JerseyBarrier_conc") }, sand = { S("SandbagWall_canvas") },
 	rail = { Enum.Material.CorrodedMetal, RGB(74, 57, 47) }, glass = { Enum.Material.Glass, RGB(178, 204, 204), .6 },
-	dark = { SM, RGB(26, 26, 27) }, hazard = { PL, RGB(196, 160, 48) }, stripe = { PL, RGB(170, 52, 44) },
-	psign = { PL, RGB(40, 72, 140) },
-	signa = { PL, RGB(150, 146, 136) }, signb = { PL, RGB(150, 146, 136) }, signc = { PL, RGB(150, 146, 136) },
-	signd = { PL, RGB(150, 146, 136) }, signe = { PL, RGB(150, 146, 136) }, signf = { PL, RGB(150, 146, 136) },
+	dark = { SM, RGB(26, 26, 27) },
 }
--- 주차 빌딩 전용 텍스처 (다음 세션): 키 → {Color, Normal, Roughness, Metalness}. 있으면 SA 를 이것으로 바꿈.
+for _, k in { "hazard", "stripe", "psign", "signa", "signb", "signc", "signd", "signe", "signf" } do M[k] = { S("Observatory_conc") } end -- PK 로 SA 바꿈
+M.pipe = { S("Observatory_steel"), RGB(150, 52, 44) } -- 스프링클러 관 빨강
+-- 주차 빌딩 전용 텍스처 (scripts/parking_textures.py, 2026-12-18 낡은 결, 그룹 업로드 = texture_ids.json "Parking"): {Color, Normal, Roughness, Metalness}
+-- M 의 원본(MeshPart)을 Clone 한 뒤 SA 를 이것으로 바꿈 → PK 키는 M 에서 꼭 Instance 원본이어야 함. 나머지(conc·step·cap 등)는 맵 것 그대로 (UV 크기 같음).
 local PK = {
+	deck = { 139982523992315, 110378164830366, 71304670153403, nil },
+	roof = { 119515627347904, 112145005329343, 139714030060980, nil },
+	stall = { 88278280238563, 101290587115030, 93784429185940, nil },
+	rstall = { 78946417427505, 75573604174141, 132757693244549, nil },
+	ceil = { 85791158105125, 130593211363910, 110966834174292, nil },
+	ramp = { 108059681336493, 114291019257920, 126747689939491, nil },
+	core = { 99521933329898, 101734190818032, 129733542394035, nil },
+	hazard = { 72945355906152, 87699059493608, 125509623954722, nil },
+	stripe = { 92975002229330, 76611357529251, 136623984258813, 104981483903859 },
+	signa = { 140072452617257, 74714245543545, 127662452249121, 74519748295098 },
+	signb = { 85892520212987, 72119163618367, 123614500397243, 90206701531616 },
+	signc = { 130661655220005, 137890873362348, 126601532571645, 108495815049469 },
+	signd = { 83778756769075, 94206073987413, 137316166626877, 101997411667248 },
+	signe = { 91062347460605, 131871146497902, 99937377921920, 96858771968289 },
+	signf = { 100637896448498, 71983100738925, 108865744306657, 107305244411916 },
+	psign = { 102649337047113, 134271564935893, 111635615389833, 94441230799274 },
 }
 local NOSHADOW = { glass = true }
 local out = {}
