@@ -29,7 +29,10 @@ Roblox Studio(MCP) + Blender(MCP)로 포스트 아포칼립스 맵 존을 만드
    - 이미지 업로드: `python scripts/upload_images.py <묶음키> <png...> [--prefix X_] [--lua]` — 그룹 업로드 → 승인 확인 → `exports/texture_ids.json` 기록까지 한 번. 환경 변수 `ROBLOX_API_KEY` 가 없으면 그때만 MCP `open_cloud_invoke` 로 하고, 사용자에게 키를 넣어 달라고 한 번 알린다 (키는 Claude 가 넣지 않음).
    - 큰 Luau(수만 자)는 대화로 붙여 넣지 말고 `python scripts/upload_luau.py <이름> <lua>` → 모델 에셋으로 올려 Studio 에서 `InsertService:LoadAsset` + `loadstring` (Studio HTTP 는 localhost·github 막힘).
    - Studio 작업도 한 `execute_luau` 안에서 여러 개를 처리하고, 결과는 숫자·실패 목록만 돌려받는다.
-   - 명령 출력은 `tail`·`grep` 으로 필요한 줄만, 파일은 필요한 부분만 읽는다.
+   - 명령 출력·파일 읽기는 `tail`·`grep`·줄 범위로 필요한 줄만, **한 번에 약 200줄 이하**.
+3. **1시간 넘게 쉬었으면 이어 하지 말고 새 세션** (2026-12-19): 캐시가 사라져 긴 대화를 통째로 다시 쓰는 값이 든다.
+4. **화면 캡처는 확인할 자리만 묶어서 2~3장**.
+5. **새 세션에서 읽을 문서(인수인계)의 첫 줄은 1,000자 이하**, 문서 전체는 40KB 이하로 유지. 옛 내력은 덧붙이지 말고 `Town_기록.md` 로 옮긴다.
 
 ## Claude 기억 메모 (2026-12-08, 계정 두 개로 작업)
 - 기억 메모는 계정마다 따로 저장되므로, 메모를 새로 쓰거나 고치거나 지우면 **`docs/setup/memory/` 에도 똑같이 반영해 커밋 + 푸시**한다 (`MEMORY.md` 포함).
