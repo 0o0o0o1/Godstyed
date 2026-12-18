@@ -37,9 +37,17 @@ for _ in range(60):
 H_END = HZ - HL * math.cos(A)             # 북쪽 끝 z (윗면 모서리)
 H_ENDY = Y[5] - HL * math.sin(A)          # 북쪽 끝 윗면 y
 WEDGE = 2.2
-# 입구 (동쪽 벽 지상, 경사로 칸 남쪽 평지 앞) + 요금소 섬
-ENT = (Z0 - T - 0.0, RS)                  # z −1767 .. −1788
-ISL = (671.0, 689.0, -1779.6, -1775.6)    # 섬 x0,x1,z0,z1
+# 차 출입 (2026-12-18 입구·출구 나눔 — 예전 요금소 차로 8.4/9.6 < 차 폭 13): 동쪽 면 지상 두 틈
+#   출구 = 남쪽 틈 (경사로 칸 남쪽 평지 앞, 내려온 차가 바로 동쪽으로), 입구 = 북쪽 틈 (북쪽 통로 끝, 들어와 북→서→남 통로 → 경사로)
+#   섬은 건물 면(x 668)·문턱 경사(668..671)·배수구(671..672)에서 떨어진 x 674..692. 섬은 차 운전석 쪽 (우측통행: 나감=북쪽, 들어옴=남쪽).
+ENT = (Z0 - T - 0.0, RS)                  # 출구 틈 z −1767 .. −1788
+ENT_IN = (RN, Z1 + T + CW)                # 입구 틈 z −1848 .. −1867 (북쪽 끝 기둥 −1869..−1867 은 둠, 난간벽은 −1869..−1867 남김)
+ISL = (674.0, 692.0, -1788.0, -1784.4)    # 출구 섬 x0,x1,z0,z1 (나가는 차로 z −1784.4..−1767 = 17.4)
+ISL_IN = (674.0, 692.0, -1851.6, -1848.0) # 입구 섬 (들어오는 차로 z −1867..−1851.6 = 15.4, 건물 면 틈은 19 그대로)
+BOOTH = (677.0, 683.0)                    # 출구 정산 부스 x (차가 서쪽에서 와서 부스 → 동쪽 끝 차단기)
+BOOTH_IN = (683.0, 689.0)                 # 입구 발권 부스 x (차가 동쪽에서 와서 부스 → 서쪽 끝 차단기)
+BAR_OUT = (690.4, 691.4)                  # 출구 차단기 함 x (섬 동쪽 끝 남쪽 가장자리) — 팔은 위로 들린 채 멈춤 (차로 안 막음)
+BAR_IN = (674.6, 675.6)                   # 입구 차단기 함 x (섬 서쪽 끝 북쪽 가장자리) — 팔은 부러져 섬 위에 떨어짐 (차로 안 막음)
 # 사람 출입 틈 (지상 난간벽): (벽, u0, u1)
 GAPS = [("S", 507.0, 515.0), ("S", 591.0, 599.0), ("W", -1840.0, -1826.0)]
 
@@ -48,7 +56,7 @@ CAR = {"sedan": (26.8, 7.7, 12.9), "hatch": (23.4, 7.7, 12.6), "pickup": (27.8, 
 # 폐차 자리 (층, x, z, yaw, 종류). yaw 0 = 앞이 남쪽(+z), 90 = 동쪽. 칸 가운데 x = 칸 시작 + 7 / + 21, 줄 가운데 z = −1803 / −1833
 CARS = [
     (0, 482.0, -1803.0, 0, "sedan"), (0, 496.0, -1833.0, 180, "van"), (0, 552.0, -1803.0, 4, "hatch"), (0, 566.0, -1833.0, 176, "sedan"),
-    (0, 622.0, -1803.0, -3, "pickup"), (0, 548.0, -1777.5, 84, "sedan"),                       # 남쪽 통로 벽에 붙여 버린 차
+    (0, 622.0, -1803.0, -3, "pickup"), (0, 540.0, -1833.0, 174, "sedan"),                      # 비뚤게 대고 버린 차 (예전 남쪽 통로 자리는 이제 차 도는 길)
     (1, 496.0, -1803.0, 2, "hatch"), (1, 538.0, -1833.0, 180, "pickup"), (1, 580.0, -1803.0, -5, "sedan"), (1, 635.0, -1833.0, 178, "van"),
     (2, 482.0, -1833.0, 181, "sedan"), (2, 552.0, -1803.0, 0, "van"), (2, 580.0, -1833.0, 175, "hatch"), (2, 622.0, -1803.0, 3, "sedan"),
     (2, 600.0, -1859.0, 97, "sedan"),                                                           # 북쪽 통로에서 기둥 박은 차
@@ -150,7 +158,7 @@ def build():
             wall("난간벽", "para", "x", zN, X0, X1, y, top)
             wall("난간벽", "para", "z", xW, Z1 + T, Z0 - T, y, top, wops)
             wall("난간벽", "para", "z", xE, RS, Z0 - T, y, top, [(ENT[1], ENT[0], y, top)])  # 입구 = 남쪽 평지 앞 전부 열림
-            wall("난간벽", "para", "z", xE, Z1 + T, RN, y, top)
+            wall("난간벽", "para", "z", xE, Z1 + T, RN, y, top, [(ENT_IN[1], ENT_IN[0], y, top)])  # 입구 = 북쪽 통로 끝 (끝 기둥 앞만 남김)
         else:
             wops = [(-1848.0 - PBRK / 2, HZ + PBRK / 2, y, top)] if k == 5 else []   # 무너진 옥상판 서쪽 끝: 난간벽도 같이 떨어짐 (깨진 끝 반까지)
             wall("난간벽", "para", "x", zS, X0, X1, y, top)
@@ -232,11 +240,14 @@ def build():
               HX1 - HX0, TH, HL, -math.degrees(A), 0, 0))
     h = H_ENDY - Y[4]
     B.append(("부스러기 비탈", "wedge", (HX0 + HX1) / 2, Y[4] + h / 2, H_END - WEDGE / 2, HX1 - HX0, h, WEDGE, 0, 0, 0))
-    # --- 입구 요금소 ---
-    b("요금소 섬", "curb", ISL[0], ISL[1], G, G + 0.8, ISL[2], ISL[3])
-    b("요금소", "booth", 677.0, 683.0, G + 0.8, G + 9.0, ISL[2] + 0.3, ISL[3] - 0.3)
-    b("차단기 (내려감)", "rail", 669.5, 670.5, G + 3.0, G + 3.4, ISL[3], Z0 - T)    # 나가는 쪽 (남) 막음
-    b("차단기 기둥", "rail", 671.4, 672.4, G + 0.8, G + 4.0, ISL[2] + 0.2, ISL[2] + 1.2)
+    # --- 요금소 2곳 (출구 = 남쪽 틈 앞, 입구 = 북쪽 틈 앞) ---
+    b("출구 요금소 섬", "curb", ISL[0], ISL[1], G, G + 0.8, ISL[2], ISL[3])
+    b("출구 요금소", "booth", BOOTH[0], BOOTH[1], G + 0.8, G + 9.0, ISL[2] + 0.3, ISL[3] - 0.3)
+    b("출구 차단기 기둥", "rail", BAR_OUT[0], BAR_OUT[1], G + 0.8, G + 4.0, ISL[3] - 1.2, ISL[3] - 0.2)
+    b("출구 차단기 (들림)", "rail", BAR_OUT[0] + 0.3, BAR_OUT[1] - 0.3, G + 3.4, G + 3.4 + 16.0, ISL[3] - 0.9, ISL[3] - 0.5)  # 위로 선 채 녹슬어 멈춤
+    b("입구 요금소 섬", "curb", ISL_IN[0], ISL_IN[1], G, G + 0.8, ISL_IN[2], ISL_IN[3])
+    b("입구 요금소", "booth", BOOTH_IN[0], BOOTH_IN[1], G + 0.8, G + 9.0, ISL_IN[2] + 0.3, ISL_IN[3] - 0.3)
+    b("입구 차단기 기둥", "rail", BAR_IN[0], BAR_IN[1], G + 0.8, G + 4.0, ISL_IN[2] + 0.2, ISL_IN[2] + 1.2)
     # --- 차 자리 ---
     for (k, x, z, yaw, c) in CARS:
         Ln, H, W = CAR[c]
@@ -292,16 +303,83 @@ def check():
     return errs
 
 
+CARBOX = (13.4, 4.0, 27.0)                 # 가장 큰 폐차(픽업) 폭 13.4 · 길이 27 — 차 흐름 검사 상자
+# 지상 차 흐름 (2026-12-18, 경사로 판 ramp0 은 차가 올라타니 뺌 — 경사로 칸 벽·기둥만 봄): (이름, x0, z0, x1, z1, yaw) — 두 점 사이를 1 간격으로 훑음. yaw 90 = 길이가 x 방향, 0 = z 방향, ±30 = 모퉁이 (가장 넓게 비는 자리를 찾아 둠, 여유 2 안팎)
+FLOW = [
+    ("입구 틈→북쪽 통로", 706.0, -1859.0, 480.0, -1859.0, 90),
+    ("북서 모퉁이", 464.0, -1851.0, 464.0, -1851.0, -30),
+    ("서쪽 통로", 462.0, -1845.0, 462.0, -1791.0, 0),
+    ("남서 모퉁이", 464.0, -1786.0, 464.0, -1786.0, 30),
+    ("남쪽 통로→경사로 밑", 480.0, -1777.5, 655.0, -1777.5, 90),
+    ("경사로 밑 모퉁이 (오름·내림 → 출구)", 659.0, -1784.0, 659.0, -1784.0, 30),
+    ("경사로 칸 첫머리 (경사로 판 빼고 벽·기둥만)", 655.5, -1790.0, 655.5, -1830.0, 0),
+    ("출구 틈→앞마당", 655.0, -1776.5, 706.0, -1776.5, 90),
+]
+
+
+def _ground_solids():
+    y0, y1 = Y[0] + 0.15, Y[0] + 0.15 + CARBOX[1]
+    out = []
+    for r in B:
+        if r[1] not in ("para", "col", "core", "wall", "booth", "curb", "rail", "car", "step") or abs(r[8]) > 0.01 or abs(r[10]) > 0.01:
+            continue
+        if r[3] + r[6] / 2 <= y0 or r[3] - r[6] / 2 >= y1:
+            continue
+        out.append(r)
+    return out
+
+
+def flow_check():
+    """지상 차 흐름: 차 상자(13.4×27, 바닥 위 0.15..4.15)를 FLOW 를 따라 밀어 벽·기둥·섬·부스·폐차 자리와 겹치는지 + 두 틈의 차로 폭."""
+    sol = _ground_solids()
+    errs, n = [], 0
+    for (nm, x0, z0, x1, z1, yaw) in FLOW:
+        L = max(abs(x1 - x0), abs(z1 - z0)); k = max(1, int(L))
+        for i in range(k + 1):
+            t = i / k; x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
+            # _quad(cx,cz,w,d,yaw): w 가 x 축 (yaw 0) — 차 폭 13.4 가 x, 길이 27 이 z
+            q = _quad(x, z, CARBOX[0], CARBOX[2], yaw); n += 1
+            for r in sol:
+                s = _sep(q, _quad(r[2], r[4], r[5], r[7], r[9]))
+                if s < -0.01:
+                    errs.append("%s (%.1f,%.1f) ↔ %s(%.1f,%.1f) %.2f" % (nm, x, z, r[0], r[2], r[4], s)); break
+    # 차로 폭: x 를 0.5 간격으로, 차로 가운데 zc 를 품는 빈 구간 (z 범위 안 solid 의 z 구간을 뺌)
+    widths = {}
+    for (nm, zc, zlo, zhi, xa, xb) in (("출구", -1776.5, -1800.0, -1755.0, 664.0, 700.0), ("입구", -1859.5, -1880.0, -1840.0, 664.0, 700.0)):
+        mn = (1e9, 0)
+        x = xa
+        while x <= xb:
+            lo, hi = zlo, zhi
+            for r in sol:
+                if r[1] == "car" or abs(r[9]) > 0.01:
+                    continue
+                if r[2] - r[5] / 2 < x < r[2] + r[5] / 2:
+                    a, c = r[4] - r[7] / 2, r[4] + r[7] / 2
+                    if c <= zc: lo = max(lo, c)
+                    elif a >= zc: hi = min(hi, a)
+                    else: lo = hi = zc
+            if hi - lo < mn[0]:
+                mn = (hi - lo, x)
+            x += 0.5
+        widths[nm] = mn
+    return errs, n, widths
+
+
 def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     rows = build()
     rows = ["{%s}" % ",".join([json.dumps(r[0], ensure_ascii=False), json.dumps(r[1])] + ["%.4f" % v for v in r[2:]]) for r in rows]
     src = open(os.path.join(root, "scripts", "town2_parking.lua"), encoding="utf-8").read()
     src = src.replace("--@DATA@", ",\n".join(rows))
+    src = src.replace("--@FLOW@", ",\n".join("{%s,%.2f,%.2f,%.2f,%.2f,%.1f}" % (json.dumps(f[0], ensure_ascii=False), *f[1:]) for f in FLOW))
     open(os.path.join(root, "exports", "town2_parking.lua"), "w", encoding="utf-8").write(src)
     e = check()
     print("블록 %d, 차 %d, 경사로 %.1f°, 무너진 판 %.1f° 끝 z %.2f 높이차 %.2f, 문제 %d" % (len(rows), len(CARS), math.degrees(RA), math.degrees(A), H_END, H_ENDY - Y[4], len(e)))
     for x in e:
+        print(" -", x)
+    fe, n, w = flow_check()
+    print("차 흐름 상자 %d곳, 막힘 %d; 차로 가장 좁은 곳: %s" % (n, len(fe), ", ".join("%s %.1f (x %.1f)" % (k, v[0], v[1]) for k, v in w.items())))
+    for x in fe[:30]:
         print(" -", x)
 
 

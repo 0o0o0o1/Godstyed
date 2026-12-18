@@ -111,6 +111,12 @@ local goals = {
 	{ "서쪽 틈→안", V(436, 27, -1833), at(0, 462, -1833) },
 	{ "입구→1층 북쪽 통로", ent, at(0, 560, -1858) },
 	{ "입구→1층 서쪽 통로", ent, at(0, 462, -1818) },
+	-- 차 흐름 (2026-12-18 입구·출구 나눔): 사람 길찾기로 걸을 수 있는지만 — 구간마다 그 틈을 정말 지나는지
+	{ "앞마당 북쪽→입구 틈→북쪽 통로", V(700, 27, -1860), at(0, 630, -1858), { 662, 674, -1867, -1848, 24, 30 } },
+	{ "북쪽 통로→서쪽 통로", at(0, 600, -1858), at(0, 462, -1818) },
+	{ "서쪽 통로→남쪽 통로", at(0, 462, -1818), at(0, 560, -1777) },
+	{ "남쪽 통로→경사로 밑", at(0, 560, -1777), at(0, 655, -1777) },
+	{ "경사로 밑→출구 틈→앞마당", at(0, 655, -1777), V(700, 27, -1776), { 662, 674, -1788, -1767, 24, 30 } },
 }
 for k = 1, 5 do
 	-- 경사로 한 칸씩 (입구→위층 전체로 재면 계단이 더 짧아 경사로를 안 지나는 일이 있음)
@@ -145,4 +151,36 @@ for _, g in goals do
 	end
 end
 table.insert(out, "길 실패 " .. bad .. " / " .. #goals * 2)
+-- 차 상자 훑기 (parking_layout.py FLOW, 13.4×4×27, 지상 바닥 위 0.15..4.15): 맵 전체 파트 (지형·경사로 1층 판 빼고, CanQuery 꺼진 것 잠깐 켬)
+local FLOW = {
+--@FLOW@
+}
+local chg = {}
+for _, p in workspace:GetDescendants() do
+	if p:IsA("BasePart") and not p.CanQuery and p.Position.X > 420 and p.Position.X < 760 and p.Position.Z < -1740 and p.Position.Z > -1890 then
+		p.CanQuery = true; table.insert(chg, p)
+	end
+end
+task.wait()
+local cop = OverlapParams.new(); cop.MaxParts = 50
+local blocked, nbox, seen = 0, 0, {}
+for _, f in FLOW do
+	local L = math.max(math.abs(f[4] - f[2]), math.abs(f[5] - f[3])); local k = math.max(1, math.floor(L / 2))
+	for i = 0, k do
+		local t = i / k
+		local cf = CFrame.new(f[2] + (f[4] - f[2]) * t, 25.0 + 0.15 + 2.0, f[3] + (f[5] - f[3]) * t) * CFrame.Angles(0, math.rad(f[6]), 0)
+		nbox += 1
+		local hit
+		for _, q in workspace:GetPartBoundsInBox(cf, V(13.4, 4, 27), cop) do
+			if not q:IsA("Terrain") and q.Name ~= "경사로 1층" then hit = q; break end
+		end
+		if hit then
+			blocked += 1
+			local key = f[1] .. " x " .. hit:GetFullName():sub(1, 80)
+			if not seen[key] then seen[key] = true; table.insert(out, string.format("차 막힘 %s (%.0f,%.0f)", key, cf.X, cf.Z)) end
+		end
+	end
+end
+for _, p in chg do p.CanQuery = false end
+table.insert(out, "차 상자 " .. nbox .. "곳, 막힘 " .. blocked)
 return table.concat(out, "\n")
