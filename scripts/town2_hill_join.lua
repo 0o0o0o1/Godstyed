@@ -329,7 +329,7 @@ local function build()
 
 	-- (가) 지형: C 흙더미 걷기 (원본 보관)
 	do
-		local a, b = Vector3int16.new(-127, 6, -395), Vector3int16.new(-108, 9, -376)
+		local a, b = Vector3int16.new(-127, 5, -395), Vector3int16.new(-108, 9, -376)   -- y 20..40 (밑 칸 낮춤까지 되돌림)
 		local tb = T:CopyRegion(Region3int16.new(a, b))
 		tb.Name = "TB"; tb:SetAttribute("Corner", Vector3.new(a.X, a.Y, a.Z)); tb.Parent = stash()
 		T:FillBlock(CFrame.new(-468, 32, -1540), V3(80, 16, 80), Enum.Material.Air)
@@ -445,29 +445,96 @@ local function build()
 	end
 	log("옮긴 잔해: " .. table.concat(moved, ", "))
 
-	-- (사) 꾸밈 다시 놓기
+	-- (사) 꾸밈 다시 놓기 — 장식은 한 벌(이름에서 _Break·_Dirt 뗀 것)로 판단: 한 조각이라도 바닥이 바뀌면 벌 전체 보관
 	local incPost = {ROAD, HILL, root, T}
 	local st, mvd = 0, 0
 	local pr = sub("Props")
+	local function kind(i) return i and (i:IsA("Terrain") and "땅" or i.Name:find("보도") and "보도" or i.Name:find("연석") and "연석" or "차도") end
+	local function isDeco(f) return f:find("^Sidewalk") or f:find("^Curb") or f:find("^Road") or f:find("Puddles") or f:find("Nature") end
+	local function setKey(e) local n = e.u.Name:gsub("_Break$", ""):gsub("_Dirt$", ""); return e.folder .. "|" .. n end
+	local gone = {}
+	for _, e in zu do
+		e.post, e.postInst = surf(e.x, e.z, incPost)
+		e.changed = kind(e.preInst) ~= kind(e.postInst) or (e.post and e.pre and math.abs(e.post - e.pre) > 0.02)
+		if e.changed and isDeco(e.folder) then gone[setKey(e)] = true end
+	end
 	for _, e in zu do
 		local u = e.u
-		local post, postInst = surf(e.x, e.z, incPost)
-		local kindPre = e.preInst and (e.preInst:IsA("Terrain") and "땅" or e.preInst.Name:find("보도") and "보도" or e.preInst.Name:find("연석") and "연석" or "차도")
-		local kindPost = postInst and (postInst:IsA("Terrain") and "땅" or postInst.Name:find("보도") and "보도" or postInst.Name:find("연석") and "연석" or "차도")
-		local changed = kindPre ~= kindPost or (post and e.pre and math.abs(post - e.pre) > 0.02)
-		if changed then
-			local deco = e.folder:find("^Sidewalk") or e.folder:find("^Curb") or e.folder:find("^Road") or e.folder:find("Puddles") or e.folder:find("Nature")
-			if deco then stashObj(u); st += 1
-			else
-				local rec = Instance.new("ObjectValue"); rec.Name = "p"; rec.Value = u
-				rec:SetAttribute("PreGap", e.pre and (e.bot - e.pre) or 99)
-				rec:SetAttribute("X", e.x); rec:SetAttribute("Z", e.z)
-				rec.Parent = pr
-				if post and e.pre then moveRec(u); u:PivotTo(u:GetPivot() + V3(0, post - e.pre, 0)); mvd += 1 end
-			end
+		if isDeco(e.folder) then
+			if gone[setKey(e)] then stashObj(u); st += 1 end
+		elseif e.changed then
+			local rec = Instance.new("ObjectValue"); rec.Name = "p"; rec.Value = u
+			rec:SetAttribute("PreGap", e.pre and (e.bot - e.pre) or 99)
+			rec:SetAttribute("X", e.x); rec:SetAttribute("Z", e.z)
+			rec.Parent = pr
+			if e.post and e.pre then moveRec(u); u:PivotTo(u:GetPivot() + V3(0, e.post - e.pre, 0)); mvd += 1 end
 		end
 	end
-	log(string.format("꾸밈 %d 곳 중 바닥 바뀐 장식 보관 %d, 높이 맞춤 %d", #zu, st, mvd))
+	log(string.format("꾸밈 %d 곳 중 바닥 바뀐 장식 보관 %d (벌 단위), 높이 맞춤 %d", #zu, st, mvd))
+
+	-- (아) 노란 가운데 점선: 언덕길 점선(10 간격, 0.5×0.05×3.6)을 S자 따라 분리대 끝 (−446,−1536) 까지
+	local fP = Instance.new("Folder"); fP.Name = "Paint"; fP.Parent = root
+	local dashes, tmplDash = {}, nil
+	for _, d in HILL["차선"]:GetChildren() do
+		if d:IsA("BasePart") and d.Name == "점선" and math.abs(d.Position.Z - -1566) < 0.2 and d.Position.X > -508 and d.Position.X < -490 then table.insert(dashes, d) end
+		if d:IsA("BasePart") and d.Name == "점선" then tmplDash = tmplDash or d end
+	end
+	table.sort(dashes, function(a, b) return a.Position.X < b.Position.X end)
+	local s0 = -523.8   -- 이 점선(그대로)부터 길이를 잼
+	local P0, P1 = V2(-516, -1566), V2(-446, -1536)
+	local half, dz = (P1.X - P0.X) / 2, (P1.Y - P0.Y) / 2
+	local th = 2 * math.atan2(dz, half)
+	local rr = half / math.sin(th)
+	local K1, K2 = V2(P0.X, P0.Y + rr), V2(P1.X, P1.Y - rr)
+	local function cz(x)
+		if x <= P0.X then return P0.Y end
+		if x <= P0.X + half then return K1.Y - math.sqrt(rr * rr - (x - K1.X) ^ 2) end
+		return K2.Y + math.sqrt(rr * rr - (x - K2.X) ^ 2)
+	end
+	local want, idx, acc, px, pz, nD = 20, 1, 0, s0, cz(s0), 0
+	for x = s0 + 0.05, -447.8, 0.05 do
+		local z = cz(x)
+		acc += math.sqrt((x - px) ^ 2 + (z - pz) ^ 2)
+		if acc >= want then
+			local tg = V2(x - px, z - pz).Unit
+			local pos = V3(x, Y_ROAD + 0.05, z)
+			local cf = CFrame.lookAt(pos, pos + V3(tg.X, 0, tg.Y))
+			local d = dashes[idx]
+			if d then moveRec(d); d.CFrame = cf; idx += 1
+			else
+				d = tmplDash:Clone(); d.CFrame = cf; d.Parent = fP
+			end
+			nD += 1
+			want += 10
+		end
+		px, pz = x, z
+	end
+	log(string.format("가운데 점선 %d (언덕길 것 %d 옮김, 반지름 %.1f)", nD, idx - 1, rr))
+
+	-- (자) L1 입구를 막던 것 치우기 (원래 자리는 Moved 에)
+	local W = PROPS:FindFirstChild("Wrecks")
+	local van = W and W:FindFirstChild("192_Wreck_Van_Burnt_V")
+	local rpG = RaycastParams.new(); rpG.FilterType = Enum.RaycastFilterType.Include
+	rpG.FilterDescendantsInstances = {T, WS.Town2_Blockout:FindFirstChild("잔해띠")}
+	if van then
+		local g2 = WS:Raycast(V3(-455, 40, -1581), V3(0, -30, 0), rpG)
+		placeModel(van, -455, -1581, g2 and g2.Position.Y or 24.8, 0.05)
+		log("불탄 승합 192: L1 남쪽 차로 (x −449..−421) → 길 밖 병원 앞 흙바닥 (−455,−1581)")
+	end
+	local jb
+	for _, c in PROPS.StreetFurniture:GetChildren() do
+		if c.Name == "JerseyBarrier" then local q = c:GetPivot().Position; if math.abs(q.X + 410) < 3 and math.abs(q.Z + 1545) < 3 then jb = c end end
+	end
+	if jb then
+		placeModel(jb, -437, -1523, Y_ROAD, 0, nil)
+		log("방호벽 (−410,−1545 남쪽 차로 한가운데) → 막힌 북쪽 차로 (−437,−1523)")
+	end
+	local pk = W and W:FindFirstChild("133_Wreck_Pickup_Crash_Gray")
+	if pk then
+		local zmin = 1e9   -- 월드 축 범위 (GetBoundingBox 는 돌아간 상자라 안 씀)
+		for _, q in pk:GetDescendants() do if q:IsA("BasePart") then local a = aabb(q); zmin = math.min(zmin, a.Z) end end
+		if zmin < -1539.9 then moveRec(pk); pk:PivotTo(pk:GetPivot() + V3(0, 0, -1539.9 - zmin)); log(string.format("픽업 133 북쪽으로 %.2f (분리대 위로)", -1539.9 - zmin)) end
+	end
 end
 
 -- ── 검사 ─────────────────────────────────────────────
@@ -524,7 +591,7 @@ local function check()
 	log("옮긴 잔해 × 건물·시설·폐차 " .. #dl .. (#dl > 0 and (": " .. table.concat(dl, ", ")) or ""))
 
 	-- (나) 구멍·높이·지형
-	local inc = {ROAD, HILL, root}
+	local inc = {ROAD, HILL["차도"], HILL["가장자리"], root.Road, root.Curb, root.Walk}   -- 점선(24.675) 은 뺌
 	local rpT = RaycastParams.new(); rpT.FilterType = Enum.RaycastFilterType.Include; rpT.FilterDescendantsInstances = {T}
 	local npt, holes, odd, terr = 0, {}, 0, 0
 	for x = -532.237, -430, 0.5 do          -- 조각 모서리 선 위에 정확히 떨어지지 않게 0.013 비킴
@@ -558,7 +625,7 @@ local function check()
 	end
 	log("차도 안 높이 어긋남 " .. step)
 
-	-- (라) 뜬 꾸밈
+	-- (라) 꾸밈: 옮긴 것 높이 + 구역 안 장식이 제 바닥 위에 있는지 (연석 장식은 1.5 안에 연석, 보도 장식은 보도 위, 길 장식은 차도 위)
 	local pr = SS:FindFirstChild(STASH_NAME) and SS[STASH_NAME]:FindFirstChild("Props")
 	local fl = {}
 	if pr then
@@ -572,7 +639,46 @@ local function check()
 			end
 		end
 	end
-	log("뜬/묻힌 꾸밈 " .. #fl .. (#fl > 0 and (": " .. table.concat(fl, ", ")) or ""))
+	local opK = OverlapParams.new(); opK.FilterType = Enum.RaycastFilterType.Include
+	opK.FilterDescendantsInstances = {ROAD, root.Curb, HILL["가장자리"]}
+	local nDeco = 0
+	for _, e in zoneUnits() do
+		local f = e.folder
+		local y, yi = surf(e.x, e.z, {ROAD, HILL["차도"], HILL["가장자리"], root.Road, root.Curb, root.Walk})
+		local k = yi and (yi.Name:find("보도") and "보도" or yi.Name:find("연석") and "연석" or "차도")
+		local bad
+		if f:find("^Curb") then
+			nDeco += 1
+			local a, b = aabb(e.u)
+			local near = false
+			for _, q in WS:GetPartBoundsInBox(CFrame.new((a + b) / 2), (b - a) + V3(3, 2, 3), opK) do if q.Name:find("연석") then near = true; break end end
+			if not near then bad = "연석 없음" end
+		elseif f:find("^Sidewalk") and (e.x < -473 or (e.x < XE and e.z < -1540)) then   -- 바꾼 곳만 (원래 연석 틈 잡초는 그대로)
+			nDeco += 1
+			if k ~= "보도" then bad = "보도 아님(" .. tostring(k) .. ")" end
+		elseif f:find("^Road") or f:find("Puddles") then
+			nDeco += 1
+			if k == "보도" then bad = "보도 위" end
+		end
+		if bad then table.insert(fl, f .. "." .. e.u.Name .. " " .. bad) end
+	end
+	log(string.format("꾸밈 문제 %d (구역 장식 %d 개 봄)", #fl, nDeco) .. (#fl > 0 and (": " .. table.concat(fl, ", ")) or ""))
+
+	-- 옮긴 것 × 건물·시설·폐차·고가
+	local opM = OverlapParams.new(); opM.FilterType = Enum.RaycastFilterType.Include
+	opM.FilterDescendantsInstances = {WS.Town2_Buildings, PROPS:FindFirstChild("StreetFurniture"), PROPS:FindFirstChild("Wrecks"), WS.Town2_Blockout["고가도로"]}
+	local mh = {}
+	local mvF = SS[STASH_NAME]:FindFirstChild("Moved")
+	for _, v in (mvF and mvF:GetChildren() or {}) do
+		local u = v.Value
+		if u and (u:IsA("Model") and (u:IsDescendantOf(PROPS:FindFirstChild("Wrecks")) or u:IsDescendantOf(PROPS:FindFirstChild("StreetFurniture")))) then
+			for _, p in u:GetDescendants() do
+				if p:IsA("BasePart") then for _, q in WS:GetPartsInPart(p, opM) do if not q:IsDescendantOf(u) then mh[u.Name .. "→" .. top(q)] = true end end end
+			end
+		end
+	end
+	local ml = {} for k in mh do table.insert(ml, k) end
+	log("옮긴 폐차·방호벽 겹침 " .. #ml .. (#ml > 0 and (": " .. table.concat(ml, ", ")) or ""))
 
 	-- (마) 차 상자: 차로 한 칸 (폐차 폭 10.8 + 0.8) × 27, 언덕길 x −524 → L1 x −446 (분리대 끝), 두 차로
 	local probe = Instance.new("Part")
@@ -607,7 +713,7 @@ local function check()
 		end
 		local blocked, nb = {}, 0
 		for _, dir in dirs do
-			for x = -548, -446, 2 do
+			for x = -548, -420, 2 do   -- 뒷바퀴 축 x −420 = 차 앞 −397 까지 (L1 안쪽)
 				local p, t = pathAt(x)
 				local hd = t * dir
 				local c = p + hd * 9
@@ -615,9 +721,7 @@ local function check()
 				probe.CFrame = CFrame.lookAt(pos, pos + V3(hd.X, 0, hd.Y))
 				nb += 1
 				local got = {}
-				for _, q in WS:GetPartsInPart(probe, opC) do
-					if not q:IsDescendantOf(PROPS:FindFirstChild("Wrecks")) then got[top(q)] = true elseif keep then wreck[top(q)] = true end
-				end
+				for _, q in WS:GetPartsInPart(probe, opC) do got[top(q)] = true end   -- 폐차·시설도 막힘으로 셈
 				local l = {} for k in got do table.insert(l, k) end
 				if #l > 0 then table.insert(blocked, string.format("%s x%d: %s", dir == 1 and "→L1" or "→언덕", x, table.concat(l, ", "))) end
 			end
