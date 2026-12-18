@@ -97,6 +97,7 @@ Studio의 후처리 스크립트가 **이름을 보고** 색·재질·충돌을 
 사용자는 **고품질**을 원합니다. 반복해서 많이 깔리는 주력 에셋(컨테이너, 크레인 등 랜드마크)과 형태로 표현할 수 없는 것(글씨, 녹물, 낙서)은 PBR 텍스처(SurfaceAppearance)로 만듭니다. 작은 소품은 계속 색+재질로 둡니다.
 - 맵 4종(Color / Normal / Roughness / Metalness), 각 1024×1024 (Roblox 상한).
 - 색 변형은 **Color 맵만 색마다 따로** 굽고, Normal/Roughness/Metalness는 공유합니다.
+- **건물처럼 넓은 면의 타일 텍스처는 반복 티가 나면 안 됨**: 얼룩은 타일에 그리지 말고 조각으로 흩뿌리고, 올리기 전 `scripts/tile_tools.py` 점수 2.0 이하 확인 (`references/pbr_pipeline.md` 5.6).
 - 에셋 FBX에는 UV가 있는 메쉬와 **이미지 노드가 없는 단순 머티리얼**만 담습니다(텍스처 참조가 있으면 Importer가 엉뚱한 이미지로 SurfaceAppearance를 만들 수 있음).
 - 텍스처는 별도의 **텍스처 견본 FBX**(`TexUpload_<에셋>.fbx`)로 사용자가 가져와서 **그룹 소유**로 올립니다. 게임이 그룹 소유라서, MCP `upload_image`(개인 소유)로 올린 이미지는 불러와지지 않습니다. 그다음 후처리 스크립트가 SurfaceAppearance를 붙입니다. 자세한 굽기·업로드 절차는 `references/pbr_pipeline.md`를 읽으세요.
 - 업로드한 에셋 ID는 `exports/texture_ids.json`과 `scripts/studio_postimport.lua`의 `TEXTURES` 표에 같이 기록합니다.

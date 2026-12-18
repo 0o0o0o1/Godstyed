@@ -15,6 +15,7 @@ sys.path.insert(0, r"D:\god\scripts")
 _src = open(r"D:\god\scripts\observatory_build.py", encoding="utf-8").read().split('\nif __name__ ==')[0]
 exec(_src, globals())
 import parking_layout as Y
+import tile_uv as TU
 
 OUT = r"D:\god\exports"
 YL, FH, TH, G, T = Y.Y, Y.FH, Y.TH, Y.G, Y.T
@@ -27,8 +28,9 @@ RGB = {"conc": (.58, .57, .54), "deck": (.47, .47, .45), "stall": (.50, .50, .48
        "jersey": (.70, .69, .65), "sand": (.55, .48, .36), "lamp": (.88, .88, .84), "pipe": (.62, .18, .15), "psign": (.15, .30, .60),
        "signa": (.30, .50, .70), "signb": (.30, .60, .45), "signc": (.70, .60, .25), "signd": (.65, .35, .30), "signe": (.50, .40, .65), "signf": (.45, .45, .45)}
 UVSC = {"conc": (9., 9.), "deck": (16., 16.), "roof": (16., 16.), "ceil": (16., 16.), "cap": (10., 10.), "hazard": (4., 4.), "core": (12., 12.),
-        "step": (8., 8.), "ramp": (8., 8.), "metal": (6., 6.), "lift": (6., 6.), "door": (6., 6.), "rail": (4., 4.), "rebar": (7., 7.),
+        "step": (8., 8.), "ramp": (16., 16.), "metal": (6., 6.), "lift": (6., 6.), "door": (6., 6.), "rail": (4., 4.), "rebar": (7., 7.),
         "booth": (6., 6.), "stripe": (2., 2.), "jersey": (9., 9.), "sand": (4., 4.), "lamp": (4., 4.), "dark": (4., 4.), "pipe": (4., 4.)}
+PANEL = {"stall": ((14., 30.), (475., -1788.)), "rstall": ((14., 30.), (475., -1788.)), "ceil": ((16., 16.), (558., -1818.))}   # 면을 자르는 칸 (간격 x·z, 원점)
 SEE_THROUGH = ("glass",)
 CHUNKS = []
 LEAVES = []                                                              # 충돌 없는 문짝·떨어진 팔 자리 (y0, y1, 월드 4점) → Parking_leaves.json
@@ -55,15 +57,34 @@ SIGNC = [_c("conc", "sign" + "abcdef"[k], "ceil") for k in range(6)]
 
 
 def planar_uv(mat, bp, n):
-    if mat in ("stall", "rstall"):                                      # 한 UV 칸 = 주차 한 칸 (14 × 30)
-        return [((ORG[0] - c.x - SX0) / 14.0, (c.y + ORG[2] + 1788.0) / 30.0) for c in bp]
+    """평면마다 UV 시작·뒤집기를 다르게 (tile_uv.shift) → 층·벽끼리 같은 무늬가 줄 맞지 않음. 같은 평면 안은 이어짐."""
+    pl = (mat, round(n.x, 2), round(n.y, 2), round(n.z, 2), round(bp[0].dot(n) + 0.137, 0))
+    if mat in ("stall", "rstall"):                                      # 한 UV 칸 = 주차 한 칸 (14 × 30), 칸마다 뒤집기
+        uv = [((ORG[0] - c.x - SX0) / 14.0, (c.y + ORG[2] + 1788.0) / 30.0) for c in bp]
+        i, j = (math.floor(sum(q[k] for q in uv) / len(uv)) for k in (0, 1))
+        fu, fv = TU.h01(pl, i, j, "u") < .5, TU.h01(pl, i, j, "v") < .5
+        return [(i + 1 - (u - i) if fu else u, j + 1 - (v - j) if fv else v) for u, v in uv]
     if mat.startswith("sign") and len(mat) == 5:                         # 층 표시 판 7 × 5 (코어 남쪽 벽) = UV 0..1
         return [((round(ORG[0] - c.x, 3) - 521.0) % 84.0 / 7.0, (round(c.z + ORG[1], 3) - 27.5) % 12.0 / 5.0) for c in bp]
     su, sv = UVSC.get(mat, (4.0, 4.0))
-    if abs(n.z) > 0.7:
-        return [(c.x / su, c.y / sv) for c in bp]
-    t = Vector((-n.y, n.x, 0.0)).normalized()
-    return [(c.dot(t) / su, c.z / sv) for c in bp]
+    flat = abs(n.z) > 0.7
+    if flat:
+        uv = [(c.x / su, c.y / sv) for c in bp]
+    else:
+        t = Vector((-n.y, n.x, 0.0)).normalized()
+        uv = [(c.dot(t) / su, c.z / sv) for c in bp]
+    if mat in ("deck", "roof"):
+        f = TU.shift(pl)
+    elif mat == "ramp":                                                  # 홈 0.5 간격 = 1/32
+        f = TU.shift(pl, (0, 1 / 32))
+    elif mat == "core" and not flat:                                     # 블록 2 폭 = 1/6, 높이 띠가 있어 세로는 그대로
+        f = TU.shift(pl, (1 / 6, None), (True, False))
+    elif mat == "ceil" and flat:                                         # 거푸집 4 × 8 줄에 맞춰 칸(16 × 16)마다 다르게
+        e = 1e-4; ij = [(math.floor(min(q[k] for q in uv) + e), math.floor(max(q[k] for q in uv) - e)) for k in (0, 1)]
+        f = TU.shift(pl + ((ij[0][0], ij[1][0]) if ij[0][0] == ij[0][1] and ij[1][0] == ij[1][1] else ()), (.25, .5))
+    else:
+        return uv
+    return [f(u, v) for u, v in uv]
 
 
 def pshell(AS, skip):
@@ -97,10 +118,75 @@ def pshell(AS, skip):
                         q = [0, 0, 0]; q[axis] = float(c); q[oth[0]] = float(a); q[oth[1]] = float(b); pts.append(tuple(q))
                     n = [0, 0, 0]; n[axis] = sgn
                     quads.append((pts, tuple(n), names[int(key) - 1]))
-    for poly, n, m in fix_tj(quads):
+    cut = []
+    for pts, n, m in quads:                                              # 주차 칸·천장 칸으로 자름 (칸마다 UV 를 다르게)
+        if m in PANEL and n[1]:
+            cut += [(q, n, m) for q in TU.split_rect(pts, (0, 2), *PANEL[m])]
+        else:
+            cut.append((pts, n, m))
+    for poly, n, m in fix_tj(cut):
         cx = sum(p[0] for p in poly) / len(poly)
         (AS["frameW"] if cx < ORG[0] else AS["frameE"]).face(m, poly, n)
     GOPS.clear()
+
+
+# ---------------- 낡음 조각 (기름·물웅덩이·타이어·이끼 = wearf, 천장 물 얼룩·그을음·벽 물때·벗겨짐 = wearw) ----------------
+def wear(col, seed=23):
+    """타일에 없는 큰 얼룩을 자리·방향·크기 다르게 흩뿌림 (텍스처 parking_textures.py wearf·wearw, 4 × 4 칸)."""
+    rng = random.Random(seed); A = Acc("ParkingWear", ORG); U = rng.uniform
+    S = TU.Scatter([o for o in col.objects if o.type == "MESH"])
+    W = lambda p: (ORG[0] - p.x, p.z + ORG[1], p.y + ORG[2])             # Blender 로컬 → 월드
+    L = lambda x, y, z: Vector((ORG[0] - x, z - ORG[2], y - ORG[1]))
+    rep = {}
+    def go(kind, mat, cells, x, y, z, n, up, w, h, allow, **k):
+        nb = Vector((-n[0], n[2], n[1]))
+        ok = S.add(lambda m, q, uv: A.face(m, [W(p) for p in q], n, uv=uv), mat, rng.choice(cells), L(x, y, z), nb,
+                   Vector((-up[0], up[2], up[1])), w, h, allow, flipu=rng.random() < .5, **k)
+        rep[kind] = rep.get(kind, 0) + ok
+    def spin():
+        a = U(0, 2 * math.pi); return (math.cos(a), 0, math.sin(a))
+    FL = ("deck", "stall", "roof", "rstall")
+    for k in range(6):
+        y, top = YL[k], k == 5
+        for i in range(12):                                              # 주차 칸 기름: 칸마다 있을 수도 없을 수도
+            for j in range(2):
+                if rng.random() < (.2 if top else .38):
+                    d = U(3, 6.5)
+                    go("기름", "wearf", range(0, 4), SX0 + 14 * i + 7 + U(-1.6, 1.6), y, SZ0 + 30 * j + rng.choice((U(5, 9), U(21, 25))), (0, 1, 0), spin(), d, d, FL)
+        for kind, cells, cnt, lo, hi in (("물웅덩이", range(4, 8), 26 if top else 14, 5, 12), ("흙먼지", (14, 15), 26 if top else 18, 6, 13),
+                                         ("이끼", (12, 13), 40 if top else (6 if k == 4 else 0), 3, 8)):
+            for _ in range(cnt):
+                d = U(lo, hi); go(kind, "wearf", cells, U(Y.X0 + 4, Y.LW0 - 3), y, U(Y.RN - 18, Y.RS + 18), (0, 1, 0), spin(), d, d * U(.75, 1.1), FL)
+        for _ in range(5 if top else 12):                                # 타이어 줄: 남·북 통로 = x 방향, 서쪽 통로 = z 방향
+            t = rng.random()
+            if t < .75:
+                go("타이어", "wearf", range(8, 12), U(470, 640), y, rng.choice((-1777.0, -1859.0)) + U(-3, 3), (0, 1, 0), (U(-.08, .08), 0, 1), U(12, 18), 8, FL)
+            else:
+                go("타이어", "wearf", range(8, 12), 462.0 + U(-2, 2), y, U(-1846, -1790), (0, 1, 0), (1, 0, U(-.08, .08)), U(12, 18), 8, FL)
+        if k < 5:
+            sl = (YL[k + 1] - YL[k]) / (Y.RN - Y.RS); nr = Vector((0, 1, -sl)).normalized()   # 경사로 (남 낮음 → 북 높음)
+            for kind, cells, cnt in (("경사로 기름", range(0, 4), 3), ("경사로 흙", (14, 15), 3), ("경사로 타이어", range(8, 12), 3)):
+                for _ in range(cnt):
+                    z = U(Y.RN + 8, Y.RS - 8); x = U(Y.LW1 + 5, Y.X1 - T - 5); w = U(10, 14) if "타이어" in kind else U(3, 7)
+                    go(kind, "wearf", cells, x, YL[k] + (z - Y.RS) * sl, z, tuple(nr), (1, 0, 0) if "타이어" in kind else spin(), w, min(w, 8), ("ramp",))
+            yc = YL[k + 1] - TH
+            for kind, cells, cnt, lo, hi in (("천장 물", range(0, 4), 26 + 8 * (k == 4), 3, 9), ("천장 그을음", range(4, 8), 22, 6, 13)):
+                for _ in range(cnt):
+                    d = U(lo, hi); go(kind, "wearw", cells, U(Y.X0 + 4, Y.LW0 - 3), yc, U(Y.RN - 18, Y.RS + 18), (0, -1, 0), spin(), d, d * U(.7, 1.1), ("ceil",), clear=.3)
+        for _, ca in Y.CORES:                                            # 코어 바깥 벽 네 면
+            x0, x1, z0, z1 = Y.core_box(ca); ht = 11.0 if k < 5 else 8.0
+            for (n, fx) in (((0, 0, 1), None), ((0, 0, -1), None), ((-1, 0, 0), x0), ((1, 0, 0), x1)):
+                for kind, cells, cnt in (("벽 물때", range(8, 12), 3), ("벽 벗겨짐", range(12, 16), 2), ("벽 곰팡이", (6, 7), 1)):
+                    for _ in range(cnt):
+                        w = U(2.5, 5); h = U(4, 7) if kind == "벽 물때" else w * U(.7, 1.1)
+                        cy = y + (ht - .7 - h / 2 if kind == "벽 물때" else U(4.2 + h / 2, max(4.3 + h / 2, ht - 1 - h / 2)) if kind == "벽 벗겨짐" else U(h / 2, 4))
+                        cx, cz = (U(x0 + w / 2, x1 - w / 2), z1 if n[2] > 0 else z0) if fx is None else (fx, U(z0 + w / 2, z1 - w / 2))
+                        go(kind, "wearw", cells, cx, cy, cz, n, (0, 1, 0), w, h, ("core",))
+    out = A.finish(col)
+    for o in col.objects:
+        if o.name.startswith("ParkingWear"):
+            o.data.materials[0].diffuse_color = (.2, .12, .05, 1) if "wearf" in o.name else (.2, .3, .6, 1)
+    return "낡음 조각 %d (못 놓음 %d) %s" % (S.n, S.miss, rep)
 
 
 # ---------------- 칸 격자 (상자 모형 표 그대로 + 보·주차선·층 표시·승강기 홈·구멍 가장자리 홈) ----------------
@@ -646,6 +732,8 @@ if __name__ == "__main__" and "--" in sys.argv:
     if "check" in args:
         exec(open(r"D:\god\scripts\coplanar_check.py", encoding="utf-8").read(), globals())
         print("COPL", check_coplanar(["Parking"], limit=int(os.environ.get("OVL", "25"))))
+    if "export" in args or "prev" in args:
+        print("WEAR", wear(bpy.data.collections["Parking"]))
     if "export" in args:
         print(export())
     if "prev" in args:

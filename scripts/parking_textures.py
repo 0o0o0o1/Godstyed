@@ -2,11 +2,13 @@
 #   python scripts/parking_textures.py [이름...]
 #   올리기: python scripts/upload_images.py Parking exports/textures/parking  → parking_place.lua PK 표
 # UV 크기는 scripts/parking_build.py (planar_uv, UVSC) 그대로:
-#   deck 16 · roof 16 · ramp 8 (윗면 = Blender x,y) · core 12 (옆면 u = 벽 따라, v = 높이; 층 바닥 높이 ≡ 0.5 mod 12)
+#   deck 16 · roof 16 · ramp 16 (윗면 = Blender x,y) · core 12 (옆면 u = 벽 따라, v = 높이; 층 바닥 높이 ≡ 0.5 mod 12)
 #   stall·rstall = 한 칸 14 × 30 (u 0 = 칸 사이 세로선, v 0·1 = 머리 선 / 통로 끝 선)
 #   hazard 4 (기둥 밑 1.2·요금소 섬 옆면, 바닥 높이 ≡ 0.5 mod 4) · stripe 2 (차단기 팔, 옆면은 u 가 길이, 윗면은 v 가 길이 → 45° 빗금)
 #   signa..signf 층 표시 판 7 × 5 한 장 (u = 월드 x 오른쪽, 이미지 위 = 위) · psign P 간판 3 × 18 한 장 (양면 다 바로 읽힘)
 # 경찰서 police_textures.py 처럼 바탕 + '낡은 결' 층 (사용자 "너무 깨끗해"). 긴 금 선은 바닥에도 옅게만.
+# 반복 티 없앰 (2026-12-18 사용자 "텍스처가 반복적"): 타일에는 잔결·줄눈만, 기름·물·이끼·벗겨짐 같은 눈에 띄는 얼룩은
+#   wearf (바닥)·wearw (천장·벽) 알파 아틀라스 4×4 → parking_build.py wear() 가 자리·방향·크기를 다르게 흩뿌림. 검사 = tile_tools.py.
 # stall 은 deck 과, rstall 은 roof 와 같은 바탕 함수 (같은 결·톤) — 30 스터드 정사각 틀(2048 px)에서 14 × 30 을 잘라 늘림.
 import sys, os
 import numpy as np
@@ -15,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(__file__))
 import office_textures as K
 import police_textures as PT
+import tile_tools as TT
 from office_textures import smooth, blur, mix, rgb
 
 K.OUT = os.path.join(os.path.dirname(__file__), "..", "exports", "textures", "parking")   # police import 가 바꾼 것 되돌림
@@ -69,33 +72,15 @@ def conc_base(T, seed, roof=False):
     # ===== 낡은 결 =====
     rw = np.random.default_rng(seed + 1000)
     # 잔금은 안 그림 (구불한 검은 줄이 'AI 티' 로 보임, 2026-12-18 미리보기)
-    # 타이어 자국 (가로로 긴 고무 줄, 통로 방향 = u)
-    tire = smooth(0.56, 0.8, fb(P(1.0), 4, aniso=(14.0, 1.0), rng=rw)) * smooth(0.4, 0.7, nz(P(6), rng=rw))
-    col = mix(col, rgb((48, 46, 44)), W * (0.12 if roof else 0.22) * tire)
-    # 기름 얼룩 (속 짙고 번들, 테두리)
-    oi, orr = PT.stains(rw, x, y, T, T, max(2, int(T * T / 70)), 0.6, 2.4)
-    oil = np.clip(oi * (0.6 + 0.5 * fb(P(0.5), 4, rng=rw)), 0, 1)
-    col = mix(col, rgb((52, 48, 43)), W * (0.25 if roof else 0.35) * blur(oil, 3.0))   # 가장자리 부드럽게 (별 모양 방지)
-    col = mix(col, col * 0.75, W * 0.3 * orr)
-    rough = rough - W * 0.3 * oil
-    # 마른 물웅덩이 자국 (크게, 연하게)
-    pi, pr = PT.stains(rw, x, y, T, T, max(2, int(T * T / 110)), 2.0, 5.0)
-    col = mix(col, col * rgb((150, 142, 124)), W * (0.45 if roof else 0.25) * pi)
-    col = mix(col, col * 0.8, W * 0.3 * pr)
     # 흙먼지·부스러기
-    dirt = smooth(0.5, 0.8, fb(P(5), 5, rng=rw))
+    dirt = smooth(0.5, 0.8, fb(P(0.8), 5, rng=rw))
     col = mix(col, rgb((104, 94, 78)), W * 0.35 * dirt)
     grit = K.spots(rw, int(0.5 * T * T), P(0.03), P(0.08)) * smooth(0.45, 0.7, nz(P(4), rng=rw))
     col = mix(col, rgb((84, 78, 70)), W * 0.3 * grit); h += 0.08 * grit
     rough = rough + W * (0.06 * dirt + 0.08 * grit)
-    if roof:   # 옥상: 이끼·지의류·바램
+    if roof:   # 옥상: 바램 (이끼는 wearf 조각)
         col = mix(col, rgb((168, 164, 152)), W * 0.25 * smooth(0.3, 0.8, fb(P(6), 5, rng=rw)))
-        moss = smooth(0.62, 0.8, fb(P(4), 5, rng=rw)) * (0.5 + 0.5 * nz(P(0.3), rng=rw))
-        moss = np.clip(moss + 0.7 * pi * smooth(0.5, 0.7, fb(P(1.0), 4, rng=rw)), 0, 1)
-        col = mix(col, rgb((60, 70, 42)), W * 0.6 * moss)
-        lich = smooth(0.6, 0.75, fb(P(0.6), 4, rng=rw)) * smooth(0.5, 0.7, nz(P(8), rng=rw))   # 지의류 = 점 대신 얼룩
-        col = mix(col, rgb((150, 148, 122)), W * 0.3 * lich)
-        h += 0.05 * moss; rough = rough + W * 0.08 * moss
+    col = TT.flatten(col, 1.0 / T)                                                  # 1 스터드보다 큰 얼룩 걷어냄
     return col, h, rough
 
 
@@ -134,24 +119,6 @@ def paint_lines(col, h, rough, seed, roof):
     return col, h, rough
 
 
-def stall_extra(col, h, rough, seed, roof):
-    """칸 안: 바퀴 자리 고무 자국, 엔진 아래 기름 (머리 쪽 = 양 끝 어느 쪽이든)."""
-    rng = np.random.default_rng(seed)
-    x, y = grid(14.0, 30.0)
-    wheel = smooth(1.2, 0.3, np.minimum(np.abs(x - 3.6), np.abs(x - 10.4)))
-    track = wheel * smooth(0.45, 0.75, fb(60, 4, aniso=(1.0, 6.0), rng=rng))
-    col = mix(col, rgb((52, 50, 47)), W * (0.12 if roof else 0.2) * track)
-    oil = np.zeros_like(x)
-    for cy in (rng.uniform(4.5, 7.5), rng.uniform(22.5, 25.5)):
-        cx = 7.0 + rng.uniform(-1.2, 1.2)
-        d = np.sqrt(((x - cx) / rng.uniform(1.6, 2.4)) ** 2 + ((y - cy) / rng.uniform(1.8, 2.8)) ** 2)
-        d += 0.6 * (fb(30, 5, aniso=(1.0, 2.14), rng=rng) - 0.5)
-        oil = np.maximum(oil, smooth(1.0, 0.35, d) * rng.uniform(0.6, 1.0))
-    col = mix(col, rgb((40, 37, 34)), W * (0.35 if roof else 0.55) * oil)
-    rough = rough - W * 0.3 * oil
-    return col, h, rough
-
-
 def deck():
     setN(1024); col, h, rough = conc_base(16.0, 301)
     K.save("deck", col, h, rough, 3.0)
@@ -164,33 +131,30 @@ def roof():
 
 def stall():
     col, h, rough = cell_crop(False, 301)
-    col, h, rough = stall_extra(col, h, rough, 311, False)
     col, h, rough = paint_lines(col, h, rough, 321, False)
     K.save("stall", col, h, rough, 3.0)
 
 
 def rstall():
     col, h, rough = cell_crop(True, 302)
-    col, h, rough = stall_extra(col, h, rough, 312, True)
     col, h, rough = paint_lines(col, h, rough, 322, True)
     K.save("rstall", col, h, rough, 3.0)
 
 
 def ramp():
-    """경사로 8 × 8: deck 결 + 가로 미끄럼 방지 홈 (0.5 간격, 월드 z 방향으로 끊김 없음) + 바퀴 길 닳음."""
-    setN(1024); col, h, rough = conc_base(8.0, 303)
+    """경사로 16 × 16: deck 결 + 가로 미끄럼 방지 홈 (0.5 간격, 월드 z 방향으로 끊김 없음) + 바퀴 길 닳음."""
+    setN(1024); col, h, rough = conc_base(16.0, 303)
     rng = np.random.default_rng(313)
-    x, y = grid(8.0, 8.0)
-    fy = (y + 0.02 * (nz(30, rng=rng) - 0.5)) % 0.5
+    x, y = grid(16.0, 16.0)
+    fy = (y + 0.02 * (nz(15, rng=rng) - 0.5)) % 0.5
     g = smooth(0.09, 0.05, np.abs(fy - 0.25))                                       # 홈 폭 0.1
-    brk = smooth(0.62, 0.7, fb(80, 4, rng=rng) + 0.04 * nz(2, rng=rng))             # 홈 가장자리 부서짐
+    brk = smooth(0.62, 0.7, fb(20, 4, rng=rng) + 0.04 * nz(2, rng=rng))             # 홈 가장자리 부서짐
     g = np.clip(g + 0.6 * brk * smooth(0.16, 0.08, np.abs(fy - 0.25)), 0, 1)
     col = mix(col, col * 0.55, 0.75 * g)
-    dirtg = g * smooth(0.4, 0.7, fb(50, 4, rng=rng))
+    dirtg = g * smooth(0.4, 0.7, fb(20, 4, rng=rng))
     col = mix(col, rgb((76, 68, 56)), W * 0.5 * dirtg)                              # 홈에 낀 흙
     h = h - 0.25 * g
-    tire = smooth(0.5, 0.75, fb(40, 4, aniso=(1.0, 10.0), rng=rng))                 # 오르내리는 방향(세로) 고무 줄
-    col = mix(col, rgb((50, 48, 45)), W * 0.25 * tire)
+    col = TT.flatten(col, 1.0 / 16)
     rough = rough + 0.1 * g
     K.save("ramp", col, h, rough, 4.0)
 
@@ -222,24 +186,14 @@ def core():
     rough = 0.7 + 0.08 * fb(P(1), 3, rng=rng) + 0.1 * joint
     # ===== 낡은 결 =====
     rw = np.random.default_rng(1304)
-    peel_n = fb(P(0.9), 5, rng=rw) + 0.05 * nz(P(0.05), rng=rw)
-    reg = smooth(0.45, 0.7, nz(P(4), rng=rw))
-    peel = smooth(0.66, 0.68, peel_n) * reg
-    edge = (smooth(0.62, 0.66, peel_n) * reg - peel).clip(0, 1)
-    col = mix(col, col * 0.78, W * 0.5 * edge)
-    col = mix(col, rgb((128, 124, 116)) * (0.85 + 0.25 * nz(P(0.05), rng=rw))[..., None], W * peel)   # 블록 드러남
-    h = h - 0.06 * peel
-    streak = PT.vstreak(rw, P(0.25), 14.0) * smooth(12.0, 4.0, hf)                  # 위에서 흘러내린 물때
-    col = mix(col, col * rgb((112, 104, 92)), W * 0.45 * streak)
-    st_i, st_r = PT.stains(rw, x, y, T, T, 3, 1.2, 3.0)                             # 물 샌 얼룩
-    col = mix(col, col * rgb((160, 148, 122)), W * 0.4 * st_i); col = mix(col, col * 0.8, W * 0.35 * st_r)
     grime = smooth(2.2, 0.5, hf) * smooth(0.35, 0.7, fb(P(1.5), 4, rng=rw))          # 바닥 쪽 흙때
     col = mix(col, rgb((70, 64, 54)), W * 0.45 * grime)
     scuff = smooth(0.62, 0.8, fb(P(0.6), 4, aniso=(5.0, 1.0), rng=rw)) * smooth(1.0, 1.6, hf) * smooth(3.6, 3.0, hf)
     col = mix(col, rgb((60, 58, 56)), W * 0.3 * scuff)                              # 긁힌 자국
     mold = smooth(0.62, 0.8, fb(P(2), 5, rng=rw)) * (smooth(2.5, 0.6, hf) + smooth(9.5, 11.5, hf)).clip(0, 1)
     col = mix(col, rgb((46, 52, 40)), W * 0.4 * mold)
-    rough = rough + W * (0.15 * peel + 0.1 * grime)
+    rough = rough + W * 0.1 * grime
+    col = TT.flatten(col, 1.0 / T, "u")                                             # 높이 띠는 남기고 가로 반복만 걷어냄
     K.save("core", col, h, rough, 3.0)
 
 
@@ -421,18 +375,77 @@ def ceil():
     h = 0.5 + 0.03 * grain + 0.05 * seam - 0.15 * tie
     rough = 0.85 + 0.06 * fb(P(1), 3, rng=rng)
     rw = np.random.default_rng(1307)
-    si, sr = PT.stains(rw, x, y, T, T, 5, 1.5, 4.0)                                  # 물 샌 얼룩
-    col = mix(col, col * rgb((150, 136, 108)), W * 0.5 * si); col = mix(col, col * 0.72, W * 0.4 * sr)
-    eff = smooth(0.6, 0.8, fb(P(0.8), 5, rng=rw)) * np.clip(sr * 1.5 + 0.3 * si, 0, 1)
-    col = mix(col, rgb((206, 204, 194)), W * 0.6 * eff)                              # 백화 (테두리 흰 가루)
-    soot = smooth(0.55, 0.85, fb(P(5), 5, rng=rw))
-    col = mix(col, rgb((60, 58, 56)), W * 0.4 * soot)                                # 배기 그을음
-    col = mix(col, rgb((52, 58, 44)), W * 0.3 * smooth(0.68, 0.85, fb(P(2), 5, rng=rw)) * si)   # 곰팡이
-    rough = rough + 0.1 * eff
+    col = mix(col, rgb((70, 68, 64)), W * 0.2 * smooth(0.5, 0.85, fb(P(0.6), 5, rng=rw)))   # 옅은 그을음 (큰 물 얼룩은 wearw 조각)
+    col = TT.flatten(col, 1.0 / T)
     K.save("ceil", col, h, rough, 3.0)
 
 
-ALL = ["deck", "roof", "stall", "rstall", "ramp", "ceil", "core", "hazard", "stripe",
+# ---------- 낡음 조각 아틀라스 (알파, 4 × 4, 칸 가장자리 알파 0) ----------
+def _cells(rng):
+    """칸 안 좌표 (-1..1), 칸 번호, 둥글지 않은 거리 (칸마다 다른 모양)."""
+    N = 1024; C = N // 4
+    p = (np.arange(N) + 0.5) % C / C * 2 - 1
+    dx = np.repeat(p[None, :], N, 0); dy = np.repeat(p[:, None], N, 1)
+    q = np.arange(N) // C; k = np.repeat(q[:, None], N, 1) * 4 + np.repeat(q[None, :], N, 0)
+    big = fb(34, 5, rng=rng) - 0.5; big /= big.std(); fine = fb(7, 4, rng=rng) - 0.5; fine /= fine.std()
+    r = np.sqrt(dx ** 2 + dy ** 2) + 0.15 * big + 0.04 * fine
+    edge = smooth(0.97, 0.78, np.maximum(np.abs(dx), np.abs(dy)))
+    return dx, dy, k, r, edge, big, fine
+
+
+def _save_wear(name, col, a, h, rough):
+    os.makedirs(K.OUT, exist_ok=True)
+    u8 = lambda v: (np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8)
+    Image.fromarray(u8(np.dstack([col, a])), "RGBA").save(os.path.join(K.OUT, name + "_Color.png"))
+    Image.fromarray(u8(K.normal_from_height(h, 3.0))).save(os.path.join(K.OUT, name + "_Normal.png"))
+    Image.fromarray(u8(rough * np.ones_like(a))).save(os.path.join(K.OUT, name + "_Roughness.png"))
+    print("saved", name)
+
+
+def wearf():
+    """바닥 조각: 0~3 기름 · 4~7 마른 물웅덩이 · 8~11 타이어 줄 (u 방향) · 12~13 이끼 · 14~15 흙먼지."""
+    setN(1024); rng = np.random.default_rng(351)
+    dx, dy, k, r, edge, big, fine = _cells(rng); row = k // 4
+    blob = smooth(0.74, 0.3, r); n = fb(10, 4, rng=rng); gr = (0.85 + 0.3 * nz(2, rng=rng))[..., None]
+    ring = smooth(0.5, 0.66, r) * smooth(0.76, 0.69, r)
+    oil = blob * (0.5 + 0.45 * n)
+    pud = 0.26 * smooth(0.74, 0.62, r) + 0.3 * ring
+    t = smooth(0.17, 0.07, np.abs(np.abs(dy + 0.06 * np.sin(2 * dx + k)) - 0.5) + 0.02 * fine)
+    tire = t * smooth(0.95, 0.35, np.abs(dx)) * smooth(0.25, 0.7, fb(16, 4, aniso=(5.0, 1.0), rng=rng)) * 0.75
+    moss = smooth(0.72, 0.45, r + 0.10 * fine) * smooth(0.3, 0.55, n + 0.2 * blob) * 0.9
+    dust = smooth(0.78, 0.25, r) * smooth(0.25, 0.75, n) * 0.6
+    sel = [row == 0, row == 1, row == 2, (k == 12) | (k == 13), k >= 14]
+    a = np.select(sel, [oil, pud, tire, moss, dust]) * edge
+    col = np.select([m[..., None] for m in sel], [np.ones(a.shape + (3,)) * rgb(c) for c in
+                    ((44, 41, 37), (78, 71, 60), (46, 44, 42), (60, 70, 42), (104, 94, 76))]) * gr
+    h = 0.5 + 0.12 * moss * (row == 3) * n
+    rough = np.select(sel, [0.5 + 0 * a, 0.75 + 0 * a, 0.75 + 0 * a, 0.95 + 0 * a, 0.95 + 0 * a])
+    _save_wear("wearf", col, a, h, rough)
+
+
+def wearw():
+    """천장·벽 조각 (이미지 위 = 벽 위): 0~3 천장 물 얼룩+백화 테두리 · 4~7 그을음·곰팡이 · 8~11 흘러내린 물때 · 12~15 칠 벗겨짐 (블록 드러남)."""
+    setN(1024); rng = np.random.default_rng(352)
+    dx, dy, k, r, edge, big, fine = _cells(rng); row = k // 4
+    n = fb(10, 4, rng=rng); gr = (0.85 + 0.3 * nz(2, rng=rng))[..., None]
+    ring = smooth(0.52, 0.66, r) * smooth(0.76, 0.7, r); eff = ring * smooth(0.45, 0.65, n)
+    leak = 0.35 * smooth(0.74, 0.6, r) * (0.6 + 0.6 * n) + 0.4 * ring
+    soot = 0.5 * smooth(0.8, 0.15, r) * (0.5 + 0.7 * n)
+    v = (dy + 1) / 2                                                                  # 0 = 위
+    col1 = smooth(0.42, 0.66, fb(9, 4, aniso=(1.0, 14.0), rng=rng))
+    run = 0.6 * col1 * smooth(0.02, 0.12, v) * smooth(0.95, 0.2, v + 0.12 * big) * smooth(0.85, 0.4, np.abs(dx))
+    peel = smooth(0.60, 0.57, r + 0.05 * fine); lip = smooth(0.68, 0.6, r + 0.05 * fine) * (1 - peel)
+    sel = [row == 0, row == 1, row == 2, row == 3]
+    a = np.select(sel, [np.maximum(leak, 0.6 * eff), soot, run, np.maximum(0.95 * peel, 0.35 * lip)]) * edge
+    J = lambda c: np.ones(a.shape + (3,)) * rgb(c)
+    c0 = mix(J((98, 86, 66)), J((206, 204, 194)), eff)
+    c1 = np.where((k % 4 < 2)[..., None], J((58, 56, 54)), J((54, 60, 46)))
+    c3 = mix(J((62, 60, 54)), J((128, 124, 116)), peel)
+    col = np.select([m[..., None] for m in sel], [c0, c1, J((88, 80, 66)), c3]) * gr
+    _save_wear("wearw", col, a, 0.5 - 0.12 * peel * (row == 3), 0.85 + 0 * a)
+
+
+ALL = ["wearf", "wearw", "deck", "roof", "stall", "rstall", "ramp", "ceil", "core", "hazard", "stripe",
        "signa", "signb", "signc", "signd", "signe", "signf", "psign"]
 
 if __name__ == "__main__":

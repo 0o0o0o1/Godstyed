@@ -67,6 +67,16 @@
 - Blender 좌표 (x, y, z) → 가져온 모델 로컬 (-x, z, y). 모델을 `CFrame.Angles(0, π/2, 0)`로 돌리면 Blender x → Roblox +Z, Blender y → Roblox +X.
 - 에셋 FBX를 내보낼 때는 이미지 노드가 없는 단순 머티리얼(`MX_Plain_<키>`)로 잠깐 바꿔서 내보내고 다시 미리보기 머티리얼로 돌려놓음.
 
+## 5.6 타일 반복 티 없애기 (새 건물은 반드시, 2026-12-18 주차 빌딩에서 검증)
+
+원인: 타일 한 장(16 스터드) 안에 기름·물 얼룩·이끼·벗겨짐이나 큰 톤 얼룩을 그려 넣으면, 넓은 면에서 같은 얼룩이 줄지어 보임. 세 겹으로 나눔:
+1. **타일 = 잔결 + 원래 반복되는 구조(줄눈·홈·거푸집 자국)만.** 마지막에 `tile_tools.flatten(col, 1 / 타일스터드)` (걸레받이·띠가 있는 벽은 `"u"`).
+   올리기 전 검사 `python scripts/tile_tools.py exports/textures/<건물> --u <벽 키들> --skip <간판·빗금·아틀라스>` → 모두 **2.0 이하** (병원 지붕 1.8 = 통과, 고치기 전 주차 빌딩 4.7~8.1, 고친 뒤 0.15~0.48). 빗금처럼 무늬 자체가 큰 것만 예외.
+2. **면마다 UV 엇갈림** `scripts/tile_uv.py`: `planar_uv` 에서 평면 열쇠로 `shift(key, step, flip)`. 줄눈이 있으면 step 을 줄눈 간격에 맞추고, 높이가 정해진 벽은 세로를 안 움직임. 주차 칸·거푸집처럼 칸이 있으면 `split_rect` 로 잘라 칸마다 뒤집기.
+3. **큰 얼룩 = 낡음 조각** (알파 아틀라스 4×4): `tile_uv.Scatter` 로 자리·방향·크기를 다르게. 벽·기둥에 걸치거나 다른 재질에 닿거나 서로 겹치면 알아서 뺌. 면에서 0.03 띄움, 충돌·쿼리·그림자 끔. 겹침 검사(`check_*`) 뒤에 붙일 것.
+   - **SurfaceAppearance AlphaMode = Transparency 만으로는 알파 0.5 에서 딱딱하게 잘림 → MeshPart.Transparency = 0.02 로 주면 부드럽게 섞임.**
+예: `parking_textures.py` (conc_base·wearf·wearw), `parking_build.py` (planar_uv·pshell·wear), `parking_place.lua`.
+
 ## 6. 색 변형별 주의
 - 밝은 바탕색(DirtyWhite 등)에는 **흰 글씨가 묻혀 안 보입니다.** 밝은 색 변형은 글씨를 짙은 남색(38, 46, 68)으로 바꿔서 굽습니다. 셰이더의 글씨 색 Mix 노드 이름은 `TEXTMIX`입니다.
 - 굽는 오브젝트는 `hide_render = False`여야 합니다 (작업용 오브젝트를 숨길 때 `hide_set`만 쓰고 `hide_render`는 끄지 마세요).
