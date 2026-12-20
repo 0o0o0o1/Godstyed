@@ -667,7 +667,6 @@ def load(A, f, sx, h, sz, rng):
 
 
 def racks(A, AP, rng):
-    prop = [EXT(r) for r in ROWS if r[1] == "prop" and r[0].startswith("선반")]
     for nm, x in Y.RACKS:
         pr = [EXT(r) for r in ROWS if r[0] == nm + " 기둥"]
         for k, (x0, x1, y0, y1, z0, z1) in enumerate(pr):
@@ -695,19 +694,20 @@ def racks(A, AP, rng):
             else:
                 ca = za
             cb = Y.RZ0 - .53 if zb > Y.RZ0 - .4 else zb
-            sag = lambda z: 0.0
             for (a, b) in ((x0 + .03, x0 + .16), (x1 - .16, x1 - .03)):
-                box(A, "shelf", a, b, y0 - .12, y1 - .1, za, zb)
-            box(A, "shelf", x0 + 3.4, x0 + 3.6, y0, y1 - .1, ca, cb)
+                box(A, "shelf", a, b, y0 - .12, y1 - .12, za, zb)
+            box(A, "shelf", x0 + 3.4, x0 + 3.6, y0, y1 - .12, ca, cb)
             n = 6
             for i in range(n):
                 a, b = ca + (cb - ca) * i / n + .03, ca + (cb - ca) * (i + 1) / n - .03
-                used = any(p[2] < y1 + .2 and p[2] > y1 - .2 and p[0] < x1 and p[1] > x0 and p[4] < b and p[5] > a for p in prop)
-                r_ = rng.random()
-                if not used and r_ < .5:
-                    continue
-                e = x1 - .03 - (rng.uniform(1, 4) if not used and r_ < .75 else 0)
-                box(A, "board", x0 + .03, e, y1 - .09, y1, a, b)
+                # 판은 빠짐없이 (충돌이 통판이라 빠지면 투명한 바닥이 됨): 조금씩 밀리고, 끝이 이 빠지고, 새 판이 섞임
+                m = "wood" if rng.random() < .22 else "board"; dy = rng.choice((0, 0, .012, .025)); e0, e1 = x0 + .03 + rng.uniform(0, .12), x1 - .03 - rng.uniform(0, .12)
+                if rng.random() < .3:
+                    c = a + (b - a) * rng.uniform(.3, .7); d0 = rng.uniform(.1, .3)
+                    for (q0, q1, dd) in ((a, c, 0), (c, b, d0)):
+                        box(A, m, e0, e1 - dd, y1 - .09 - dy, y1 - dy, q0, q1)
+                else:
+                    box(A, m, e0, e1, y1 - .09 - dy, y1 - dy, a, b)
     for r in ROWS:
         if r[1] == "prop":
             f = Fr((r[2], r[3] - r[6] / 2, r[4]), r[9]); load(AP, f, r[5], r[6], r[7], rng)
@@ -887,7 +887,7 @@ def east(A, AR, AS, AC, rng):
     mound(A, rng, ax0, ax1 - .02, az0, az1, lambda x, z: P0 + (ay - P0) * edge(z, az0, az1, 2.4), P0, step=1.0, nz=.4)
     mound(A, rng, bx0 + .02, bx1, bz0, bz1, lambda x, z: P0 + (by - P0) * min(edge(z, bz0, bz1, 2.0), min(1, (bx1 - x) / 2.0 + .4)), P0, step=1.0, nz=.4)
     (x0, x1, _, _, z0, z1) = -564.0, -555.0, 0, 0, -1821.0, -1805.0
-    mound(A, rng, x0 + .06, x1, z0 + .15, z1 - .15, lambda x, z: F - .02 - (F - P0) * (x - x0) / (x1 - x0), P0, step=1.1, nz=.12)
+    mound(A, rng, x0 + .1, x1, z0 + .15, z1 - .15, lambda x, z: F - .02 - (F - P0) * (x - x0) / (x1 - x0), P0, step=1.1, nz=.12)
     xe = Y.SA_X + 40 * math.cos(Y.SA_A)
     mound(A, rng, xe + .25, xe + 5, -1846.4, -1831.6, lambda x, z: Y.SA_LOW - .05 - (Y.SA_LOW - P0) * (x - xe) / 5, P0, step=1.0, nz=.12)
     # 달개 남은 골판 벽: 위가 찢기고 기욺 + 휜 기둥
@@ -1094,7 +1094,7 @@ def stand_check(col):
         for i in range(8):
             for j in range(8):
                 q = (i + .5) / 8; ray(nm, x0 + (x1 - x0) * q, ya + (yb - ya) * q, z0 + (z1 - z0) * (j + .5) / 8)
-    return "점 %d, 어긋남 %d %s" % (n, sum(map(len, bad.values())), {k: (len(v), v[:3]) for k, v in bad.items()})
+    return "점 %d, 어긋남 %d %s" % (n, sum(map(len, bad.values())), {k: (len(v), v[:8]) for k, v in bad.items()})
 
 
 def export():
