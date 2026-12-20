@@ -64,8 +64,8 @@ local E = {
 		bump = { { 4, -12, 3.6, 6 }, { 8, 14, 3, 7 } },
 		plate = { { 0, 1.5, 8, -14, 25 }, { 3.5, 10, 8, 44, -30 } },
 		rock = { { -4, -21, 2.2 }, { 1, 3, 2.6 }, { 3, 18, 3 }, { 5, -24, 3 } },
-		heap = { { "RubblePile_S", 9, -16, 50 } },
-		jb = { { -2.5, -10.4, 5, 0 } } },
+		heap = { { "RubblePile_S", 10, -8, 50 } },
+		jb = { { -2.8, -8.6, 5, 0 } } },
 	{ id = "남서", ax = "z", d = 1, o = -788, c = -440, hw = 16, ww = 32, y = 0.5, edge = -780, ext = -766, wmin = -38, wmax = 38, seed = 30.2, base = 0.8, amp = 1.6,
 		tong = { { 4, 7, 3 }, { 22, 9, 5 }, { -24, 7, 5 } },
 		bump = { { 4, 12, 3.4, 6 } },
@@ -392,6 +392,18 @@ local function build()
 		van:PivotTo(van:GetPivot() + V3(0, 1.1 - minmaxY(van) - 0.5, 0))
 	end
 
+	-- (바2) L2 동끝 돌릴 자리: 길을 막던 픽업 → 북쪽 보도 흙에 박힘, 불탄 세단 → 북쪽 연석 옆에 나란히 (남쪽 19 비움)
+	-- 돌림은 상자의 −Z 방향 (상자 긴 쪽은 X) → 3·184 = 길과 나란히
+	for _, v in { { "208_Wreck_Pickup_Rust_Gray", 887, -2104.8, 3, 0.5 }, { "233_Wreck_Sedan_Burnt_V", 856, -2088.6, 184, 0 } } do
+		local m = PROPS.Wrecks[v[1]]
+		recMove(m)
+		local b = m:GetBoundingBox()
+		local y0 = math.atan2(-b.LookVector.X, -b.LookVector.Z)
+		local bottom = v[5] > 0 and 105.1 or minmaxY(m)
+		m:PivotTo(CFrame.new(v[2], b.Y, v[3]) * CA(0, math.rad(v[4]) - y0, 0) * CFrame.new(-b.Position) * m:GetPivot())
+		m:PivotTo(m:GetPivot() + V3(0, bottom - v[5] - minmaxY(m), 0))
+	end
+
 	-- (사) 비탈에 떠 있던 잔해 + 새 더미 앉히기
 	local function seat(m, extra)
 		local b = m:FindFirstChild("Base") or m:FindFirstChildWhichIsA("BasePart")
@@ -507,7 +519,7 @@ local function check()
 	local op = OverlapParams.new(); op.FilterType = Enum.RaycastFilterType.Include
 	local hits = {}
 	local pk = PROPS.Wrecks["067_Wreck_Pickup_Crash_Gray"]
-	local mv = { pk, PROPS.Wrecks["228_Wreck_Van_Crash_Beige"] }
+	local mv = { pk, PROPS.Wrecks["228_Wreck_Van_Crash_Beige"], PROPS.Wrecks["208_Wreck_Pickup_Rust_Gray"], PROPS.Wrecks["233_Wreck_Sedan_Burnt_V"] }
 	for _, f in { root.Plates, root.Heaps, root.Barrier } do for _, m in f:GetChildren() do table.insert(mv, m) end end
 	for _, e in E do for _, b in e.jb do if b[5] then table.insert(mv, ENDS[b[5]]) end end end
 	for i, m in mv do
