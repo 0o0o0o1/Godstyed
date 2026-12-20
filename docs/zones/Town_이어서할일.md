@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-> **지금 상태 (2026-12-20)**: **⑦-21 동쪽 램프 입구, ⑦-22 언덕길 ↔ L1 서끝 굽이 펴기 끝** (`town2_ramp_entry.lua`·`town2_hill_curve.lua`), 그 전 ⑦-20 도로 손보기 ①~④ 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) 순서로 다시 세운다.
+> **지금 상태 (2026-12-20)**: **⑦-21 동쪽 램프 입구, ⑦-22 언덕길 ↔ L1 서끝 굽이 펴기 끝** (`town2_ramp_entry.lua`·`town2_hill_curve.lua`), 그 전 ⑦-20 도로 손보기 ①~④ 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) 순서로 다시 세운다.
 > **다음 (새 세션)**: 남은 건물 3채 (물류 창고 · 빌라 2동+놀이터 · 무선 철탑, 아래 "남은 일" 2). 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
 > 공통 규칙·검사 도구(식생 규칙, `overlap_check`, 자리 예약 장부 `place_ledger`)는 **0-3 절**, 새 건물 이끼·덩굴 통일 규칙은 **0-6 절**.
 > **끝난 절은 `Town_기록.md` 로 옮김** (같은 제목·번호 그대로: 0-17, 0-13, 0-12, 0-16, 0-15, 0-14, 0-11, 0-9, 0-8, 0-7, 0-5, 0-4, 0-2, 0. 진행 중: 병원 앞 구급차, 0. (제거됨, 기록) 컨테이너). 스크립트 주석의 "Town_이어서할일.md 0-xx" 가 여기 없으면 기록 문서에서 찾는다.
@@ -83,9 +83,10 @@
 - 서쪽 고가 외팔 칸 입구 (x −558..−522, z −1905.5): 언덕길을 다시 만들 때 되살아난 연석 치움 (양 끝은 방호벽까지 남김), 첫 칸을 덮은 흙 걷음, 길 104.6 → 고가 바닥 104.18 이음판.
 - 언덕길·고가 밑 지형 잔디 606칸 → 흙 (잎이 차도를 뚫음). 다른 길 전부 (1,932칸, 사용자 "모두 없애기") = `scripts/town2_road_grass.lua` (에셋 **128651843173067**, `_G.RG_STAGE` 0 / 1 / 2 남은 것 세기): 길 판이 드러난 칸만, 흙더미에 덮인 63칸·길옆 풀밭·Kit10 풀 파트·건물 둘레 자갈 터의 풀은 그대로. **새 길을 만들거나 지형을 고치면 RG 2 로 세고 0 이 아니면 RG 1.**
 - **`town2_hill_road`·`town2_overpass_west` 를 다시 돌리려면 먼저 HT 0, 끝나고 HT 1** (안 하면 입구 연석이 또 생김).
+- **흰 선·고가 차선 (2026-12-21, 사용자 "차선 그려줘")**: `scripts/town2_hill_lines.lua` = 에셋 **71762226237052** (`_G.HL_STAGE` 0 지우기 / 1 / 2 검사, HT 1 뒤에). 언덕길 양쪽 흰 가장자리 선 (1.5 안쪽, 굽이 ~ L2 x −40, 고가 입구는 비움) 502 + 외팔 칸 24 (L1 고가와 같은 배치: 가운데 x −540 에서 노랑 ±1.5 · 흰 점선 ±9.2 · 흰 실선 ±17.3). 떨어진 고가 조각들에는 다른 무너진 고가와 같이 차선 없음.
 
 ### ⑦-20 도로 손보기 (끝 2026-12-20 — 내력은 기록 문서 ⑦-20)
-- 되돌리기 순서 (위에 얹힌 것부터): **RG 0 → HT 0 → HC 0 → RN 0 → RB 0 → LE 0 → HJ 0 → RC 0 → PR → RE**. 아래 것을 다시 돌릴 때도 위 것을 먼저 0, 끝나면 거꾸로 1.
+- 되돌리기 순서 (위에 얹힌 것부터): **HL 0 → RG 0 → HT 0 → HC 0 → RN 0 → RB 0 → LE 0 → HJ 0 → RC 0 → PR → RE**. 아래 것을 다시 돌릴 때도 위 것을 먼저 0, 끝나면 거꾸로 1.
   - RB `town2_road_blocks.lua` 114498752222129 · LE `town2_l1_east.lua` 123494315607462 · HJ `town2_hill_join.lua` 80459514042838 · RC `town2_road_corners.lua` 135838677301757 · PR `town2_parking_road.lua` 103316953249553 · RE `town2_road_ends.lua` (한 번만) · 남쪽 `town2_south_block.lua` 도 RB 0 먼저.
   - 언덕길 바닥: HJ 0 → `RW_STAGE=0` (76619158334283) → `HR_STAGE=1` (107024733979492) → `RW_STAGE=1` → `HR_STAGE=2` → HJ 1.
 - 함정: ① 지형을 고친 직후의 레이는 옛 높이 → 검사는 따로 한 번 더. ② **`screen_capture` 에 camera_position 을 주면 거친 지형이 찍힘** → `CurrentCamera.CFrame`·`Focus` 를 세워 두고 6~20초 뒤 좌표 없이 찍기. ③ 지형 높이 = 칸 가운데 + 4×점유 (ReadVoxels 로 바로 읽고 쓸 수 있음).
