@@ -90,7 +90,7 @@
   - `sign` = 큰 간판 한 장 (17 × 4.4, UV 0..1) · `num` = 하역문 번호 1~4 (가로 4등분) · `paint` = 바닥 노란 선.
   - 낡음 조각 `wearf`·`wearg`·`wearw` 는 주차 빌딩과 같은 4×4 칸 → **주차 빌딩 아틀라스 그대로 재사용 가능**.
 - **④ 배치 끝 (2026-12-21)**: 그룹 모델 **Warehouse 98249902429006** (`_models`), 배치 코드 **WarehousePlace 83278247665564** (`_luau`). 틀 `scripts/warehouse_place.lua`, 채우는 것 `scripts/warehouse_place.py` (재질 표·ID 가 빠지면 멈춤) → `exports/warehouse_place.lua`.
-  - 출력 `Workspace.Town2_Warehouse.Mesh` 81/81 (SurfaceAppearance 75 · 색만 6), 원본 `ServerStorage.Assets.Warehouse`. `Collision` 400 은 투명 + `Hidden` (`WH_STAGE=1` 을 다시 하면 배치 코드도 다시). 메시 전체 범위가 충돌 상자와 0.2 안으로 같음. 다른 곳에 남은 창고 블록아웃 없음.
+  - 출력 `Workspace.Town2_Warehouse.Mesh` 81/81 (SurfaceAppearance 75 · 색만 6), 원본 `ServerStorage.Assets.Warehouse`. `Collision` 400 은 투명 + `Hidden` (`WH_STAGE=1` 을 다시 하면 배치 코드도 다시). 메시 전체 범위가 충돌 상자와 0.5 안으로 같음. 다른 곳에 남은 창고 블록아웃 없음.
   - 화면 확인: 텍스처 74장 (주차 빌딩 낡음 조각 9 포함) 다 열림, 채광판·유리·바닥 선·낡음 조각 알파 정상, x −658, y 35 깜빡임 안 보임 (정지 화면 두 거리), 빌린 요철 (roofr·sky·num 은 가까이서, board 는 안쪽 전경으로만 봄) 거슬리지 않음 → 새로 안 만듦. 하역문·사람 문의 누런색은 원래 정한 칠 색 (146,122,74).
   - 텍스처 열림 검사는 `PreloadAsync` 에 ID 글자를 바로 넣으면 **모두 Failure 로 나옴** → `ImageLabel` 을 만들어 `Image` 에 넣고 검사. 화면 확인 카메라는 `Focus` 도 같이 지정할 것 (CFrame 만 바꾸면 반대쪽을 본 적 있음).
 - 다음 순서: ①~④ (끝) → ⑤ 이끼·덩굴 (0-6), 그다음 폐차·소품.
