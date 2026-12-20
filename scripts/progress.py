@@ -556,7 +556,7 @@ def _tool_text(name, inp):
 def hook():
     """표준 입력으로 훅 내용을 받는다. 아무것도 출력하지 않고 늘 0 으로 끝남 (대화에 끼어들지 않게)."""
     try:
-        d = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
+        d = json.loads(sys.stdin.buffer.read().decode("utf-8-sig", "replace"))
         ev, sid = d.get("hook_event_name"), re.sub(r"\W", "", str(d.get("session_id")))[:16]
         os.makedirs(DIR, exist_ok=True)
         mine = sorted(glob.glob(os.path.join(DIR, "claude-%s-*.log" % sid)))
