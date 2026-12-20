@@ -10,6 +10,7 @@
 #   이미 있는 값은 덮어씀 (다시 구운 텍스처 올릴 때 그대로 쓰면 됨).
 # - 출력은 파일마다 한 줄 + 실패 목록만 (대화에 긴 결과가 쌓이지 않게). --lua 는 SurfaceAppearance 용 Luau 표 한 줄.
 import sys, os, json, time, uuid, glob, collections, urllib.request, urllib.error
+from progress import track, Progress      # 진행 막대 창 (scripts/progress.py)
 
 GROUP = "597081155"
 API = "https://apis.roblox.com/assets/v1/"
@@ -98,7 +99,7 @@ def main():
         print("ROBLOX_API_KEY 환경 변수가 없음 — 사용자가 직접 넣어야 함 (파일 맨 위 설명)."); sys.exit(2)
 
     ops = []
-    for f in files:                                      # 먼저 전부 보내고
+    for f in track(files, "이미지 올리기 " + group_key, os.path.basename):      # 먼저 전부 보내고
         stem = os.path.splitext(os.path.basename(f))[0]
         try:
             ops.append((stem, upload(f, prefix + stem, key)))
@@ -107,9 +108,11 @@ def main():
     d = json.load(open(JSON_PATH, encoding="utf-8"), object_pairs_hook=collections.OrderedDict) if os.path.exists(JSON_PATH) else collections.OrderedDict()
     grp = d.setdefault(group_key, collections.OrderedDict())
     ok, bad = 0, []
+    bar = Progress("승인 확인 " + group_key, len(ops), stall=200)      # wait 가 한 장에 최대 180초
     for stem, op in ops:                                 # 그다음 결과 모음
+        bar.now(stem)
         if not op:
-            bad.append(stem); continue
+            bad.append(stem); bar.step(ok=False); continue
         aid, state = wait(op, key)
         mat, ch = _split(stem)
         if aid:                                          # 검토 중(Reviewing)이어도 ID 는 기록 (나중에 승인됨, 다시 올리면 중복)
@@ -119,6 +122,8 @@ def main():
             ok += 1
         else:
             bad.append("%s(%s)" % (stem, state))
+        bar.step(ok=bool(aid))
+    bar.done()
     json.dump(d, open(JSON_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("완료 %d / %d, 실패: %s" % (ok, len(ops), ", ".join(bad) or "없음"))
     if "--lua" in flags:
