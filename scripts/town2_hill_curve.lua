@@ -2,7 +2,7 @@
 -- 사용자: "여기도 문제 수정해줘" "차선뿐만 아니라 차도도" → town2_hill_join.lua(HJ) 위에 얹음. HJ 는 안 고침.
 --  · 남쪽 연석 S자: 반지름 52.2 (x −490..−423.4) → 107.3 (x −522..−423.4), 옛 차도 남는 자리는 보도로 덮음
 --  · 북쪽 안쪽 모서리: R 16 한 번에 꺾임 → 반지름 110 으로 천천히 벌어진 뒤 R 10 (계단 기둥 −486,−1541 은 보도에 그대로)
---  · 흰 가장자리 선: 양쪽 연석에서 1.5 안쪽을 따라 이음 / 노란 점선: 길게 휘어 분리대 끝까지, 옛 노란 두 줄 토막 치움
+--  · 흰 가장자리 선: 양쪽 연석에서 1.5 안쪽을 따라 이음 / 노란 실선 두 줄: 분리대 끝 → 굽이 가운데 → 언덕길 전체 → L2 (다른 길과 같은 ±0.7, 옛 점선·토막 치움)
 -- _G.HC_STAGE : 0 되돌리기 / 1 세우기 (먼저 되돌림) / 2 검사.  HJ 0 보다 HC 0 을 먼저.
 assert(game.PlaceId == 82342558870429, "마을 place 가 아님")
 local STAGE = _G.HC_STAGE or 1
@@ -230,9 +230,9 @@ local function build()
 		local q = p.Position
 		if p.Name == "연석" and ((q.X > -528 and q.X < -506 and math.abs(q.Z + 1555.5) < 0.2) or (q.X > -520 and q.X < -506 and math.abs(q.Z + 1576.5) < 0.2)) then stashObj(p) end
 	end
-	local dash, hillDash = nil, {}
+	local hillDash = {}
 	for _, p in HILL["차선"]:GetChildren() do if p.Name == "점선" then
-		if p.Position.X > -530 and p.Position.X < -488 and p.Position.Z > -1570 then stashObj(p) else if math.abs(p.Position.X + 533.8) < 1 then dash = p end; table.insert(hillDash, p) end
+		table.insert(hillDash, p)
 	end end
 	local tw, te, ty, endS = {}, {}, {}, nil      -- 흰 선 · 많이 닳은 흰 선 · 노란 선 본보기
 	local seen = {}
@@ -243,7 +243,7 @@ local function build()
 		local key = p.Name .. (yel and "Y" or "W")
 		if sa and not seen[key] then
 			seen[key] = true
-			if yel and (p.Name:find("Dash5") or p.Name:find("End")) then table.insert(ty, { p.Name, p:Clone() })
+			if yel and (p.Name:find("Mid") or p.Name:find("End")) then table.insert(ty, { p.Name, p:Clone() })
 			elseif not yel and p.Name:find("End") then table.insert(te, { p.Name, p:Clone() }) end
 		end
 		if q.Y > 24 and q.Y < 25 and q.X > -472 and q.X < -300 then
@@ -254,7 +254,7 @@ local function build()
 		end
 	end end
 	for _, l in { te, ty } do table.sort(l, function(a, b) return a[1] < b[1] end); for i, v in l do l[i] = v[2] end end
-	assert(dash and endS and #tw > 3 and #te > 3 and #ty > 3, "본보기 없음")
+	assert(endS and #tw > 3 and #te > 3 and #ty > 3, "본보기 없음")
 	local rng = Random.new(22)
 
 	-- 북쪽: 차도·연석·보도
@@ -306,7 +306,7 @@ local function build()
 	for _, v in { V2(XS - 5.95, -1574.5), V2(CN.X - 5.95, -1557.5) } do
 		local q = endS:Clone(); q.Transparency = 0.35; q.CFrame = endS.CFrame - endS.Position + V3(v.X, YR + 0.01, v.Y); q.Name = "흰 선 끝"; q.Parent = fP
 	end
-	-- 노란 점선: 두 연석에서 같은 거리 (재서 구함). 북쪽 연석이 북으로 꺾인 뒤(x −496 동쪽)는 남쪽 연석에서의 거리를 서서히 늘려 분리대 끝까지
+	-- 노란 실선 두 줄: 두 연석에서 같은 거리 (재서 구함). 북쪽 연석이 북으로 꺾인 뒤(x −496 동쪽)는 남쪽 연석에서의 거리를 서서히 늘려 분리대 끝까지
 	local north = {}
 	for _, v in northPts(0) do table.insert(north, v) end
 	table.insert(north, 1, V2(-560, -1556))
@@ -325,35 +325,74 @@ local function build()
 			local u = math.clamp((q.X + 497) / (-443 + 497), 0, 1); d = dTh + (17 - dTh) * u * u * (3 - 2 * u)
 		end
 		local p = q + nrm * d
-		if p.X > path[#path].X and p.X < -446.8 then table.insert(path, p) end
+		if p.X > path[#path].X and p.X < -446.2 then table.insert(path, p) end
 	end
 	for i = 0, 60 do local a = math.rad(-90 + TH * i / 60); local u = V2(math.cos(a), math.sin(a)); centre(C1 + u * RS, -u) end
 	for i = 1, 60 do local a = math.rad(90 + TH * (1 - i / 60)); local u = V2(math.cos(a), math.sin(a)); centre(C2 + u * RS, u) end
-	local function yellow(cf, len)
-		local q = ty[rng:NextInteger(1, #ty)]:Clone()
-		q.Size = V3(0.62, q.Size.Y, len); q.Transparency = rng:NextNumber(0.15, 0.45)
-		q.CFrame = cf * CFrame.new(0, -0.037, 0) * CFrame.Angles(0, rng:NextInteger(0, 1) * math.pi, 0)
-		q.Name = "점선"; q.Parent = fP
-	end
-	local len = 0; for i = 2, #path do len += (path[i] - path[i - 1]).Magnitude end
-	local n = math.round((len - 3) / 10); local step, acc, k = (len - 3) / n, 0, 1
-	for i = 2, #path do
-		local d = (path[i] - path[i - 1]).Magnitude
-		while k <= n and d > 0 and k * step <= acc + d + 1e-6 do
-			local p = path[i - 1]:Lerp(path[i], (k * step - acc) / d); local u = (path[i] - path[i - 1]).Unit
-			yellow(CFrame.lookAt(V3(p.X, dash.Position.Y, p.Y), V3(p.X + u.X, dash.Position.Y, p.Y + u.Y)), 4.4)
-			k += 1
-		end
-		acc += d
-	end
-	-- 언덕길의 단색 점선도 닳은 조각으로 (이어지는 곳에서 티 안 나게)
-	for _, p in hillDash do
-		local up = p.CFrame
-		if p.Size.Z < p.Size.X then up = up * CFrame.Angles(0, math.pi / 2, 0) end
-		yellow(up, 4.4); stashObj(p)
-	end
-	log(string.format("가운데: 굽이 시작 %.1f, 목 %.2f, 언덕길 점선 %d 개 닳은 것으로", distN(V2(-530, -1566)), dTh, #hillDash))
 	root.Parent = WS
+	for _, p in hillDash do stashObj(p) end
+	-- 길 높이 (차도 윗면)
+	local ry = RaycastParams.new(); ry.FilterType = Enum.RaycastFilterType.Include
+	ry.FilterDescendantsInstances = { HILL["차도"], HJ.Road, root.Road, WS.Town2_Blockout["길"] }
+	local lastY = 24.6
+	local function roadY(q)
+		local h = WS:Raycast(V3(q.X, lastY + 8, q.Y), V3(0, -16, 0), ry)
+		if h then lastY = h.Position.Y end
+		return h and h.Position.Y
+	end
+	local nY, nMiss = 0, 0
+	-- 점 목록을 따라 두 줄 (±0.7). seg 마다 한 토막, 꺾이는 곳은 안 건너뜀
+	local function double(P, seg)
+		local acc = { 0 }
+		for i = 2, #P do acc[i] = acc[i - 1] + (P[i] - P[i - 1]).Magnitude end
+		local function at(v)
+			for i = 2, #P do if v <= acc[i] + 1e-6 and acc[i] > acc[i - 1] then return P[i - 1]:Lerp(P[i], (v - acc[i - 1]) / (acc[i] - acc[i - 1])) end end
+			return P[#P]
+		end
+		local n = math.max(1, math.round(acc[#P] / seg)); local L = acc[#P]
+		local function nrm(v) local a, b = at(math.max(0, v - 0.3)), at(math.min(L, v + 0.3)); local d = (b - a).Unit; return V2(-d.Y, d.X) end
+		for i = 1, n do
+			local s0, s1 = L * (i - 1) / n, L * i / n
+			local a0, b0, n0, n1 = at(s0), at(s1), nrm(s0), nrm(s1)
+			local base = lastY
+			for _, o in { -0.7, 0.7 } do
+				lastY = base
+				local a, b = a0 + n0 * o, b0 + n1 * o
+				local ya, ym, yb = roadY(a), roadY((a + b) / 2), roadY(b)
+				if ya and ym and yb then
+					nY += 1
+					-- 굽은 비탈은 차도 삼각판이 물결져서(±0.05) 토막 안을 촘촘히 재 가장 솟은 곳 위로
+					local up, side = 0, (b - a).Unit; side = V2(-side.Y, side.X)
+					for k = 0, 16 do for _, w in { -0.42, 0, 0.42 } do
+						local y = roadY(a:Lerp(b, k / 16) + side * w)
+						if y then up = math.max(up, y - (ya + (yb - ya) * k / 16)) end
+					end end
+					local lift = 0.014 + (nY % 2) * 0.002 + math.min(up, 0.15); lastY = yb
+					local A, B = V3(a.X, ya + lift, a.Y), V3(b.X, yb + lift, b.Y)
+					local q = ty[rng:NextInteger(1, #ty)]:Clone()
+					q.Size = V3(0.84, q.Size.Y, (B - A).Magnitude * 1.05)
+					q.Transparency = nY % 13 == 5 and 0.65 or rng:NextNumber(0.15, 0.42)
+					q.CFrame = CFrame.lookAt((A + B) / 2, B) * CFrame.Angles(0, rng:NextInteger(0, 1) * math.pi, 0)
+					q.Name = "노란 선"; q:SetAttribute("Off", o); q.Parent = fP
+				else nMiss += 1 end
+			end
+		end
+	end
+	double(path, 8)
+	-- 언덕길 가운데 (town2_hill_road.lua 의 PATH 와 같음)
+	lastY = 24.6
+	local cur = V2(-533.8, -1566)
+	local function L(x, z) local b = V2(x, z); double({ cur, b }, 11.8); cur = b end
+	local function A(cx, cz, deg)       -- 가운데, 도는 각 (+ = x→z 쪽)
+		local c = V2(cx, cz); local d = cur - c; local a0 = math.deg(math.atan2(d.Y, d.X))
+		local P = arcPts(c, d.Magnitude, a0, a0 + deg, 48); double(P, 3); cur = P[#P]
+	end
+	L(-640, -1566); A(-640, -1586, 90); L(-660, -1736); A(-680, -1736, -90)
+	L(-860, -1756); A(-860, -1776, 180); L(-740, -1796); A(-740, -1816, -180)
+	L(-860, -1836); A(-860, -1856, 180); L(-740, -1876); A(-740, -1896, -90); A(-700, -1896, 90)
+	L(-334, -1916); A(-334, -1936, -90); L(-314, -2060); A(-294, -2060, 90)
+	L(-40, -2080)
+	log(string.format("가운데: 목 %.2f, 노란 실선 %d 토막 (길 못 찾음 %d), 끝 (%.1f,%.1f), 언덕길 점선 %d 치움", dTh, nY, nMiss, cur.X, cur.Y, #hillDash))
 	-- 길·보도 밑 지형 잔디 → 흙 (잔디 잎이 차도를 뚫고 나옴). 칸에 길이 조금이라도 걸리면 바꿈
 	do
 		local T = WS.Terrain
@@ -376,7 +415,7 @@ local function build()
 		log(string.format("지형 잔디 칸 %d 중 길 밑 %d → 흙", ng, nk))
 	end
 	local np = 0; for _, p in root:GetDescendants() do if p:IsA("BasePart") then np += 1 end end
-	log(string.format("세움: 새 파트 %d, 보관 %d, 굽이 반지름 %.1f, 북쪽 벌어짐 %.1f도, 점선 %d 간격 %.2f", np, #sub("Objects"):GetChildren(), RS, AN, n, step))
+	log(string.format("세움: 새 파트 %d, 보관 %d, 굽이 반지름 %.1f, 북쪽 벌어짐 %.1f도", np, #sub("Objects"):GetChildren(), RS, AN))
 end
 
 local function check()
@@ -399,20 +438,24 @@ local function check()
 	log(string.format("바닥 %d점: 구멍 %d, 길에 흙 %d, 높이 벗어남 %d %s", n, hole, ter, odd, table.concat(ex, " ", 1, math.min(8, #ex))))
 	-- 선 뜸
 	local rr = RaycastParams.new(); rr.FilterType = Enum.RaycastFilterType.Include; rr.FilterDescendantsInstances = { WS.Town2_Blockout["길"], HILL["차도"], HJ.Road, HJ.Walk, HJ.Curb, root.Road, root.Walk, root.Curb }
-	local bad = 0
-	for _, p in root.Paint:GetChildren() do for _, o in { -0.5, 0, 0.5 } do
-		local q = p.CFrame * V3(0, 0, p.Size.Z * o); local r = WS:Raycast(q + V3(0, 3, 0), V3(0, -6, 0), rr)
-		if not r or math.abs(q.Y - r.Position.Y - 0.013) > 0.03 then bad += 1 end
-	end end
-	log("차선이 차도 밖·뜸: " .. bad)
+	local bad, be = 0, {}
+	local hiMax = 0
+	for _, p in root.Paint:GetChildren() do for k = -8, 8 do for _, w in { -0.4, 0.4 } do
+		local q = p.CFrame * V3(p.Size.X * w, 0, p.Size.Z * k / 16.5); local r = WS:Raycast(q + V3(0, 3, 0), V3(0, -6, 0), rr)
+		local d = r and q.Y - r.Position.Y
+		if d then hiMax = math.max(hiMax, d) end
+		if not d or d < 0.002 or d > 0.2 then bad += 1; if #be < 10 then table.insert(be, string.format("(%.1f,%.1f,%.1f %s)", q.X, q.Y, q.Z, d and string.format("%.3f", d) or "없음")) end end
+	end end end
+	log(string.format("선이 노면에서 가장 높은 곳 %.3f", hiMax))
+	log("차선이 차도 밖·묻힘·뜸: " .. bad .. " " .. table.concat(be, " "))
 	local rc = RaycastParams.new(); rc.FilterType = Enum.RaycastFilterType.Include; rc.FilterDescendantsInstances = { root.Curb, HILL["가장자리"], HJ.Curb }
 	local l3 = {}
-	for _, p in root.Paint:GetChildren() do if p.Name == "점선" and p.Position.X > -545 then
+	for _, p in root.Paint:GetChildren() do if p.Name == "노란 선" and p:GetAttribute("Off") > 0 and p.Position.X > -545 and p.Position.Z > -1580 then
 		local o = V3(p.Position.X, 25, p.Position.Z); local a, b = WS:Raycast(o, p.CFrame.XVector * 40, rc), WS:Raycast(o, -p.CFrame.XVector * 40, rc)
 		table.insert(l3, { p.Position.X, string.format("x%.0f %.1f/%.1f", p.Position.X, a and a.Distance or -1, b and b.Distance or -1) })
 	end end
 	table.sort(l3, function(a, b) return a[1] < b[1] end); for i, v in l3 do l3[i] = v[2] end
-	log("점선에서 두 연석까지: " .. table.concat(l3, ", "))
+	log("노란 선(두 줄 중 한 줄, 가운데에서 0.7)에서 두 연석까지: " .. table.concat(l3, ", "))
 	-- 새 조각 × 건물·시설·폐차·잔해
 	local op = OverlapParams.new(); op.FilterType = Enum.RaycastFilterType.Exclude
 	op.FilterDescendantsInstances = { WS.Terrain, root, HJ, HILL, WS.Town2_Blockout["길"] }
