@@ -944,7 +944,8 @@
   "Town2RoadCorners": "135838677301757",
   "Town2HillJoin": "80459514042838",
   "Town2L1East": "123494315607462",
-  "Town2Warehouse": "117677616521652"
+  "Town2Warehouse": "117677616521652",
+  "WarehousePlace": "83278247665564"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1000,7 +1001,8 @@
   "Wreck_Patrol_Crash": "78990209414066",
   "Wreck_PVan_Rust": "100714318397570",
   "Wreck_PVan_Crash": "88961391455708",
-  "Parking": "86267868527617"
+  "Parking": "86267868527617",
+  "Warehouse": "98249902429006"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {

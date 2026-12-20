@@ -1,7 +1,7 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-> **지금 상태 (2026-12-21)**: **⑦-24 물류 창고 텍스처까지 끝**. 그 앞: **⑦-21 동쪽 램프 입구, ⑦-22 언덕길 ↔ L1 서끝 굽이 펴기 끝** (`town2_ramp_entry.lua`·`town2_hill_curve.lua`), 그 전 ⑦-20 도로 손보기 ①~④ 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) → 117677616521652 (`_G.WH_STAGE=1`, `Workspace.Town2_Warehouse`) 순서로 다시 세운다.
-> **다음 (새 세션)**: **물류 창고 ⑦-24 — 텍스처 끝 (2026-12-21) → ④ Studio 배치부터**. 그다음 건물 2채 (빌라 2동+놀이터 · 무선 철탑, 아래 "남은 일" 2). 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
+> **지금 상태 (2026-12-21)**: **⑦-24 물류 창고 배치까지 끝**. 그 앞: **⑦-21 동쪽 램프 입구, ⑦-22 언덕길 ↔ L1 서끝 굽이 펴기 끝** (`town2_ramp_entry.lua`·`town2_hill_curve.lua`), 그 전 ⑦-20 도로 손보기 ①~④ 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) → 117677616521652 (`_G.WH_STAGE=1`) → 83278247665564 (메시 배치, `Workspace.Town2_Warehouse`) 순서로 다시 세운다.
+> **다음 (새 세션)**: **물류 창고 ⑦-24 — 배치 끝 (2026-12-21) → ⑤ 이끼·덩굴부터**. 그다음 건물 2채 (빌라 2동+놀이터 · 무선 철탑, 아래 "남은 일" 2). 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
 > 공통 규칙·검사 도구(식생 규칙, `overlap_check`, 자리 예약 장부 `place_ledger`)는 **0-3 절**, 새 건물 이끼·덩굴 통일 규칙은 **0-6 절**.
 > **끝난 절은 `Town_기록.md` 로 옮김** (같은 제목·번호 그대로: 0-17, 0-13, 0-12, 0-16, 0-15, 0-14, 0-11, 0-9, 0-8, 0-7, 0-5, 0-4, 0-2, 0. 진행 중: 병원 앞 구급차, 0. (제거됨, 기록) 컨테이너). 스크립트 주석의 "Town_이어서할일.md 0-xx" 가 여기 없으면 기록 문서에서 찾는다.
 > 끝난 절은 앞으로도 기록 문서로 옮긴다.
@@ -15,7 +15,7 @@
 
 | 건물 | 단 | 중심 (x, z) | 크기 (x × z × 높이) | 메모 |
 |---|---|---|---|---|
-| 물류 창고 | L1 (땅 24.5) | −603, −1819 | 160 × 86 × 38 | **텍스처 끝, 다음 배치 → ⑦-24** (`town2_layout.py` 자리는 옛것) |
+| 물류 창고 | L1 (땅 24.5) | −603, −1819 | 160 × 86 × 38 | **배치 끝, 다음 이끼·덩굴 → ⑦-24** (`town2_layout.py` 자리는 옛것) |
 | 빌라 2동 + 놀이터 | L2 (땅 104.5) | −170, −2000 | 220 × 60 × 30 | 동쪽은 전망대 (폭 80) 와 안 겹치게 |
 | 무선 중계 철탑 | L2 (땅 104.5) | 520, −1990 | 120 × 50 × 60 | |
 
@@ -62,7 +62,7 @@
   - **40대 배치 끝 (2026-12-11)**: **`scripts/town2_wrecks_place.lua`** (execute_luau 에 그대로, 시드 20261211 — 다시 돌려도 같음). 마을 place 82342558870429 `Workspace.Town2_Props.Wrecks` 에 40대 (이름 `<번호>_<변형>`, 속성 Slot). 시험 3대는 이 배치로 대체됨.
     - 각도 넓힘: 원래 길 자리 ±18° + 넷 중 하나 30~65°, 고가 ±5°, 주차 ±7°. 변형 풀 = 종마다 녹 12·찌 6·불 2 → 녹 48·찌 24·불 8, 4종 20씩.
 
-### ⑦-24 물류 창고 (상자 모형·메시·텍스처 끝 2026-12-21, 다음 = ④ 배치)
+### ⑦-24 물류 창고 (상자 모형·메시·텍스처·배치 끝 2026-12-21, 다음 = ⑤ 이끼·덩굴)
 - 사용자 결정: 떨어진 서쪽 고가가 **동쪽 끝을 덮쳐** 벽·지붕이 찢김 (기존 고가 잔해는 그대로) · 안은 **높은 선반 + 2층 통로** · 겉은 **골판 철판 + 박공지붕** (아래 콘크리트 벽, 채광창, 하역문 여러 개).
 - 수치 한 곳 `scripts/warehouse_layout.py` (→ `exports/town2_warehouse.lua`, 블록 400), 틀 `scripts/town2_warehouse.lua`. 에셋 **117677616521652** (`_G.WH_STAGE` 0 되돌리기 / 1 세우기 / 2 검사). 출력 `Workspace.Town2_Warehouse.Collision`.
 - 자리: 본 창고 x −682..−564, z −1776..−1862, 바닥 28.5 (하역장 높이 4), 처마 52.5, 용마루 62.5 (z −1819). **서쪽은 −682 가 한계** (언덕길 흙이 x −688 에서 이미 30~45 높이). 동쪽 달개 x −564..−522, z −1793..−1862.
@@ -89,7 +89,11 @@
   - 타일 크기 (스터드, `UVSC`): floor·road 16, core·lino 12, conc·rubble 9, deck·step·truck·trucki 8, rebar 7, steel·metal·trim·door 6, 나머지 4 (rack 파랑, shelf 주황, rail 노랑, board·wood·box·wrap·drum·fork·dark·rubber·hazard·lamp·glass).
   - `sign` = 큰 간판 한 장 (17 × 4.4, UV 0..1) · `num` = 하역문 번호 1~4 (가로 4등분) · `paint` = 바닥 노란 선.
   - 낡음 조각 `wearf`·`wearg`·`wearw` 는 주차 빌딩과 같은 4×4 칸 → **주차 빌딩 아틀라스 그대로 재사용 가능**.
-- 다음 순서: ① ② ③ (끝) → ④ `exports/Warehouse.fbx` 그룹 모델로 업로드 (아직 안 올림) → `warehouse_place.py` + `.lua` (본보기 `parking_place.py`·`.lua`, 재질 = `warehouse_mats.py`, 가운데 = `Warehouse_centers.json`, 원점 (−603, 24.5, −1819)) → Collision 투명 (`Hidden` 속성) → ⑤ 이끼·덩굴 (0-6), 폐차·소품.
+- **④ 배치 끝 (2026-12-21)**: 그룹 모델 **Warehouse 98249902429006** (`_models`), 배치 코드 **WarehousePlace 83278247665564** (`_luau`). 틀 `scripts/warehouse_place.lua`, 채우는 것 `scripts/warehouse_place.py` (재질 표·ID 가 빠지면 멈춤) → `exports/warehouse_place.lua`.
+  - 출력 `Workspace.Town2_Warehouse.Mesh` 81/81 (SurfaceAppearance 75 · 색만 6), 원본 `ServerStorage.Assets.Warehouse`. `Collision` 400 은 투명 + `Hidden` (`WH_STAGE=1` 을 다시 하면 배치 코드도 다시). 메시 전체 범위가 충돌 상자와 0.2 안으로 같음. 다른 곳에 남은 창고 블록아웃 없음.
+  - 화면 확인: 텍스처 74장 (주차 빌딩 낡음 조각 9 포함) 다 열림, 채광판·유리·바닥 선·낡음 조각 알파 정상, x −658, y 35 깜빡임 안 보임 (정지 화면 두 거리), 빌린 요철 (roofr·sky·num 은 가까이서, board 는 안쪽 전경으로만 봄) 거슬리지 않음 → 새로 안 만듦. 하역문·사람 문의 누런색은 원래 정한 칠 색 (146,122,74).
+  - 텍스처 열림 검사는 `PreloadAsync` 에 ID 글자를 바로 넣으면 **모두 Failure 로 나옴** → `ImageLabel` 을 만들어 `Image` 에 넣고 검사. 화면 확인 카메라는 `Focus` 도 같이 지정할 것 (CFrame 만 바꾸면 반대쪽을 본 적 있음).
+- 다음 순서: ①~④ (끝) → ⑤ 이끼·덩굴 (0-6), 그다음 폐차·소품.
 - 로컬 `ROBLOX_API_KEY` 401 (만료) → `upload_luau.py ... --file` 로 rbxmx 만들고 MCP `open_cloud_invoke` (새 버전 = PATCH `/assets/v1/assets/<ID>?updateMask=displayName`).
 
 ### ⑦-21 동쪽 램프 입구 (끝 2026-12-20, 사용자 "길이 너무 좁고 차선이 뚝 끊겨 있어")
