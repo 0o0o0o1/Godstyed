@@ -363,15 +363,20 @@ local function build()
 		local n = math.max(1, math.round(len / seg))
 		for i = 1, n do line(t, at(len * (i - 1) / n), at(len * i / n)) end
 	end
-	local C = V2(XK, -1454)
-	for _, o in { -0.35, 0.35 } do poly(ty, ell(C.X, C.Y, 28 + o, 29 + o, 270, 180, 48), 3) end                 -- 노란 중앙선
+	-- 노란 중앙선: 바깥 연석과 보도 코의 가운데 (x 490.5). 곧은 선 → 원 호 (반지름 22) → 북쪽 길에 직각인 곧은 선
+	local CR, CX = 22, 490.5
+	for _, o in { -0.35, 0.35 } do
+		local c, r = V2(CX + CR, -1483 + CR), CR + o
+		line(ty, V2(XK, -1483 - o), V2(c.X, -1483 - o))
+		poly(ty, ell(c.X, c.Y, r, r, 270, 180, 60), 2.2)
+		line(ty, V2(c.X - r, c.Y), V2(c.X - r, -1453))
+	end
 	local ow = inner(FACE, V2(OUTC[1], OUTC[2]), 1.1)
 	table.insert(ow, V2(XK, -1496.5)); ow[#ow - 1] = V2(508, -1496.5)
 	table.remove(ow, 1); table.insert(ow, 1, V2(473.2, -1462))
 	poly(tw, ow, 3)                                                                                             -- 바깥 흰 선
 	poly(tw, ell(521, -1460, 13.6, 9.5, 270, 90, 48), 2.4)                                                      -- 안쪽 흰 선 (램프 ↔ 북쪽 길)
-	-- 내려오는 차로 정지선
-	local sl = tw[1]:Clone(); sl.Size = V3(1.6, sl.Size.Y, 17); sl.CFrame = CFrame.lookAt(V3(482.6, G0 + 0.012, -1455), V3(490, G0 + 0.012, -1455)); sl.Parent = fP
+	-- 정지선은 사용자가 지움 (2026-12-20) → 넣지 않음
 	-- 북쪽 길: 입구를 가로막던 흰 선 치움 (x 466..514), 남는 [514..526] 은 521 부터
 	-- 노란 선은 입구 앞 (x 478..502) 만 트고, 횡단보도는 새 코 앞으로
 	local nCr = 0
