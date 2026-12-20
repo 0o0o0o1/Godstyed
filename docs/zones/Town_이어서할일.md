@@ -1,6 +1,6 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-> **지금 상태 (2026-12-20)**: **⑦-21 동쪽 램프 입구 넓히기 + 차선 잇기 끝** (`town2_ramp_entry.lua`), 그 전 ⑦-20 도로 손보기 ①~④ 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) 순서로 다시 세운다.
+> **지금 상태 (2026-12-20)**: **⑦-21 동쪽 램프 입구, ⑦-22 언덕길 ↔ L1 서끝 굽이 펴기 끝** (`town2_ramp_entry.lua`·`town2_hill_curve.lua`), 그 전 ⑦-20 도로 손보기 ①~④ 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) 순서로 다시 세운다.
 > **다음 (새 세션)**: 남은 건물 3채 (물류 창고 · 빌라 2동+놀이터 · 무선 철탑, 아래 "남은 일" 2). 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
 > 공통 규칙·검사 도구(식생 규칙, `overlap_check`, 자리 예약 장부 `place_ledger`)는 **0-3 절**, 새 건물 이끼·덩굴 통일 규칙은 **0-6 절**.
 > **끝난 절은 `Town_기록.md` 로 옮김** (같은 제목·번호 그대로: 0-17, 0-13, 0-12, 0-16, 0-15, 0-14, 0-11, 0-9, 0-8, 0-7, 0-5, 0-4, 0-2, 0. 진행 중: 병원 앞 구급차, 0. (제거됨, 기록) 컨테이너). 스크립트 주석의 "Town_이어서할일.md 0-xx" 가 여기 없으면 기록 문서에서 찾는다.
@@ -71,8 +71,15 @@
 - **`town2_east_ramp`·`town2_retaining_walls`·`town2_road_corners`·`town2_overpass_wrecks`/`place` 를 다시 돌리려면 먼저 RN 0, 끝나고 RN 1.**
 - 남은 것 (이번 일 아님): 램프 꼭대기 참의 폐차 O72·O68 이 약 1.1~1.3 떠 있고 O72 는 승합 O67 과 앞이 겹침 (전부터).
 
+### ⑦-22 언덕길 ↔ L1 서끝 굽이 펴기 (끝 2026-12-20, 사용자 "차선뿐만 아니라 차도도")
+- `scripts/town2_hill_curve.lua` = 에셋 **129332798002939** (`_G.HC_STAGE` 0 / 1 / 2). HJ(`town2_hill_join.lua`) 는 안 고치고 위에 얹음. 새 조각 `Workspace.Town2_HillCurve`, 보관 `ServerStorage.Town2_HillCurveStash` (Objects · 지형 TB).
+- 남쪽 연석 S자 반지름 52.2 → **107.3** (x −522..−423.4), 남는 옛 차도는 보도로 덮음. 북쪽 안쪽 모서리 R 16 → **R 110 으로 벌어진 뒤 R 10** (계단 기둥 자리 그대로).
+- 흰 선: 양쪽 연석 1.5 안쪽을 따라 이음 (옛 직선 토막 x −470..−422 치움). 노란 점선: (−516,−1566) → 분리대 끝 (−446.5,−1536), 옛 노란 두 줄 토막 3개 치움. 길 밑 지형 잔디 → 흙 (잎이 차도를 뚫고 나왔음).
+- 본보기 선 조각은 양 끝이 닳아 있어 길이 ×1.16 으로 겹쳐야 이어져 보임.
+- **`town2_hill_join`·`town2_hill_road`·`town2_road_corners` 를 다시 돌리려면 먼저 HC 0, 끝나고 HC 1.** HJ 2 검사는 옛 모양 기준이라 HC 2 로 검사.
+
 ### ⑦-20 도로 손보기 (끝 2026-12-20 — 내력은 기록 문서 ⑦-20)
-- 되돌리기 순서 (위에 얹힌 것부터): **RN 0 → RB 0 → LE 0 → HJ 0 → RC 0 → PR → RE**. 아래 것을 다시 돌릴 때도 위 것을 먼저 0, 끝나면 거꾸로 1.
+- 되돌리기 순서 (위에 얹힌 것부터): **HC 0 → RN 0 → RB 0 → LE 0 → HJ 0 → RC 0 → PR → RE**. 아래 것을 다시 돌릴 때도 위 것을 먼저 0, 끝나면 거꾸로 1.
   - RB `town2_road_blocks.lua` 114498752222129 · LE `town2_l1_east.lua` 123494315607462 · HJ `town2_hill_join.lua` 80459514042838 · RC `town2_road_corners.lua` 135838677301757 · PR `town2_parking_road.lua` 103316953249553 · RE `town2_road_ends.lua` (한 번만) · 남쪽 `town2_south_block.lua` 도 RB 0 먼저.
   - 언덕길 바닥: HJ 0 → `RW_STAGE=0` (76619158334283) → `HR_STAGE=1` (107024733979492) → `RW_STAGE=1` → `HR_STAGE=2` → HJ 1.
 - 함정: ① 지형을 고친 직후의 레이는 옛 높이 → 검사는 따로 한 번 더. ② **`screen_capture` 에 camera_position 을 주면 거친 지형이 찍힘** → `CurrentCamera.CFrame`·`Focus` 를 세워 두고 6~20초 뒤 좌표 없이 찍기. ③ 지형 높이 = 칸 가운데 + 4×점유 (ReadVoxels 로 바로 읽고 쓸 수 있음).
