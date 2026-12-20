@@ -288,6 +288,13 @@ def _detail(j, st, now):
     return a, b
 
 
+def _expired(j, st, jobs, now):
+    """끝난 줄을 창에서 치울 때인지. 잘 끝난 것 10분, 문제 있는 것 30분, 같은 작업을 다시 돌렸으면 앞의 문제 줄은 바로."""
+    if st in ("done", "cut"): return now - (j.tend or now) > 600
+    if st not in ("part", "fail", "dead"): return False
+    return now - (j.tend or now) > 1800 or any(o.title == j.title and o.kind == j.kind and o.t0 > j.t0 for o in jobs)
+
+
 def _jobs():
     out = []
     for p in sorted(glob.glob(os.path.join(DIR, "*.log"))):
@@ -503,7 +510,7 @@ def window():
         rows = []
         for p, j in list(jobs.items()):
             s = j.state(now)
-            if s[0] in ("done", "cut") and now - (j.tend or now) > 600:         # 완료는 10분 뒤 사라짐, 실패는 ✕ 누를 때까지
+            if _expired(j, s[0], jobs.values(), now):
                 del jobs[p]; continue
             rows.append((j, s))
         rank = {"done": 2, "cut": 2, "part": 1, "fail": 1, "dead": 1}                  # 도는 것 → 문제 있는 것 → 잘 끝난 것
