@@ -46,6 +46,18 @@ def _born(pid):
 
 
 # ───────────────────────── 쓰는 쪽 ─────────────────────────
+def _append(path):
+    """덧붙이기 전용으로 연다. 윈도우의 O_APPEND 는 여러 프로세스가 동시에 쓰면 서로 덮어써서 FILE_APPEND_DATA 로 연다."""
+    if not WIN:
+        return os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT)
+    import msvcrt
+    _k.CreateFileW.restype = wintypes.HANDLE
+    _k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    h = _k.CreateFileW(path, 0x0004 | 0x100000, 7, None, 4, 0x80, None)      # 같이 읽기·쓰기·지우기 허용, 없으면 만듦
+    if h in (None, ctypes.c_void_p(-1).value): raise OSError(ctypes.get_last_error())
+    return msvcrt.open_osfhandle(h, os.O_WRONLY | os.O_BINARY | os.O_NOINHERIT)
+
+
 class Progress:
     """with Progress("텍스처 굽기", total=24) as p:  p.now("벽돌"); ...; p.step()
     total 을 모르면 빼면 됨 (퍼센트 없이 개수만). 예외가 나면 '실패'로 표시하고 예외는 그대로 올라간다."""
@@ -57,7 +69,7 @@ class Progress:
             new = not self.path
             if new:
                 self.path = os.path.join(DIR, "%s-%d-%s.log" % (time.strftime("%Y%m%d-%H%M%S"), os.getpid(), os.urandom(2).hex()))
-            self.fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOINHERIT", 0))
+            self.fd = _append(self.path)
             if new:
                 ev = {"e": "start", "title": str(title), "total": total, "stall": stall, "kind": _kind}
                 if _kind == "pid":
@@ -142,6 +154,7 @@ class Job:
         self.note = self.cur = ""
         self.t0 = self.tb = self.t = self.tcount = 0.0  # 시작, 시간 재기 시작, 마지막 움직임, 마지막으로 개수가 오른 때
         self.gap = 0.0
+        self.ask, self.busy, self.log, self.logpos = False, False, None, None     # Claude 줄 전용
         self.end = None                                  # None / "end" / "fail"
         self.tend = None
 
@@ -166,7 +179,12 @@ class Job:
             self.title, self.total, self.kind = ev["title"], ev.get("total"), ev.get("kind", "")
             self.stall, self.pid, self.born = ev.get("stall") or STALL, ev.get("pid"), ev.get("born")
             self.t0 = self.tb = self.t = self.tcount = t
+            self.log = ev.get("log")
             return
+        if self.kind == "claude":
+            if self.end == "cut" and t < self.tend + 5: return               # 중단 직후 늦게 온 알림
+            self.ask, self.busy = bool(ev.get("ask")), bool(ev.get("busy"))
+            if "e" not in ev: self.end = self.tend = None                    # 끝난 뒤 다시 움직이면 이어서 일하는 것
         if self.kind == "studio" and self.t == self.t0: self.tb = self.t = t       # 기다린 시간은 빼고 첫 숫자부터 잼
         self.gap = max(self.gap, t - self.t)
         self.t = max(self.t, t)
@@ -180,9 +198,33 @@ class Job:
         if ev.get("e") in ("end", "fail"):
             self.end, self.note, self.tend = ev["e"], ev.get("note", ""), t
 
+    def watch_claude(self):
+        """대화 기록 파일이 자라면 '움직임'으로 치고, 사용자가 중단했는지도 거기서 안다 (중단 때는 훅이 안 불림)."""
+        if self.kind != "claude" or self.end or not self.log: return
+        try:
+            size = os.path.getsize(self.log)
+            if self.logpos is None: self.logpos = max(0, size - 65536)
+            if size <= self.logpos: return
+            with open(self.log, "rb") as f:
+                f.seek(self.logpos); data = f.read()
+            self.logpos += data.rfind(b"\n") + 1
+            self.t = max(self.t, os.path.getmtime(self.log))
+        except OSError:
+            return
+        for l in data.split(b"\n"):
+            if b'"text":"[Request interrupted by user' in l:
+                m = re.search(rb'"timestamp":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)', l)
+                t = calendar.timegm(time.strptime(m.group(1).decode(), "%Y-%m-%dT%H:%M:%S")) if m else 0
+                if t >= int(self.t0): self.end, self.tend = "cut", t
+
     def state(self, now=None):
         """(종류, 표시 글). 종류: run wait stall done part fail dead"""
         now = now or time.time()
+        if self.kind == "claude":
+            if self.end: return ("cut", "중단함") if self.end == "cut" else ("done", "대답 끝")
+            if self.ask: return "ask", "답을 기다리는 중"
+            if now - self.t > (900 if self.busy else 300): return "stall", "멈춘 것 같음"      # 명령 하나는 10분까지 돌 수 있음
+            return "run", "Claude 일하는 중"
         short = self.total is not None and self.done_n < self.total
         if self.end == "fail": return "fail", "실패"
         if self.end == "end":
@@ -207,6 +249,7 @@ class Job:
         return "%.*f%%" % (d, int(f * 100 * k + 1e-9) / k)        # 내림: 다 끝나기 전에는 100% 가 안 나옴
 
     def count(self):
+        if self.kind == "claude": return "도구 {:,}번".format(self.done_n)
         if self.total is None: return "{:,}개 완료".format(self.done_n)
         return "총 {:,}개 중 {:,}개 완료".format(self.total, self.done_n)
 
@@ -227,7 +270,11 @@ def _detail(j, st, now):
     a = j.note if st == "fail" and j.note else j.cur
     a = ("까닭: " if st == "fail" and j.note else "마지막: " if st in ("dead", "stall", "fail") else "" if st in ("done", "part") else "지금: ") + a if a else ""
     if st in ("done", "part"): a = j.note
-    if st in ("done", "part", "fail", "dead"):
+    if j.kind == "claude" and st == "run":
+        b = "%s 전에 움직임  ·  %s째  ·  %s" % (_ago(now - j.t), _ago(now - j.tb), j.count())
+    elif st == "ask":
+        b = "%s째 기다림" % _ago(now - j.t)
+    elif st in ("done", "part", "fail", "dead", "cut"):
         b = "%s 걸림" % _ago((j.t if st == "dead" else j.tend or j.t) - j.tb)
     elif st == "stall":
         b = "%s째 그대로" % _ago(now - j.t)
@@ -244,7 +291,7 @@ def _detail(j, st, now):
 def _jobs():
     out = []
     for p in sorted(glob.glob(os.path.join(DIR, "*.log"))):
-        j = Job(p); j.read()
+        j = Job(p); j.read(); j.watch_claude()
         if j.title: out.append(j)
     return out
 
@@ -320,7 +367,7 @@ def open_window():
             pass
 
 
-COL = {"run": "#4aa3ff", "wait": "#9aa4b2", "stall": "#ffb020", "done": "#3ecf6e", "part": "#ffb020", "fail": "#ff5a52", "dead": "#ff5a52"}
+COL = {"run": "#4aa3ff", "wait": "#9aa4b2", "stall": "#ffb020", "done": "#3ecf6e", "part": "#ffb020", "fail": "#ff5a52", "dead": "#ff5a52", "cut": "#9aa4b2", "ask": "#c58bff"}
 
 
 def window():
@@ -397,15 +444,16 @@ def window():
             cv.create_oval(x1 - lw - u * 4, y + u * 2, x1 - lw - u * 4 + 2 * r, y + u * 2 + 2 * r, fill=c if on else "#1b1f27", outline=c)
             cv.create_text(pad, y, text=cut(j.title, f_title, W - 2 * pad - lw - u * 6), anchor="nw", fill="#ffffff", font=f_title)
             y += u * 7
-            if st == "done":                                                # 잘 끝난 것은 한 줄로 줄여 자리를 아낌
+            if st in ("done", "cut"):                                       # 잘 끝난 것은 한 줄로 줄여 자리를 아낌
                 cv.create_text(pad, y - u, text="%s  ·  %s 걸림" % (j.count(), _ago((j.tend or j.t) - j.tb)), anchor="nw", fill="#8b95a5", font=f_small)
                 y += u * 7
                 continue
             pc = j.percent()
             if pc:
                 cv.create_text(x1, y, text=pc, anchor="ne", fill=c, font=f_big)
-            cv.create_text(pad, y, text=j.count(), anchor="nw", fill="#ffffff", font=f_big)
-            y += u * 8.5
+            if j.kind != "claude":
+                cv.create_text(pad, y, text=j.count(), anchor="nw", fill="#ffffff", font=f_big)
+                y += u * 8.5
             if pc:                                                          # 총 개수를 모르면 막대도 안 그림
                 h = u * 3
                 cv.create_rectangle(pad, y, x1, y + h, fill="#313846", width=0)
@@ -445,18 +493,20 @@ def window():
             seen.add(p)
             st = j.state(now)[0]
             old = now - j.t
-            if st in ("done", "part", "fail", "dead") and old > 60 and j.t < t_open: continue    # 예전에 끝난 것
+            if st in ("done", "part", "fail", "dead", "cut") and old > 60 and j.t < t_open: continue    # 예전에 끝난 것
             if st in ("stall", "wait") and j.kind != "pid" and old > 3600: continue              # 버려진 것
+            if j.kind == "claude" and old > 3600: continue                  # 앱이 꺼져 끝 표시를 못 남긴 대화
             jobs[p] = j
-        for j in jobs.values(): j.read()
+        for p in [p for p in jobs if not os.path.exists(p)]: del jobs[p]      # 새 질문을 받으면 그 대화의 앞 줄은 지워짐
+        for j in jobs.values(): j.read(); j.watch_claude()
         tail.poll([j for j in jobs.values() if j.kind == "studio" and j.end is None])
         rows = []
         for p, j in list(jobs.items()):
             s = j.state(now)
-            if s[0] == "done" and now - (j.tend or now) > 600:         # 완료는 10분 뒤 사라짐, 실패는 ✕ 누를 때까지
+            if s[0] in ("done", "cut") and now - (j.tend or now) > 600:         # 완료는 10분 뒤 사라짐, 실패는 ✕ 누를 때까지
                 del jobs[p]; continue
             rows.append((j, s))
-        rank = {"done": 2, "part": 1, "fail": 1, "dead": 1}                  # 도는 것 → 문제 있는 것 → 잘 끝난 것
+        rank = {"done": 2, "cut": 2, "part": 1, "fail": 1, "dead": 1}                  # 도는 것 → 문제 있는 것 → 잘 끝난 것
         rows.sort(key=lambda r: (rank.get(r[1][0], 0), -r[0].t0))
         if rows:
             S["empty"] = now
@@ -484,10 +534,80 @@ def window():
     root.mainloop()
 
 
+# ───────────────────────── Claude 가 일하는 중인지 (.claude/settings.json 훅이 부름) ─────────────────────────
+def _tool_text(name, inp):
+    """도구 이름 → 한국어 한 줄. None = 보일 것 없는 도구."""
+    if name.startswith(("mcp__ccd_turn__", "mcp__ccd_session")): return None
+    f = os.path.basename(str(inp.get("file_path") or inp.get("path") or "").replace("\\", "/"))
+    if name in ("Bash", "PowerShell"):
+        d = str(inp.get("description") or "")
+        return "명령 실행 중" + (" — " + d if re.search("[가-힣]", d) else "")       # 영어 설명은 안 보임
+    if name in ("Edit", "Write", "NotebookEdit"): return "파일 고치는 중 " + f
+    if name in ("Read", "Grep", "Glob"): return "파일 읽는 중 " + f
+    if name == "Skill": return "스킬 읽는 중 " + str(inp.get("skill") or "")
+    if name in ("Agent", "Task"): return "도우미에게 맡기는 중"
+    if name in ("WebSearch", "WebFetch"): return "웹에서 찾는 중"
+    for k, v in (("Roblox_Studio", "Studio 에서 작업 중"), ("blender", "Blender 에서 작업 중"), ("computer-use", "화면 보는 중"),
+                 ("Browser", "브라우저 보는 중"), ("chrome", "브라우저 보는 중")):
+        if k in name: return v
+    return "도구 쓰는 중"
+
+
+def hook():
+    """표준 입력으로 훅 내용을 받는다. 아무것도 출력하지 않고 늘 0 으로 끝남 (대화에 끼어들지 않게)."""
+    try:
+        d = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
+        ev, sid = d.get("hook_event_name"), re.sub(r"\W", "", str(d.get("session_id")))[:16]
+        os.makedirs(DIR, exist_ok=True)
+        mine = sorted(glob.glob(os.path.join(DIR, "claude-%s-*.log" % sid)))
+
+        def begin(text):
+            for p in mine:
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+            # 훅은 동시에 여러 개 돌 수 있음 → 도중에 만드는 줄은 이름을 고정하고 먼저 만든 쪽만 시작 줄을 씀
+            path = os.path.join(DIR, "claude-%s-%013d.log" % (sid, time.time() * 1000 if ev == "UserPromptSubmit" else 0))
+            try:
+                os.close(os.open(path, os.O_CREAT | os.O_EXCL))
+            except FileExistsError:
+                time.sleep(0.3); return Progress("", _path=path)
+            p = Progress("", _path=path)
+            p._w({"e": "start", "kind": "claude", "title": text, "log": d.get("transcript_path")})
+            p.now("생각하는 중")
+            open_window()
+            return p
+
+        if ev == "UserPromptSubmit":
+            t = re.sub(r"<(\S+)[^>]*>.*?</\1>|<[^>]*>", " ", str(d.get("prompt") or ""), flags=re.S)
+            begin(re.sub(r"\s+", " ", t).strip()[:80] or "이어서 일하는 중")
+            return
+        if ev == "SessionEnd":
+            for p in mine: os.remove(p)
+            return
+        j = None
+        if mine:
+            j = Job(mine[-1]); j.read()
+        if ev in ("Stop", "StopFailure"):
+            if j: Progress("", _path=j.path)._w({"e": "end"} if ev == "Stop" else {"e": "end", "note": "오류로 멈춤"})
+            return
+        if j and j.end and (d.get("agent_id") or time.time() - j.tend < 3): return      # 답이 끝난 뒤 늦게 온 알림
+        p = Progress("", _path=j.path) if j else begin("이어서 일하는 중")
+        if ev == "PreToolUse":
+            t = _tool_text(d.get("tool_name") or "", d.get("tool_input") or {})
+            if d.get("tool_name") in ("AskUserQuestion", "ExitPlanMode"): p._w({"now": "질문에 답해 주세요", "ask": 1})
+            elif t: p._w({"now": t[:200], "n": 1, "busy": 1})
+        elif ev in ("PostToolUse", "PostToolUseFailure"): p.now("생각하는 중")
+        elif ev == "PermissionRequest": p._w({"now": "허락할지 골라 주세요", "ask": 1})
+    except Exception:
+        pass
+
+
 # ───────────────────────── 명령줄 ─────────────────────────
 def _find(title):
     for j in reversed(_jobs()):
-        if j.title == title and j.end is None: return j
+        if j.kind != "claude" and j.title == title and j.end is None: return j
     print("진행 중인 작업이 없음: " + title); sys.exit(1)
 
 
@@ -550,9 +670,10 @@ def main():
     q = sp.add_parser("add", help="N개 끝남"); q.add_argument("title"); q.add_argument("n", nargs="?", type=int, default=1); q.add_argument("--now"); q.add_argument("--bad", action="store_true")
     for c in ("done", "fail"):
         q = sp.add_parser(c); q.add_argument("title"); q.add_argument("note", nargs="?", default="")
-    sp.add_parser("status", help="작업마다 한 줄"); sp.add_parser("window")
+    sp.add_parser("status", help="작업마다 한 줄"); sp.add_parser("window"); sp.add_parser("hook")
     a = ap.parse_args(argv)
     if a.c == "window": return window()
+    if a.c == "hook": return hook()
     if a.c == "run":
         if not cmd: ap.error("-- 뒤에 돌릴 명령이 필요함")
         sys.exit(_run(a.title, a.total, a.match, a.stall, cmd))
