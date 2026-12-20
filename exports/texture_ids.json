@@ -946,7 +946,8 @@
   "Town2L1East": "123494315607462",
   "Town2Warehouse": "117677616521652",
   "WarehousePlace": "83278247665564",
-  "WarehouseIvyPlace": "108891945100749"
+  "WarehouseIvyPlace": "108891945100749",
+  "WarehousePropsPlace": "77998393922760"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1004,7 +1005,8 @@
   "Wreck_PVan_Crash": "88961391455708",
   "Parking": "86267868527617",
   "Warehouse": "98249902429006",
-  "Warehouse_IvyCH": "117283398890420"
+  "Warehouse_IvyCH": "117283398890420",
+  "Warehouse_Kit17": "78095337865680"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {

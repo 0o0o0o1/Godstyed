@@ -1643,3 +1643,48 @@
     - 검사 (RB 2): 구멍 0 · 높이 벗어남 0 · 흙 솟음 1점 (+0.06, 동남 혀 가장자리) · 늘린 끝 드러남 0 · 뜬 것 0 · 유턴 차 상자 (11.6×27) 시설만 막힘 0 (동·서), 폐차 포함 서 0 / 동 2 (원래 정체 폐차 `142_…`·쓰러진 표지) · 길찾기 21/21 · 겹침 6 = 잔해끼리 기댄 것 (일부러). 되돌리기 시험함 (원래 자리 값 대조). 화면 확인함. 가로로 돌릴 자리: 북쪽 길 17곳 · L2 동 끝 앞 4곳 (중앙 남은 폐차로 막힌 2026-12-12 설계 그대로).
     - 되돌리기 순서: **RB 0 먼저** → LE 0 → (HJ 0) → RC 0 → PR → RE. 그 스크립트·`town2_south_block.lua` 를 다시 돌릴 때도 RB 0 → … → RB 1.
     - 함정: **`screen_capture` 에 camera_position 을 주면 먼 거리용 거친 지형이 찍혀** 흙이 실제보다 두껍고 풀이 안 보임 → `workspace.CurrentCamera.CFrame`·`Focus` 를 그 자리에 두고 6~20초 (먼 곳일수록 오래) 기다린 뒤 좌표 없이 찍을 것.
+
+### ⑦-24 물류 창고 (상자 모형·메시·텍스처·배치·이끼·덩굴·폐차·소품 모두 끝 2026-12-21)
+- 사용자 결정: 떨어진 서쪽 고가가 **동쪽 끝을 덮쳐** 벽·지붕이 찢김 (기존 고가 잔해는 그대로) · 안은 **높은 선반 + 2층 통로** · 겉은 **골판 철판 + 박공지붕** (아래 콘크리트 벽, 채광창, 하역문 여러 개).
+- 수치 한 곳 `scripts/warehouse_layout.py` (→ `exports/town2_warehouse.lua`, 블록 400), 틀 `scripts/town2_warehouse.lua`. 에셋 **117677616521652** (`_G.WH_STAGE` 0 되돌리기 / 1 세우기 / 2 검사). 출력 `Workspace.Town2_Warehouse.Collision`.
+- 자리: 본 창고 x −682..−564, z −1776..−1862, 바닥 28.5 (하역장 높이 4), 처마 52.5, 용마루 62.5 (z −1819). **서쪽은 −682 가 한계** (언덕길 흙이 x −688 에서 이미 30~45 높이). 동쪽 달개 x −564..−522, z −1793..−1862.
+- 깔린 동쪽: 교각 C (z −1783) ↔ 절벽 쪽 외팔 칸 (z −1857) 사이 빠져 있던 고가 칸을 **새 조각 F3** 로 만듦 (상판 폭 40, 19.1° 기울어 서쪽 끝이 2층 통로 높이 39.5 로 벽을 뚫음 → 밟고 올라 북쪽 통로로). 기존 `Town2_OverpassWest` 는 안 건드림.
+- 안: 서쪽 2층 사무실 (x −681..−660, z −1861..−1826) + 데크, 계단 2 (서·동), 북쪽 통로, 가운데 다리 (x −592 에서 끊김), 선반 A·B·C (서쪽 x −648·−602·−583, z −1844..−1806), 가운데 싸움터 38×38 + 남쪽 하역 띠 폭 20.
+- 문: 하역문 4 (x −632.8 열림 · −613.2 닫힘 · −593.5 반 열림 · −573.8 트레일러), 지게차 경사로 문 x −656..−645.5, 사람 문 x −675..−669, 북문 x −636..−630, 동쪽 찢긴 구멍 z −1821..−1805.
+- 검사: 바깥 겹침 0, 솟은 지형 0, 길찾기 14/14 (구간마다 그 시설을 지나는지 포함, **사람 크기** 반지름 1.5·키 5 — 보통 몬스터 약 4×6 기준). 골목 폭 11~12·통로 밑 높이 약 10·하역문 10×11 이라 큰 보스 (AshenColossus 9.9×13.6 등) 는 문·통로 밑을 못 지남, 쓰려면 가운데 싸움터에 바로 세울 것. Town2 에 어떤 몬스터가 나올지는 아직 안 정함.
+- **② 메시 끝**: `scripts/warehouse_build.py` (실행법은 파일 첫머리, `-- check export prev <폴더>` 전부 약 20초). 메시 81 · 삼각형 11.7만 (가장 큰 것 9천), `exports/Warehouse.fbx` · `Warehouse_centers.json` (저장소에 안 올라감 → 다른 PC 는 `-- export` 로 다시 만듦). 원점 (−603, 24.5, −1819), 회전 없음.
+  - 시작할 때 상자 400줄이 `exports/town2_warehouse.lua` (Studio 충돌) 와 같은지 대조하고 다르면 멈춤. 없으면 먼저 `python scripts/warehouse_layout.py`. 선반 짐은 전역 random 이라 `Y.build()` 를 두 번 부르면 달라짐 → `ROWS` 만 쓸 것.
+  - 검사: 남은 겹침 23쌍 = 떨어진 상판 깨진 면에 박힌 철근 22 (일부러) + 바닥·벽에 얹힌 찢긴 곳 잔해 더미 1. 같은 면 1곳 (남쪽 벽 물끊기, 넓이 0.07) 은 코드 수치로는 틈 0.12 라 검사 반올림 탓으로 봄 — 배치 뒤 깜빡이면 x −658, y 35 를 볼 것.
+    밟는 면 1,830점 중 27곳만 0.3 넘게 다름: 바닥에 떨어진 골판·잔해 위 4, 달개 바닥 23 (기운 고가 조각·잔해·골판이 덮은 자리). 계단·통로·상판·비탈·선반은 0.
+  - 선반 판은 빠짐없이 채움 (충돌이 통판이라 빼면 투명한 바닥을 밟게 됨). 지붕의 빠진 채광판·골판 구멍은 충돌이 막음 (보통 못 올라가는 자리).
+  - 충돌 없는 장식: 물받이·선홈통, 매달린 등·가새, 계단 손잡이, 사람 문·북문·사무실 문짝, 바닥 상자·판자·골판.
+  - 미리보기로 모양 확인함 (Workbench 색, 텍스처 없음). 미리보기 한 장을 사용자에게 보냄 (2026-12-21, 의견 아직 없음).
+- **③ 텍스처 끝 (2026-12-21)**: `scripts/warehouse_textures.py` → `exports/textures/warehouse` 65장 (1024²), 그룹 업로드·전부 Approved, Studio 에서 65장 다 열림. ID = `texture_ids.json` **"Warehouse"**.
+  - **어느 재질이 어느 그림을 쓰는지 = `scripts/warehouse_mats.py`** (④ 배치 스크립트가 이 표를 읽어 만들 것): `SA` (Color·Normal·Roughness·Metalness 열쇠 + `SurfaceAppearance.Color` 톤), `ALPHA` (sky·glass·paint·wear* → AlphaMode Transparency + MeshPart.Transparency .02, 그림자 끔), `PLAIN` (road = Asphalt 62,62,64 로 기존 고가와 같게 · dark·rubber·lamp = 텍스처 없이 색만).
+    나눠 쓰는 것: 칠한 쇠 = `chip` (넓은 판 door·truck·trucki 는 `chipb`), sheetb ← sheet, roofb ← roof, roofr ← sheetr, rubble·step ← conc, rebar ← steel, trim ← metal 의 Normal·Roughness (알고 둔 것: roofr·sky·board·num 은 빌린 요철이 제 그림과 자리가 안 맞음, 배치 뒤 가까이서 거슬리면 roofr 만 `_p("roofr", 1, …)` 로 제 것을 만들어 올림). wearf·wearg·wearw = "Parking" ID 그대로. 주차 빌딩 `hazard` 는 때 띠가 4 마다 되풀이돼 안 씀.
+  - 반복 점수 (`tile_tools.py ... --u sheet,sheetb,sheetr,roof,roofb,roofr,sky --skip sign,num,hazard,paint`) 모두 2.0 이하 (가장 높은 것 floor 1.84), 유리·채광판은 비침(알파)도 0.8~1.5.
+  - 입힌 미리보기: `scripts/warehouse_texprev.py` (EEVEE, 장면 하나 30초~1분, `VIEW=` 로 골라 찍기) → `exports/Warehouse_textured_preview.png` (이 PC 에만). 간판 글자 NORTHGATE LOGISTICS (영어), 글자·번호 안 뒤집힘 확인.
+  - 색을 고치면: 그 이름만 다시 만들고 → 올리고 → 결과 GET 뒤 `python scripts/record_uploads.py Warehouse` 가 대화 기록에서 ID 를 뽑아 적음 (손으로 안 옮김).
+- **칠한 재질·UV 기준** (메시 이름 = `Warehouse<묶음>_<재질>`, 묶음 FrameW/E·SkinN/S/E/W·RoofN/S·Steel·Inside·Detail·Rack·Load·Truck·Ruin·Wear):
+  - 골판 벽 `sheet` (바랜 청회색) · `sheetb` (더 바랜 교체 장) · `sheetr` (녹 심함), 지붕 `roof`·`roofb`·`roofr` (같은 식, 적갈색), 채광판 `sky` (반투명).
+    UV: u = 12 스터드 한 타일 (장마다 엇갈림·뒤집힘), v = 벽은 (높이 − 34.5) / 18 → 밑 0·처마 1 (동·서 벽은 / 28), 지붕은 용마루 0 → 처마 1. 그래서 **세로로 이어지는 녹물·밑단 녹을 타일에 그려도 됨** (가로로만 반복). 골은 메시에 있으니 그리지 말 것.
+  - 타일 크기 (스터드, `UVSC`): floor·road 16, core·lino 12, conc·rubble 9, deck·step·truck·trucki 8, rebar 7, steel·metal·trim·door 6, 나머지 4 (rack 파랑, shelf 주황, rail 노랑, board·wood·box·wrap·drum·fork·dark·rubber·hazard·lamp·glass).
+  - `sign` = 큰 간판 한 장 (17 × 4.4, UV 0..1) · `num` = 하역문 번호 1~4 (가로 4등분) · `paint` = 바닥 노란 선.
+  - 낡음 조각 `wearf`·`wearg`·`wearw` 는 주차 빌딩과 같은 4×4 칸 → **주차 빌딩 아틀라스 그대로 재사용 가능**.
+- **④ 배치 끝 (2026-12-21)**: 그룹 모델 **Warehouse 98249902429006** (`_models`), 배치 코드 **WarehousePlace 83278247665564** (`_luau`). 틀 `scripts/warehouse_place.lua`, 채우는 것 `scripts/warehouse_place.py` (재질 표·ID 가 빠지면 멈춤) → `exports/warehouse_place.lua`.
+  - 출력 `Workspace.Town2_Warehouse.Mesh` 81/81 (SurfaceAppearance 75 · 색만 6), 원본 `ServerStorage.Assets.Warehouse`. `Collision` 400 은 투명 + `Hidden` (`WH_STAGE=1` 을 다시 하면 배치 코드도 다시). 메시 전체 범위가 충돌 상자와 0.5 안으로 같음. 다른 곳에 남은 창고 블록아웃 없음.
+  - 화면 확인: 텍스처 74장 (주차 빌딩 낡음 조각 9 포함) 다 열림, 채광판·유리·바닥 선·낡음 조각 알파 정상, x −658, y 35 깜빡임 안 보임 (정지 화면 두 거리), 빌린 요철 (roofr·sky·num 은 가까이서, board 는 안쪽 전경으로만 봄) 거슬리지 않음 → 새로 안 만듦. 하역문·사람 문의 누런색은 원래 정한 칠 색 (146,122,74).
+  - 텍스처 열림 검사는 `PreloadAsync` 에 ID 글자를 바로 넣으면 **모두 Failure 로 나옴** → `ImageLabel` 을 만들어 `Image` 에 넣고 검사. 화면 확인 카메라는 `Focus` 도 같이 지정할 것 (CFrame 만 바꾸면 반대쪽을 본 적 있음).
+- **⑤ 이끼·덩굴 끝 (2026-12-21)**: 그룹 모델 **Warehouse_IvyCH 117283398890420** (`_models`), 배치 코드 **WarehouseIvyPlace 108891945100749** (`_luau`). 출력 `Workspace.Town2_Warehouse.Ivy` 11개 (잎 5 · 줄기 5 · 이끼 1, 충돌·쿼리·터치 끔), 원본 `ServerStorage.Assets.Warehouse_IvyCH`. `Mesh` 와 따로라 메시 배치를 다시 해도 남음. 재질은 경찰서 것을 Clone (`Town2_Police` 가 있어야 함).
+  - 다시 만들기: `scripts/warehouse_ivy.py` (실행법은 파일 첫머리, 약 10초) → FBX 올리기 → `python scripts/warehouse_ivy_place.py [모델 ID]` → `exports/warehouse_ivy_place.lua`. 주변 고가 조각은 장애물로만 씀 (`scripts/data/warehouse_near.json`).
+  - 자리: 북쪽(절벽 쪽)·서쪽 벽에 무성, 처마를 넘어 지붕 끝까지. 남쪽은 양 모서리와 하역문 사이 밑동·차양 위만, 동쪽은 찢긴 구멍 남쪽 벽과 달개 벽. 비운 곳(NOGO) = 사람 문·북문 + 계단, 지게차 경사로, 하역문 4·번호, 간판, 트레일러, 동쪽 구멍 비탈, 상판 위 길, 건물 안. 이끼는 지붕·차양·상판·달개 바닥·찢긴 쪽 안 바닥·콘크리트 벽 밑 (골판 골을 따라 휘는 격자).
+  - 검사: 잎 14,236 (잎 5.7만 + 줄기 1.4만 + 이끼 1.9만 삼각형), 건물 관통 0 · 안쪽 잎 0 · 막는 자리 0 · 뜬 잎 0. 줄기는 1.4 안에 잎 6장 이상인 토막만 남김. Studio 화면으로 남·북서·동·지붕·안쪽 확인; 줄기를 마지막으로 더 줄인 뒤의 뒤쪽 골목은 Blender 그림으로만 봄 (사용자가 화면을 움직이는 중이었음).
+  - **볼 것**: 지붕 채광판(`WarehouseRoofN_sky`·`RoofS_sky`)이 위에서 찍은 화면 여러 장에서 안 보이고 뚫린 것처럼 나옴 (동쪽에서 안을 본 화면에는 보임). 덩굴을 숨겨도 같았고, 속성·그림 알파(174~255)·면 방향(위아래 두 겹)은 정상이라 원인 모름 → 다음 세션에서 가까이 확인. 이끼는 채광판 위에 안 올림.
+- **⑥ 폐차·소품 끝 (2026-12-21)**: 새 소품 묶음 그룹 모델 **Warehouse_Kit17 78095337865680** (`_models`), 배치 코드 **WarehousePropsPlace 77998393922760** (`_luau`, `_G.WP_STAGE` 0 지우기 / 1 배치 / 2 검사 / 없으면 배치+검사). 출력 `Workspace.Town2_Warehouse.Props` 50개, 묶음 `ServerStorage.Assets.Kit17`.
+  - 새 소품 14가지 (메시 41 · 삼각형 6,360, **새 텍스처 없음** = `warehouse_mats.py` 표): 팔레트 더미·낮은 더미·기댄 팔레트, 상자·궤짝·비닐 짐, 쏟아진 상자, 손수레(핸드 파레트), 철망 수레, 철제 쓰레기 상자, 전선 감개 2, 고깔 2, 타이어. 이름 `WP_<소품>`, 충돌 상자 `Col`.
+  - 다시 만들기: `scripts/warehouse_props_build.py` (`-- check export prev <폴더>`, 약 10초) → FBX 올리기 → `python scripts/warehouse_props_place.py` (자리 표 `ITEMS` 원본) → `exports/warehouse_props_place.lua`.
+  - 자리: 폐차 3 = 앞마당 승합 (−606, −1754), 동쪽 들 픽업 (−500, −1812)·탄 세단 (−497.5, −1858). 앞마당이 좁아(하역문 앞 14 비움 + 천막 앞 8 비움) 더 안 넣음. 소품 = 하역문 사이 벽 밑·트레일러 옆, 뒷골목, 동쪽 들, 안은 벽 쪽만, 2층 사무실은 생존자가 머문 자리 (드럼통 난로·이부자리).
+  - 검사: 겹침 0 (메시·덩굴은 정밀 복사본, 쿼리 꺼진 것 포함) · 뜬 것 0 · 비울 자리 15곳 막힘 0 · 길찾기 새 9구간 (넓은 곳은 반지름 3 도) + 기존 14/14. 텍스처 28장 다 열림. 화면 확인함.
+  - 함정: Kit15 `CK_StoveTop` 은 원점이 바닥이 아니라 드럼통 위(+3.5) → `DR_Burnt` (yaw + 180) 와 같은 자리에 놓을 것. 뒷골목 땅은 울퉁불퉁해 작은 소품 기울기를 7° 로 줄임.
+  - **채광판**: 가까이(약 20)·100·210 거리에서 위로 봐서 모두 정상으로 보임 → 앞 세션 증상은 다시 안 나타남 (원인은 모름), 고친 것 없음. 뚫려 보이는 톱니 모양은 일부러 빠뜨린 장.
+- 로컬 `ROBLOX_API_KEY` 401 (만료) → `upload_luau.py ... --file` 로 rbxmx 만들고 MCP `open_cloud_invoke` (새 버전 = PATCH `/assets/v1/assets/<ID>?updateMask=displayName`).
