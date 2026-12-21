@@ -1,7 +1,7 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-> **지금 상태 (2026-12-21)**: **⑦-25 빌라 ② 텍스처 끝 (`villa_mats.py`, texture_ids "Villa", 다음 = ③ 배치)**. 그 앞: ⑦-24 물류 창고 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) → 117677616521652 (`_G.WH_STAGE=1`) → 83278247665564 (메시 배치, `Workspace.Town2_Warehouse`) → 108891945100749 (이끼·덩굴, `.Ivy`) → 77998393922760 (폐차·소품, `.Props`) → 88894582482689 (`_G.VL_STAGE=1`, `Workspace.Town2_Villa`) 순서로 다시 세운다.
-> **다음 (새 세션)**: **빌라 ③ 배치** (아래 ⑦-25 "다음"). 그 뒤 이끼·덩굴 → 소품, 마지막 남은 건물은 무선 철탑. 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
+> **지금 상태 (2026-12-21)**: **⑦-25 빌라 ③ 배치 끝 (`Town2_Villa.Mesh` 66, 다음 = 잔해 비탈 옆면 손보기 결정 → ④ 이끼·덩굴)**. 그 앞: ⑦-24 물류 창고 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) → 117677616521652 (`_G.WH_STAGE=1`) → 83278247665564 (메시 배치, `Workspace.Town2_Warehouse`) → 108891945100749 (이끼·덩굴, `.Ivy`) → 77998393922760 (폐차·소품, `.Props`) → 88894582482689 (`_G.VL_STAGE=1`, `Workspace.Town2_Villa`) → `exports/villa_place.lua` 실행 (`.Mesh`) 순서로 다시 세운다.
+> **다음 (새 세션)**: **빌라 잔해 비탈 옆면** (⑦-25 "다음", 사용자 "직삼각형이 왜 있나") → 이끼·덩굴 → 소품, 마지막 남은 건물은 무선 철탑. 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
 > 공통 규칙·검사 도구(식생 규칙, `overlap_check`, 자리 예약 장부 `place_ledger`)는 **0-3 절**, 새 건물 이끼·덩굴 통일 규칙은 **0-6 절**.
 > **끝난 절은 `Town_기록.md` 로 옮김** (같은 제목·번호 그대로: 0-17, 0-13, 0-12, 0-16, 0-15, 0-14, 0-11, 0-9, 0-8, 0-7, 0-5, 0-4, 0-2, 0. 진행 중: 병원 앞 구급차, 0. (제거됨, 기록) 컨테이너). 스크립트 주석의 "Town_이어서할일.md 0-xx" 가 여기 없으면 기록 문서에서 찾는다.
 > 끝난 절은 앞으로도 기록 문서로 옮긴다.
@@ -60,7 +60,7 @@
   - **40대 배치 끝 (2026-12-11)**: **`scripts/town2_wrecks_place.lua`** (execute_luau 에 그대로, 시드 20261211 — 다시 돌려도 같음). 마을 place 82342558870429 `Workspace.Town2_Props.Wrecks` 에 40대 (이름 `<번호>_<변형>`, 속성 Slot). 시험 3대는 이 배치로 대체됨.
     - 각도 넓힘: 원래 길 자리 ±18° + 넷 중 하나 30~65°, 고가 ±5°, 주차 ±7°. 변형 풀 = 종마다 녹 12·찌 6·불 2 → 녹 48·찌 24·불 8, 4종 20씩.
 
-### ⑦-25 빌라 2동 + 놀이터 (상자 모형 끝·모양 확정, ① 메시·② 텍스처 끝 2026-12-21, 다음 = ③ 배치)
+### ⑦-25 빌라 2동 + 놀이터 (상자 모형 끝·모양 확정, ① 메시·② 텍스처·③ 배치 끝 2026-12-21)
 - **사용자 결정**: 붉은 벽돌 옛 빌라 / 동쪽 동의 놀이터 쪽(남서) 모서리 붕괴, 잔해 비탈로 2층 / 두 동 전 층 + 옥상 들어감 / 상자 모형 "이대로 좋아요".
 - 수치 원본 `scripts/villa_layout.py` (→ `exports/town2_villa.lua`), 틀 `scripts/town2_villa.lua` = 에셋 **88894582482689** (`_G.VL_STAGE` 0 되돌리기 / 1 세우기 / 2 검사). 출력 `Workspace.Town2_Villa.Collision` 789. 옛 상자·잔해 띠는 `ServerStorage.Town2_BuildingsReplaced`.
 - 자리: 담 x −294..−69 · z −2058.5..−1947 (북쪽 = 길·대문 x −191..−171, 남쪽 = 절벽 난간). 절벽 계단 끝(x −68..−56)과 전망대 산책로(x −55.6~) 사이 길은 비워 둠. 동쪽 담 틈 z −2004..−1988 = 전망대 샛길, 북쪽 담 틈 x −262..−250.
@@ -79,7 +79,11 @@
   - 새로: brick (8 타일 = 36단 × 12장 반장 엇갈림, 층 14 = 63단), plaster 10, ceil 14 (도배지 폭 2.8), floor 12 (누런 장판, 6 이음), sand 10, soil 6, cloth 4, onggi 4, giwa 8. 색만 = door rail tank sheet playred playblue playyellow (노멀·거칠기 = 창고 chip/chipb).
   - 맵 것: conc·cap·step·rubble = 창고 conc (톤만), pave = 창고 floor, tile = 경찰서 tile, roof = 경찰서 roof (녹색 방수), frame·metal = 창고 metal, steel·rebar·wood·furn·glass = 창고, 낡음 조각 wearf·wearg·wearw = 주차 빌딩. dark·white = PLAIN. 천장·실내 미장은 맵 것이 사무실 텍스·층 띠 무늬라 새로 구움.
   - **UVSC 바꿈**: tile 6 → 8 (밀기 1/8), roof 16 → 32 → `Villa.fbx`·`Villa_centers.json` 다시 내보냄 (모양은 그대로라 check 는 안 다시 함).
-- **다음 순서**: ③ 배치 (`warehouse_place.*` 본보기, `villa_mats.py` 로 SA 붙이기, Collision 숨김, 낡음 조각 wear* 5.6 ③④ 규칙) ④ 이끼·덩굴 ⑤ 폐차·소품.
+- **③ 배치 끝**: `villa_build.py` 에 `wear()` 추가 (창고 방식, export·prev 때 붙음, `NOWEAR=1` 로 뺌): 바닥 = 상자 줄 윗면마다 (돌린 판 포함, `lpt`), 벽 = `WREC` 면마다 (바깥 벽돌은 밑때 1층만·물때는 위가 사라지는 것·창 밑만 윗변 딱) + 기록 밖 벽돌 상자(담·난간벽 = 윗변 딱 물때), 천장 얼룩·샌 물. 조각 6,297 → `Villa.fbx` 메시 66 (VillaWear_wearf/g/w), 삼각형 60,798.
+  - 모델 **140223817842054** (`_models.Villa`, 그룹). 배치 `python scripts/villa_place.py` → `exports/villa_place.lua` (틀 `scripts/villa_place.lua`) 를 execute_luau → `Town2_Villa.Mesh` 66, `Assets.Villa`, Collision 투명(Hidden). **VL 1 을 다시 하면 이것도 다시.**
+  - 검사: 메시 66/66, 메시 범위 = 충돌 범위 (x −294..−69, z −2060.5..−1947, 축 맞음, 물탱크·장독대 자리 같음), 텍스처 70/70 열림, VL 2 = 겹침 0·지형 0·길 61/61.
+  - 미리보기 그림 폴더는 **절대 경로** (`prev D:/god/exports/_villa_prev`) — 상대 경로면 안 찍히고 옛 그림이 남음.
+- **다음**: 사용자 질문 "이런 직삼각형이 왜 있는지" = 동쪽 동 남서 무너진 곳의 **잔해 비탈** (사용자가 정한 2층 오르는 길). 메시가 충돌 쐐기 그대로라 옆면이 깎아지른 세로 벽 → 직삼각형으로 보임. 고칠 안: 옆면을 바깥으로 흘러내린 더미(비탈 30~40°, 들쭉날쭉 + 벽돌·판 조각)로, 윗면·충돌은 그대로. `villa_build.py` `ruins()`·`mound()` → export → upload_models → villa_place. 그 뒤 ④ 이끼·덩굴 ⑤ 폐차·소품.
 
 ### ⑦-24 물류 창고 (모두 끝 2026-12-21 — 내력은 기록 문서 ⑦-24)
 - 출력 `Workspace.Town2_Warehouse` = Collision 400 · Mesh 81 · Ivy 11 · Props 50. 세우는 순서는 맨 위 "지금 상태". 다음 건물의 본보기: `warehouse_layout.py`·`_build.py`·`_textures.py`·`_mats.py`·`_place.*`·`_ivy*.py`·`_props_build.py`·`_props_place.*`.

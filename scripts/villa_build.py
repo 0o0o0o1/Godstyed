@@ -700,6 +700,129 @@ def export():
     return "내보냄 %d, 삼각형 %d, 2만 넘는 것 %s" % (len(obs), sum(tri.values()), big)
 
 
+# ---------------- 낡음 조각 (warehouse_build.wear 와 같은 방식, pbr_pipeline 5.6 ③④) ----------------
+# 아틀라스 칸: wearf 기름 0-3·웅덩이 4-7·타이어 8-11·이끼 12-13·흙먼지 14-15 / wearg 밑때 0-3·넓은 얼룩 4-7·물때(윗변 딱) 8-11·부스러기 12-15 / wearw 8-11 위가 사라지는 물때·12-15 벗겨짐
+# 바닥 = 상자 모형 바닥 줄 윗면마다 (돌린 판 포함, lpt 로), 벽 = 벽 기록(WREC) 면마다 + 기록 밖 벽돌 상자(담·난간벽·현관 벽) 네 옆면.
+# 바깥 벽돌 벽은 층마다 띠를 맞추지 않음: 밑때는 1층만, 물때는 창·문 아래(창턱)·난간벽 꼭대기에서만 윗변 딱, 나머지는 위가 사라지는 물때.
+def wear(col, seed=33):
+    rng = random.Random(seed); A = Acc("VillaWear", ORG); U = rng.uniform
+    W_ = lambda p: (ORG[0] - p.x, p.z + ORG[1], p.y + ORG[2]); L = lambda x, y, z: Vector((ORG[0] - x, z - ORG[2], y - ORG[1]))
+    S = TU.Scatter([o for o in col.objects if o.type == "MESH"]); rep = {}
+    def go(kind, mat, cells, c, n, up, w, h, allow, **k):
+        x, y, z = c
+        ok = S.add(lambda m, q, uv: A.face(m, [W_(p) for p in q], n, uv=uv), mat, rng.choice(cells), L(x, y, z), Vector((-n[0], n[2], n[1])), Vector((-up[0], up[2], up[1])), w, h, allow, flipu=rng.random() < .5, **k)
+        rep[kind] = rep.get(kind, 0) + ok; return ok
+    size = lambda lo, hi: lo * (hi / lo) ** (rng.random() ** 1.6)
+    FLOORS = ("floor", "tile", "roof", "step", "pave", "sand", "conc", "cap", "rubble")
+    def flat(r, dens, key, oil=1.0, moss=1.0, dust=1.0, big=1.0, allow=FLOORS):
+        """상자 줄 r 의 윗면 (돌린 판도)."""
+        ax = rmat(r); n = ax[1]; hx, hz = r[5] / 2, r[7] / 2; ar = 4 * hx * hz / 1000.0 * dens
+        for kind, mat, cells, cnt, lo, hi, lay, g in (("넓은 얼룩", "wearg", range(4, 8), 8 * big, 6, 22, 0, .25), ("흙먼지", "wearf", (14, 15), 10 * dust, 2.5, 12, 2, .2),
+                                                      ("기름", "wearf", range(0, 4), 5 * oil, 1.2, 6, 2, 0), ("물웅덩이", "wearf", range(4, 8), 4 * moss, 2, 10, 2, .25),
+                                                      ("이끼", "wearf", (12, 13), 10 * moss, 1, 5, 2, .2), ("부스러기", "wearg", range(12, 16), 10 * dust, 1.5, 6, 3, .25)):
+            c = cnt * ar
+            for t in range(int(c * 5) + 2):
+                if c <= 0:
+                    break
+                lx, lz = U(-hx, hx), U(-hz, hz); p = lpt(r, lx, r[6] / 2, lz)
+                if lay and rng.random() > TU.patchy(p[0], p[2], key=key + len(kind), sharp=4) ** 1.6:
+                    continue
+                d = min(size(lo, hi), 2 * hx * .9, 2 * hz * .9)
+                if d < .4:
+                    continue
+                a = U(0, 2 * math.pi); up = tuple(Vector(ax[0]) * math.cos(a) + Vector(ax[2]) * math.sin(a))
+                c -= go(kind, mat, cells, p, n, up, d, d * U(.55, 1.05), allow, layer=lay, gap=g)
+    WALLS = ("brick", "plaster", "cap", "conc")
+    UP = (0, 1, 0)
+    def wall(P, n, a0, a1, y0, y1, dens, key, foot=True, top=None, ops=(), leak=0.0):
+        """평평한 벽 한 면. P(a, y) = 면 위 점, a = 벽 따라. top = 'g' 윗변 딱 물때 / 'w' 위가 사라지는 물때 / None. ops = 창·문 (a0,a1,아래,위) → 아래로 창턱 물때."""
+        ln = (a1 - a0) / 10 * dens; H = y1 - y0
+        if H < .8 or a1 - a0 < 1:
+            return
+        for _ in range(int(ln * 2.5 + rng.random())):
+            w = min(U(3, 12), (a1 - a0) * .95); h = min(H * .9, w * U(.4, .9)); a = U(a0 + w / 2, a1 - w / 2) if a1 - a0 > w else (a0 + a1) / 2
+            go("벽 얼룩", "wearg", range(4, 8), P(a, U(y0 + h / 2, y1 - h / 2)), n, UP, w, h, WALLS, shrink=.95, clear=.06, layer=0, gap=0)
+        t = a0 + U(0, 2)
+        while t < a1 - .5:
+            w = min(U(2.5, 9), a1 - t); a = t + w / 2; q = TU.patchy(*(lambda p: (p[0], p[2]))(P(a, y0)), key=key, scale=.06)
+            if foot and rng.random() < dens * (.35 + .7 * q):
+                h = min(H * .9, U(.7, 2.0) + 1.8 * q * rng.random()); go("벽 밑 때", "wearg", range(0, 4), P(a, y0 + h / 2 + .01), n, UP, w, h, WALLS, shrink=.95, clear=.06, layer=1, gap=0)
+            if top and rng.random() < dens * (.3 + .8 * q):
+                h = min(H * .9, U(1.2, 3.5) + 3 * q * rng.random())
+                if top == "g":
+                    go("난간벽 물때", "wearg", range(8, 12), P(a, y1 - h / 2 - .02), n, UP, w * .7, h, WALLS, shrink=.95, clear=.06, layer=1, gap=0)
+                else:
+                    go("흐린 물때", "wearw", range(8, 12), P(a, U(y0 + h / 2, y1 - h / 2)), n, UP, w * .6, h, WALLS, shrink=.95, clear=.06, layer=1, gap=0)
+            t += w * U(.5, 1.1)
+        for (p, q_, lo, hi) in ops:                                      # 창턱·문 위 아래로 흐른 물때
+            if lo - y0 > 1.2 and rng.random() < .75:
+                w = (q_ - p) * U(.5, 1.0); h = min(lo - y0 - .6, U(1.5, 5)); go("창 밑 물때", "wearg", range(8, 12), P(U(p + w / 2, q_ - w / 2) if q_ - p > w else (p + q_) / 2, lo - h / 2 - .5), n, UP, w, h, WALLS, shrink=.95, clear=.06, layer=1, gap=0)
+        if leak and rng.random() < leak:                                 # 천장에서 샌 물
+            w = U(2, 6); h = min(H * .8, U(2, 6)); go("샌 물", "wearw", range(8, 12), P(U(a0 + 1, a1 - 1), y1 - h / 2 - .05), n, UP, w, h, WALLS, shrink=.95, clear=.06, layer=1, gap=0)
+        for _ in range(int(ln * 3)):
+            d = size(.7, 4); h = min(H * .9, d * U(.6, 1.1)); a = U(a0, a1); pt = P(a, U(y0 + h / 2, y1 - h / 2))
+            if rng.random() < .25 + TU.patchy(pt[0], pt[2], key=key + 5, scale=.08):
+                go("벽 벗겨짐", "wearw", range(12, 16), pt, n, UP, d, h, WALLS, clear=.06, layer=2, gap=.2)
+    # 바닥
+    for i, r in enumerate(ROWS):
+        nm = r[0]
+        if r[1] not in ("slab", "pave", "sand", "roof", "rubble") or "기둥" in nm or "테두리" in nm or "정자" in nm:
+            continue
+        out = any(k in nm for k in ("옥상", "옥탑", "베란다", "마당", "모래", "떨어진", "늘어진", "차양", "현관 바닥"))
+        if "모래" in nm:
+            flat(r, 1.2, i, oil=0, moss=.6, dust=1.2, big=.6)
+        elif "옥상" in nm or "옥탑" in nm or "늘어진" in nm or "차양" in nm:
+            flat(r, 2.2, i, oil=.2, moss=2.2, dust=1.0)
+        elif out:
+            flat(r, 2.2, i, oil=.4, moss=1.6, dust=1.3)
+        else:
+            flat(r, 1.8, i, oil=.15, moss=.25, dust=1.5)                # 집 안 장판·욕실·계단 참
+        if not ROT(r) and r[1] == "slab" and r[3] - r[6] / 2 > G + 2:   # 천장 얼룩 (윗집 물 샘)
+            x0, x1, y0, y1, z0, z1 = EXT(r); ar = (x1 - x0) * (z1 - z0) / 1000.0
+            for _ in range(int(ar * 3 + rng.random())):
+                d = size(2, 9); go("천장 얼룩", "wearg", range(4, 8), (U(x0, x1), y0, U(z0, z1)), (0, -1, 0), (math.cos(U(0, 6.3)), 0, math.sin(U(0, 6.3))), d, d * U(.6, 1), ("ceil",), layer=0, gap=.3)
+    # 벽 기록 (층마다 벽 한 줄)
+    seen = set()
+    for k, (bn, bx, bz, name, kind, ax, t0, t1, a0, a1, y0, y1, ops, glass, mir) in enumerate(WREC):
+        key = (bn, name, ax, t0, t1, a0, a1, y0)
+        if key in seen:
+            continue
+        seen.add(key); allop = list(ops) + list(glass)
+        def flip(a):
+            return W - a if mir else a
+        cx, cz = bx + W / 2, bz + D / 2; floor1 = abs(y0 - FL[0]) < .1
+        if ax == "u":                                                    # x 따라 긴 벽, 면은 z = bz + t
+            xa, xb = sorted((bx + flip(a0), bx + flip(a1)))
+            o2 = [tuple(sorted((bx + flip(p), bx + flip(q)))) + (lo, hi) for p, q, lo, hi in allop]
+            for zc, s in ((bz + t0, -1), (bz + t1, 1)):
+                outside = kind == "brick" and (zc - cz) * s > 0
+                P = lambda a, y, zc=zc, s=s: (a, y, zc + s * .0)
+                wall(P, (0, 0, s), xa, xb, y0, y1, 2.0 if outside else 1.3, 100 + k * 2 + (s > 0), foot=floor1 or not outside, top="w" if outside else None, ops=o2 if outside else (), leak=0 if outside else .35)
+        else:                                                            # z 따라 긴 벽, 면은 x = bx + t
+            ta, tb = sorted((flip(t0), flip(t1)))
+            o2 = [(bz + p, bz + q, lo, hi) for p, q, lo, hi in allop]
+            for xc, s in ((bx + ta, -1), (bx + tb, 1)):
+                outside = kind == "brick" and (xc - cx) * s > 0
+                P = lambda a, y, xc=xc: (xc, y, a)
+                wall(P, (s, 0, 0), bz + a0, bz + a1, y0, y1, 2.0 if outside else 1.3, 300 + k * 2 + (s > 0), foot=floor1 or not outside, top="w" if outside else None, ops=o2 if outside else (), leak=0 if outside else .35)
+    # 기록 밖 벽돌 상자 (담·난간벽·현관 벽·차양 기둥): 네 옆면
+    wn = {r_[0] + " " + r_[3] for r_ in WREC}
+    for i, r in enumerate(ROWS):
+        if r[1] not in ("brick", "plaster") or r[0] in wn or ROT(r):
+            continue
+        x0, x1, y0, y1, z0, z1 = EXT(r); para = "난간벽" in r[0] or "담" in r[0]
+        top = "g" if para else "w"; foot = not ("난간벽" in r[0])
+        wall(lambda a, y, z0=z0: (a, y, z0), (0, 0, -1), x0, x1, y0, y1, 1.6, 600 + i * 4, foot=foot, top=top)
+        wall(lambda a, y, z1=z1: (a, y, z1), (0, 0, 1), x0, x1, y0, y1, 1.6, 601 + i * 4, foot=foot, top=top)
+        wall(lambda a, y, x0=x0: (x0, y, a), (-1, 0, 0), z0, z1, y0, y1, 1.6, 602 + i * 4, foot=foot, top=top)
+        wall(lambda a, y, x1=x1: (x1, y, a), (1, 0, 0), z0, z1, y0, y1, 1.6, 603 + i * 4, foot=foot, top=top)
+    A.finish(col)
+    for o in col.objects:
+        if o.name.startswith("VillaWear"):
+            o.data.materials[0].diffuse_color = {"f": (.24, .20, .14, 1), "w": (.40, .36, .30, 1), "g": (.33, .28, .20, 1)}[o.name[-1]]
+    return "낡음 조각 %d (못 놓음 %d) %s" % (S.n, S.miss, rep)
+
+
 VIEWS = {"1_n": ((-150, 150, -2120), (-185, 122, -2030)), "2_sw": ((-185, 132, -1945), (-140, 114, -1995)), "3_play": ((-186, 122, -2068), (-186, 106, -2020)),
          "4_room": ((-262, 110, -1984), (-240, 109.5, -2005)), "5_roof": ((-300, 175, -1960), (-250, 150, -2010))}
 
@@ -728,6 +851,8 @@ if __name__ == "__main__" and "--" in sys.argv:
         print("STAND", stand_check(bpy.data.collections["Villa"]), flush=True)
         exec(open(r"D:\god\scripts\coplanar_check.py", encoding="utf-8").read(), globals())
         print("COPL", check_coplanar(["Villa"], limit=int(os.environ.get("OVL", "25"))), flush=True)
+    if ("export" in args or "prev" in args) and os.environ.get("NOWEAR") is None:
+        print("STEP 낡음 조각", flush=True); print("WEAR", wear(bpy.data.collections["Villa"]), flush=True)
     if "export" in args:
         print(export(), flush=True)
     if "prev" in args:
