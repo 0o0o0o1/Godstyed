@@ -1,7 +1,7 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-> **지금 상태 (2026-12-21)**: **⑦-25 빌라 ③ 배치 끝 (`Town2_Villa.Mesh` 66, 다음 = 잔해 비탈 옆면 손보기 결정 → ④ 이끼·덩굴)**. 그 앞: ⑦-24 물류 창고 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) → 117677616521652 (`_G.WH_STAGE=1`) → 83278247665564 (메시 배치, `Workspace.Town2_Warehouse`) → 108891945100749 (이끼·덩굴, `.Ivy`) → 77998393922760 (폐차·소품, `.Props`) → 88894582482689 (`_G.VL_STAGE=1`, `Workspace.Town2_Villa`) → `exports/villa_place.lua` 실행 (`.Mesh`) 순서로 다시 세운다.
-> **다음 (새 세션)**: **빌라 잔해 비탈 옆면** (⑦-25 "다음", 사용자 "직삼각형이 왜 있나") → 이끼·덩굴 → 소품, 마지막 남은 건물은 무선 철탑. 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
+> **지금 상태 (2026-12-21)**: **⑦-25 빌라 ③ 배치 + 잔해 비탈 옆면 끝 (`Town2_Villa.Mesh` 66, 다음 = ④ 이끼·덩굴)**. 그 앞: ⑦-24 물류 창고 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) → 117677616521652 (`_G.WH_STAGE=1`) → 83278247665564 (메시 배치, `Workspace.Town2_Warehouse`) → 108891945100749 (이끼·덩굴, `.Ivy`) → 77998393922760 (폐차·소품, `.Props`) → 88894582482689 (`_G.VL_STAGE=1`, `Workspace.Town2_Villa`) → `exports/villa_place.lua` 실행 (`.Mesh`) 순서로 다시 세운다.
+> **다음 (새 세션)**: **빌라 ④ 이끼·덩굴** (⑦-25 "다음", 잔해 비탈 옆면은 2026-12-21 끝 — 사용자 눈 확인 전) → 소품, 마지막 남은 건물은 무선 철탑. 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
 > 공통 규칙·검사 도구(식생 규칙, `overlap_check`, 자리 예약 장부 `place_ledger`)는 **0-3 절**, 새 건물 이끼·덩굴 통일 규칙은 **0-6 절**.
 > **끝난 절은 `Town_기록.md` 로 옮김** (같은 제목·번호 그대로: 0-17, 0-13, 0-12, 0-16, 0-15, 0-14, 0-11, 0-9, 0-8, 0-7, 0-5, 0-4, 0-2, 0. 진행 중: 병원 앞 구급차, 0. (제거됨, 기록) 컨테이너). 스크립트 주석의 "Town_이어서할일.md 0-xx" 가 여기 없으면 기록 문서에서 찾는다.
 > 끝난 절은 앞으로도 기록 문서로 옮긴다.
@@ -83,7 +83,11 @@
   - 모델 **140223817842054** (`_models.Villa`, 그룹). 배치 `python scripts/villa_place.py` → `exports/villa_place.lua` (틀 `scripts/villa_place.lua`) 를 execute_luau → `Town2_Villa.Mesh` 66, `Assets.Villa`, Collision 투명(Hidden). **VL 1 을 다시 하면 이것도 다시.**
   - 검사: 메시 66/66, 메시 범위 = 충돌 범위 (x −294..−69, z −2060.5..−1947, 축 맞음, 물탱크·장독대 자리 같음), 텍스처 70/70 열림, VL 2 = 겹침 0·지형 0·길 61/61.
   - 미리보기 그림 폴더는 **절대 경로** (`prev D:/god/exports/_villa_prev`) — 상대 경로면 안 찍히고 옛 그림이 남음.
-- **다음**: 사용자 질문 "이런 직삼각형이 왜 있는지" = 동쪽 동 남서 무너진 곳의 **잔해 비탈** (사용자가 정한 2층 오르는 길). 메시가 충돌 쐐기 그대로라 옆면이 깎아지른 세로 벽 → 직삼각형으로 보임. 고칠 안: 옆면을 바깥으로 흘러내린 더미(비탈 30~40°, 들쭉날쭉 + 벽돌·판 조각)로, 윗면·충돌은 그대로. `villa_build.py` `ruins()`·`mound()` → export → upload_models → villa_place. 그 뒤 ④ 이끼·덩굴 ⑤ 폐차·소품.
+- **잔해 비탈 옆면 끝 (2026-12-21, 사용자 "직삼각형이 왜 있나")**: `villa_build.py` `ramp_h(x, z)` 하나로 윗면 = 충돌 쐐기 그대로(밟는 면 어긋남 5 = 전과 같음), 옆 = 바깥으로 흘러내린 더미 (기울기 30~40° 잡음, 퍼짐 0.85~1.15 들쭉날쭉) + 벽돌·바닥판 조각 (`ramp_mesh`, 난수 `Random(707)` 따로). 충돌은 안 바꿈 → 옆 더미는 보이기만 함.
+  - 퍼짐 한도: 북쪽 건물 밖(x < −152) ≤ 8.5 · 북쪽 건물 안 ≤ 3 (2층 바닥 끝 z −1997, 그 밑 1층 방은 비움) · 남쪽 = 무너진 남쪽 벽(z −1975)을 넘어 **z −1961** 까지 (`RAMP_ZS`, 절벽 난간까지 14 남김) · 동쪽 끝(x > −132)은 남쪽 벽 바깥만 원뿔로 · 2층 바닥 밑은 119.3 아래. `blocked()` 도 같은 함수로 거름. 벽돌 더미(x −148..−134) 조각 중 옆 더미에 묻히는 것은 뺌.
+  - 검사: check 겹침 58 → 87쌍 — 늘어난 것은 옆 더미에 반쯤 묻힌 벽돌 조각(잔해끼리) + 잔해 면이 무너진 벽 토막(서쪽 벽 x −152, 남쪽 벽 z −1975)을 덮는 1쌍, 모두 일부러. SAME 0. 미리보기 `VIEW=2_sw,6_ramp_s,7_ramp_w,8_ramp_nw` (6~8 새 시점).
+  - export 메시 66, 삼각형 63,065 → 모델 140223817842054 새 버전 (로컬 키로 올라감) → villa_place 66/66 → VL 2 겹침 0·지형 0·길 61/61. 길점 위 메시 높이도 잼: 남쪽 마당 길(z −1959..−1964) 발치 최대 0.47, 비탈 길은 윗면 그대로.
+- **다음**: ④ 이끼·덩굴 ⑤ 폐차·소품 (창고 `warehouse_ivy*.py`·`_props_*` 본보기). 사용자가 Studio 에서 비탈 모양을 보고 다른 말을 하면 `ramp_h` 의 한도·기울기만 손봄.
 
 ### ⑦-24 물류 창고 (모두 끝 2026-12-21 — 내력은 기록 문서 ⑦-24)
 - 출력 `Workspace.Town2_Warehouse` = Collision 400 · Mesh 81 · Ivy 11 · Props 50. 세우는 순서는 맨 위 "지금 상태". 다음 건물의 본보기: `warehouse_layout.py`·`_build.py`·`_textures.py`·`_mats.py`·`_place.*`·`_ivy*.py`·`_props_build.py`·`_props_place.*`.

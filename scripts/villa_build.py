@@ -283,7 +283,7 @@ def blocked(pts, pad=.1, floor=True):
     global _RB
     if _RB is None:
         _RB = [(Vector(r[2:5]), [Vector(a) for a in rmat(r)], (r[5] / 2, r[6] / 2, r[7] / 2), math.sqrt(r[5] ** 2 + r[6] ** 2 + r[7] ** 2) / 2, "층 바닥" in r[0]) for r in ROWS if r[1] != "glass"]
-    ex, ez = Y.EAST; u0, u1, v0, v1 = Y.RAMP; rx0, rx1, rz0, rz1 = ex + u0, ex + u1, ez + v0, ez + v1
+    rx0, rx1, rz0, rz1 = RAMP_BOX
     P = [Vector(q) for q in pts]
     for i in range(len(P) - 1):
         for k in range(4):
@@ -291,8 +291,10 @@ def blocked(pts, pad=.1, floor=True):
             if i == 0 and t < .2:
                 continue
             q = P[i].lerp(P[i + 1], t)
-            if rx0 - .5 < q.x < rx1 + .5 and rz0 - .5 < q.z < rz1 + .5 and q.y < G + (FL[1] - G) * (q.x - rx0) / (rx1 - rx0) + .9:
-                return True
+            if rx0 < q.x < rx1 and rz0 < q.z < rz1 and q.y < G + 18:          # 잔해 비탈 + 흘러내린 옆 더미
+                h, bs = ramp_h(q.x, q.z)
+                if h > bs + .1 and q.y < h + .9:
+                    return True
             if any(math.hypot(q.x - a, q.z - b) < c + .2 and q.y < G + 18 for a, b, c in CHUNKS):
                 return True
             if GRIDQ and filled(q):
@@ -573,11 +575,108 @@ def mound(A, rng, x0, x1, z0, z1, top, step=1.0, edge=1.5):
             A.face("rubble", [q[0], q[1], q[2]], (0, 1, 0)); A.face("rubble", [q[0], q[2], q[3]], (0, 1, 0))
 
 
+# 잔해 비탈 (2026-12-21 고침, 사용자 "직삼각형이 왜 있나"): 윗면 = 충돌 쐐기 그대로, 옆은 바깥으로 흘러내린 더미 (30~40°, 가장자리 들쭉날쭉).
+#   북쪽 건물 밖 ≤ 8.5 (마당) · 북쪽 건물 안 ≤ 3 (2층 바닥 끝 z −1997 까지, 그 밑 1층 방 = 무너진 거실 가는 길) · 남쪽 = 무너진 남쪽 벽을 넘어 z −1961 까지 (절벽 난간 쪽 마당 길 13 남김)
+#   · 동쪽 끝(x > −132)은 남쪽 벽 바깥만 · 2층 바닥 밑은 119.3 아래.  충돌은 그대로라 옆 더미는 보이기만 함.
+_RX0, _RX1, _RZ0, _RZ1 = Y.EAST[0] + Y.RAMP[0], Y.EAST[0] + Y.RAMP[1], Y.EAST[1] + Y.RAMP[2], Y.EAST[1] + Y.RAMP[3]
+RAMP_ZS = -1961.0                        # 남쪽 더미 끝
+RAMP_BOX = (_RX0 - .5, _RX1 + 18.0, _RZ0 - 9.0, RAMP_ZS + 1.5)
+_RH = {}
+
+
+def _vn(seed, t, per=3.0):
+    """부드러운 1차원 값 잡음 0..1 (가장자리 들쭉날쭉)."""
+    k = math.floor(t / per); f = t / per - k; f = f * f * (3 - 2 * f)
+    return TU.h01(seed, k) * (1 - f) + TU.h01(seed, k + 1) * f
+
+
+def ramp_h(x, z):
+    """→ (높이, 밑). 비탈 윗면 = 쐐기, 밖 = 흘러내린 더미 (없으면 높이 = 밑)."""
+    key = (round(x, 2), round(z, 2))
+    if key in _RH:
+        return _RH[key]
+    x0, x1, z0, z1 = _RX0, _RX1, _RZ0, _RZ1; ex, ez = Y.EAST
+    top = lambda xx: G + (FL[1] - G) * (xx - x0) / (x1 - x0)
+    bs = Y.F1 if inside_bld(x, z) else PAVE
+    cx, cz = min(max(x, x0), x1), min(max(z, z0), z1)
+    jit = (TU.h01(31, round(x * 2), round(z * 2)) - .5) * .5
+    if cx == x and cz == z:
+        r = (top(x) + jit, bs)
+    else:
+        d = math.hypot(x - cx, z - cz); he = top(cx) - bs; h = bs
+        if z < z0:                                          # 북쪽
+            cap = 0 if x > x1 else 8.5 if x < ex else 3.0
+            t = x
+        else:                                               # 남쪽 · 동쪽 끝
+            cap = 0 if (x > x1 and z < ez + Y.D) else (RAMP_ZS - z1) * math.hypot(1, (x - cx) / max(.01, z - cz))
+            t = x + (z - cz) * .3 if z > z1 else 200 + z
+        if he > 0 and cap > 0:
+            sl = math.tan(math.radians(30 + 10 * _vn(41, t)))                        # 기울기 30~40°
+            run = min(he / sl * (.85 + .3 * _vn(43, t, 2.2)), cap * (.88 + .12 * _vn(47, t, 2.6)))
+            if d < run:
+                f = 1 - d / run
+                h = bs + he * f ** 1.12 + jit * f + (TU.h01(53, round(x), round(z)) - .5) * .7 * f * (1 - f) * 2
+        if z < ez + 33 and x >= ex:                         # 2층 바닥 밑
+            h = min(h, FL[1] - ST - .2)
+        r = (h, bs)
+    _RH[key] = r
+    return r
+
+
+def ramp_mesh(A, rng):
+    x0, x1, z0, z1 = RAMP_BOX; step = 1.0
+    xs = [_RX0 + step * i for i in range(int((x1 - _RX0) / step) + 1)]
+    zs = [_RZ0 - 9 + step * j for j in range(int((z1 - _RZ0 + 9) / step) + 1)]
+    H = {}
+    for i, x in enumerate(xs):
+        for j, z in enumerate(zs):
+            h, bs = ramp_h(x, z); H[i, j] = (x, max(h, bs + .06), z, h > bs + .08)
+    n = 0
+    for i in range(len(xs) - 1):
+        for j in range(len(zs) - 1):
+            q = [H[i, j], H[i + 1, j], H[i + 1, j + 1], H[i, j + 1]]
+            if not any(p[3] for p in q):
+                continue
+            q = [p[:3] for p in q]
+            if (i + j) % 2:
+                A.face("rubble", [q[0], q[1], q[2]], (0, 1, 0)); A.face("rubble", [q[0], q[2], q[3]], (0, 1, 0))
+            else:
+                A.face("rubble", [q[0], q[1], q[3]], (0, 1, 0)); A.face("rubble", [q[1], q[2], q[3]], (0, 1, 0))
+            n += 1
+    # 옆 더미에 흩어진 벽돌·판 조각 (비탈 기울기에 맞춰 반쯤 묻음)
+    def grad(x, z):
+        return (ramp_h(x + .3, z)[0] - ramp_h(x - .3, z)[0]) / .6, (ramp_h(x, z + .3)[0] - ramp_h(x, z - .3)[0]) / .6
+    plates = 0
+    for k in range(260):
+        x = rng.uniform(_RX0 + 1, _RX1 + 12)
+        z = rng.uniform(_RZ0 - 8.5, _RZ0 - .3) if rng.random() < .35 else rng.uniform(_RZ1 + .3, RAMP_ZS)
+        h, bs = ramp_h(x, z)
+        if h < bs + .35:
+            continue
+        gx, gz = grad(x, z); g = math.hypot(gx, gz)
+        if g > 1.1:
+            continue
+        if plates < 9 and rng.random() < .12 and h > bs + 1.2:       # 깨진 바닥판 조각
+            if any(math.hypot(x - p, z - q) < 3.6 for p, q, _ in CHUNKS):
+                continue
+            CHUNKS.append((x, z, 1.8))
+            nn = Vector((-gx, 1, -gz)).normalized(); a = rng.uniform(0, 6.28)
+            ax = Vector((math.cos(a), 0, math.sin(a))); ax = (ax - nn * ax.dot(nn)).normalized(); az = ax.cross(nn).normalized()
+            obox(A, {"*": "conc", "-y": "ceil", "+y": "floor" if rng.random() < .4 else "conc"}, (x, h + .02, z), tuple(ax), tuple(nn), tuple(az), rng.uniform(.9, 1.7), .16, rng.uniform(.6, 1.2))
+            plates += 1
+            continue
+        r = rng.uniform(.3, .75)
+        if any(not ROT(q) and q[1] in ("brick", "plaster") and EXT(q)[0] - r - .3 < x < EXT(q)[1] + r + .3 and EXT(q)[4] - r - .3 < z < EXT(q)[5] + r + .3 and EXT(q)[2] < h + .6 and EXT(q)[3] > h - 1 for q in ROWS):
+            continue                                                       # 벽 토막에 박힘
+        chunk(A, rng, x, z, max(h - r * g - .12, bs + .03), r, rng.uniform(.22, .55), "brick" if rng.random() < .65 else "conc")
+    return n
+
+
 def ruins(A, AR, rng):
     ex, ez = Y.EAST; u0, u1, v0, v1 = Y.RAMP
     x0, x1, z0, z1 = ex + u0, ex + u1, ez + v0, ez + v1
     top = lambda x, z: G + (FL[1] - G) * (x - x0) / (x1 - x0)
-    mound(A, rng, x0, x1, z0, z1, top, 1.0, .8)
+    print("RAMP 칸", ramp_mesh(A, random.Random(707)), flush=True)          # 따로 난수 (윗면 조각 자리는 그대로)
     for _ in range(12):
         x, z = rng.uniform(x0 + 4, x1 - 4), rng.uniform(z0 + 2.5, z1 - 2.5); a = rng.uniform(0, 3.14)
         if any(math.hypot(x - p, z - q) < 4.6 for p, q, _ in CHUNKS):
@@ -606,6 +705,8 @@ def ruins(A, AR, rng):
             mound(A, rng, bx0, bx1, bz0, bz1, tp, .8, .5)
             for _ in range(int(hx * hz * .8)):
                 x, z = rng.uniform(bx0 + .5, bx1 - .5), rng.uniform(bz0 + .5, bz1 - .5)
+                if ramp_h(x, z)[0] > tp(x, z) + .1:                      # 비탈 옆 더미에 묻힘
+                    continue
                 chunk(A, rng, x, z, tp(x, z) - .1, rng.uniform(.3, .55), rng.uniform(.2, .4), "brick")
         elif ROT(r) and r[1] == "slab":                                   # 늘어진 옥상 판 · 떨어진 판 · 떨어진 베란다
             rbox(A, {"*": "conc", "+y": "roof" if "옥상" in n else "tile" if "베란다" in n else "floor", "-y": "ceil"}, r)
@@ -824,7 +925,8 @@ def wear(col, seed=33):
 
 
 VIEWS = {"1_n": ((-150, 150, -2120), (-185, 122, -2030)), "2_sw": ((-185, 132, -1945), (-140, 114, -1995)), "3_play": ((-186, 122, -2068), (-186, 106, -2020)),
-         "4_room": ((-262, 110, -1984), (-240, 109.5, -2005)), "5_roof": ((-300, 175, -1960), (-250, 150, -2010))}
+         "4_room": ((-262, 110, -1984), (-240, 109.5, -2005)), "5_roof": ((-300, 175, -1960), (-250, 150, -2010)),
+         "6_ramp_s": ((-152, 114, -1949), (-148, 110, -1985)), "7_ramp_w": ((-196, 116, -1986), (-150, 110, -1986)), "8_ramp_nw": ((-182, 120, -2016), (-152, 110, -1990))}
 
 
 if __name__ == "__main__" and "--" in sys.argv:
