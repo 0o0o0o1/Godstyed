@@ -1657,5 +1657,25 @@
    "Normal": "128080062674751",
    "Roughness": "86315615269555"
   }
+ },
+ "PuddleMud": {
+  "Puddle_Color_mud": {
+   "Id": "122088573400140"
+  },
+  "Puddle_Roughness_r22": {
+   "Id": "114222299003329"
+  },
+  "Puddle_Roughness_r35": {
+   "Id": "98829763795015"
+  },
+  "Puddle_Roughness_r50": {
+   "Id": "99380984032213"
+  },
+  "Puddle_Color_mud2": {
+   "Id": "101707711648874"
+  },
+  "Puddle_Color_mud3": {
+   "Id": "71669208262912"
+  }
  }
 }

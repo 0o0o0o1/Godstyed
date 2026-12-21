@@ -86,7 +86,8 @@ local function kitK10()
 	end)
 end
 local function kitK11()
-	return loadKit("Kit11", 123400600240010, { 115647557685650, 109106665423712, 90816191697624 }, function(kit)
+	-- 2026-12-22 흙탕물: 옛 Color 115647557685650 · Roughness 90816191697624 → puddle_mud_tweak.py
+	return loadKit("Kit11", 123400600240010, { 71669208262912, 109106665423712, 99380984032213 }, function(kit)
 		for _, p in kit:GetChildren() do
 			if KIT11_SIZE[p.Name] then
 				p.Size = KIT11_SIZE[p.Name]; p.Material = Enum.Material.Plastic; p.Color = Color3.fromRGB(163, 162, 165)
