@@ -51,8 +51,8 @@ RGB = {"brick": (.50, .24, .18), "plaster": (.80, .77, .70), "cap": (.62, .60, .
        "furn": (.55, .44, .32), "cloth": (.55, .50, .44), "metal": (.55, .56, .57), "tank": (.42, .58, .66), "sheet": (.42, .48, .52), "rubble": (.52, .40, .34),
        "soil": (.25, .20, .15), "onggi": (.32, .22, .16), "giwa": (.24, .25, .27), "playred": (.72, .22, .18), "playblue": (.20, .38, .62),
        "playyellow": (.86, .70, .18), "dark": (.09, .09, .10), "white": (.86, .85, .80)}
-UVSC = {"brick": (8., 8.), "plaster": (10., 10.), "cap": (8., 8.), "floor": (12., 12.), "ceil": (14., 14.), "conc": (9., 9.), "tile": (6., 6.), "step": (8., 8.),
-        "roof": (16., 16.), "pave": (16., 16.), "sand": (10., 10.), "rubble": (9., 9.), "frame": (4., 4.), "door": (6., 6.), "steel": (6., 6.), "metal": (6., 6.),
+UVSC = {"brick": (8., 8.), "plaster": (10., 10.), "cap": (8., 8.), "floor": (12., 12.), "ceil": (14., 14.), "conc": (9., 9.), "tile": (8., 8.), "step": (8., 8.),
+        "roof": (32., 32.), "pave": (16., 16.), "sand": (10., 10.), "rubble": (9., 9.), "frame": (4., 4.), "door": (6., 6.), "steel": (6., 6.), "metal": (6., 6.),
         "rail": (4., 4.), "rebar": (7., 7.), "wood": (4., 4.), "furn": (6., 6.), "tank": (8., 8.), "sheet": (8., 8.), "giwa": (8., 8.), "soil": (6., 6.)}
 PANEL = {}
 SEE_THROUGH = ("glass",)
@@ -73,7 +73,7 @@ def planar_uv(mat, bp, n):
     if mat == "brick" and not flat:                                      # 줄은 월드 높이에 맞춤, 가로만 밀기
         f = TU.shift(pl, (1 / 8, None), (True, False))
     elif mat in ("plaster", "conc", "floor", "ceil", "roof", "pave", "tile", "step", "sand"):
-        f = TU.shift(pl, {"tile": (1 / 6, 1 / 6), "floor": (0, 0)}.get(mat, (0, 0)), (True, not (mat == "plaster" and not flat)))
+        f = TU.shift(pl, {"tile": (1 / 8, 1 / 8), "floor": (0, 0)}.get(mat, (0, 0)), (True, not (mat == "plaster" and not flat)))
     else:
         return uv
     return [f(u, v) for u, v in uv]
