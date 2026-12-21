@@ -9,7 +9,7 @@ local WAIT = _G.TM_WAIT or 8
 local tars = {}
 -- 2026-12-22 합치기 뒤: 조각이 workspace 에 없으면 ServerStorage 원본 자리만 쓰고, 숨기기는 합친 타르 메시(FWM_tarc_tar_*)로.
 local live = workspace:FindFirstChild("Town2_FloorWear")
-local srcF = live or game.ServerStorage:FindFirstChild("Town2_FloorWear_원본")
+local srcF = live or game.ServerStorage:FindFirstChild("Town2_FloorWear_Original")
 for _, p in srcF:GetDescendants() do
 	if p:IsA("MeshPart") and p.Name == "tar" then table.insert(tars, p) end
 end

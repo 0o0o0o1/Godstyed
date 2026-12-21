@@ -1,7 +1,7 @@
 -- Town2 바닥 낡음 조각 합치기 (바닥 통일 4단계 다듬기 2, 2026-12-22)
 -- 투명 MeshPart 5,160개(workspace.Town2_FloorWear) → 합친 메시 102개(workspace.Town2_FloorWear_Merged).
 -- 메시: scripts/floor_wear_merge.py (blender -b) → 모델 에셋 MODEL. 묶음 = 아틀라스 × SA 색 × 구역 3×3, 가운데 좌표·색은 아래 DATA.
--- 약 2~3분 (메시마다 CreateMeshPartAsync 1초 남짓). 실행: _G.FWM_STAGE = 1 (합친 것 놓기, 원래 조각은 ServerStorage.Town2_FloorWear_원본 으로 옮김) / 0 (되돌리기: 합친 것 지우고 원래 조각 되돌림)
+-- 약 2~3분 (메시마다 CreateMeshPartAsync 1초 남짓). 실행: _G.FWM_STAGE = 1 (합친 것 놓기, 원래 조각은 ServerStorage.Town2_FloorWear_Original 으로 옮김) / 0 (되돌리기: 합친 것 지우고 원래 조각 되돌림)
 -- SA 는 Instance.new 로 만들면 그림을 안 받으니 틀(ServerStorage.Town2_FloorWear_Quads)의 SA 를 복제해 색만 바꿈.
 local MODEL = 89974445016453
 local IS = game:GetService("InsertService")
@@ -117,7 +117,7 @@ local DATA = {
 
 CHS:SetWaypoint("Town2 바닥 조각 합치기 전")
 local W = workspace:FindFirstChild("Town2_FloorWear")
-local O = SS:FindFirstChild("Town2_FloorWear_원본")
+local O = SS:FindFirstChild("Town2_FloorWear_Original")
 local old = workspace:FindFirstChild("Town2_FloorWear_Merged")
 if old then old:Destroy() end
 if STAGE == 0 then
@@ -148,7 +148,7 @@ for name, d in DATA do
 	local sa = t:FindFirstChildOfClass("SurfaceAppearance"):Clone()
 	sa.Color = Color3.new(d.col[1], d.col[2], d.col[3])
 	sa.Parent = p
-	p:SetAttribute("조각", d.n)
+	p:SetAttribute("Pieces", d.n) -- 속성 이름에 한글 금지 (오류 글 한글이 잘려 MCP 가 시간 초과, 2026-12-22)
 	p.Parent = F
 	n += 1; tris += d.n * 2
 	_G.FWM_PROGRESS = n
@@ -156,6 +156,6 @@ for name, d in DATA do
 end
 src:Destroy()
 if W and O then O:Destroy() end
-if W then W.Name = "Town2_FloorWear_원본"; W.Parent = SS end
+if W then W.Name = "Town2_FloorWear_Original"; W.Parent = SS end
 CHS:SetWaypoint("Town2 바닥 조각 합치기 후")
 return ("합친 메시 %d개 (삼각형 %d), 빠진 것 %d %s"):format(n, tris, #miss, table.concat(miss, " "))
