@@ -7,8 +7,18 @@ local AS = game:GetService("AssetService")
 local cam = workspace.CurrentCamera
 local WAIT = _G.TM_WAIT or 8
 local tars = {}
-for _, p in workspace.Town2_FloorWear:GetDescendants() do
+-- 2026-12-22 합치기 뒤: 조각이 workspace 에 없으면 ServerStorage 원본 자리만 쓰고, 숨기기는 합친 타르 메시(FWM_tarc_tar_*)로.
+local live = workspace:FindFirstChild("Town2_FloorWear")
+local srcF = live or game.ServerStorage:FindFirstChild("Town2_FloorWear_원본")
+for _, p in srcF:GetDescendants() do
 	if p:IsA("MeshPart") and p.Name == "tar" then table.insert(tars, p) end
+end
+local hide = tars
+if not live then
+	hide = {}
+	for _, p in workspace.Town2_FloorWear_Merged:GetChildren() do
+		if p.Name:find("^FWM_tarc_tar_") then table.insert(hide, p) end
+	end
 end
 -- 기준 카메라 (2026-12-22 잼): (-39.45, 9.78, -1156.19) → (-61.45, 0.78, -1162.19). _G.TM_CAM 이 없으면 이 자리.
 _G.TM_CAM = _G.TM_CAM or CFrame.lookAt(Vector3.new(-39.45, 9.78, -1156.19), Vector3.new(-61.45, 0.78, -1162.19))
@@ -57,9 +67,9 @@ local function avg(img, buf)
 end
 local i1, b1 = shot()
 local seen = avg(i1, b1)
-for _, p in tars do p.Transparency = 1 end
+for _, p in hide do p.Transparency = 1 end
 local i2, b2 = shot()
 local under = avg(i2, b2)
-for _, p in tars do p.Transparency = 0.02 end
+for _, p in hide do p.Transparency = 0.02 end
 cam.CameraType = Enum.CameraType.Custom -- 편집 카메라 되돌림 (Fixed 로 두면 뷰포트가 멈춤)
 return ("타르 %s | 밑 %s | 점 %d"):format(seen, under, #pts)

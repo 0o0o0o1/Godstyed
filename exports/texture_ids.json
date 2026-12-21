@@ -952,7 +952,9 @@
   "VillaIvyPlace": "118950168193482",
   "VillaPropsPlace": "122181075185958",
   "Town2FloorWear": "92779211161452",
-  "Town2FloorMeasure": "107759168070453"
+  "Town2FloorMeasure": "107759168070453",
+  "Town2FloorWearMerge": "131709429991896",
+  "Town2TarMeasure": "116994217600954"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1014,7 +1016,8 @@
   "Warehouse_Kit17": "78095337865680",
   "Villa": "140223817842054",
   "Villa_IvyCH": "79987745328510",
-  "FloorWearQuads": "78943830756161"
+  "FloorWearQuads": "78943830756161",
+  "FloorWearMerged": "89974445016453"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
