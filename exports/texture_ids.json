@@ -950,7 +950,9 @@
   "WarehousePropsPlace": "77998393922760",
   "Town2Villa": "88894582482689",
   "VillaIvyPlace": "118950168193482",
-  "VillaPropsPlace": "122181075185958"
+  "VillaPropsPlace": "122181075185958",
+  "Town2FloorWear": "92779211161452",
+  "Town2FloorMeasure": "107759168070453"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1011,7 +1013,8 @@
   "Warehouse_IvyCH": "117283398890420",
   "Warehouse_Kit17": "78095337865680",
   "Villa": "140223817842054",
-  "Villa_IvyCH": "79987745328510"
+  "Villa_IvyCH": "79987745328510",
+  "FloorWearQuads": "78943830756161"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1643,6 +1646,13 @@
   },
   "tank": {
    "Color": "94469178230685"
+  }
+ },
+ "FloorWear": {
+  "tarc": {
+   "Color": "118348993230992",
+   "Normal": "128080062674751",
+   "Roughness": "126564281619025"
   }
  }
 }

@@ -50,7 +50,9 @@ for py = 0, H - 1, STEP do
 			k = k .. "@" .. math.floor(hit.Distance / 200) -- 거리 띠 (안개 차이 비교용)
 			local i = (py * W + px) * 4
 			local a = acc[k] or { 0, 0, 0, 0 }
-			a[1] += buffer.readu8(buf, i); a[2] += buffer.readu8(buf, i + 1); a[3] += buffer.readu8(buf, i + 2); a[4] += 1
+			local r0, g0, b0 = buffer.readu8(buf, i), buffer.readu8(buf, i + 1), buffer.readu8(buf, i + 2)
+			a[1] += r0; a[2] += g0; a[3] += b0; a[4] += 1
+			local l = (r0 + g0 + b0) / 3; a[5] = (a[5] or 0) + l * l -- 밝기 흩어짐 (얼룩이 늘면 커짐, 2026-12-22 4단계)
 			acc[k] = a
 		end
 	end
@@ -60,7 +62,8 @@ local out = {}
 for k, a in acc do
 	if a[4] >= 40 then
 		local r, g, b = a[1] / a[4], a[2] / a[4], a[3] / a[4]
-		table.insert(out, string.format("%s %02x%02x%02x B/R %.2f G/R %.2f 밝기 %.0f n%d", k, r, g, b, b / r, g / r, (r + g + b) / 3, a[4]))
+		local m = (r + g + b) / 3
+		table.insert(out, string.format("%s %02x%02x%02x B/R %.2f G/R %.2f 밝기 %.0f ±%.1f n%d", k, r, g, b, b / r, g / r, m, math.sqrt(math.max(0, a[5] / a[4] - m * m)), a[4]))
 	end
 end
 table.sort(out)
