@@ -591,6 +591,8 @@ local SOURCE = [==[
 - | Invalid reward. | 잘못된 보상입니다.
 - | Not discovered yet. | 아직 발견하지 않았습니다.
 - | The archive is still loading. | 도감을 아직 불러오는 중입니다.
+- | Normal | 일반
+- | Size x%s | 크기 x%s
 ## UI.Intro
 - | T A P   T O   S T A R T | 화 면 을   눌 러   시 작
 - | P R E S S   A N Y   K E Y   T O   S T A R T | 아 무   키 나   눌 러   시 작
