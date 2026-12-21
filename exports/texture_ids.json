@@ -948,7 +948,8 @@
   "WarehousePlace": "83278247665564",
   "WarehouseIvyPlace": "108891945100749",
   "WarehousePropsPlace": "77998393922760",
-  "Town2Villa": "88894582482689"
+  "Town2Villa": "88894582482689",
+  "VillaIvyPlace": "118950168193482"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1008,7 +1009,8 @@
   "Warehouse": "98249902429006",
   "Warehouse_IvyCH": "117283398890420",
   "Warehouse_Kit17": "78095337865680",
-  "Villa": "140223817842054"
+  "Villa": "140223817842054",
+  "Villa_IvyCH": "79987745328510"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {

@@ -1,7 +1,7 @@
 # 마을(야외) — 이어서 할 일 (인수인계)
 
-> **지금 상태 (2026-12-21)**: **⑦-25 빌라 ③ 배치 + 잔해 비탈 옆면 끝 (`Town2_Villa.Mesh` 66, 다음 = ④ 이끼·덩굴)**. 그 앞: ⑦-24 물류 창고 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) → 117677616521652 (`_G.WH_STAGE=1`) → 83278247665564 (메시 배치, `Workspace.Town2_Warehouse`) → 108891945100749 (이끼·덩굴, `.Ivy`) → 77998393922760 (폐차·소품, `.Props`) → 88894582482689 (`_G.VL_STAGE=1`, `Workspace.Town2_Villa`) → `exports/villa_place.lua` 실행 (`.Mesh`) 순서로 다시 세운다.
-> **다음 (새 세션)**: **빌라 ④ 이끼·덩굴** (⑦-25 "다음", 잔해 비탈 옆면은 2026-12-21 끝 — 사용자 눈 확인 전) → 소품, 마지막 남은 건물은 무선 철탑. 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
+> **지금 상태 (2026-12-21)**: **⑦-25 빌라 ④ 이끼·덩굴 끝 (`Town2_Villa.Ivy` 11, 다음 = ⑤ 폐차·소품)**. 그 앞: ⑦-24 물류 창고 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) → 117677616521652 (`_G.WH_STAGE=1`) → 83278247665564 (메시 배치, `Workspace.Town2_Warehouse`) → 108891945100749 (이끼·덩굴, `.Ivy`) → 77998393922760 (폐차·소품, `.Props`) → 88894582482689 (`_G.VL_STAGE=1`, `Workspace.Town2_Villa`) → `exports/villa_place.lua` 실행 (`.Mesh`) → 118950168193482 (덩굴, `.Ivy`) 순서로 다시 세운다.
+> **다음 (새 세션)**: **빌라 ⑤ 폐차·소품** (⑦-25 "다음", 잔해 비탈 옆면·덩굴은 사용자 눈 확인 전), 마지막 남은 건물은 무선 철탑. 새 건물 텍스처 규칙 = blender-to-roblox `pbr_pipeline.md` 5.6.
 > 공통 규칙·검사 도구(식생 규칙, `overlap_check`, 자리 예약 장부 `place_ledger`)는 **0-3 절**, 새 건물 이끼·덩굴 통일 규칙은 **0-6 절**.
 > **끝난 절은 `Town_기록.md` 로 옮김** (같은 제목·번호 그대로: 0-17, 0-13, 0-12, 0-16, 0-15, 0-14, 0-11, 0-9, 0-8, 0-7, 0-5, 0-4, 0-2, 0. 진행 중: 병원 앞 구급차, 0. (제거됨, 기록) 컨테이너). 스크립트 주석의 "Town_이어서할일.md 0-xx" 가 여기 없으면 기록 문서에서 찾는다.
 > 끝난 절은 앞으로도 기록 문서로 옮긴다.
@@ -60,7 +60,7 @@
   - **40대 배치 끝 (2026-12-11)**: **`scripts/town2_wrecks_place.lua`** (execute_luau 에 그대로, 시드 20261211 — 다시 돌려도 같음). 마을 place 82342558870429 `Workspace.Town2_Props.Wrecks` 에 40대 (이름 `<번호>_<변형>`, 속성 Slot). 시험 3대는 이 배치로 대체됨.
     - 각도 넓힘: 원래 길 자리 ±18° + 넷 중 하나 30~65°, 고가 ±5°, 주차 ±7°. 변형 풀 = 종마다 녹 12·찌 6·불 2 → 녹 48·찌 24·불 8, 4종 20씩.
 
-### ⑦-25 빌라 2동 + 놀이터 (상자 모형 끝·모양 확정, ① 메시·② 텍스처·③ 배치 끝 2026-12-21)
+### ⑦-25 빌라 2동 + 놀이터 (상자 모형 끝·모양 확정, ① 메시·② 텍스처·③ 배치·④ 이끼·덩굴 끝 2026-12-21)
 - **사용자 결정**: 붉은 벽돌 옛 빌라 / 동쪽 동의 놀이터 쪽(남서) 모서리 붕괴, 잔해 비탈로 2층 / 두 동 전 층 + 옥상 들어감 / 상자 모형 "이대로 좋아요".
 - 수치 원본 `scripts/villa_layout.py` (→ `exports/town2_villa.lua`), 틀 `scripts/town2_villa.lua` = 에셋 **88894582482689** (`_G.VL_STAGE` 0 되돌리기 / 1 세우기 / 2 검사). 출력 `Workspace.Town2_Villa.Collision` 789. 옛 상자·잔해 띠는 `ServerStorage.Town2_BuildingsReplaced`.
 - 자리: 담 x −294..−69 · z −2058.5..−1947 (북쪽 = 길·대문 x −191..−171, 남쪽 = 절벽 난간). 절벽 계단 끝(x −68..−56)과 전망대 산책로(x −55.6~) 사이 길은 비워 둠. 동쪽 담 틈 z −2004..−1988 = 전망대 샛길, 북쪽 담 틈 x −262..−250.
@@ -87,7 +87,12 @@
   - 퍼짐 한도: 북쪽 건물 밖(x < −152) ≤ 8.5 · 북쪽 건물 안 ≤ 3 (2층 바닥 끝 z −1997, 그 밑 1층 방은 비움) · 남쪽 = 무너진 남쪽 벽(z −1975)을 넘어 **z −1961** 까지 (`RAMP_ZS`, 절벽 난간까지 14 남김) · 동쪽 끝(x > −132)은 남쪽 벽 바깥만 원뿔로 · 2층 바닥 밑은 119.3 아래. `blocked()` 도 같은 함수로 거름. 벽돌 더미(x −148..−134) 조각 중 옆 더미에 묻히는 것은 뺌.
   - 검사: check 겹침 58 → 87쌍 — 늘어난 것은 옆 더미에 반쯤 묻힌 벽돌 조각(잔해끼리) + 잔해 면이 무너진 벽 토막(서쪽 벽 x −152, 남쪽 벽 z −1975)을 덮는 1쌍, 모두 일부러. SAME 0. 미리보기 `VIEW=2_sw,6_ramp_s,7_ramp_w,8_ramp_nw` (6~8 새 시점).
   - export 메시 66, 삼각형 63,065 → 모델 140223817842054 새 버전 (로컬 키로 올라감) → villa_place 66/66 → VL 2 겹침 0·지형 0·길 61/61. 길점 위 메시 높이도 잼: 남쪽 마당 길(z −1959..−1964) 발치 최대 0.47, 비탈 길은 윗면 그대로.
-- **다음**: ④ 이끼·덩굴 ⑤ 폐차·소품 (창고 `warehouse_ivy*.py`·`_props_*` 본보기). 사용자가 Studio 에서 비탈 모양을 보고 다른 말을 하면 `ramp_h` 의 한도·기울기만 손봄.
+- **④ 이끼·덩굴 끝 (2026-12-21)**: `scripts/villa_ivy.py` (창고 방식, `timeout 900 D:/blender.exe -b --factory-startup --python-exit-code 1 --python D:/god/scripts/villa_ivy.py -- prev D:/god/exports/_villa_ivy_prev`, 약 1분) → `upload_models.py exports/Villa_IvyCH.fbx` = 그룹 모델 **Villa_IvyCH 79987745328510** → `python scripts/villa_ivy_place.py` → `upload_luau.py VillaIvyPlace` = **118950168193482** → Studio LoadAsset+loadstring. 출력 `Workspace.Town2_Villa.Ivy` 11 (잎 5·줄기 5·이끼 1, 충돌·쿼리·터치 끔, 재질 = 경찰서 것 Clone). **VL 1 은 `Town2_Villa` 를 통째로 지우니 villa_place 뒤에 이것도 다시.** villa_place 만 다시 하면 남음.
+  - ⚠ villa_build 의 `W`(76)·`D`·`G`·`ORG` 와 겹치지 않게 변환은 `Wv`/`Wvi`, NOGO·옥탑 표는 도우미 exec 전에 만들고 assert.
+  - NOGO: `openings()` 의 창·깨진 창·문 99곳 (벽에서 ±2.5, 무너진 구멍 rag 은 허용) + 현관·차양, 베란다 바닥 위 7·마당 계단, 대문, 북쪽 담 틈, 전망대 샛길, 동쪽 담 바깥 (절벽 계단 길), 놀이터, 정자, 잔해 비탈 윗면 위 7 (`ramp_h`), 옥상 가운데 (가장자리 7 안쪽), 건물·옥탑·옥탑방 속.
+  - 자리: 서쪽 동 서벽(그늘 골목)·동쪽 동 동벽이 가장 무성하고 옥상 모서리로 넘어감, 남쪽(절벽) 모서리·집 사이 기둥 + 베란다 난간에서 늘어짐, 북쪽 정면·놀이터 쪽은 모서리 조금, 동쪽 동 서벽 북쪽(무너진 모서리 위). 담 안팎 (동쪽 바깥 빼고) 오르기·늘어짐·꼭대기 무더기, 땅 덤불, 잔해 옆 더미 덤불. 이끼 = 옥상 난간벽 밑 띠에 몰고 가운데 조금, 옥탑 지붕, 현관 차양, 베란다 끝, 담 꼭대기, 잔해 더미, 벽 밑.
+  - 검사 (Blender): 잎 13,520 (잎 5.4만 + 줄기 1.4만 + 이끼 2.3만 삼각형), 관통 0 · 안쪽 잎 0 · 막는 자리 0 · 빈 줄기 최대 1.20 · 잎 없는 메시 0. 미리보기 `i1_sw … i8_fence` (줄기 빨강) 로 창·문 비어 있음·드러난 줄기 없음 확인. Studio: 11/11, 범위 x −297..−68 · y 104.45..159.6 · z −2062..−1961, VL 2 = 겹침 0·지형 0·길 61/61 (덩굴은 충돌 꺼짐이라 VL 2 와 무관, 실제 검사는 Blender 줄). 담 밖 땅 높이 104.5 (Studio 로 잼).
+- **다음**: ⑤ 폐차·소품 (창고 `warehouse_props_build.py`·`_props_place.*` 본보기, `ServerStorage.Assets.Kit17`). 사용자가 비탈·덩굴을 보고 다른 말을 하면 `ramp_h` 한도, `villa_ivy.py` 의 climb/drape 줄만 손봄.
 
 ### ⑦-24 물류 창고 (모두 끝 2026-12-21 — 내력은 기록 문서 ⑦-24)
 - 출력 `Workspace.Town2_Warehouse` = Collision 400 · Mesh 81 · Ivy 11 · Props 50. 세우는 순서는 맨 위 "지금 상태". 다음 건물의 본보기: `warehouse_layout.py`·`_build.py`·`_textures.py`·`_mats.py`·`_place.*`·`_ivy*.py`·`_props_build.py`·`_props_place.*`.
