@@ -83,13 +83,13 @@ def tarc():
     pl = smooth(0.1, 0.7, f(pale, 10) + 0.15 * n) * smooth(-1.6, 0.6, n + 0.3 * fine) * (k == 13)
     a = np.maximum.reduce([0.92 * tc * wear, 0.32 * sm, 0.72 * pa * (0.8 + 0.15 * fine), 0.97 * sand, 0.8 * pl]) * edge
     J = lambda c: np.ones((N, N, 3)) * rgb(c)
-    col = mix(J((46, 44, 41)), J((22, 21, 20)), tc[..., None])               # 번진 곳은 조금 밝게, 타르는 거의 검정
+    col = mix(J((46, 44, 41)), J((32, 27, 21)), tc[..., None])               # 번진 곳은 조금 밝게, 타르는 갈색빛 검정 (22,21,20 은 하늘 반사로 푸르게 보여 2026-12-22 바꿈)
     col = mix(col, J((52, 50, 46)) * (0.9 + 0.15 * fine[..., None].clip(-1, 1)), (pa * (1 - tc))[..., None])
     lite = np.maximum(sand, pl)[..., None]                                    # 모래·먼지 = 밝은 흙빛 (아스팔트 위에서 보임)
     col = np.where(lite > 1e-3, J((178, 165, 136)) * (0.9 + 0.1 * grain[..., None].clip(-1.5, 1.5)), col)
     col *= (0.92 + 0.1 * K.noise(3, rng=rng))[..., None]
     h = 0.5 + 0.18 * tc * wear + 0.04 * pa
-    rough = 0.82 - 0.42 * tc - 0.12 * pa                                      # 타르는 반들
+    rough = 0.86 - 0.08 * tc - 0.06 * pa                                      # 타르 ≈ 0.78 (0.4·0.64 는 하늘을 비춰 푸르게 보임, 2026-12-22)
     os.makedirs(OUT, exist_ok=True)
     u8 = lambda v: (np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8)
     Image.fromarray(u8(np.dstack([col, a])), "RGBA").save(os.path.join(OUT, "tarc_Color.png"))

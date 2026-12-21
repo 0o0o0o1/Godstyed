@@ -31,7 +31,7 @@ end
 local TEX = {
 	wearf = { 123335874256624, 115809919445062, 104224641226662 },
 	wearg = { 102121780650576, 109073072816262, 76060867367095 },
-	tarc = { 118348993230992, 128080062674751, 126564281619025 },
+	tarc = { 106550221459056, 128080062674751, 86315615269555 }, -- 거칠기 2026-12-22 다시 (타르 0.4 → 0.78, 하늘 반사 푸른기)
 }
 local TPL = {}
 local pw = workspace:FindFirstChild("Town2_Parking") and workspace.Town2_Parking:FindFirstChild("ParkingWear_wearf", true)
@@ -165,6 +165,7 @@ local function mark(kind, x, z, r)
 end
 
 -- ---------- 놓기 ----------
+local WARM = { tar = Color3.new(1, .88, .72), patch = Color3.new(1, .92, .8) } -- 2026-12-22: 타르가 하늘을 비춰 푸르게 보여 따뜻하게 (+ tarc 타르 거칠기 0.4 → 0.78, 바탕색 22,21,20 → 32,27,21)
 local LAYER = { pale = 1, broad = 0, grime = 1, sand = 1, dust = 2, puddle = 2, oil = 3, tire = 3, tar = 3, patch = 2, moss = 3, debris = 4 }
 -- 주의 (2026-12-22 시험): DataModel 밖 폴더에 모은 뒤 폴더째 넣으면 SurfaceAppearance 그림이 안 받아짐 (안 보임).
 --   그래서 묶음 폴더를 먼저 workspace 안에 넣고 조각을 하나씩 넣음.
@@ -191,6 +192,7 @@ local function put(kind, atlas, cell, x, z, d, w, h, allow, need, flipZ)
 	p.Size = Vector3.new(w, 0.05, h)
 	local dim = DIM[kind]
 	if dim then local g = U(dim[1], dim[2]); p:FindFirstChildOfClass("SurfaceAppearance").Color = Color3.new(g, g * U(.97, 1), g * U(.93, 1)) end -- 밝은 것은 조각마다 밝기 다르게 (같은 모양 흰 얼룩이 줄지어 튀지 않게)
+	if WARM[kind] then p:FindFirstChildOfClass("SurfaceAppearance").Color = WARM[kind] end -- 타르 푸른기 덜기 (rng 안 씀 = 자리 그대로)
 	p.CFrame = CFrame.fromMatrix(Vector3.new(x, y, z) + n * (0.04 + 0.012 * LAYER[kind]), ax, n, az)
 	p.Name = kind
 	p.Parent = chunk
