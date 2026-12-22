@@ -982,7 +982,8 @@
   "Zone_memorial": "90273875593739",
   "Zone_dept": "86557397736790",
   "Zone_gas": "117680363012755",
-  "Zone_clock": "97336006915489"
+  "Zone_clock": "97336006915489",
+  "Zone_alley": "96140726704055"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1085,7 +1086,8 @@
   "Zone_memorial": "71520455027516",
   "Zone_dept": "86672735023784",
   "Zone_gas": "110245206866354",
-  "Zone_clock": "104439201204059"
+  "Zone_clock": "104439201204059",
+  "Zone_alley": "137756533800302"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {

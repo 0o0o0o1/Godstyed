@@ -141,7 +141,7 @@ class Zone:
         """모서리가 깨지고 닳은 콘크리트·돌 덩어리. brk = {"+x": 깊이} 그쪽 끝이 들쭉날쭉 부러짐. taper(p) → p 로 모양 바꿈"""
         o3 = V((s.rng.random() * 50, s.rng.random() * 50, s.rng.random() * 50)); lo, hi = V((x0, y0, z0)), V((x1, y1, z1)); G = []
         for a in range(3):
-            L = hi[a] - lo[a]; e = min(ch * 2.2, L * .3); n = max(1, round((L - 2 * e) / step)); G.append([lo[a], lo[a] + e] + [lo[a] + e + (L - 2 * e) * i / n for i in range(1, n)] + [hi[a] - e, hi[a]])
+            L = hi[a] - lo[a]; e = min(ch * 2.2, L * .3); n = max(1, round((L - 2 * e) / (min(step, 1.0) if brk and key in ("Brick", "Block", "BrickT") and "xyz"[a] not in "".join(brk) and L > 1.5 else step))); G.append([lo[a], lo[a] + e] + [lo[a] + e + (L - 2 * e) * i / n for i in range(1, n)] + [hi[a] - e, hi[a]])
         def pos(i, j, k):
             I = (i, j, k); p = V((G[0][i], G[1][j], G[2][k])); q = p.copy(); edge = [0 if I[a] == 0 else 1 if I[a] == len(G[a]) - 1 else None for a in range(3)]; near = [0 if I[a] == 1 else 1 if I[a] == len(G[a]) - 2 else None for a in range(3)]
             n1 = MN.noise(p * .55 + o3); n2 = MN.noise(p * 1.7 + o3 * 2); big = max(0, n1 * .8 + n2 * .5 - .18) * chip * 2.4; ne = sum(e is not None for e in edge)
@@ -151,8 +151,10 @@ class Zone:
             elif ne == 1 and any(x is not None for x in near):
                 a = next(i for i in range(3) if edge[i] is not None); q[a] += (1 if edge[a] == 0 else -1) * min((hi[a] - lo[a]) * .2, big * .35)
             for kf, dep in (brk or {}).items():
-                a = "xyz".index(kf[1]); e = 1 if kf[0] == "+" else 0; L = hi[a] - lo[a]; t = (p[a] - lo[a]) / L if e else (hi[a] - p[a]) / L
-                if t > .5: q[a] -= (1 if e else -1) * dep * (max(0, .5 + MN.noise(V((p.x, p.y, p.z)) * .45 + o3 * 3) * 1.5 + n2 * .5)) * ((t - .5) * 2) ** 2
+                a = "xyz".index(kf[1]); e = 1 if kf[0] == "+" else 0; L = hi[a] - lo[a]; w = p.copy(); w[a] = 0      # 자르는 자리는 그 줄에서 하나 → 접히거나 속이 비지 않음
+                th = min((b for b in range(3) if b != a), key=lambda b: hi[b] - lo[b]); w[th] *= .35; d = min(L * .94, dep * max(0, .55 + MN.noise(w * .21 + o3 * 3) * 1.5 + MN.noise(w * .9 + o3 * 5) * .45))
+                if key in ("Brick", "Block", "BrickT"): d = round(d / .75) * .75 + .1 * n2                                         # 벽돌 단으로 층지게
+                q[a] = min(q[a], hi[a] - d) if e else max(q[a], lo[a] + d)
             return taper(q) if taper else q
         F = {"-x": (0, 0, (-1, 0, 0)), "+x": (0, 1, (1, 0, 0)), "-y": (1, 0, (0, -1, 0)), "+y": (1, 1, (0, 1, 0)), "-z": (2, 0, (0, 0, -1)), "+z": (2, 1, (0, 0, 1))}
         def go():
