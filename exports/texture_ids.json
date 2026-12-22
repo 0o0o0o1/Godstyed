@@ -976,7 +976,10 @@
   "town2_pile_place": "122044166299457",
   "town2_lamps2": "112131061962721",
   "town2_pile_after": "73424380911795",
-  "town2_zfix": "107299348291386"
+  "town2_zfix": "107299348291386",
+  "ZoneScan": "133600619558968",
+  "ZoneMeasure": "76441862539849",
+  "Zone_memorial": "90273875593739"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1075,7 +1078,8 @@
   "Wreck_Bit_Hood": "83245114634003",
   "Wreck_Bit_Wheel": "119907034337149",
   "Wreck_Bit_SkidA": "77896256732356",
-  "Wreck_Bit_SkidB": "132246116261202"
+  "Wreck_Bit_SkidB": "132246116261202",
+  "Zone_memorial": "71520455027516"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1780,6 +1784,11 @@
  "TownSkid": {
   "Skid": {
    "Color": "121974684193054"
+  }
+ },
+ "ZoneSign": {
+  "sign": {
+   "Color": "90513880171575"
   }
  }
 }
