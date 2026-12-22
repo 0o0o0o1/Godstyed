@@ -266,8 +266,8 @@ def rivet(y, z, x0, r=.05, h=.022, mat='bolt'):
 def smooth(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
 
 
-def sblade(E, S, t, bw, mats, ts=None, ful=None, n=36, e0=.006, nick=0., nn=0, seed=1, M=None, tip=.22):   # 굽은 칼날: E = 날 곡선, S = 칼등 곡선 [(y,z)…]. bw = 날 폭 (수 또는 u→수), ts = u→칼등 두께 비율, ful = (시작, 끝, 깊이, u0, u1) 혈조
-    E = resample([(0, *p) for p in E], 600); S = resample([(0, *p) for p in S], 600); rnd = random.Random(seed); U = [i / n for i in range(n + 1)]; ND = {}      # 이 빠진 자국은 좁은 V 자로 따로 끼움 (nn 개, 깊이 nick)
+def sblade(E, S, t, bw, mats, ts=None, ful=None, n=36, e0=.006, nick=0., nn=0, seed=1, M=None, tip=.22, sbw=None, must=()):   # 굽은 칼날: E = 날 곡선, S = 칼등 곡선 [(y,z)…]. bw = 날 폭 (수 또는 u→수), ts = u→칼등 두께 비율, ful = (시작, 끝, 깊이, u0, u1) 혈조
+    E = resample([(0, *p) for p in E], 600); S = resample([(0, *p) for p in S], 600); rnd = random.Random(seed); U = [i / n for i in range(n + 1)]; U = [u for u in U if all(abs(u - q) > .3 / n for q in must)] + list(must); ND = {}      # 이 빠진 자국은 좁은 V 자로 따로 끼움 (nn 개, 깊이 nick)
     for k in range(nn):
         u0 = .07 + .80 * (k + rnd.uniform(.1, .9)) / nn; w = nick * rnd.uniform(.5, 1.) / length(E); U = [u for u in U if abs(u - u0) > w * 1.8 or u in (0, 1)] + [u0 - w * 1.2, u0, u0 + w * .8]; ND[u0] = nick * rnd.uniform(.35, 1.)
     U.sort(); n = len(U) - 1; E, S = ([X[min(599, int(u * 600))].lerp(X[min(599, int(u * 600)) + 1], u * 600 - min(599, int(u * 600))) for u in U] for X in (E, S)); fb = bw if callable(bw) else (lambda u: bw); ts = ts or (lambda u: .8); C = []
@@ -275,7 +275,7 @@ def sblade(E, S, t, bw, mats, ts=None, ful=None, n=36, e0=.006, nick=0., nn=0, s
         u = U[i]; d = s - e; L = d.length; k = min(1, L / tip) ** .8 if L > 1e-6 else 0
         dn = ND.get(u, 0); b = min(.72, fb(u) / max(L, 1e-6)); fe = min(b * .8, dn / max(L, 1e-6)); h = t / 2 * k; col = [(fe, max(min(e0, h), h * fe / b) if L > 1e-6 else 0), (b, h)]
         if ful: a = smooth((u - ful[3]) / .05) * smooth((ful[4] - u) / .05); f0, f1 = max(ful[0], b + .03), max(ful[1], b + .1); w = (f1 - f0) * .22; col += [(f0, h), (f0 + w, h - ful[2] * a * k), (f1 - w, h - ful[2] * a * k), (f1, h)]
-        g = 1 - min(.12, .03 / max(L, .03)); col += [(g, h), (1, h * ts(u))]; C.append([(e + d * f, x) for f, x in col])
+        g = 1 - (min(.12, .03 / max(L, .03)) if not sbw else min(.26, sbw(u) / max(L, .03))); col += [(g, h), (1, h * ts(u))]; C.append([(e + d * f, x) for f, x in col])
     out = []; nc = len(C[0])
     for lo, hi, mat, ang in ((0, 2, mats[1], 14), (1, nc, mats[0], 22)):
         bm = bmesh.new(); G = {sg: [[bm.verts.new((p.x + sg * x, p.y, p.z)) for p, x in c[lo:hi]] for c in C] for sg in (1, -1)}; m = hi - lo
