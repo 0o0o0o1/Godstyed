@@ -954,7 +954,9 @@
   "Town2FloorWear": "92779211161452",
   "Town2FloorMeasure": "107759168070453",
   "Town2FloorWearMerge": "131709429991896",
-  "Town2TarMeasure": "116994217600954"
+  "Town2TarMeasure": "116994217600954",
+  "town2_wreck_lights_merge": "77401184081951",
+  "town2_wreck_body_lod": "71773319260429"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1017,7 +1019,19 @@
   "Villa": "140223817842054",
   "Villa_IvyCH": "79987745328510",
   "FloorWearQuads": "78943830756161",
-  "FloorWearMerged": "89974445016453"
+  "FloorWearMerged": "89974445016453",
+  "WreckLod_Hatch_Burnt": "132343038679178",
+  "WreckLod_Hatch_Crash": "76681836080233",
+  "WreckLod_Hatch_Rust": "83979701956761",
+  "WreckLod_Pickup_Burnt": "130211951300645",
+  "WreckLod_Pickup_Crash": "128454272834553",
+  "WreckLod_Pickup_Rust": "108898709066200",
+  "WreckLod_Sedan_Burnt": "136333241481018",
+  "WreckLod_Sedan_Crash": "119316039412922",
+  "WreckLod_Sedan_Rust": "128355548486734",
+  "WreckLod_Van_Burnt": "73168384238326",
+  "WreckLod_Van_Crash": "130662161065356",
+  "WreckLod_Van_Rust": "103258722912502"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
