@@ -12,8 +12,6 @@ Town2_RoadCorners|대계단 앞 D4 보도=138041561386028
 Town2_RoadCorners|큰길×동쪽 길 B2 보도=135286015575092
 Town2_RoadCorners|큰길×동쪽 길 B4 보도=132524348974817
 Town2_RampEntry|램프 코 보도=106296363539180
-Town2_HillCurve|차고지 앞 보도=97174756318849
-Town2_HillCurve|남쪽 보도=122840802012704
 Town2_RampEntry|벽 모서리 보도=129016505856498
 Town2_RoadCorners|큰길×서쪽 길 A2 보도=122186820375392
 Town2_RoadCorners|램프 입구 F1 보도=73146106472800
@@ -21,11 +19,9 @@ Town2_ParkingRoad|앞마당 북동 모서리 보도=120724481522937
 Town2_RoadCorners|북쪽 길×동쪽 길 E2 보도=130703730277968
 Town2_RoadCorners|북쪽 길×동쪽 길 E1 보도=75663506687632
 Town2_RoadCorners|북쪽 길×대로 D2 보도=82062513039371
-Town2_HillJoin|L1 북서 모서리 보도=130764335651551
 Town2_RoadCorners|대계단 앞 D3 보도=92334618075742
 Town2_ParkingRoad|앞마당 들어옴 넓힘 보도=97371231111260
 Town2_ParkingRoad|교차로 모서리 보도=139899857383008
-Town2_HillJoin|S자 남쪽 보도=89187517185074
 Town2_RoadCorners|램프 출구×L1 G1 보도=134827546312012
 Town2_RoadCorners|큰길×서쪽 길 A4 보도=126749823937697
 Town2_RoadCorners|큰길×서쪽 길 A1 보도=135353944490258
@@ -37,24 +33,28 @@ Town2_RoadCorners|L2×고가 접속로 H2 보도=106785514056492
 Town2_RoadCorners|큰길×동쪽 길 B3 보도=129095569294683
 Town2_L1East|L1 동끝 보도=123297520417090
 Town2_RoadCorners|북쪽 길×대로 D1 보도=127867219103487
+Town2_SRoad|북쪽 보도=107487556818233
+Town2_SRoad|S자 남쪽 보도=112233604126872
 ]]
 local V = Vector3.new
 local SKIP = { ["보도 턱 낮춤"] = true } -- 비스듬한 턱은 그대로
 
 local function isWalk(p) return p:IsA("BasePart") and p.MaterialVariant == "Town2_Sidewalk" end
+local function key(p) local q = p while q.Parent ~= workspace do q = q.Parent end return q.Name .. "|" .. p.Name end
+-- only 를 주면 그 묶음만 되돌림 (나머지 메시는 그대로)
 local function undo(only)
 	local n = 0
 	for _, p in workspace:GetDescendants() do
-		if p:IsA("BasePart") and p:GetAttribute("SwCurve") ~= nil then p.Transparency = 0 p.CastShadow = true p:SetAttribute("SwCurve", nil) n += 1 end
+		if p:IsA("BasePart") and p:GetAttribute("SwCurve") ~= nil and (not only or key(p):find(only, 1, true)) then p.Transparency = 0 p.CastShadow = true p:SetAttribute("SwCurve", nil) n += 1 end
 	end
-	local f = workspace:FindFirstChild(OUT) if f then f:Destroy() end
+	local f = workspace:FindFirstChild(OUT)
+	if f and only then for _, m in f:GetChildren() do if m.Name:find(only, 1, true) then m:Destroy() end end elseif f then f:Destroy() end
 	return n
 end
-if OPT.stage == "undo" then return "되돌림 " .. undo() end
-undo()
+if OPT.stage == "undo" then return "되돌림 " .. undo(OPT.only) end
+undo(OPT.only)
 
 -- 묶음
-local function key(p) local q = p while q.Parent ~= workspace do q = q.Parent end return q.Name .. "|" .. p.Name end
 local G, walks = {}, {}
 for _, p in workspace:GetDescendants() do
 	if isWalk(p) then
@@ -155,7 +155,7 @@ end
 
 local ids = {}
 for k, i in DATA:gmatch("([^\n=]+)=(%d+)") do ids[k] = tonumber(i) end
-local folder = Instance.new("Folder") folder.Name = OUT folder.Parent = workspace
+local folder = workspace:FindFirstChild(OUT) or Instance.new("Folder") folder.Name = OUT folder.Parent = workspace
 local out, new, n, t0 = {}, {}, 0, os.clock()
 local run = 0
 for k, list in G do
