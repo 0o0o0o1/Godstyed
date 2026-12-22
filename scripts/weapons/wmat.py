@@ -94,7 +94,50 @@ def blood(n, o, amt, zc=5.2):                                    # 마른 피: �
     k = n.mul(k, n.st(n.noise(17, 5, .65), .30, .55)); return n.mix(n.mul(k, .80), c, (.0135, .0048, .0040)), n.mixf(k, m, .25), n.mixf(k, r, .80), h, b      # 마른 얼룩: 어둡고 광택 없음
 
 
+def game(n, dark, mid, light, deep=(.010, .012, .018), rough=.36, met=.8, grad=(1., 6.8, .45), cuts=.8, patch=None, patchamt=.5, facet=1., edge=1.):
+    # 게임 느낌: 자잘한 무늬 없이 넓은 붓질 2단 + 아래→위 밝아짐 + 굵고 또렷한 밝은 모서리 + 색 있는 그늘
+    x = n.xyz(); br = n.noise(1.5, 2, .45, off=(3, 7, 1), dist=1.2); g = n.mul(n.st(x['Z'], grad[0], grad[1]), grad[2]); c = n.mix(n.m('MINIMUM', n.add(n.mul(n.st(br, .34, .66), .34), g), 1.), dark, mid)
+    big = n.noise(3.4, 2, .5, off=(1, 1, 4), dist=.8); c = n.mix(n.mul(n.st(big, .56, .70), .16), c, tuple(q * .62 for q in dark)); r = rough
+    if patch: pm = n.mul(n.st(n.add(n.noise(1.7, 3, .5, off=(9, 2, 6), dist=.9), n.mul(n.sub(.5, n.ao(.3)), .25)), .66 - patchamt * .25, .685 - patchamt * .25), 1.); pc = n.mix(n.st(n.noise(4., 2, .5, off=(2, 5, 5)), .45, .55), patch[0], patch[1]); c = n.mix(pm, c, pc); r = n.mixf(pm, r, .75); met = n.mixf(pm, met, .15)
+    if cuts: sl = n.mx(n.st(n.noise(1.5, 1, .3, sc=(5, 9, .42), off=(1, 2, 3), rot=(.75, 0, 0)), .735, .750), n.st(n.noise(1.3, 1, .3, sc=(5, 9, .40), off=(4, 7, 5), rot=(-.95, 0, 0)), .745, .760)); c = n.mix(n.mul(sl, .65 * cuts), c, light)
+    else: sl = 0.
+    w = n.mul(n.sub(n.noise(5., 2, .5, off=(2, 2, 2)), .5), .10); e = n.mul(n.st(n.add(n.edge(.045), w), .055, .11), edge); cav = n.st(n.sub(1., n.ao(.22)), .18, .85); c = n.mix(n.mul(cav, .85), c, deep); c = n.mix(n.mul(e, .92), c, light)
+    h = n.add(n.mul(n.voro(2.6, sc=(1, 1, .7)), .9 * facet), n.mul(sl, -.5)); return c, n.mixf(cav, met, .3), n.mixf(e, n.mixf(cav, r, .8), rough * .8), h, .035
+
+
+def gsoft(n, dark, mid, light, deep=(.012, .007, .005), rough=.72, grad=None, axis='Z', stripe=0.):      # 가죽·천·뼈: 부드러운 그라데이션 + 밝은 능선
+    x = n.xyz(); br = n.noise(2.2, 2, .45, off=(5, 3, 2), dist=1.0); c = n.mix(n.st(br, .40, .60), dark, mid)
+    if grad: c = n.mix(n.st(n.add(x[axis], n.mul(n.sub(br, .5), .5)), grad[0], grad[1]), grad[2], c)
+    if stripe: c = n.mix(n.mul(n.st(n.noise(3., 2, .5, sc=(3., 3., .35), off=(1, 4, 2), dist=.5), .56, .62), stripe), c, tuple(q * .6 for q in dark))
+    e = n.st(n.edge(.05), .05, .16); cav = n.st(n.sub(1., n.ao(.16)), .12, .80); c = n.mix(n.mul(cav, .88), c, deep); c = n.mix(n.mul(e, .7), c, light); return c, 0., n.mixf(e, rough, rough * .8), n.mul(br, .6), .02
+
+
+def hazard(n):
+    c, m, r, h, b = game(n, (.10, .11, .13), (.17, .18, .21), (.62, .64, .68)); x = n.xyz(); d = n.m('FRACT', n.mul(n.add(x['Z'], n.mul(x['Y'], 1.1)), 1.55)); s = n.mul(n.st(d, .47, .49), n.sub(1., n.st(d, .98, 1.))); pc = n.mix(s, (.62, .37, .045), (.030, .030, .034)); k = n.sub(1., n.st(n.add(n.noise(2.4, 3, .55, off=(7, 7, 7), dist=.8), n.mul(n.edge(.06), 1.6)), .60, .625))
+    cav = n.st(n.sub(1., n.ao(.22)), .18, .85); pc = n.mix(n.mul(cav, .8), pc, (.03, .015, .006)); return n.mix(k, c, pc), n.mixf(k, m, 0.), n.mixf(k, r, .55), n.add(h, n.mul(k, .35)), .025
+
+
 MATS = {
+    'g_edge': lambda n: game(n, (.23, .26, .33), (.52, .56, .64), (.96, .97, 1.), (.030, .038, .060), .22, .85, grad=(1., 6.8, .6), facet=.6),
+    'g_edgeold': lambda n: game(n, (.21, .215, .235), (.42, .43, .455), (.84, .84, .83), (.040, .032, .030), .32, .8, patch=((.30, .105, .040), (.42, .165, .060)), patchamt=.12),
+    'g_steel': lambda n: game(n, (.17, .185, .22), (.27, .29, .34), (.70, .73, .78), patch=((.25, .085, .032), (.36, .135, .05)), patchamt=.05, grad=(1., 6.8, .3)),
+    'g_dark': lambda n: game(n, (.050, .057, .075), (.095, .105, .135), (.44, .47, .53), grad=(1., 6.8, .3)),
+    'g_black': lambda n: game(n, (.022, .026, .038), (.050, .058, .080), (.36, .40, .48), rough=.30, grad=(1., 6.8, .4)),
+    'g_rust': lambda n: game(n, (.085, .036, .023), (.165, .066, .034), (.52, .33, .21), (.016, .007, .006), .62, .35, cuts=.5, patch=((.13, .125, .13), (.20, .195, .20)), patchamt=1.0),
+    'g_brass': lambda n: game(n, (.30, .165, .055), (.50, .300, .105), (.88, .66, .34), (.030, .014, .006), .32, .8, cuts=0, grad=(0, 1, .2), facet=0),
+    'g_red': lambda n: game(n, (.20, .030, .018), (.33, .055, .030), (.62, .60, .60), (.018, .004, .004), .42, .25, cuts=.6, grad=(0, 1.6, .4)),
+    'g_hazard': hazard,
+    'g_glow': lambda n: ((1., .86, .66), 0., .5, 0., 0.),      # 하얗게 달궈진 빛 (모든 등급 같은 색)
+    'g_leather': lambda n: gsoft(n, (.115, .042, .020), (.200, .078, .036), (.46, .22, .105)),
+    'g_leatherdk': lambda n: gsoft(n, (.030, .022, .024), (.060, .044, .045), (.22, .165, .155)),
+    'g_cloth': lambda n: gsoft(n, (.36, .285, .200), (.50, .41, .30), (.76, .67, .53), (.060, .034, .020), .9),
+    'g_canvas': lambda n: gsoft(n, (.165, .150, .115), (.250, .230, .180), (.46, .43, .35), (.03, .024, .016), .9),
+    'g_cord': lambda n: gsoft(n, (.21, .150, .090), (.32, .235, .145), (.56, .44, .29), (.03, .018, .010), .85),
+    'g_rubber': lambda n: gsoft(n, (.014, .015, .018), (.028, .030, .036), (.13, .14, .16), (.004, .004, .005), .55),
+    'g_tooth': lambda n: gsoft(n, (.46, .385, .265), (.64, .565, .42), (.90, .85, .72), (.060, .026, .012), .42, (-.30, -.72, (.20, .095, .045)), 'Y', .35),
+    'g_claw': lambda n: gsoft(n, (.44, .365, .25), (.62, .545, .40), (.90, .85, .72), (.060, .026, .012), .42, (4.9, 6.3, (.17, .080, .040)), 'Z', .45),
+    'g_tusk': lambda n: gsoft(n, (.44, .365, .25), (.62, .545, .40), (.90, .85, .72), (.060, .026, .012), .42, (.35, 1.35, (.19, .090, .045)), 'Z', .45),
+    'g_horn': lambda n: gsoft(n, (.022, .020, .026), (.060, .054, .062), (.36, .33, .34), (.006, .005, .006), .34, (1.9, .9, (.16, .13, .115)), 'Z', .3),
     'blade_rust': lambda n: metal(n, (.23, .215, .20), (.15, .135, .12), .50, .74, scratch=.7, pit=1.),
     'blade_worn': lambda n: metal(n, (.30, .29, .275), (.20, .19, .18), .44, .52, scratch=.9, pit=.8),
     'blade_spring': lambda n: metal(n, (.155, .148, .140), (.095, .090, .085), .46, .50, scratch=.8, pit=.8, bright=(.46, .45, .43)),
@@ -137,8 +180,9 @@ MATS = {
 
 def make(name):
     mat = bpy.data.materials.new('W_' + name); mat.use_nodes = True; n = N(mat); n.n.clear(); c, m, r, h, bs = MATS[name](n)
-    ao = n.ao(.35); c = n.mix(n.mul(n.sub(1., ao), .55), c, (.004, .0035, .003)); bv = n.new('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .010 if name not in ('cloth', 'rag', 'leather', 'leather_black', 'cord') else .004
+    ao = n.ao(.35); c = n.mix(n.mul(n.sub(1., ao), .55), c, (.004, .0035, .003)); bv = n.new('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .024 if name[:2] == 'g_' else .010 if name not in ('cloth', 'rag', 'leather', 'leather_black', 'cord') else .004
     bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = bs; n.link(h, bp.inputs['Height']); n.l.new(bv.outputs[0], bp.inputs['Normal'])
     p = n.new('ShaderNodeBsdfPrincipled'); n.link(c, p.inputs['Base Color']); n.link(m, p.inputs['Metallic']); n.link(r, p.inputs['Roughness']); n.l.new(bp.outputs[0], p.inputs['Normal']); out = n.new('ShaderNodeOutputMaterial'); n.l.new(p.outputs[0], out.inputs[0])
+    if name == 'g_glow': p.inputs['Emission Color'].default_value = (1., .72, .40, 1); p.inputs['Emission Strength'].default_value = 4.2
     em = n.new('ShaderNodeEmission'); cb = n.new('ShaderNodeCombineColor'); n.link(m, cb.inputs[0]); n.link(r, cb.inputs[1]); n.link(ao, cb.inputs[2]); img = n.new('ShaderNodeTexImage')
     mat['w'] = 1; return dict(mat=mat, n=n, color=c, mra=cb.outputs[0], bsdf=p.outputs[0], em=em, out=out, img=img)
