@@ -17,6 +17,9 @@ if cfg.stage == 0 then
 			m.LevelOfDetail = Enum.ModelLevelOfDetail[m:GetAttribute("LodBefore")]
 			m:SetAttribute("LodBefore", nil)
 			n += 1
+		elseif m:IsA("Model") and m.LevelOfDetail == Enum.ModelLevelOfDetail.SLIM then
+			m.LevelOfDetail = Enum.ModelLevelOfDetail.Automatic -- 표시를 지운 뒤(확정)에도 되돌릴 수 있게: 원래 값은 모두 Automatic 이었음
+			n += 1
 		end
 	end
 	local r = workspace:GetAttribute("StreamTargetBefore")
