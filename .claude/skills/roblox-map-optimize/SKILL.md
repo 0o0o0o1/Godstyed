@@ -36,10 +36,12 @@ description: Roblox 맵(Town2 등)을 보이는 모양은 그대로 두고 가�
    - 흐름 (가장 쉬움, 폐차 전조등 때 씀 — `scripts/town2_wreck_lights_merge.lua`): Studio 안에서 `AssetService:CreateEditableMeshAsync(Content.fromUri(MeshId))` 로 원래 메시 읽기 → 조각마다 `rel = CFrame.new(-기준점) * part.CFrame`, 꼭짓점 `rel * ((v - 원래 상자 가운데) * (Size / 원래 상자 크기))`, 법선 `(rel.Rotation * (n / 크기비)).Unit` → 새 EditableMesh 에 모음 → `AssetService:CreateAssetAsync(em, Enum.AssetType.Mesh, {Name, Description, CreatorId=597081155, CreatorType=Enum.AssetCreatorType.Group})` 로 바로 올림 (데이터 꺼내기·Blender 없음, 한 개 몇 초) → `CreateMeshPartAsync(Content.fromAssetId(id), {CollisionFidelity=Box, RenderFidelity=Precise})` → 속성 복사 (CanCollide·CanQuery·CanTouch=false, CastShadow·Material·Color·Transparency·Reflectance 원래대로).
    - **놓는 자리 = 기준점** (메시 상자 가운데가 아님). 상자 가운데에 놓으면 그만큼 밀린다 (전조등이 차 옆으로 빠짐, 2026-12-22).
    - 텍스처·UV 가 있는 조각은 바닥 낡음 때처럼 Blender 흐름(`scripts/floor_wear_merge.py`)도 있음.
-   - 꼭짓점 색(AddColor 알파)은 투명도로 그려지지 않는다 → 투명도 다른 층을 꼭짓점 색으로 한 메시에 넣는 방법은 안 됨.
+   - 꼭짓점 색(AddColor 알파)으로 투명도 다른 층을 한 메시에 넣는 방법은 한 번 시험해 안 됐지만, 자리 실수가 있던 때라 확실하지 않다.
    - 원래 조각은 지우지 않고 ServerStorage 보관 폴더로 옮기고, 되돌리는 STAGE 0 을 배치 스크립트에 둔다.
    - 확인: 합친 꼭짓점 ↔ 원래 위치 어긋남 0.01 스터드 미만, 전후 같은 자리 캡처 2~3장, 전후 드로우콜.
-   - **겹친 반투명 층은 합치지 않는다**: 합친 메시는 반투명 정렬 단위가 커져 그리는 순서가 바뀐다. 예: 폐차 창의 유리(0.35) 위 금 간 유리 층(0.25)을 각각 합치면 창이 어두워짐. 겹치지 않는 것(전조등·후미등)만 합친다.
+   - **겹쳐 보이는 반투명도 합칠 수 있다, 단 투명도별로 따로 합치고 캡처로 확인**: 폐차 앞유리(0.25)와 옆·뒷유리(0.35)를 각각 합쳐도 창 밝기가 같았다 (2026-12-22). 창이 어두워지거나 이중으로 보이면 순서 문제보다 **놓는 자리 실수**를 먼저 의심한다. 같은 면에 딱 붙은 층(데칼·얼룩)은 아직 시험 안 함 → 한 칸만 먼저 시험.
+   - 재질 무늬는 파트 기준 좌표로 깔리므로 합치면 위치가 달라진다 (Glass 의 희미한 긁힘은 눈에 안 띔). 무늬가 뚜렷한 재질(벽돌·나무·콘크리트)은 이 방법으로 합치면 눈에 띌 수 있으니 한 칸 시험부터.
+   - 캡처 비교: 플레이 중에는 해가 움직여 몇 초 사이에도 밝기가 크게 변한다 → 전·후·전·후로 찍거나 Edit 에서 찍고, 창 부분 픽셀 평균을 비교한다. `screen_capture` 뒤에는 카메라가 Fixed 로 바뀌니 자리마다 Scriptable 로 다시 맞춘다.
    - 스트리밍: 합친 메시는 구역 가운데 기준으로 들어오고 나간다. 격자가 반경(StreamingTargetRadius)보다 훨씬 작으면 눈에 띄지 않는다.
 2. 알파 SA 바닥 조각(도로 칠·보도 얼룩·잡초)도 같은 방법으로 합친다 (텍스처·SA 색이 같은 것끼리).
 3. 불투명 메시가 많은 것(차 한 대 11조각 등)은 차종별로 합쳐도 되지만, 이미 같은 메시끼리 묶여 그려지면 효과가 작다 — 먼저 2절 방식으로 재 보고 정한다.
@@ -51,6 +53,7 @@ description: Roblox 맵(Town2 등)을 보이는 모양은 그대로 두고 가�
 
 ## 5. 지금까지 결과 (Town2)
 - 폐차 전조등·후미등 560 → 88: 가장 무거운 자리 드로우콜 2,038 → 1,876 (같은 플레이에서 잼).
+- 폐차 유리·금 간 앞유리 560 → 87: 같은 자리 드로우콜 2,279 → 1,932 (−15%), 삼각형 +1% (먼 거리 간략화 없음).
 - 폐차 차체 12종 삼각형 30% 줄이기: 새 메시에 먼 거리 간략화가 없어 오히려 +8.3만 → 되돌림. 자세히는 `docs/handoff/Town2_최적화.md`.
 
 ## 6. 끝날 때

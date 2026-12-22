@@ -1,7 +1,7 @@
 -- Town2 폐차 전조등·후미등 합치기 (Town2 최적화 1단계, 2026-12-22, 스킬 roblox-map-optimize)
 -- 폐차(Town2_Props.Wrecks·WrecksOverpass) 반투명 조각 중 겹치는 층이 없는 두 종류만 합침:
 --   후미등 T0.15 Glass 82201a · 전조등 T0.20 Glass cdc8b4  (560조각 → 88 MeshPart, workspace.Town2_WreckLights_Merged)
---   유리 T0.35·금 간 유리 T0.25 는 같은 창에 겹쳐 있어 합치면 그리는 순서가 바뀌어 어두워짐 → 합치지 않음.
+--   유리 T0.35·금 간 유리 T0.25 는 town2_wreck_glass_merge.lua 에서 따로 합침 (3단계).
 -- 메시: Studio 안에서 EditableMesh 로 합치고 AssetService:CreateAssetAsync 로 그룹(597081155) 메시 에셋으로 올림.
 --   묶음 키 WG_<투명도×100>_<floor(x/192)>_<floor(z/192)>, 값 = 메시ID@(기준점+메시 상자 가운데, 놓을 때 안 씀)#조각 수.
 -- 실행: _G.WLM_STAGE = 1 (놓기, 원래 조각은 ServerStorage.Town2_WreckLights_Original 로 옮기고 각 조각에 ObjectValue OrigParent)
