@@ -1,0 +1,141 @@
+# 무기 재질 (Cycles 절차 무늬 → 나중에 구움). 재질마다 color/metal/rough/bump 를 만들고, 모서리 닳음(베벨 노드)·틈 때(AO)를 공통으로 입힌다.
+import bpy
+from mathutils import Vector as V
+
+
+class N:
+    def __init__(s, mat): s.t = mat.node_tree; s.n = s.t.nodes; s.l = s.t.links; s.c = {}
+    def new(s, typ, **k):
+        n = s.n.new(typ)
+        for a, b in k.items(): setattr(n, a, b)
+        return n
+    def link(s, a, b):
+        if hasattr(a, 'node'): s.l.new(a, b)
+        elif hasattr(b, 'default_value'):
+            try: b.default_value = a
+            except Exception: b.default_value = (*a, 1)
+    def m(s, op, a, b=0., c=0., clamp=False):
+        n = s.new('ShaderNodeMath', operation=op, use_clamp=clamp)
+        for i, v in enumerate((a, b, c)): s.link(v, n.inputs[i])
+        return n.outputs[0]
+    def add(s, a, b): return s.m('ADD', a, b)
+    def mul(s, a, b): return s.m('MULTIPLY', a, b)
+    def sub(s, a, b): return s.m('SUBTRACT', a, b)
+    def mx(s, a, b): return s.m('MAXIMUM', a, b)
+    def st(s, x, lo, hi):                                       # 부드러운 문턱 0..1
+        n = s.new('ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); s.link(x, n.inputs[0]); n.inputs[1].default_value = lo; n.inputs[2].default_value = hi; return n.outputs[0]
+    def mix(s, f, a, b):
+        n = s.new('ShaderNodeMix', data_type='RGBA'); s.link(f, n.inputs[0]); s.link(a, n.inputs[6]); s.link(b, n.inputs[7]); return n.outputs[2]
+    def mixf(s, f, a, b):
+        n = s.new('ShaderNodeMix', data_type='FLOAT'); s.link(f, n.inputs[0]); s.link(a, n.inputs[2]); s.link(b, n.inputs[3]); return n.outputs[0]
+    def pos(s, sc=(1, 1, 1), off=(0, 0, 0), rot=(0, 0, 0)):
+        k = ('p', sc, off, rot)
+        if k not in s.c:
+            g = s.new('ShaderNodeNewGeometry'); m = s.new('ShaderNodeMapping'); s.l.new(g.outputs['Position'], m.inputs[0]); m.vector_type = 'TEXTURE' if any(rot) else 'POINT'; m.inputs[3].default_value = tuple(1 / q for q in sc) if any(rot) else sc; m.inputs[1].default_value = off; m.inputs[2].default_value = rot; s.c[k] = m.outputs[0]
+        return s.c[k]
+    def noise(s, scale, det=4, rough=.55, sc=(1, 1, 1), off=(0, 0, 0), dist=0., rot=(0, 0, 0)):
+        n = s.new('ShaderNodeTexNoise'); s.l.new(s.pos(sc, off, rot), n.inputs['Vector']); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = det; n.inputs['Roughness'].default_value = rough; n.inputs['Distortion'].default_value = dist; return n.outputs[0]
+    def voro(s, scale, sc=(1, 1, 1), feat='F1', off=(0, 0, 0)):
+        n = s.new('ShaderNodeTexVoronoi', feature=feat); s.l.new(s.pos(sc, off), n.inputs['Vector']); n.inputs['Scale'].default_value = scale; return n.outputs[0]
+    def edge(s, r=.02):                                         # 0..1 모서리
+        if ('e', r) not in s.c:
+            b = s.new('ShaderNodeBevel', samples=6); b.inputs[0].default_value = r; g = s.new('ShaderNodeNewGeometry'); d = s.new('ShaderNodeVectorMath', operation='DOT_PRODUCT'); s.l.new(b.outputs[0], d.inputs[0]); s.l.new(g.outputs['Normal'], d.inputs[1]); s.c['e', r] = s.sub(1., d.outputs['Value'])
+        return s.c['e', r]
+    def ao(s, dist=.12):
+        if ('a', dist) not in s.c:
+            a = s.new('ShaderNodeAmbientOcclusion', samples=8); a.inputs['Distance'].default_value = dist; s.c['a', dist] = a.outputs['AO']
+        return s.c['a', dist]
+    def xyz(s):
+        if 'x' not in s.c: g = s.new('ShaderNodeNewGeometry'); x = s.new('ShaderNodeSeparateXYZ'); s.l.new(g.outputs['Position'], x.inputs[0]); s.c['x'] = x.outputs
+        return s.c['x']
+    def uvx(s): return s.xyz()
+
+
+def metal(n, base, base2, rough, rust, wear=.8, scratch=.6, grime=.7, pit=.5, bright=(.56, .55, .53), rustc=((.036, .018, .012), (.105, .048, .024), (.185, .092, .044)), brush=0., metalness=1.):
+    # 큰 얼룩 → 녹 → 모서리 닳음 → 틈 때 순서. rust 0..1 = 녹 덮는 정도
+    big = n.noise(1.7, 5, .6, off=(3, 1, 7)); mid = n.noise(6, 6, .62, off=(9, 4, 2)); fine = n.noise(38, 3, .6)
+    e = n.st(n.add(n.edge(.022), n.mul(n.sub(mid, .5), .16)), .035, .16); cav = n.sub(1., n.ao(.11))
+    r = n.add(n.add(n.mul(big, .62), n.mul(mid, .50)), n.add(n.mul(cav, .38), n.mul(e, -.24))); th = .98 - rust * .72; rm = n.st(r, th, th + .10); rm2 = n.st(r, th + .04, th + .30)
+    sc = n.mx(n.st(n.noise(3.2, 2, .5, sc=(14, 26, .55), off=(1, 2, 3), rot=(.62, 0, 0)), .665, .72), n.st(n.noise(2.7, 2, .5, sc=(14, 30, .5), off=(4, 7, 5), rot=(-1.05, 0, 0)), .675, .73)) if scratch else 0.
+    c = n.mix(n.st(big, .32, .68), base, base2); c = n.mix(n.mul(n.st(mid, .35, .75), .35), c, tuple(x * .55 for x in base)); c = n.mix(n.mul(sc, .30 * scratch), c, bright)
+    if brush: g = n.noise(9, 3, .7, sc=(1, .35, 14)); c = n.mix(n.mul(n.st(g, .3, .7), .30 * brush), c, tuple(x * .62 for x in base)); 
+    c = n.mix(n.mul(e, wear), c, bright)
+    rc = n.mix(n.st(n.noise(9, 5, .65, off=(5, 5, 5)), .30, .62), rustc[0], rustc[1]); rc = n.mix(n.mul(n.st(n.noise(21, 4, .6, off=(2, 8, 1)), .52, .74), .75), rc, rustc[2]); c = n.mix(n.mul(rm, .94), c, rc)
+    gr = n.mul(n.st(n.add(cav, n.mul(n.sub(mid, .5), .5)), .22, .85), grime); c = n.mix(gr, c, (.018, .015, .012))
+    met = n.mul(n.mixf(gr, n.mixf(rm, metalness, .06), .15), 1.); ro = n.mixf(n.mul(e, wear), n.add(rough, n.mul(n.sub(mid, .5), .30)), rough * .72); ro = n.mixf(rm, ro, n.mixf(rm2, .72, .93)); ro = n.mixf(gr, ro, .9)
+    h = n.add(n.mul(rm, n.add(.35, n.mul(n.noise(26, 5, .7), .9))), n.add(n.mul(n.mul(n.st(n.voro(22), .05, .28), n.st(n.noise(3.1, 4, .6, off=(6, 2, 9)), .50, .66)), .55 * pit), n.add(n.mul(sc, -.22), n.mul(fine, .10))))
+    return c, met, ro, h, .012
+
+
+def cloth(n, a, b, weave=150, dirt=.8, stain=(.05, .035, .022), rough=.95):
+    x = n.xyz(); w = n.m('SINE', n.mul(n.add(x['Z'], n.mul(x['Y'], .4)), weave)); w2 = n.m('SINE', n.mul(n.add(x['Y'], n.mul(x['X'], 1.)), weave * 1.1)); wv = n.mul(n.add(n.mul(w, w2), 1.), .5)
+    big = n.noise(3.5, 5, .6, off=(4, 4, 1)); mid = n.noise(12, 4, .6); cav = n.sub(1., n.ao(.07)); c = n.mix(n.st(big, .3, .7), a, b); c = n.mix(n.mul(wv, .22), c, tuple(q * .5 for q in a)); c = n.mix(n.mul(n.st(n.add(mid, n.mul(big, .5)), .62, 1.), dirt), c, stain); c = n.mix(n.mul(n.st(cav, .1, .75), .85), c, tuple(q * .25 for q in stain))
+    c = n.mix(n.mul(n.st(n.edge(.02), .04, .2), .35), c, tuple(min(1, q * 1.7) for q in b)); return c, 0., rough, n.add(n.mul(wv, .6), n.mul(mid, .6)), .006
+
+
+def leather(n, a, b, rough=.62):
+    big = n.noise(3, 5, .6); mid = n.noise(14, 5, .65); cr = n.st(n.voro(34, feat='DISTANCE_TO_EDGE'), .0, .09); cav = n.sub(1., n.ao(.07)); e = n.st(n.add(n.edge(.02), n.mul(n.sub(mid, .5), .1)), .04, .17)
+    c = n.mix(n.st(big, .3, .7), a, b); c = n.mix(n.mul(n.sub(1., cr), .35), c, tuple(q * .35 for q in a)); c = n.mix(n.mul(e, .55), c, tuple(min(1, q * 2.3 + .02) for q in b)); c = n.mix(n.mul(n.st(cav, .12, .8), .85), c, (.010, .007, .005)); return c, 0., n.add(rough, n.mul(n.sub(mid, .5), .35)), n.add(n.mul(cr, .5), n.mul(mid, .5)), .006
+
+
+def boneish(n, a, b, dark, rough=.55, streak=9.):
+    x = n.xyz(); big = n.noise(2.6, 5, .6); st = n.noise(streak, 5, .65, sc=(2.2, 2.2, .45), dist=.4); cr = n.st(n.noise(11, 5, .7, sc=(3, 3, .5)), .60, .66); cav = n.sub(1., n.ao(.10)); e = n.st(n.edge(.03), .04, .2)
+    c = n.mix(n.st(st, .3, .7), a, b); c = n.mix(n.mul(n.st(big, .45, .75), .6), c, dark); c = n.mix(n.mul(cr, .55), c, tuple(q * .3 for q in dark)); c = n.mix(n.mul(n.st(cav, .1, .7), .9), c, tuple(q * .22 for q in dark)); c = n.mix(n.mul(e, .35), c, tuple(min(1, q * 1.25) for q in b)); return c, 0., n.add(rough, n.mul(n.sub(st, .5), .4)), n.add(n.mul(st, .8), n.mul(cr, -.7)), .012
+
+
+def paint(n, base, stripe, amt=.5, stripes=True):                              # 도로 표지판을 잘라 낸 판: 벗겨진 흰 칠 + 검은 줄
+    c0, m0, r0, h0, _ = metal(n, (.20, .195, .19), (.13, .128, .125), .5, .45); x = n.xyz(); d = n.m('FRACT', n.mul(n.add(x['Z'], n.mul(x['Y'], 1.)), 2.3)); s = n.st(d, .48, .50); s = n.mul(s, n.sub(1., n.st(d, .98, 1.)))
+    pc = n.mix(s if stripes else n.mul(n.st(n.noise(2.2, 4), .4, .7), .5), base, stripe); pc = n.mix(n.mul(n.st(n.noise(5, 5, .6), .4, .8), .5), pc, tuple(q * .45 for q in base)); ch = n.add(n.add(n.mul(n.noise(4.5, 6, .68, off=(7, 7, 7)), .8), n.mul(n.edge(.035), -1.2)), n.mul(n.noise(17, 5, .6), .35)); k = n.st(ch, .60 - amt * .25, .63 - amt * .25)
+    k = n.mul(k, n.sub(1., n.st(n.sub(1., n.ao(.09)), .3, .8))); return n.mix(k, c0, pc), n.mixf(k, m0, 0.), n.mixf(k, r0, .58), n.add(n.mul(k, .8), n.mul(h0, .6)), .010
+
+
+def blood(n, o, amt, zc=5.2):                                    # 마른 피: 날과 칼끝 쪽에만 엉겨 붙음
+    c, m, r, h, b = o; x = n.xyz(); g = n.add(n.add(n.mul(n.noise(1.9, 3, .5, off=(8, 3, 5), sc=(1, 1, .5)), .80), n.mul(n.noise(7, 6, .68, sc=(1, 1, .6)), .42)), n.mul(n.st(x['Z'], 1., 7.), .10)); k = n.st(g, .86 - amt * .2, .885 - amt * .2)
+    thick = n.st(g, .90 - amt * .2, 1.02 - amt * .2); dc = n.mix(thick, (.040, .011, .008), (.012, .0045, .0035)); return n.mix(n.mul(k, .90), c, dc), n.mixf(k, m, .0), n.mixf(k, r, n.mixf(thick, .62, .36)), n.add(h, n.mul(k, .5)), b
+
+
+MATS = {
+    'blade_rust': lambda n: metal(n, (.23, .215, .20), (.15, .135, .12), .50, .74, scratch=.7, pit=1.),
+    'blade_worn': lambda n: metal(n, (.30, .29, .275), (.20, .19, .18), .44, .52, scratch=.9, pit=.8),
+    'blade_spring': lambda n: metal(n, (.155, .148, .140), (.095, .090, .085), .46, .50, scratch=.8, pit=.8, bright=(.46, .45, .43)),
+    'blade_steel': lambda n: metal(n, (.30, .295, .285), (.19, .187, .182), .40, .36, scratch=1., pit=.6),
+    'blade_dark': lambda n: metal(n, (.135, .132, .13), (.085, .083, .082), .40, .30, scratch=.8, pit=.6, bright=(.46, .455, .44)),
+    'blade_black': lambda n: blood(n, metal(n, (.060, .057, .055), (.032, .030, .029), .42, .22, scratch=.7, pit=.8, bright=(.40, .39, .375)), .55),
+    'edge_rough': lambda n: metal(n, (.50, .49, .47), (.38, .37, .35), .40, .26, scratch=1., brush=1., pit=.3),
+    'edge_clean': lambda n: metal(n, (.60, .595, .58), (.48, .475, .46), .30, .10, scratch=.7, brush=1., pit=.15, bright=(.72, .71, .69)),
+    'edge_black': lambda n: blood(n, metal(n, (.44, .43, .415), (.27, .265, .255), .32, .10, scratch=.9, brush=1., pit=.3, bright=(.66, .65, .63)), .75),
+    'steel_dark': lambda n: metal(n, (.115, .112, .108), (.075, .073, .07), .48, .42, pit=.6, bright=(.42, .41, .39)),
+    'steel_plate': lambda n: metal(n, (.21, .205, .195), (.135, .13, .125), .46, .44, pit=.7),
+    'steel_saw': lambda n: metal(n, (.36, .35, .335), (.24, .235, .225), .36, .30, scratch=1., pit=.3),
+    'steel_zinc': lambda n: metal(n, (.46, .46, .45), (.34, .34, .335), .38, .22, scratch=.4, pit=.2, bright=(.62, .62, .60)),
+    'rebar': lambda n: metal(n, (.14, .125, .115), (.09, .08, .072), .58, .72, wear=.6, pit=.8),
+    'bolt': lambda n: metal(n, (.33, .325, .31), (.22, .215, .205), .40, .34, scratch=0, pit=.2),
+    'weld': lambda n: metal(n, (.20, .19, .18), (.11, .10, .098), .45, .34, scratch=0, pit=.5),
+    'chain': lambda n: metal(n, (.15, .147, .142), (.09, .087, .084), .36, .32, scratch=0, pit=.2, grime=.9, bright=(.48, .47, .45)),
+    'sawchain': lambda n: metal(n, (.24, .235, .225), (.14, .137, .132), .32, .20, scratch=0, pit=.1, grime=.9, bright=(.62, .61, .59)),
+    'wire': lambda n: metal(n, (.25, .24, .23), (.16, .155, .148), .46, .44, scratch=0, pit=.2),
+    'pipe': lambda n: metal(n, (.25, .235, .215), (.13, .115, .10), .40, .46, scratch=.6, pit=.4),
+    'sign': lambda n: paint(n, (.52, .50, .45), (.035, .033, .032)),
+    'housing': lambda n: paint(n, (.30, .285, .25), (.17, .16, .145), .62, False),
+    'rubber': lambda n: leather(n, (.014, .014, .014), (.026, .025, .025), .72),
+    'wood': lambda n: boneish(n, (.085, .048, .026), (.165, .098, .055), (.030, .018, .010), .62, 13.),
+    'bone_core': lambda n: blood(n, boneish(n, (.235, .205, .160), (.33, .295, .235), (.075, .056, .040), .60, 2.6), .30),
+    'cloth': lambda n: cloth(n, (.30, .26, .20), (.40, .355, .28)),
+    'rag': lambda n: cloth(n, (.075, .055, .045), (.115, .085, .068), dirt=.9, stain=(.028, .014, .010)),
+    'tape': lambda n: cloth(n, (.115, .113, .11), (.17, .168, .163), weave=90, dirt=.55, rough=.6),
+    'cord': lambda n: cloth(n, (.10, .09, .07), (.16, .145, .115), weave=240, dirt=.6),
+    'leather': lambda n: leather(n, (.060, .032, .018), (.115, .064, .036)),
+    'leather_black': lambda n: leather(n, (.024, .019, .016), (.045, .036, .030)),
+    'ceramic': lambda n: boneish(n, (.62, .60, .55), (.70, .68, .63), (.20, .16, .12), .3),
+    'bone': lambda n: blood(n, boneish(n, (.30, .25, .18), (.46, .40, .305), (.115, .078, .048)), .12),
+    'horn': lambda n: boneish(n, (.020, .017, .015), (.060, .050, .041), (.008, .0065, .0055), .30),
+}
+
+
+def make(name):
+    mat = bpy.data.materials.new('W_' + name); mat.use_nodes = True; n = N(mat); n.n.clear(); c, m, r, h, bs = MATS[name](n)
+    ao = n.ao(.35); c = n.mix(n.mul(n.sub(1., ao), .55), c, (.004, .0035, .003)); bv = n.new('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .010 if name not in ('cloth', 'rag', 'leather', 'leather_black', 'cord') else .004
+    bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = bs; n.link(h, bp.inputs['Height']); n.l.new(bv.outputs[0], bp.inputs['Normal'])
+    p = n.new('ShaderNodeBsdfPrincipled'); n.link(c, p.inputs['Base Color']); n.link(m, p.inputs['Metallic']); n.link(r, p.inputs['Roughness']); n.l.new(bp.outputs[0], p.inputs['Normal']); out = n.new('ShaderNodeOutputMaterial'); n.l.new(p.outputs[0], out.inputs[0])
+    em = n.new('ShaderNodeEmission'); cb = n.new('ShaderNodeCombineColor'); n.link(m, cb.inputs[0]); n.link(r, cb.inputs[1]); n.link(ao, cb.inputs[2]); img = n.new('ShaderNodeTexImage')
+    mat['w'] = 1; return dict(mat=mat, n=n, color=c, mra=cb.outputs[0], bsdf=p.outputs[0], em=em, out=out, img=img)
