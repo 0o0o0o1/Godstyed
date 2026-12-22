@@ -200,7 +200,7 @@ def bez(p0, p1, p2, p3=None, n=16):
     p3 = V(p3); return [(p0 * (1 - t) ** 3 + p1 * 3 * t * (1 - t) ** 2 + p2 * 3 * t * t * (1 - t) + p3 * t ** 3) for t in (i / n for i in range(n + 1))]
 
 
-def blade(out, t, cuts, mats, chips=(), bev=.01):                 # out = 볼록한 (y,z) 외곽, cuts = [(외곽 변 번호, 날 폭)] 그 변을 양쪽에서 비스듬히 갊. mats = (면, 날)
+def blade(out, t, cuts, mats, chips=(), bev=.01, holes=()):                 # out = 볼록한 (y,z) 외곽, cuts = [(외곽 변 번호, 날 폭)] 그 변을 양쪽에서 비스듬히 갊. mats = (면, 날)
     bm = bmesh.new(); A = [bm.verts.new((-t / 2, y, z)) for y, z in out]; B = [bm.verts.new((t / 2, y, z)) for y, z in out]; n = len(out); bm.faces.new(A[::-1]); bm.faces.new(B)
     for i in range(n): bm.faces.new((A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); c = V((0, sum(y for y, z in out) / n, sum(z for y, z in out) / n)); lay = bm.faces.layers.int.new('edge')
@@ -216,6 +216,10 @@ def blade(out, t, cuts, mats, chips=(), bev=.01):                 # out = 볼록
     for ch in chips:                                             # 이 빠진 자국: (y, z, 크기, 각)
         y, z, s, a = ch; rnd = random.Random(int(z * 1000)); k = 6; bm = bmesh.new(); pts = [(y + s * rnd.uniform(.7, 1.15) * math.cos(a + 2 * PI * j / k) * .8, z + s * rnd.uniform(.7, 1.2) * math.sin(a + 2 * PI * j / k)) for j in range(k)]
         A = [bm.verts.new((-.3, u, v + s * .25)) for u, v in pts]; B = [bm.verts.new((.3, u, v - s * .25)) for u, v in pts]; bm.faces.new(A[::-1]); bm.faces.new(B); [bm.faces.new((A[j], A[(j + 1) % k], B[(j + 1) % k], B[j])) for j in range(k)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        m2 = bpy.data.meshes.new('ch'); bm.to_mesh(m2); bm.free(); co = bpy.data.objects.new('ch', m2); bpy.context.scene.collection.objects.link(co); md = o.modifiers.new('b', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.object = co; md.solver = 'EXACT'
+        dg = bpy.context.evaluated_depsgraph_get(); nm = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = nm; bpy.data.objects.remove(co)
+    for poly, x0, x1 in holes:                                   # 뚫린 구멍·파낸 홈: (y,z) 다각형을 x0~x1 두께로 뺌
+        bm = bmesh.new(); A = [bm.verts.new((x0, *q)) for q in poly]; B = [bm.verts.new((x1, *q)) for q in poly]; k = len(poly); bm.faces.new(A[::-1]); bm.faces.new(B); [bm.faces.new((A[j], A[(j + 1) % k], B[(j + 1) % k], B[j])) for j in range(k)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         m2 = bpy.data.meshes.new('ch'); bm.to_mesh(m2); bm.free(); co = bpy.data.objects.new('ch', m2); bpy.context.scene.collection.objects.link(co); md = o.modifiers.new('b', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.object = co; md.solver = 'EXACT'
         dg = bpy.context.evaluated_depsgraph_get(); nm = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = nm; bpy.data.objects.remove(co)
     bm = bmesh.new(); bm.from_mesh(o.data); bpy.data.objects.remove(o); lay = bm.faces.layers.int.get('edge'); bmesh.ops.triangulate(bm, faces=bm.faces)

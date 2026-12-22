@@ -56,7 +56,7 @@ def metal(n, base, base2, rough, rust, wear=.8, scratch=.6, grime=.7, pit=.5, br
     big = n.noise(1.7, 5, .6, off=(3, 1, 7)); mid = n.noise(6, 6, .62, off=(9, 4, 2)); fine = n.noise(38, 3, .6)
     e = n.st(n.add(n.edge(.022), n.mul(n.sub(mid, .5), .16)), .035, .16); cav = n.sub(1., n.ao(.11))
     r = n.add(n.add(n.mul(big, .62), n.mul(mid, .50)), n.add(n.mul(cav, .38), n.mul(e, -.24))); th = .98 - rust * .72; rm = n.st(r, th, th + .10); rm2 = n.st(r, th + .04, th + .30)
-    sc = n.mx(n.st(n.noise(3.2, 2, .5, sc=(14, 26, .55), off=(1, 2, 3), rot=(.62, 0, 0)), .665, .72), n.st(n.noise(2.7, 2, .5, sc=(14, 30, .5), off=(4, 7, 5), rot=(-1.05, 0, 0)), .675, .73)) if scratch else 0.
+    sc = n.mx(n.st(n.noise(3.2, 2, .5, sc=(14, 26, .55), off=(1, 2, 3), rot=(.62, 0, 0)), .69, .75), n.st(n.noise(2.7, 2, .5, sc=(14, 30, .5), off=(4, 7, 5), rot=(-1.05, 0, 0)), .70, .76)) if scratch else 0.
     c = n.mix(n.st(big, .32, .68), base, base2); c = n.mix(n.mul(n.st(mid, .35, .75), .35), c, tuple(x * .55 for x in base)); c = n.mix(n.mul(sc, .30 * scratch), c, bright)
     if brush: g = n.noise(9, 3, .7, sc=(1, .35, 14)); c = n.mix(n.mul(n.st(g, .3, .7), .30 * brush), c, tuple(x * .62 for x in base)); 
     c = n.mix(n.mul(e, wear), c, bright)
@@ -90,8 +90,8 @@ def paint(n, base, stripe, amt=.5, stripes=True):                              #
 
 
 def blood(n, o, amt, zc=5.2):                                    # 마른 피: 날과 칼끝 쪽에만 엉겨 붙음
-    c, m, r, h, b = o; x = n.xyz(); g = n.add(n.add(n.mul(n.noise(1.9, 3, .5, off=(8, 3, 5), sc=(1, 1, .5)), .80), n.mul(n.noise(7, 6, .68, sc=(1, 1, .6)), .42)), n.mul(n.st(x['Z'], 1., 7.), .10)); k = n.st(g, .86 - amt * .2, .885 - amt * .2)
-    thick = n.st(g, .90 - amt * .2, 1.02 - amt * .2); dc = n.mix(thick, (.040, .011, .008), (.012, .0045, .0035)); return n.mix(n.mul(k, .90), c, dc), n.mixf(k, m, .0), n.mixf(k, r, n.mixf(thick, .62, .36)), n.add(h, n.mul(k, .5)), b
+    c, m, r, h, b = o; x = n.xyz(); g = n.add(n.add(n.mul(n.noise(2.3, 3, .5, off=(8, 3, 5), sc=(1, 1, .45)), .66), n.mul(n.noise(8, 7, .72, sc=(1, 1, .45), dist=.6), .58)), n.mul(n.st(x['Z'], 1., 7.), .10)); k = n.st(g, .86 - amt * .2, .885 - amt * .2)
+    k = n.mul(k, n.st(n.noise(17, 5, .65), .30, .55)); return n.mix(n.mul(k, .80), c, (.0135, .0048, .0040)), n.mixf(k, m, .25), n.mixf(k, r, .80), h, b      # 마른 얼룩: 어둡고 광택 없음
 
 
 MATS = {
@@ -101,9 +101,12 @@ MATS = {
     'blade_steel': lambda n: metal(n, (.30, .295, .285), (.19, .187, .182), .40, .36, scratch=1., pit=.6),
     'blade_dark': lambda n: metal(n, (.135, .132, .13), (.085, .083, .082), .40, .30, scratch=.8, pit=.6, bright=(.46, .455, .44)),
     'blade_black': lambda n: blood(n, metal(n, (.060, .057, .055), (.032, .030, .029), .42, .22, scratch=.7, pit=.8, bright=(.40, .39, .375)), .55),
-    'edge_rough': lambda n: metal(n, (.50, .49, .47), (.38, .37, .35), .40, .26, scratch=1., brush=1., pit=.3),
-    'edge_clean': lambda n: metal(n, (.60, .595, .58), (.48, .475, .46), .30, .10, scratch=.7, brush=1., pit=.15, bright=(.72, .71, .69)),
-    'edge_black': lambda n: blood(n, metal(n, (.44, .43, .415), (.27, .265, .255), .32, .10, scratch=.9, brush=1., pit=.3, bright=(.66, .65, .63)), .75),
+    'blade_onyx': lambda n: metal(n, (.070, .068, .067), (.040, .039, .039), .36, .12, scratch=.7, pit=.4, bright=(.50, .49, .475)),
+    'edge_fine': lambda n: metal(n, (.66, .655, .64), (.54, .535, .52), .24, .03, scratch=.35, brush=1., pit=.08, bright=(.78, .77, .75)),
+    'canvas': lambda n: cloth(n, (.135, .115, .088), (.20, .172, .135), dirt=.7),
+    'edge_rough': lambda n: metal(n, (.50, .49, .47), (.38, .37, .35), .40, .26, scratch=.35, brush=1., pit=.3),
+    'edge_clean': lambda n: metal(n, (.60, .595, .58), (.48, .475, .46), .30, .10, scratch=.35, brush=1., pit=.15, bright=(.72, .71, .69)),
+    'edge_black': lambda n: blood(n, metal(n, (.44, .43, .415), (.27, .265, .255), .32, .10, scratch=.35, brush=1., pit=.3, bright=(.66, .65, .63)), .38),
     'steel_dark': lambda n: metal(n, (.115, .112, .108), (.075, .073, .07), .48, .42, pit=.6, bright=(.42, .41, .39)),
     'steel_plate': lambda n: metal(n, (.21, .205, .195), (.135, .13, .125), .46, .44, pit=.7),
     'steel_saw': lambda n: metal(n, (.36, .35, .335), (.24, .235, .225), .36, .30, scratch=1., pit=.3),
