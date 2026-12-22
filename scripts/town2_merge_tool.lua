@@ -20,6 +20,7 @@ local MAXN = 55000 -- 꼭짓점·법선·UV 수 한도 60,000 아래로
 local MT = { src = {} }
 _G.MT = MT
 
+MT.ALPHA_T = 0.02
 local SA_MAPS = { "ColorMapContent", "NormalMapContent", "RoughnessMapContent", "MetalnessMapContent" }
 
 local function find(path)
@@ -31,9 +32,10 @@ local function find(path)
 end
 
 -- 합쳐도 되는 것끼리만 같은 키가 됨 (비슷한 값으로 맞추지 않음)
-local function propKey(p)
+-- tint = set.tint 로 색조를 묶을 때 쓰는 대표 색
+local function propKey(p, tint, alpha)
 	local k = {
-		p.Material.Name, p.MaterialVariant, p.Color:ToHex(), ("%.3f"):format(p.Transparency), ("%.3f"):format(p.Reflectance),
+		p.Material.Name, p.MaterialVariant, p.Color:ToHex(), alpha and "alpha" or ("%.3f"):format(p.Transparency), ("%.3f"):format(p.Reflectance),
 		tostring(p.CastShadow), tostring(p.DoubleSided), p.TextureID,
 	}
 	local sa = p:FindFirstChildOfClass("SurfaceAppearance")
@@ -42,9 +44,54 @@ local function propKey(p)
 			table.insert(k, tostring(sa[m].Uri))
 		end
 		table.insert(k, sa.AlphaMode.Name)
-		table.insert(k, ("%.4f,%.4f,%.4f"):format(sa.Color.R, sa.Color.G, sa.Color.B))
+		local c = tint or sa.Color
+		table.insert(k, ("%.4f,%.4f,%.4f"):format(c.R, c.G, c.B))
 	end
 	return table.concat(k, "|")
+end
+
+-- set.tint = 4 면 SA 색조 차이가 4/255 이하인 것끼리 한 색으로 봄 (같은 그림 안에서만, 바닥 얼룩용)
+local function tints(set, list)
+	if not set.tint then
+		return {}
+	end
+	local cols, order = {}, {}
+	for _, p in list do
+		local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+		if sa then
+			local k = tostring(sa.ColorMapContent.Uri) .. "|" .. sa.Color:ToHex()
+			if not cols[k] then
+				cols[k] = { tex = tostring(sa.ColorMapContent.Uri), c = sa.Color, k = k, parts = {} }
+				table.insert(order, cols[k])
+			end
+			table.insert(cols[k].parts, p)
+		end
+	end
+	table.sort(order, function(a, b)
+		local x, y = a.c.R + a.c.G + a.c.B, b.c.R + b.c.G + b.c.B
+		if math.abs(x - y) > 1e-5 then
+			return x < y
+		end
+		return a.k < b.k
+	end)
+	local reps, out = {}, {}
+	for _, v in order do
+		local hit
+		for _, r in reps do
+			if r.tex == v.tex and math.max(math.abs(r.c.R - v.c.R), math.abs(r.c.G - v.c.G), math.abs(r.c.B - v.c.B)) * 255 <= set.tint + 0.01 then
+				hit = r
+				break
+			end
+		end
+		if not hit then
+			hit = v
+			table.insert(reps, v)
+		end
+		for _, p in v.parts do
+			out[p] = hit.c
+		end
+	end
+	return out
 end
 
 function MT.pieces(set)
@@ -155,8 +202,9 @@ function MT.scan(set, list)
 		list = l2
 	end
 	local byProp, props = {}, {}
+	set.tintOf = tints(set, list)
 	for _, p in list do
-		local k = propKey(p)
+		local k = propKey(p, set.tintOf[p], set.alpha)
 		if not byProp[k] then
 			byProp[k] = {}
 			table.insert(props, k)
@@ -170,7 +218,7 @@ function MT.scan(set, list)
 	-- set.min = 2 이면 조각 하나뿐인 묶음은 만들지 않고 원래 조각을 그대로 둠 (먼 거리 간략화를 지킴)
 	local function put(name, parts, tri)
 		if #parts >= (set.min or 1) then
-			groups[name] = { parts = parts, tri = tri }
+			groups[name] = { parts = parts, tri = tri, alpha = set.alpha }
 		end
 	end
 	local function nrm(p)
@@ -271,6 +319,8 @@ function MT.build(g)
 		)
 		local rot = rel.Rotation
 		local vm, nm, um = {}, {}, {}
+		-- set.alpha: 조각마다 다른 투명도를 꼭짓점 알파로 옮김 (파트 투명도는 0.02 로 둠 → 0 이면 알파가 잘려 가장자리가 딱딱해짐)
+		local am = g.alpha and math.min(1, (1 - p.Transparency) / (1 - MT.ALPHA_T)) or 1
 		-- 처음 쓰일 때 만듦 (그래야 중간에 RemoveUnused 로 엔진이 만든 임시 법선을 지울 수 있음)
 		setmetatable(vm, { __index = function(t, id)
 			local x = em:AddVertex(rel * ((s.v[id] - s.mid) * sc))
@@ -304,13 +354,18 @@ function MT.build(g)
 				em:SetFaceUVs(nf, { um[a], um[b], um[c] })
 			end
 			a, b, c = g3(3)
+			if g.alpha and not (a > 0 and b > 0 and c > 0) then
+				local ck = ("w%.4f"):format(am)
+				cmap[ck] = cmap[ck] or em:AddColor(Color3.new(1, 1, 1), am)
+				em:SetFaceColors(nf, { cmap[ck], cmap[ck], cmap[ck] })
+			end
 			if a > 0 and b > 0 and c > 0 then
 				local ids = {}
 				for j, k in { a, b, c } do
 					local col = s.c[k]
-					local ck = col[1]:ToHex() .. ("%.4f"):format(col[2])
+					local ck = col[1]:ToHex() .. ("%.4f"):format(col[2] * am)
 					if not cmap[ck] then
-						cmap[ck] = em:AddColor(col[1], col[2])
+						cmap[ck] = em:AddColor(col[1], col[2] * am)
 					end
 					ids[j] = cmap[ck]
 				end
@@ -437,7 +492,8 @@ function MT.place(set, DATA, par)
 				for _ = 1, 3 do
 					good, mp = pcall(function()
 						return AS:CreateMeshPartAsync(Content.fromAssetId(ids[name]), {
-							CollisionFidelity = Enum.CollisionFidelity.Box,
+							-- 실내 빛은 그림자 있는 메시의 충돌 모양을 보고 계산됨: Box 로 두면 건물 안팎 색이 바뀜 (2026-12-22 확인)
+							CollisionFidelity = set.groups[name].parts[1].CastShadow and set.groups[name].parts[1].CollisionFidelity or Enum.CollisionFidelity.Box,
 							RenderFidelity = Enum.RenderFidelity.Automatic,
 						})
 					end)
@@ -455,12 +511,21 @@ function MT.place(set, DATA, par)
 					for _, q in { "Material", "MaterialVariant", "Color", "Transparency", "Reflectance", "CastShadow", "DoubleSided" } do
 						mp[q] = p0[q]
 					end
+					if set.alpha then
+						mp.Transparency = MT.ALPHA_T
+					end
+					if set.glass then
+						-- SA 가 있으면 모양은 그대로이고, 유리는 연기·불꽃보다 먼저 그려져 합쳐도 이펙트를 뚫고 비치지 않음 (2026-12-22 확인)
+						mp.Material = Enum.Material.Glass
+					end
 					if p0.TextureID ~= "" then
 						mp.TextureID = p0.TextureID
 					end
 					local sa = p0:FindFirstChildOfClass("SurfaceAppearance")
 					if sa then
-						sa:Clone().Parent = mp
+						local sc = sa:Clone()
+						sc.Color = set.tintOf and set.tintOf[p0] or sc.Color
+						sc.Parent = mp
 					end
 					mp.CanCollide, mp.CanQuery, mp.CanTouch = false, false, false
 					mp:SetAttribute("Pieces", #parts)
