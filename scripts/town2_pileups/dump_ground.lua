@@ -1,0 +1,11 @@
+-- 추돌 물리용: 더미 자리 둘레의 부딪히는 파트를 Studio 기록에 TWCOL| 줄로 찍음 (scripts/town2_pileups/clusters.py 에서 만든 목록). 맵은 안 바꿈.
+local R={{"W1",-640,0.6,-1166,137,42},{"W2",-300,0.6,-1177,109,30},{"R1",-14,1.1,-1090,137,56},{"R2",-66,1.1,-1235,99,82},{"N1",6,0.6,-1434,123,34},{"N2",-428,0.6,-1430,80,108},{"N3",640,0.6,-1436,105,31},{"E1",440,0.6,-1010,33,117},{"S1",-440,0.6,-985,32,105},{"A1",0,0.6,-980,36,105},{"L1a",-250,24.6,-1540,123,35},{"L1b",330,24.6,-1540,131,35},{"L1c",640,24.6,-1540,101,33},{"L2a",250,104.6,-2088,135,32},{"L2b",620,104.6,-2088,107,32},{"L2c",20,104.6,-2088,99,31},{"H1",-655,24.6,-1580,87,87},{"H2",-790,36,-1762,105,26},{"H3",-884,46.7,-1784,26,95},{"H4",-800,73.7,-1844,101,26},{"H5",-727,101,-1905,63,97},{"H6",-470,104.6,-1925,117,26},{"H7",-322,104.6,-2010,26,101},{"H8",-205,104.6,-2088,101,26},{"O1",832,79,-1690,33,131},{"O2",832,52,-1330,33,109},{"O3",832,40.5,-1060,33,105},{"O4",480,40.5,-1165,123,34},{"O5",-330,68,-1537,111,33},{"O6",560,68,-1537,121,33},{"O7",200,68,-1537,103,33},{"P1",708,24.6,-1690,30,101}}
+local T=workspace.Town2_Props local op=OverlapParams.new() op.FilterType=Enum.RaycastFilterType.Exclude op.FilterDescendantsInstances={T.Wrecks,T.WrecksOverpass} op.RespectCanCollide=true op.MaxParts=0
+local tag="TWCOL|"..os.time().."|" local tot={} local line=0
+for _,r in R do local ps=workspace:GetPartBoundsInBox(CFrame.new(r[2],r[3]+8,r[4]),Vector3.new(r[5]*2,60,r[6]*2),op) local buf,bl={},0
+ local function flush() if bl>0 then line+=1 print(tag..r[1].."|"..line.."|"..table.concat(buf,";")) buf,bl={},0 if line%50==0 then task.wait() end end end
+ local n=0 for _,p in ps do if p:IsA("BasePart") and p.CanCollide and not p:IsA("Terrain") then n+=1 local ax,ang=p.CFrame:ToAxisAngle() local h=math.sin(ang/2) local c,s=p.Position,p.Size
+  local sh=p:IsA("MeshPart") and "M" or p:IsA("WedgePart") and "W" or p:IsA("Part") and ({Block="B",Cylinder="C",Ball="S",Wedge="W",CornerWedge="K"})[p.Shape.Name] or "U"
+  local e=("%s,%.2f,%.3f,%.2f,%.5f,%.5f,%.5f,%.5f,%.2f,%.3f,%.2f"):format(sh,c.X,c.Y,c.Z,ax.X*h,ax.Y*h,ax.Z*h,math.cos(ang/2),s.X,s.Y,s.Z) if bl+#e>850 then flush() end table.insert(buf,e) bl+=#e+1 end end
+ flush() table.insert(tot,r[1].." "..n) task.wait() end
+print(tag.."END|0|"..#R) return table.concat(tot,", ")

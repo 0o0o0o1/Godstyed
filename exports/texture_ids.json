@@ -967,7 +967,16 @@
   "map_contact_sheet": "101986398481133",
   "map_grid_scan": "70989656185535",
   "town2_asphalt_unify": "75631234527311",
-  "shelter_place": "126832367694242"
+  "shelter_place": "126832367694242",
+  "map_geo_dump": "118179528250335",
+  "town2_arrival_path": "96415199688502",
+  "town2_arrival_install": "91624788322654",
+  "town2_preload_list": "107327092430218",
+  "town2_smash_setup": "126751794613791",
+  "town2_pile_place": "122044166299457",
+  "town2_lamps2": "112131061962721",
+  "town2_pile_after": "73424380911795",
+  "town2_zfix": "107299348291386"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1044,7 +1053,29 @@
   "WreckLod_Van_Crash": "130662161065356",
   "WreckLod_Van_Rust": "103258722912502",
   "CrashedHeli": "101604373337375",
-  "ShelterKit": "95577162932169"
+  "ShelterKit": "95577162932169",
+  "Wreck_Hatch_Front": "85380326473518",
+  "Wreck_Pickup_Front": "117879341222420",
+  "Wreck_Sedan_Front": "96759780429920",
+  "Wreck_Van_Front": "92212741630073",
+  "Wreck_Hatch_Rear": "87064407795868",
+  "Wreck_Pickup_Rear": "70622651125840",
+  "Wreck_Sedan_Rear": "88235265608824",
+  "Wreck_Van_Rear": "90498378793935",
+  "Wreck_Hatch_Side": "95930442009688",
+  "Wreck_Pickup_Side": "135830353676077",
+  "Wreck_Sedan_Side": "117875346535434",
+  "Wreck_Van_Side": "125147214994756",
+  "Wreck_Hatch_Roof": "121302427581690",
+  "Wreck_Pickup_Roof": "85864008828152",
+  "Wreck_Sedan_Roof": "95832766933108",
+  "Wreck_Van_Roof": "104434684995974",
+  "Wreck_Bit_Bumper": "82169923713942",
+  "Wreck_Bit_Door": "131095334517971",
+  "Wreck_Bit_Hood": "83245114634003",
+  "Wreck_Bit_Wheel": "119907034337149",
+  "Wreck_Bit_SkidA": "77896256732356",
+  "Wreck_Bit_SkidB": "132246116261202"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1744,6 +1775,11 @@
    "Color": "81446990147721",
    "Normal": "116479666306957",
    "Roughness": "121133428692764"
+  }
+ },
+ "TownSkid": {
+  "Skid": {
+   "Color": "121974684193054"
   }
  }
 }
