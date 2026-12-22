@@ -989,7 +989,9 @@
   "town2_zfix_decal": "119093180923201",
   "town2_tmp_fine": "112474943979372",
   "town2_ht_pathcol": "102883477005273",
-  "town2_ht_walk_test": "72089165705451"
+  "town2_ht_walk_test": "72089165705451",
+  "town2_sidewalk_unify": "91989989176317",
+  "town2_sidewalk_curves": "107159946964790"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
