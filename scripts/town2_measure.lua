@@ -146,9 +146,35 @@ MZ.photo = {
 	{ "사무실 가까이", Vector3.new(400, 26, -1560), CFrame.lookAt(Vector3.new(400, 45, -1540), Vector3.new(560, 60, -1660)) },
 	{ "언덕에서 본 마을", Vector3.new(-576, 105, -1917), CFrame.lookAt(Vector3.new(-560, 125, -1890), Vector3.new(100, 0, -1480)) },
 	{ "스폰 근처", Vector3.new(440, 2, -1460), CFrame.lookAt(Vector3.new(430, 10.5, -1460), Vector3.new(490, 7.5, -1460)) },
+	{ "사무실 멀리서", Vector3.new(240, 26, -1560), CFrame.lookAt(Vector3.new(240, 95, -1560), Vector3.new(560, 60, -1665)) },
+	{ "병원 멀리서", Vector3.new(-60, 2, -1480), CFrame.lookAt(Vector3.new(-60, 120, -1480), Vector3.new(-310, 55, -1680)) },
 }
+-- 사진용 낮 고정: 낮/밤 전환·구름에 상관없이 같은 빛으로 (LightingConfig.Day 값을 매 프레임 다시 씀)
+local dayOn
+function MZ.day()
+	if dayOn then
+		return
+	end
+	local cfg = require(game:GetService("ReplicatedStorage").Shared.Config.LightingConfig)
+	local L = game:GetService("Lighting")
+	dayOn = game:GetService("RunService").RenderStepped:Connect(function()
+		for target, props in cfg.Day do
+			local inst = target == "Lighting" and L or L:FindFirstChild(target)
+			if inst then
+				for k, v in props do
+					inst[k] = v
+				end
+			end
+		end
+		local cl = workspace.Terrain:FindFirstChildOfClass("Clouds")
+		if cl then
+			cl.Enabled = false
+		end
+	end)
+end
 function MZ.shot(i)
 	MZ.clock = 13
+	MZ.day()
 	MZ.look(MZ.photo[i][2], MZ.photo[i][3])
 	for _, g in pl.PlayerGui:GetChildren() do
 		if g:IsA("ScreenGui") then
@@ -172,6 +198,16 @@ function MZ.stat(i)
 	task.wait(12)
 	local t, d = MZ.stable(24)
 	local c, g = MZ.times(5)
-	return string.format("%s %.1f만/%d %.2f/%.2f", MZ.photo[i][1], t / 1e4, d, c, g)
+	local n = 0
+	for _, f in workspace:GetChildren() do
+		if f.Name:find("Town2") then
+			for _, p in f:GetDescendants() do
+				if p:IsA("BasePart") then
+					n += 1
+				end
+			end
+		end
+	end
+	return string.format("%s %.1f만/%d %.2f/%.2f 들어온 파트 %d", MZ.photo[i][1], t / 1e4, d, c, g, n)
 end
 return MZ
