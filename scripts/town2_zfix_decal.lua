@@ -15,5 +15,14 @@ for row in DATA:gmatch("[^;]+") do
 	for _, p in L do local d = (p.Position - q).Magnitude if d < bd and not p:GetAttribute("ZfDecal") then best, bd = p, d end end
 	if best then best:SetAttribute("ZfDecal", best.Position) best.Position += Vector3.new(a, b, c) * 0.012 * tonumber(l) n += 1 else miss += 1 end
 end
+-- 2차: 띄운 뒤 얼룩 층과 높이가 같아진 바퀴 자국만 층 사이로 (x,y,z,더할 높이)
+local FINE = "604.928,0.6600,-1445.564,-0.0025;447.274,0.7220,-1063.985,-0.0025;-39.835,0.6840,-1443.911,0.0200;-485.486,0.6600,-1171.367,0.0085;-726.113,0.6600,-1162.894,0.0085;-674.927,0.6600,-1184.111,0.0175;-601.172,0.6600,-1152.491,0.0080;-694.504,0.6840,-1182.329,-0.0025;309.279,104.6600,-2079.008,-0.0015;-28.034,0.6840,-1431.699,0.0300;133.803,104.6720,-2079.646,-0.0025;110.047,104.6600,-2076.780,-0.0025;655.849,104.6600,-2062.972,-0.0025;657.706,104.6720,-2067.051,-0.0025;-437.537,0.7100,-1017.348,0.0210;-248.882,0.6600,-1164.653,-0.0015;-263.603,0.6720,-1157.220,-0.0025;-416.901,0.6860,-1177.919,0.0300"
+local n2, miss2 = 0, 0
+for row in FINE:gmatch("[^;]+") do
+	local x, y, z, h = row:match("([^,]+),([^,]+),([^,]+),([^,]+)")
+	local q, best, bd = Vector3.new(x, y, z), nil, 0.01
+	for _, p in L do local d = (p.Position - q).Magnitude if d < bd and p.Name:find("Skid_") then best, bd = p, d end end
+	if best then if not best:GetAttribute("ZfDecal") then best:SetAttribute("ZfDecal", best.Position) end best.Position += Vector3.new(0, tonumber(h), 0) n2 += 1 else miss2 += 1 end
+end
 game:GetService("ChangeHistoryService"):SetWaypoint("Town2 decal z-fight fix")
-return ("띄움 %d, 못 찾음 %d"):format(n, miss)
+return ("띄움 %d, 못 찾음 %d, 2차 %d, 못 찾음 %d"):format(n, miss, n2, miss2)

@@ -240,20 +240,23 @@ local function play()
 	local character = player.Character or player.CharacterAdded:Wait()
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	Preload.start({ truck }, Path.FOCUS, root and root.Position or Path.STREAM[4])
-	-- 첫 컷은 내릴 자리에서 멀어(약 600) 서버가 장면 동안만 그쪽도 불러옴 (ServerScriptService.Town2ArrivalStream). 다 들어와 수가 멈출 때까지 화면을 가림
-	local streamed = false
+	-- 첫 컷은 내릴 자리에서 멀어(약 600) 서버가 장면 동안만 그쪽도 불러옴 (ServerScriptService.Town2ArrivalStream).
+	-- 서버가 센 길 위 물건 수(속성 Need)만큼 들어올 때까지 화면을 가림. 가림이 걷히면(covered = false) 세기도 멈춤
+	local streamed, covered = false, true
 	for _, p in Path.STREAM do
 		task.spawn(pcall, player.RequestStreamAroundAsync, player, p, 6)
 	end
 	task.spawn(function()
-		local last, same = -1, 0
-		while same < 4 do
-			local n = #workspace:GetPartBoundsInRadius(Path.STREAM[1], 240)
-			same = if n > 400 and n == last then same + 1 else 0
-			last = n
-			task.wait(0.2)
+		while covered and not streamed do
+			local signal = ReplicatedStorage:FindFirstChild("Town2ArrivalDone")
+			local need = signal and signal:GetAttribute("Need")
+			if need then
+				local n = Path.countNear(Path.STREAM[1])
+				script:SetAttribute("StreamCount", n .. "/" .. need)
+				streamed = n >= need * 0.98
+			end
+			task.wait(0.25)
 		end
-		streamed = true
 	end)
 
 	-- 같은 모양의 로딩 화면으로 바꿔 두고 (받는 동안 빙글빙글 도는 표시), 장면에 보일 것을 다 받으면 엶
@@ -291,6 +294,9 @@ local function play()
 	while (loadingUp() or not Preload.done.scene or not streamed) and os.clock() - waitFrom < COVER_MAX do
 		task.wait(0.05)
 	end
+	covered = false
+	script:SetAttribute("StreamReady", streamed)
+	script:SetAttribute("SceneReady", Preload.done.scene == true)
 	script:SetAttribute("CoverSeconds", os.clock() - startedAt)
 
 	-- 장면

@@ -143,4 +143,17 @@ end
 Path.FOCUS = { { -560, -1135 }, { -640, -1160 }, { -340, -1150 }, { -160, -1161 }, { 90, -1202 }, { -40, -1217 }, { 84, -1097 }, { 67, -1150 } }
 Path.STREAM = { Vector3.new(-600, 5, -1141), Vector3.new(-200, 5, -1155), Vector3.new(0, 5, -1220), Vector3.new(60, 5, -1130) }
 
+-- 첫 컷 둘레 길 위 물건(폐차·가로등…) 수. 서버(다 있음)와 클라이언트(들어온 만큼)가 같은 방법으로 셈. CanQuery 가 꺼진 폐차가 있어 공간 질의는 안 씀
+function Path.countNear(center: Vector3): number
+	local props = workspace:FindFirstChild("Town2_Props")
+	local root = props and (props:FindFirstChild("LodCells") or props:FindFirstChild("Wrecks"))
+	local n = 0
+	for _, d in root and root:GetDescendants() or {} do
+		if d:IsA("BasePart") and (d.Position - center).Magnitude < 200 then
+			n += 1
+		end
+	end
+	return n
+end
+
 return Path

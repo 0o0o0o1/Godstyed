@@ -14,6 +14,11 @@ part.Parent = workspace
 
 local done = Instance.new("RemoteEvent")
 done.Name = "Town2ArrivalDone"
+local arrival = game:GetService("ReplicatedFirst"):FindFirstChild("Town2Arrival")
+if arrival then
+	local Path = require(arrival.Path)
+	done:SetAttribute("Need", Path.countNear(Path.STREAM[1]))
+end
 done.Parent = ReplicatedStorage
 
 local active: { [Player]: boolean } = {}
