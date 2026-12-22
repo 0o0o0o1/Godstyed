@@ -12,6 +12,6 @@
 - [잎 없는 덩굴 줄기 금지](no-bare-ivy-stems.md) — 잎 잘린 줄기가 벽에 'AI 티 나는 균열'로 보임, 지울 것
 - [CodeBurn·Serena 설치](codeburn-serena-tools.md) — CodeBurn(비용 대시보드, npm+스킬), Serena(심볼 MCP, settings.json 등록, 재시작 필요)
 - [새 일은 무조건 새 세션](new-session-every-task.md) — 다음 단계 요청은 지금 세션에서 하지 말고 start_session 으로 넘김
-- [지저분하게, 반복 없이](wear-dirty-irregular.md) — 건물은 불규칙하게 낡고 더럽게, 얼룩은 타일이 아니라 조각으로 뭉치게
+- [지저분하게, 반복 없이](wear-dirty-irregular.md) — 건물은 불규칙하게 낡고 더럽게, 얼룩은 타일이 아니라 조각으로 뭉치게, 바탕은 자글자글하지 않게
 - [Studio 글 읽기: 잘린 한글 주의](studio-luau-utf8-clean.md) — script_grep/script_read 먼저, execute_luau 에서 글을 자르면 결과 전체를 clean 통과 (안 하면 5~16분 시간 초과)
 - [지형 화면 확인은 카메라 세워 두고](studio-capture-terrain-lod.md) — screen_capture 에 좌표를 바로 주면 거친 지형이 찍힘, CurrentCamera 옮기고 6~20초 뒤 좌표 없이 찍기
