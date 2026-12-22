@@ -139,4 +139,39 @@ function MZ.times(sec)
 	end
 	return c[#c // 2 + 1], g[#g // 2 + 1], f[#f // 2 + 1]
 end
+-- 전후 사진 자리: { 이름, 스트리밍 자리, 카메라 } · MZ.shot(i) 로 맞추고 screen_capture (UI·캐릭터 숨김, 해 고정)
+MZ.photo = {
+	{ "서쪽 길", Vector3.new(-690, 2, -1198), CFrame.lookAt(Vector3.new(-700, 10.5, -1198), Vector3.new(-640, 7.5, -1198)) },
+	{ "사무실 쪽 도로", Vector3.new(42, 24, -1585), CFrame.lookAt(Vector3.new(32, 32.5, -1585), Vector3.new(92, 29.5, -1585)) },
+	{ "사무실 가까이", Vector3.new(400, 26, -1560), CFrame.lookAt(Vector3.new(400, 45, -1540), Vector3.new(560, 60, -1660)) },
+	{ "언덕에서 본 마을", Vector3.new(-576, 105, -1917), CFrame.lookAt(Vector3.new(-560, 125, -1890), Vector3.new(100, 0, -1480)) },
+	{ "스폰 근처", Vector3.new(440, 2, -1460), CFrame.lookAt(Vector3.new(430, 10.5, -1460), Vector3.new(490, 7.5, -1460)) },
+}
+function MZ.shot(i)
+	MZ.clock = 13
+	MZ.look(MZ.photo[i][2], MZ.photo[i][3])
+	for _, g in pl.PlayerGui:GetChildren() do
+		if g:IsA("ScreenGui") then
+			g.Enabled = false
+		end
+	end
+	pcall(function()
+		game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
+	end)
+	if pl.Character then
+		for _, d in pl.Character:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				d.LocalTransparencyModifier = 1
+			end
+		end
+	end
+end
+-- 사진 자리에서 삼각형/드로우콜 CPU/GPU ms
+function MZ.stat(i)
+	MZ.shot(i)
+	task.wait(12)
+	local t, d = MZ.stable(24)
+	local c, g = MZ.times(5)
+	return string.format("%s %.1f만/%d %.2f/%.2f", MZ.photo[i][1], t / 1e4, d, c, g)
+end
 return MZ
