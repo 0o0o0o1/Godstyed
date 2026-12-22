@@ -64,10 +64,25 @@ def _href():
 HL, HG, HGC = _href()
 
 
-def skill(kind, rune, size=512, n=1024, src=None):    # 공격 아이콘: 룬만 크게. 흰 칼날(가운데가 솟은 3D 면) + 무기 색 빛, 잔상 획은 무기 색
-    col = np.array(runes.COLOR[kind]) / 255; k = int(n * .84); f = src(k) if src else runes.field(rune, k, 1.12); f = np.pad(f, (n - k) // 2); u = n / 1024
+def ball(P):                                         # 점들을 감싸는 가장 작은 원
+    c = (P.min(0) + P.max(0)) / 2.
+    for i in range(1, 1500): c = c + (P[np.argmax(((P - c) ** 2).sum(1))] - c) / (i + 1)
+    return c, np.sqrt(((P - c) ** 2).sum(1).max())
+
+
+FILL, TIP, MASS, WIDE = .452, .488, .45, 1.16          # 굵은 획이 닿는 반지름 · 바늘 끝 한계 · 무게 중심 쪽으로 옮기는 정도 · 홀쭉한 룬을 넓히는 한계
+def fit(f, n):                                       # 동그란 스킬 칸용: 원 기준으로 꽉 차게, 가운데로 (2026-12-23 사용자 "조금 더 꽉 차고 중앙에")
+    from scipy.ndimage import affine_transform, binary_opening, binary_erosion
+    m = binary_opening(f > .3, iterations=max(2, len(f) // 200)); q = lambda t: np.argwhere(t & ~binary_erosion(t)).astype(float); P, T = q(m), q(f > .3)
+    h, w = np.ptp(P, axis=0); S = np.array([1., np.clip(.86 * h / w, 1, WIDE)]) if w < h else np.array([np.clip(.86 * w / h, 1, WIDE), 1.]); P, T = P * S, T * S
+    c, r = ball(P); g = f * np.where(f > .8, 1, .35) * m; yy, xx = np.mgrid[:len(f), :len(f)]; c = c + (np.array([(g * yy).sum(), (g * xx).sum()]) / g.sum() * S - c) * MASS
+    R = lambda Q: np.sqrt(((Q - c) ** 2).sum(1).max()); z = min(FILL * n / R(P), TIP * n / R(T)); return np.clip(affine_transform(f, 1 / (S * z), (c - (n - 1) / 2 / z) / S, (n, n), order=1), 0, 1)
+
+
+def skill(kind, rune, size=512, n=1024):             # 공격 아이콘: 룬만 크게. 흰 칼날(가운데가 솟은 3D 면) + 무기 색 빛, 잔상 획은 무기 색
+    col = np.array(runes.COLOR[kind]) / 255; f = fit(np.pad(runes.field('slot_' + rune if 'slot_' + rune in runes.R else rune, n, 1.12), n // 8), n); u = n / 1024
     on = np.clip(f / .3, 0, 1); d = G(nd.distance_transform_edt(f > .15), 2.5 * u); gy, gx = np.gradient(G(d, 1.5 * u)); s = np.clip(.5 + .62 * (gx * .55 + gy * .83), 0, 1) * np.clip(d / (4 * u), 0, 1) + .5 * (1 - np.clip(d / (4 * u), 0, 1)); s = G(s, 1.6 * u)[..., None]
-    if src: s = .62 + .38 * G(s[..., 0], 7 * u)[..., None]                       # 라이트: 원래 룬이 흰 빛이라 면을 매끈하게
     white, shade = col * .03 + .97, col * .42 + .58; face = white * s ** .7 + shade * (1 - s ** .7); gh = np.clip((.86 - f) / .4, 0, 1)[..., None]; face = face * (1 - gh) + (col * .62 + .38) * gh
     g1 = np.clip(G(f, 5 * u) * 1.2 + G(f, 13 * u) * 1.0, 0, 1); g2 = np.clip(G(f, 30 * u) * 1.05 + G(f, 62 * u) * .6, 0, 1); dk = np.clip(G(on, 9 * u) * 1.5, 0, 1) * .55
+    yy, xx = np.mgrid[:n, :n]; rr = np.hypot(yy - n / 2, xx - n / 2) / n; e = np.clip((.5 - rr) / .06, 0, 1); g1, g2, dk = g1 * e, g2 * e, dk * e      # 빛은 원 가장자리에서 사라지게 (네모난 끝이 안 보이게)
     o, oa = col * .10 * np.ones((n, n, 3)), dk; o, oa = over(o, oa, col * np.ones((n, n, 3)), np.clip(g1 * .85 + g2 * .55, 0, .96)); o, oa = over(o, oa, np.clip(face, 0, 1), on * np.clip(.25 + f, 0, 1)); p = os.path.join(OUT, f'Skill_{rune}.png'); save(o, oa, p, size); return p

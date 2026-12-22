@@ -155,15 +155,47 @@ def phantom_edge(g):
 
 SETS = {'TwoHandedHeavy': ['ground_slam', 'earth_breaker', 'shoulder_charge', 'execution_slam', 'iron_will'], 'Polearm': ['piercing_lunge', 'chain_hook', 'leap_strike', 'spear_sweep', 'god_spear'],
         'Dagger': ['parry', 'shadow_step', 'blade_whirl', 'shadow_chain', 'vanish'], 'OneHanded': ['holy_sunfire'], 'Other': ['judgment_halo']}
+# ── 스킬 칸 전용 배치 (slot_<id>): 같은 문양을 동그란 칸에 꽉 차게 — 획을 넓히고 긴 꼬리를 줄임. 성유물은 위의 원래 배치를 씀 ──
+@rune
+def slot_flash_slash(g):
+    g.b((-.22, -.92), (.70, -.10), .11, .5, .03, .45); g.b((-.88, -.26), (.02, .66), .1, .5, -.03, .45); g.b((-.52, -.90), (.58, .14), .15, .52, .03, .8)
+    g.b((-.84, -.80), (.76, .86), .40, .5, .03, -1); g.b((-.76, -.72), (.68, .78), .32, .5, .03); g.star(.68, .78, .44, .4)
+@rune
+def slot_piercing_lunge(g):
+    a = V(-.74, -.82); b = V(.72, .82); d = (b - a) / np.hypot(*(b - a)); g.b(a + V(.34, -.02), a + V(.34, -.02) + d * .62, .07, .5, 0, .42); g.b(a + V(-.16, .26), a + V(-.16, .26) + d * .62, .07, .5, 0, .42)
+    for t, r, w, v in ((.42, .40, .1, .6), (.60, .54, .13, .8), (.80, .68, .19, 1)): g.c(a + (b - a) * t, (r * .5, r), 104, 256, w, .5, v, 50)
+    g.b(a - d * .1, b + d * .1, .30, .68, 0, -1); g.b(a, b, .21, .68); g.star(*b * .98, .30, .30)
+@rune
+def slot_chain_hook(g):
+    g.c((-.12, -.22), (.62, .66), 48, -196, .29, .56); g.b((-.76, -.16), (-.24, .16), .14, .3, -.12); g.b((.22, .26), (.46, .56), .13, .4, .1)
+    for i, (x, y) in enumerate(((.50, .60), (.66, .80))): g.c((x, y), (.16, .09), 20, 372, .06 - i * .008, .5, 1 - i * .2, 48, .45)
+    g.hair((-.12, -.22), (.86, .88), 205, 330); g.star(-.76, -.06, .3, .24)
+@rune
+def slot_spear_sweep(g):
+    g.c((0, 0), .82, 205, -82, .31, .66); g.c((0, 0), .50, 190, -30, .08, .6, .45); g.b((-.42, -.76), (.20, -.14), .06, .6, 0, .42)
+    g.b((-.76, -.76), (.80, .80), .27, .70, 0, -1); g.b((-.70, -.70), (.70, .70), .17, .70); g.star(.70, .70, .36, .36)
+@rune
+def slot_shadow_chain(g):
+    P = [V(-.80, -.62), V(-.42, .60), V(.30, -.56), V(.74, .62)]
+    for (a, b), w, q in zip(zip(P, P[1:]), (.2, .25, .3), (-.1, .1, -.1)): g.b(a, b, w, .6, q)
+    for a, b in zip(P, P[1:]): g.b(a + V(.15, -.04), b + V(.15, -.06), .055, .5, 0, .4)
+    for p, r in zip(P, (.24, .32, .34, .46)): g.star(*p, r, r * .85)
+@rune
+def slot_vanish(g):
+    g.c((0, 0), .80, 66, 294, .36, .5); g.c((.12, 0), .5, 92, 268, .07, .5, .45)
+    for a, l, v in ((56, .58, .85), (34, .5, .7), (10, .44, .58), (-14, .38, .48), (-38, .34, .4)): e = E(a); t = E(a - 78); p = e * .76; g.b(p - t * l * .3, p + t * l * .55 + e * .08, .17 * v, .4, .08, v)
+    g.star(.14, .02, .46, .34)
+
+
 LIGHT = ['flash_slash', 'crescent_slash', 'triple_slash', 'blade_tempest', 'phantom_edge']
 COLOR = {'TwoHandedLight': (74, 160, 255), 'TwoHandedHeavy': (255, 104, 20), 'Polearm': (30, 214, 104), 'Dagger': (142, 62, 255), 'OneHanded': (255, 40, 160), 'Other': (255, 184, 70)}
 
 
 def field(name, n=1024, fat=1.0, fit=.96):
-    g = G(fat); R[name](g); q = np.concatenate([p for p, v in g.p]); lo, hi = q.min(0), q.max(0); c, k = (lo + hi) / 2, 2 * fit / max(hi - lo); m = n * 3; out = np.zeros((n, n))
+    g = G(fat); R[name](g); q = np.concatenate([p for p, v in g.p if v > 0]); lo, hi = q.min(0), q.max(0); c, k = (lo + hi) / 2, 2 * fit / max(hi - lo); m = n * 3; out = np.zeros((n, n))
     for p, v in g.p:
         im = Image.new('L', (m, m)); ImageDraw.Draw(im).polygon([((x + 1) / 2 * m, (1 - y) / 2 * m) for x, y in (p - c) * k], fill=255)
-        out = np.maximum(out, np.asarray(im.resize((n, n), Image.BOX), float) / 255 * v)
+        a = np.asarray(im.resize((n, n), Image.BOX), float) / 255; out = np.maximum(out, a * v) if v > 0 else out * (1 - a)      # v < 0 = 먼저 그린 획을 파내 틈을 냄
     return out
 def glow(f, col, bg, k=1.0):     # 미리 보기: 흰 심지 + 무기 색 빛
     n = f.shape[0]; col = np.array(col) / 255; o = np.array(bg, float)
