@@ -1,0 +1,167 @@
+-- Town2 합치기 묶음 모음 (Town2 최적화, 스킬 roblox-map-optimize, 도구 scripts/town2_merge_tool.lua)
+-- 쓰는 법 (Edit): _G.TMS = { set = "CarGlass", stage = 1 } 후 이 소스 실행 → 놓기 / stage = 0 되돌리기
+--   _G.TMS = nil 로 실행하면 정의만 불러옴 (_G.SETS, _G.MT) — 메시를 새로 만들 때 MT.scan → MT.make → MT.data
+-- 원래 조각은 ServerStorage.Town2_<이름>_Original 에 그대로 있음. 조각을 옮기거나 지웠으면 그 묶음은 메시를 다시 만들 것.
+local IS = game:GetService("InsertService")
+local function run(id)
+	local m = IS:LoadAsset(id)
+	local s = m:FindFirstChildWhichIsA("StringValue", true).Value
+	m:Destroy()
+	return loadstring(s)()
+end
+run(140197170420973) -- town2_merge_tool
+local MT = _G.MT
+
+local T = Enum.AlphaMode.Transparency
+local function noHit(d)
+	return not d.CanQuery and not d.CanCollide
+end
+local function sa(d)
+	return d:FindFirstChildOfClass("SurfaceAppearance")
+end
+local function alphaSA(d)
+	local s = sa(d)
+	return s and s.AlphaMode == T and noHit(d)
+end
+-- 텍스처를 UV 로 쓰는 불투명 조각 + 무늬 없는 SmoothPlastic (다른 재질은 무늬가 파트 기준이라 합치면 밀림)
+local function plainOpaque(d)
+	if not noHit(d) or d.Transparency > 0 then
+		return false
+	end
+	local s = sa(d)
+	if s then
+		return s.AlphaMode == Enum.AlphaMode.Overlay
+	end
+	return d.TextureID == "" and d.MaterialVariant == "" and d.Material == Enum.Material.SmoothPlastic
+end
+
+local FLOOR = {}
+for _, n in { "SidewalkDamage5", "Overpass7", "RoadDamage4", "RoadDamage2", "RoadDamage", "Nature10", "Puddles11", "WallRubble12", "SidewalkWeeds7" } do
+	table.insert(FLOOR, "Town2_Props/" .. n)
+end
+
+local S = {}
+-- 폐차·주차장·경찰차의 유리·전조등·후미등 (Glass 는 다른 투명 물체보다 먼저 그려져 이펙트 순서가 안 바뀜 — 시험함)
+S.CarGlass = {
+	cell = 768,
+	roots = { "Town2_Props/Wrecks", "Town2_Props/WrecksOverpass", "Town2_Parking", "Town2_PoliceCars" },
+	pick = function(d)
+		return d.Transparency > 0.01 and d.Material == Enum.Material.Glass and not sa(d) and noHit(d)
+	end,
+}
+S.RoadPaint = {
+	cell = 384,
+	roots = { "Town2_Props/RoadPaint", "Town2_ParkingRoad/Paint", "Town2_RampEntry/RoadPaint" },
+	pick = function(d)
+		return sa(d) ~= nil and noHit(d)
+	end,
+}
+-- 납작한 바닥 투명 조각 (파트 투명도 0 인 것만: 불투명처럼 그려져 이펙트 순서가 안 바뀜 — 시험함)
+S.FloorFlat = {
+	cell = 384,
+	maxTri = 12,
+	roots = FLOOR,
+	pick = function(d)
+		return alphaSA(d) and d.Transparency == 0
+	end,
+}
+S.HillPaint = { cell = 384, roots = { "Town2_HillLines", "Town2_HillCurve/Paint" }, pick = alphaSA }
+-- 건물: 건물마다 따로 (구역 안 나눔)
+for key, path in {
+	Office = "Town2_Buildings/사무실 빌딩",
+	Hospital = "Town2_Buildings/병원 본관",
+} do
+	S["B_" .. key] = { cell = 1e5, roots = { path }, pick = plainOpaque }
+end
+for name, s in S do
+	s.name = name
+end
+_G.SETS = S
+
+local DATA = {
+	CarGlass = [[
+CarGlass_p1_-1_-2=111236340990488#86
+CarGlass_p1_-1_-3=97580377287440#10
+CarGlass_p1_0_-2=106521803807878#100
+CarGlass_p1_0_-3=73865053326563#73
+CarGlass_p1_1_-2=86568410370529#20
+CarGlass_p1_1_-3=134940754251174#13
+CarGlass_p2_-1_-2=136233619881651#85
+CarGlass_p2_-1_-3=90875055770504#10
+CarGlass_p2_0_-2=73204388112188#102
+CarGlass_p2_0_-3=108639433046513#73
+CarGlass_p2_1_-2=85720306835853#19
+CarGlass_p2_1_-3=89951067183073#13
+CarGlass_p3_-1_-2=101437010040339#86
+CarGlass_p3_-1_-3=105709700153336#10
+CarGlass_p3_0_-2=91148771150770#98
+CarGlass_p3_0_-3=108801968535873#73
+CarGlass_p3_1_-2=99699388783234#21
+CarGlass_p3_1_-3=109156882704807#14
+CarGlass_p4_0_-3=90865061329605#1
+CarGlass_p5_-1_-2=124099611299375#86
+CarGlass_p5_-1_-3=120992538316178#11
+CarGlass_p5_0_-2=139103306472363#96
+CarGlass_p5_0_-3=102322899881326#73
+CarGlass_p5_1_-2=130254006251414#22
+CarGlass_p5_1_-3=87008897362112#14
+CarGlass_p6_-1_-2=92280433293918#5
+]],
+	RoadPaint = [[
+RoadPaint_p1_-1_-3=96147051405811#21
+RoadPaint_p1_-1_-4=92372234033649#146
+RoadPaint_p1_-1_-5=95778711626662#33
+RoadPaint_p1_-1_-6=134580660836768#6
+RoadPaint_p1_-2_-3=129908545731738#58
+RoadPaint_p1_-2_-4=120615913092734#124
+RoadPaint_p1_-2_-5=86673672593258#5
+RoadPaint_p1_-3_-4=123020228846718#22
+RoadPaint_p1_0_-3=94937242917724#21
+RoadPaint_p1_0_-4=123795542770237#143
+RoadPaint_p1_0_-5=88924153047902#32
+RoadPaint_p1_0_-6=89364827056248#64
+RoadPaint_p1_1_-3=107217028747097#58
+RoadPaint_p1_1_-4=135797312020326#223
+RoadPaint_p1_1_-5=89152616675872#70
+RoadPaint_p1_1_-6=86419178145255#64
+RoadPaint_p1_2_-3=92558319051522#44
+RoadPaint_p1_2_-4=136259512130902#84
+RoadPaint_p1_2_-5=121488649549498#70
+RoadPaint_p1_2_-6=101118021374016#36
+RoadPaint_p2_-1_-3=93577551191062#96
+RoadPaint_p2_-1_-4=118577667335219#238
+RoadPaint_p2_-1_-5=131116812430248#77
+RoadPaint_p2_-1_-6=120590408250972#6
+RoadPaint_p2_-2_-3=122564342315172#116
+RoadPaint_p2_-2_-4=138594885488887#145
+RoadPaint_p2_-2_-5=103895942981343#12
+RoadPaint_p2_-3_-3=130804090263685#16
+RoadPaint_p2_-3_-4=100922254432582#16
+RoadPaint_p2_0_-3=88427234716518#119
+RoadPaint_p2_0_-4=107558044547532#254
+RoadPaint_p2_0_-5=95054191816638#76
+RoadPaint_p2_0_-6=138234807124519#64
+RoadPaint_p2_1_-3=129850253951684#167
+RoadPaint_p2_1_-4=103056907478607#354
+RoadPaint_p2_1_-5=85749349936540#150
+RoadPaint_p2_1_-6=76582266351102#64
+RoadPaint_p2_2_-3=88524602589209#81
+RoadPaint_p2_2_-4=89163642984138#129
+RoadPaint_p2_2_-5=87209117112469#113
+RoadPaint_p2_2_-6=117157118747539#67
+]],
+}
+_G.MDATA = DATA
+
+local a = _G.TMS
+if not a then
+	return "정의만 불러옴"
+end
+_G.TMS = nil
+local s = S[a.set]
+if a.stage == 0 then
+	return a.set .. " " .. MT.restore(s)
+end
+local r = MT.place(s, DATA[a.set])
+MT.free(s)
+return a.set .. " " .. r
