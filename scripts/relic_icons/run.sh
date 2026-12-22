@@ -1,0 +1,3 @@
+# 돌 종류들을 동시에: run.sh <크기> <샘플> <종류> ...
+S=$1; P=$2; shift 2; cd "$(dirname "$0")/../.."
+for k in "$@"; do ( python scripts/relic_icons/stones.py $k && timeout 280 "/d/Programs/Blender/blender.exe" -b -t 4 --factory-startup --python scripts/relic_icons/stone_render.py -- D:/god/exports/icons/rune3d/_work/$k $S $P 2>&1 | grep -iE "error|Traceback|  File|RENDER OK" | tail -4 | sed "s/^/$k: /" ) & done; wait
