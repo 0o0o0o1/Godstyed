@@ -15,4 +15,4 @@
 - [지저분하게, 반복 없이](wear-dirty-irregular.md) — 건물은 불규칙하게 낡고 더럽게, 얼룩은 타일이 아니라 조각으로 뭉치게, 바탕은 자글자글하지 않게
 - [Studio 글 읽기: 잘린 한글 주의](studio-luau-utf8-clean.md) — script_grep/script_read 먼저, execute_luau 에서 글을 자르면 결과 전체를 clean 통과 (안 하면 5~16분 시간 초과)
 - [지형 화면 확인은 카메라 세워 두고](studio-capture-terrain-lod.md) — screen_capture 에 좌표를 바로 주면 거친 지형이 찍힘, CurrentCamera 옮기고 6~20초 뒤 좌표 없이 찍기
-- [아이콘 룬 느낌](icon-rune-style.md) — 기존 라이트 비석·헤비 돌 느낌 그대로, 룬 문양만 교체, 견본은 기존 것과 나란히
+- [아이콘 룬 느낌](icon-rune-style.md) — 기존 라이트 비석·헤비 돌 느낌 그대로, 룬 문양만 교체(획은 칼날 모양), 견본은 기존 것과 나란히

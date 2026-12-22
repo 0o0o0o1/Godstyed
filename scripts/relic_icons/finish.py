@@ -38,18 +38,21 @@ def heavy_clean():                            # 사용자가 마음에 든다고
         kd = nd.uniform_filter(known.astype(float), 2 * P + 1); kd[~todo] = -1; y, x = np.unravel_index(np.argmax(kd), kd.shape); s = np.s_[y - P:y + P + 1, x - P:x + P + 1]; kn = known[s]; t = out[s]; sel = r.integers(0, len(cy), 700); best = min(sel, key=lambda i: (((out[cy[i] - P:cy[i] + P + 1, cx[i] - P:cx[i] + P + 1] - t) ** 2).sum(-1) * kn).sum()); q = out[cy[best] - P:cy[best] + P + 1, cx[best] - P:cx[best] + P + 1].copy()
         a = np.where(kn, 0, 1.0); a = np.maximum(a, np.clip(1 - nd.distance_transform_edt(kn) / 4, 0, 1) * (d[s] < 14)); out[s] = t * (1 - a[..., None]) + q * a[..., None]; inn = np.zeros_like(kn); inn[4:-4, 4:-4] = True; known[s] |= inn & hole[s]; todo = hole & ~known; out[s][~known[s] & hole[s]] = t[~known[s] & hole[s]]
     Image.fromarray(np.dstack([np.clip(out, 0, 255), al]).round().astype('uint8')).save(HC)
-def glowrune(c, f, col, u, hot):              # 돌 위의 빛나는 룬: 심지 + 가까운 진한 빛 + 넓은 옅은 빛
-    b1 = np.clip(G(f, 3.5 * u) * .9 + G(f, 9 * u) * .8, 0, 1)[..., None]; b2 = np.clip(G(f, 24 * u) * 1.1, 0, 1)[..., None]; g = np.clip(col * .85 + .15, 0, 1); c = c * (1 - .78 * b1) + g * .78 * b1; c = 1 - (1 - c) * (1 - b2 * col * .55); k = np.clip(f * 1.03, 0, 1)[..., None]; return c * (1 - k) + hot * k
+# 룬 색: 헤비 = 기존 그림에서 잰 값 그대로. 다른 무기는 같은 밝기·같은 빛 세기로 무기 색만 (창은 기존 창 성유물 룬 색)
+RUNE = {'TwoHandedHeavy': ((254, 231, 167), (255, 178, 84)), 'Polearm': ((222, 255, 232), (84, 240, 140)), 'Dagger': ((234, 218, 255), (172, 108, 255)), 'OneHanded': ((255, 218, 238), (255, 92, 184)), 'Other': ((255, 246, 212), (255, 206, 104))}
+def glowrune(c, f, kind, u):                 # 기존 헤비 돌과 같은 새김: 거리마다 빛 세기 b(d), 잔상 획은 옅게
+    core, glow = (np.array(v) / 255 for v in RUNE[kind]); prof = lambda d: np.interp(d / u, [0, 2, 4, 9, 14, 20, 30, 42], [.80, .70, .60, .35, .21, .12, .04, 0]); b = np.maximum(prof(nd.distance_transform_edt(f < .75)), .55 * prof(nd.distance_transform_edt(f < .25) * 1.4)); b = G(b, 1.0 * u)[..., None]
+    c = c * (1 - b) + glow * b; k = np.clip(f * 1.25, 0, 1)[..., None]; t = np.clip((f - .35) / .5, 0, 1)[..., None]; return c * (1 - k) + (glow * (1 - t) + core * t) * k
 def project(K, C, rune, n):                 # 룬을 돌 앞면(평평한 면 z = T)에 붙였을 때 화면 자리
     rx, ry, rs = K['rune']; rt, up, loc = np.array(C['rt']), np.array(C['up']), np.array(C['loc']); J, I = np.meshgrid(np.arange(n) + .5, np.arange(n) + .5); u, v = (J / n - .5) * K['view'], (.5 - I / n) * K['view']; z = K['T'] - loc[2]; u = u + loc[0] * rt[0] + loc[1] * rt[1] - z * rt[2]; v = v + loc[0] * up[0] + loc[1] * up[1] - z * up[2]
     A = np.linalg.inv(np.array([[rt[0], rt[1]], [up[0], up[1]]])); x, y = A[0, 0] * u + A[0, 1] * v, A[1, 0] * u + A[1, 1] * v; m = 1024; F = runes.field(rune, m, 1.12); return np.clip(nd.map_coordinates(G(F, .7), [((1 - (y - ry) / rs) / 2) * m - .5, (((x - rx) / rs + 1) / 2) * m - .5], order=1), 0, 1)
 def relic(kind, rune, size=1024):
-    col = np.array(runes.COLOR[kind]) / 255; p = os.path.join(OUT, f'Relic_{rune}.png'); hot = col * .10 + .90
+    col = np.array(runes.COLOR[kind]) / 255; p = os.path.join(OUT, f'Relic_{rune}.png')
     if kind == 'TwoHandedHeavy':
         if not os.path.exists(HC): heavy_clean()
-        B = load(HC); f = np.zeros((1024, 1024)); k = 430; x, y = 512, 566; f[y - k // 2:y + k // 2, x - k // 2:x + k // 2] = runes.field(rune, k, 1.12); a = B[..., 3]; col = np.array([255, 150, 58]) / 255; save(np.where((a > .97)[..., None], glowrune(B[..., :3], f, col, 1, np.array([1, .95, .82])), B[..., :3]), a, p, size); return p
+        B = load(HC); f = np.zeros((1024, 1024)); k = 430; x, y = 512, 566; f[y - k // 2:y + k // 2, x - k // 2:x + k // 2] = runes.field(rune, k, 1.12); a = B[..., 3]; save(np.where((a > .97)[..., None], glowrune(B[..., :3], f, kind, 1), B[..., :3]), a, p, size); return p
     d = os.path.join(OUT, '_work', kind); K = json.load(open(d + '/meta.json')); R, M = load(d + '/render.png'), load(d + '/mask.png'); n = R.shape[0]; u = n / 1024; a = R[..., 3]; c = R[..., :3]; L = c.mean(-1); s = a > .5; g3 = np.clip(M[..., 2] / np.maximum(a, .01), 0, 1)[..., None]; gold = s & (g3[..., 0] > .5); st = s & ~gold
-    ref = HL / HL.mean(); t = np.array(TINT[kind]) / 255; c = np.clip(match(L, st, ref * t.mean(), .8)[..., None] * t / t.mean() * (1 - g3) + match(L, gold, HG, .8)[..., None] * HGC * g3, 0, 1); f = project(K, json.load(open(d + '/cam.json')), rune, n) * (1 - g3[..., 0]) * a; sol, sa = glowrune(c, f, col, u, hot), a.copy(); body = np.zeros((n, n), bool)
+    ref = HL / HL.mean(); t = np.array(TINT[kind]) / 255; c = np.clip(match(L, st, ref * t.mean(), .8)[..., None] * t / t.mean() * (1 - g3) + match(L, gold, HG, .8)[..., None] * HGC * g3, 0, 1); f = project(K, json.load(open(d + '/cam.json')), rune, n) * (1 - g3[..., 0]) * a; sol, sa = glowrune(c, f, kind, u), a.copy(); body = np.zeros((n, n), bool)
     for (g, gm), (x, y) in zip(GEMS, K['gems']):                                                              # 수정: 라이트 것을 무기 색으로
         lum = g[..., :3].max(-1); q = np.clip((g[..., 2] - g[..., 0]) / np.maximum(g[..., 2], .01) * 1.5, 0, 1)[..., None]; nc = np.where((lum < .3)[..., None], NAVY, lum[..., None] * (1 - q + q * (col / col.max() * .9 + .1))); im = Image.fromarray((np.clip(np.dstack([nc, gm]), 0, 1) * 255).astype('uint8'))
         if u != 1: im = im.resize((max(1, int(im.width * u)), max(1, int(im.height * u))), Image.LANCZOS)
@@ -64,6 +67,7 @@ HL, HG, HGC = _href()
 def skill(kind, rune, size=512, n=1024, src=None):    # 공격 아이콘: 룬만 크게. 흰 칼날(가운데가 솟은 3D 면) + 무기 색 빛, 잔상 획은 무기 색
     col = np.array(runes.COLOR[kind]) / 255; k = int(n * .84); f = src(k) if src else runes.field(rune, k, 1.12); f = np.pad(f, (n - k) // 2); u = n / 1024
     on = np.clip(f / .3, 0, 1); d = G(nd.distance_transform_edt(f > .15), 2.5 * u); gy, gx = np.gradient(G(d, 1.5 * u)); s = np.clip(.5 + .62 * (gx * .55 + gy * .83), 0, 1) * np.clip(d / (4 * u), 0, 1) + .5 * (1 - np.clip(d / (4 * u), 0, 1)); s = G(s, 1.6 * u)[..., None]
+    if src: s = .62 + .38 * G(s[..., 0], 7 * u)[..., None]                       # 라이트: 원래 룬이 흰 빛이라 면을 매끈하게
     white, shade = col * .03 + .97, col * .42 + .58; face = white * s ** .7 + shade * (1 - s ** .7); gh = np.clip((.86 - f) / .4, 0, 1)[..., None]; face = face * (1 - gh) + (col * .62 + .38) * gh
     g1 = np.clip(G(f, 5 * u) * 1.2 + G(f, 13 * u) * 1.0, 0, 1); g2 = np.clip(G(f, 30 * u) * 1.05 + G(f, 62 * u) * .6, 0, 1); dk = np.clip(G(on, 9 * u) * 1.5, 0, 1) * .55
     o, oa = col * .10 * np.ones((n, n, 3)), dk; o, oa = over(o, oa, col * np.ones((n, n, 3)), np.clip(g1 * .85 + g2 * .55, 0, .96)); o, oa = over(o, oa, np.clip(face, 0, 1), on * np.clip(.25 + f, 0, 1)); p = os.path.join(OUT, f'Skill_{rune}.png'); save(o, oa, p, size); return p
