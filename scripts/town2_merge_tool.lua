@@ -4,6 +4,7 @@
 --   MT.scan(set)            묶음 나누기만 (수 확인)
 --   MT.make(set, 동시수)     메시 만들어 그룹(597081155) 에셋으로 올림 → set.ids[이름] = 메시ID
 --   set.maxTri = 12 이면 삼각형 12 이하 메시만, set.cell = 1e5 이면 구역 나누지 않음
+--   set.min = 2 이면 조각 하나뿐인 묶음은 원래 조각 그대로
 --   MT.data(set)            배치 스크립트에 넣을 줄 "이름=메시ID#조각수"
 --   MT.place(set, DATA)     합친 것 놓고 원래 조각은 ServerStorage 로 옮김 / MT.restore(set) 되돌리기
 -- set = { name, cell, roots = {"Town2_Props/RoadPaint", ...}, pick = function(part) → bool }
@@ -14,6 +15,7 @@ local SS = game:GetService("ServerStorage")
 local CHS = game:GetService("ChangeHistoryService")
 local GROUP = 597081155
 local MAXT = 18000 -- 메시 하나 삼각형 한도 20,000 아래로
+local MAXN = 55000 -- 꼭짓점·법선·UV 수 한도 60,000 아래로
 
 local MT = { src = {} }
 _G.MT = MT
@@ -165,8 +167,15 @@ function MT.scan(set, list)
 	local groups = {}
 	-- 칸으로 나누고, 한 칸이 삼각형 한도를 넘으면 칸을 반으로(4번까지) → 그래도 넘으면 높이 순서로 잘라 담음.
 	-- (층층이 같은 X·Z 에 쌓인 건물 조각은 칸을 아무리 줄여도 안 나뉘어 끝없이 돌았음 → Studio 가 튕김, 2026-12-22)
+	-- set.min = 2 이면 조각 하나뿐인 묶음은 만들지 않고 원래 조각을 그대로 둠 (먼 거리 간략화를 지킴)
 	local function put(name, parts, tri)
-		groups[name] = { parts = parts, tri = tri }
+		if #parts >= (set.min or 1) then
+			groups[name] = { parts = parts, tri = tri }
+		end
+	end
+	local function nrm(p)
+		local m = MT.src[p.MeshId]
+		return math.max(#m.v, #m.n, #m.uv)
 	end
 	local function split(name, parts, cell, depth)
 		local cells, order = {}, {}
@@ -180,12 +189,13 @@ function MT.scan(set, list)
 		end
 		table.sort(order)
 		for _, k in order do
-			local tri = 0
+			local tri, nn = 0, 0
 			for _, p in cells[k] do
 				tri += MT.src[p.MeshId].tri
+				nn += nrm(p)
 			end
 			local nm = name .. "_" .. k
-			if tri <= MAXT or #cells[k] == 1 then
+			if (tri <= MAXT and nn <= MAXN) or #cells[k] == 1 then
 				put(nm, cells[k], tri)
 			elseif depth < 4 and cell < 1e4 then
 				split(nm .. "h", cells[k], cell / 2, depth + 1)
@@ -203,16 +213,17 @@ function MT.scan(set, list)
 					end
 					return a.MeshId < b.MeshId
 				end)
-				local n, cur, ct = 0, {}, 0
+				local n, cur, ct, cn = 0, {}, 0, 0
 				for _, p in l do
-					local t = MT.src[p.MeshId].tri
-					if ct + t > MAXT and #cur > 0 then
+					local t, m = MT.src[p.MeshId].tri, nrm(p)
+					if (ct + t > MAXT or cn + m > MAXN) and #cur > 0 then
 						n += 1
 						put(nm .. "s" .. n, cur, ct)
-						cur, ct = {}, 0
+						cur, ct, cn = {}, 0, 0
 					end
 					table.insert(cur, p)
 					ct += t
+					cn += m
 				end
 				put(nm .. "s" .. (n + 1), cur, ct)
 			end
@@ -227,7 +238,11 @@ function MT.scan(set, list)
 		n += 1
 		t += g.tri
 	end
-	return { pieces = #list, props = #props, groups = n, tri = t }
+	local np = 0
+	for _, g in groups do
+		np += #g.parts
+	end
+	return { pieces = np, props = #props, groups = n, tri = t }
 end
 
 -- 한 묶음 → EditableMesh. 메시 안 순서: 아래에 깔린 조각 먼저 (겹친 투명 조각이 위가 나중에 그려지게)
@@ -245,7 +260,7 @@ function MT.build(g)
 	end)
 	local mid = box(g.parts)
 	local em = AS:CreateEditableMesh()
-	local cmap = {}
+	local cmap, added = {}, 0
 	for i, p in parts do
 		local s = MT.src[p.MeshId]
 		local rel = CFrame.new(-mid) * p.CFrame
@@ -256,15 +271,22 @@ function MT.build(g)
 		)
 		local rot = rel.Rotation
 		local vm, nm, um = {}, {}, {}
-		for id, v in s.v do
-			vm[id] = em:AddVertex(rel * ((v - s.mid) * sc))
-		end
-		for id, n in s.n do
-			nm[id] = em:AddNormal((rot * (n / sc)).Unit)
-		end
-		for id, u in s.uv do
-			um[id] = em:AddUV(u)
-		end
+		-- 처음 쓰일 때 만듦 (그래야 중간에 RemoveUnused 로 엔진이 만든 임시 법선을 지울 수 있음)
+		setmetatable(vm, { __index = function(t, id)
+			local x = em:AddVertex(rel * ((s.v[id] - s.mid) * sc))
+			rawset(t, id, x)
+			return x
+		end })
+		setmetatable(nm, { __index = function(t, id)
+			local x = em:AddNormal((rot * (s.n[id] / sc)).Unit)
+			rawset(t, id, x)
+			return x
+		end })
+		setmetatable(um, { __index = function(t, id)
+			local x = em:AddUV(s.uv[id])
+			rawset(t, id, x)
+			return x
+		end })
 		local F = s.F
 		for fi = 0, s.tri - 1 do
 			local at = fi * 48
@@ -294,11 +316,17 @@ function MT.build(g)
 				end
 				em:SetFaceColors(nf, ids)
 			end
+			added += 1
+			if added >= 1500 then -- AddTriangle 이 만든 임시 법선 (한도 60,000) 지우기
+				em:RemoveUnused()
+				added = 0
+			end
 		end
 		if i % 60 == 0 then
 			task.wait()
 		end
 	end
+	em:RemoveUnused()
 	return em
 end
 
@@ -362,6 +390,9 @@ end
 function MT.data(set)
 	local l = {}
 	for name, id in set.ids do
+		if not set.groups[name] then
+			continue
+		end
 		table.insert(l, ("%s=%d#%d"):format(name, id, #set.groups[name].parts))
 	end
 	table.sort(l)
