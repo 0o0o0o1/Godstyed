@@ -965,7 +965,9 @@
   "town2_overpass_conc": "93071372928310",
   "town2_overpass_stain": "137380409721964",
   "map_contact_sheet": "101986398481133",
-  "map_grid_scan": "70989656185535"
+  "map_grid_scan": "70989656185535",
+  "town2_asphalt_unify": "75631234527311",
+  "shelter_place": "126832367694242"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1040,7 +1042,9 @@
   "WreckLod_Sedan_Rust": "128355548486734",
   "WreckLod_Van_Burnt": "73168384238326",
   "WreckLod_Van_Crash": "130662161065356",
-  "WreckLod_Van_Rust": "103258722912502"
+  "WreckLod_Van_Rust": "103258722912502",
+  "CrashedHeli": "101604373337375",
+  "ShelterKit": "95577162932169"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1711,6 +1715,35 @@
    "Color": "76808832946327",
    "Roughness": "98162131617233",
    "Normal": "96606488960030"
+  }
+ },
+ "Heli": {
+  "HeliA": {
+   "Color": "126753589944776",
+   "Metalness": "98844881160774",
+   "Normal": "71997755573817",
+   "Roughness": "115472510208766"
+  },
+  "HeliB": {
+   "Color": "104500644526067",
+   "Metalness": "85929382737600",
+   "Normal": "139763278276608",
+   "Roughness": "117750113944717"
+  }
+ },
+ "Shelter": {
+  "tent": {
+   "Color": "136261438632580",
+   "Normal": "97996873844461",
+   "Roughness": "120110281889082"
+  },
+  "poster": {
+   "Color": "80932399762346"
+  },
+  "hesco": {
+   "Color": "81446990147721",
+   "Normal": "116479666306957",
+   "Roughness": "121133428692764"
   }
  }
 }

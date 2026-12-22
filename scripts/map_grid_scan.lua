@@ -15,7 +15,7 @@ local skip = { workspace.CurrentCamera }
 for _, c in workspace:GetChildren() do
 	if string.find(c.Name, "_Merged", 1, true) or c.Name == "Town2_Overpass_Stain" or c.Name == "RaidSpawns" or c.Name == "Town2_Spawn" then table.insert(skip, c) end
 end
-local TOP = { Town2_Buildings = "B", Town2_Police = "B", Town2_Villa = "B", Town2_Warehouse = "B", Town2_Parking = "B", Town2_Observatory = "B",
+local TOP = { Town2_Shelter = "p", Town2_Buildings = "B", Town2_Police = "B", Town2_Villa = "B", Town2_Warehouse = "B", Town2_Parking = "B", Town2_Observatory = "B",
 	Town2_OverpassWest = "O", Town2_OverpassRamps = "O", Town2_RetainingWalls = "W", Town2_CliffStairs = "S", Town2_GrandStairs = "S", Town2_PoliceCars = "p", Town2_Props = "p" }
 local function classify(hit)
 	local p = hit.Instance
@@ -85,8 +85,17 @@ emit("hei", table.concat(hei))
 local list, kinds = {}, {}
 local function kindOf(name) local r = name:gsub("^%d+_?", ""):gsub("[_%-]?%d+$", "") return r end
 local n = 0
-for _, g in workspace.Town2_Props:GetChildren() do
-	local kids = g:IsA("BasePart") and { g } or g:GetChildren()
+local groups = workspace.Town2_Props:GetChildren()
+for _, zn in { "Town2_Shelter" } do -- 새로 채운 구역 (구역을 더 만들면 이름을 여기 넣기): 물건 하나씩 세되 풀·바닥 깔판은 뺌
+	local z = workspace:FindFirstChild(zn)
+	if z then
+		local t = {}
+		for _, m in z:GetDescendants() do if m:IsA("Model") and m:GetAttribute("Src") and not m.Name:find("Duck") then table.insert(t, m) end end
+		table.insert(groups, { Name = "Zones", kids = t })
+	end
+end
+for _, g in groups do
+	local kids = type(g) == "table" and g.kids or g:IsA("BasePart") and { g } or g:GetChildren()
 	for _, m in kids do
 		n += 1
 		if n % 3000 == 0 then task.wait() end

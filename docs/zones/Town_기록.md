@@ -1688,3 +1688,6 @@
   - 함정: Kit15 `CK_StoveTop` 은 원점이 바닥이 아니라 드럼통 위(+3.5) → `DR_Burnt` (yaw + 180) 와 같은 자리에 놓을 것. 뒷골목 땅은 울퉁불퉁해 작은 소품 기울기를 7° 로 줄임.
   - **채광판**: 가까이(약 20)·100·210 거리에서 위로 봐서 모두 정상으로 보임 → 앞 세션 증상은 다시 안 나타남 (원인은 모름), 고친 것 없음. 뚫려 보이는 톱니 모양은 일부러 빠뜨린 장.
 - 로컬 `ROBLOX_API_KEY` 401 (만료) → `upload_luau.py ... --file` 로 rbxmx 만들고 MCP `open_cloud_invoke` (새 버전 = PATCH `/assets/v1/assets/<ID>?updateMask=displayName`).
+
+## 2026-12-21 상태 줄 (인수인계에서 옮김, 2026-12-22)
+> **지금 상태 (2026-12-21)**: **⑦-25 빌라 ⑤ 폐차·소품 끝 (`Town2_Villa.Props` 38, 빌라 모두 끝)**. 그 앞: ⑦-24 물류 창고 모두 끝. **place 저장 전 (사용자가 저장)**: `Workspace.Town2_L1East` · `Town2_RoadBlocks` · `Town2_RampEntry` 가 없으면 에셋 123494315607462 (`_G.LE_STAGE=1`) → 114498752222129 (`_G.RB_STAGE=1`) → 115849198904349 (`_G.RN_STAGE=1`) → 129332798002939 (`_G.HC_STAGE=1`, `Workspace.Town2_HillCurve`) → 94243052307562 (`_G.HT_STAGE=1`, `Workspace.Town2_HillTop`) → 128651843173067 (`_G.RG_STAGE=1`, `ServerStorage.Town2_RoadGrassStash`) → 71762226237052 (`_G.HL_STAGE=1`, `Workspace.Town2_HillLines`) → 117677616521652 (`_G.WH_STAGE=1`) → 83278247665564 (메시 배치, `Workspace.Town2_Warehouse`) → 108891945100749 (이끼·덩굴, `.Ivy`) → 77998393922760 (폐차·소품, `.Props`) → 88894582482689 (`_G.VL_STAGE=1`, `Workspace.Town2_Villa`) → `exports/villa_place.lua` 실행 (`.Mesh`) → 118950168193482 (덩굴, `.Ivy`) → 122181075185958 (폐차·소품, `.Props`) 순서로 다시 세운다.

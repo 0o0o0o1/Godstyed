@@ -22,7 +22,7 @@ A = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'
 hs = join('hei'); hei = np.array([A.index(hs[i]) * 64 + A.index(hs[i + 1]) for i in range(0, len(hs), 2)]).reshape(H, W) / 4 - 10
 props = {k[5:]: np.array([tuple(map(int, p.split(','))) for p in join(k).split(';')]) for k in run if k.startswith('prop:')}
 # 숨을 수 있거나 볼 만한 소품만 "채움"으로 (바닥 얼룩·잡초·보도 깨짐은 뺌)
-BIG = ['Wrecks', 'WrecksOverpass', 'Abandoned16', 'Barricade13', 'Boarded14', 'Camp15', 'Overpass7', 'StreetFurniture', 'WallRubble12', 'Nature10', 'Props']
+BIG = ['Wrecks', 'WrecksOverpass', 'Abandoned16', 'Barricade13', 'Boarded14', 'Camp15', 'Overpass7', 'StreetFurniture', 'WallRubble12', 'Nature10', 'Props', 'Zones']
 big = np.zeros((H, W), int)
 for k in BIG:
     for x, z in props.get(k, []):
