@@ -981,7 +981,8 @@
   "ZoneMeasure": "76441862539849",
   "Zone_memorial": "90273875593739",
   "Zone_dept": "86557397736790",
-  "Zone_gas": "117680363012755"
+  "Zone_gas": "117680363012755",
+  "Zone_clock": "97336006915489"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1083,7 +1084,8 @@
   "Wreck_Bit_SkidB": "132246116261202",
   "Zone_memorial": "71520455027516",
   "Zone_dept": "86672735023784",
-  "Zone_gas": "110245206866354"
+  "Zone_gas": "110245206866354",
+  "Zone_clock": "104439201204059"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {

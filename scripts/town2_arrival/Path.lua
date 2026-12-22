@@ -125,10 +125,11 @@ function Path.camera(t: number, truck: CFrame): (CFrame, number)
 		local pos = ground - dir * (40 - 4 * k) + right * (-11 + 7 * k) + Vector3.new(0, 14 + 7 * k, 0)
 		return CFrame.lookAt(pos, ground + dir * 26 + Vector3.new(0, 7, 0)), 68
 	elseif t < Path.CUT_4 then
-		-- 3: 로터리 가운데 섬 풀밭 낮은 자리에서, 막힌 남쪽을 피해 북쪽으로 도는 트럭을 따라 봄
+		-- 3: 로터리 동북쪽 보도 낮은 자리에서, 시계탑 옆으로 다가오는 트럭 (2026-12-23 시계탑이 서서 섬 가운데에서 옮김)
 		local k = smooth((t - Path.CUT_3) / (Path.CUT_4 - Path.CUT_3))
-		local pos = Vector3.new(-14 + 12 * k, 5.2 + 1.2 * k, -1158 + 2 * k)
-		return CFrame.lookAt(pos, ground + Vector3.new(0, 7.5, 0) + truck.LookVector * 5), 46 + 10 * k
+		local pos = Vector3.new(94 - 5 * k, 4.6 + 0.8 * k, -1203 + 2 * k)
+		local aim = (ground + Vector3.new(0, 7, 0)):Lerp(Vector3.new(0, 24, -1160), 0.42 - 0.08 * k)
+		return CFrame.lookAt(pos, aim), 38 + 8 * k
 	end
 	-- 4: 군 대피소 쪽 길가에서 로터리를 돌아 들어와 멈추는 트럭 (멀 때는 당겨 찍고 다가오면 넓힘)
 	local k = smooth((t - Path.CUT_4) / (Path.STOP_AT + 0.6 - Path.CUT_4))
@@ -139,7 +140,7 @@ function Path.camera(t: number, truck: CFrame): (CFrame, number)
 end
 
 -- 미리 받기 순서를 정할 때 보는 자리들 (x, z): 카메라 세 자리와 길
-Path.FOCUS = { { -560, -1135 }, { -640, -1160 }, { -340, -1150 }, { -160, -1161 }, { -5, -1157 }, { -40, -1217 }, { 84, -1097 }, { 67, -1150 } }
+Path.FOCUS = { { -560, -1135 }, { -640, -1160 }, { -340, -1150 }, { -160, -1161 }, { 90, -1202 }, { -40, -1217 }, { 84, -1097 }, { 67, -1150 } }
 Path.STREAM = { Vector3.new(-600, 5, -1141), Vector3.new(-200, 5, -1155), Vector3.new(0, 5, -1220), Vector3.new(60, 5, -1130) }
 
 return Path
