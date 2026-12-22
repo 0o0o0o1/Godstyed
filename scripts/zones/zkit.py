@@ -153,7 +153,7 @@ class Zone:
             for kf, dep in (brk or {}).items():
                 a = "xyz".index(kf[1]); e = 1 if kf[0] == "+" else 0; L = hi[a] - lo[a]; w = p.copy(); w[a] = 0      # 자르는 자리는 그 줄에서 하나 → 접히거나 속이 비지 않음
                 th = min((b for b in range(3) if b != a), key=lambda b: hi[b] - lo[b]); w[th] *= .35; d = min(L * .94, dep * max(0, .55 + MN.noise(w * .21 + o3 * 3) * 1.5 + MN.noise(w * .9 + o3 * 5) * .45))
-                if key in ("Brick", "Block", "BrickT"): d = round(d / .75) * .75 + .1 * n2                                         # 벽돌 단으로 층지게
+                if key in ("Brick", "Block", "BrickT"): d = round(d / .75) * .75 + .1 * MN.noise(w * 1.7 + o3 * 2)                                         # 벽돌 단으로 층지게
                 q[a] = min(q[a], hi[a] - d) if e else max(q[a], lo[a] + d)
             return taper(q) if taper else q
         F = {"-x": (0, 0, (-1, 0, 0)), "+x": (0, 1, (1, 0, 0)), "-y": (1, 0, (0, -1, 0)), "+y": (1, 1, (0, 1, 0)), "-z": (2, 0, (0, 0, -1)), "+z": (2, 1, (0, 0, 1))}
@@ -346,23 +346,61 @@ class Zone:
     def layer(s, store, x, z, hw, hh, step=.03):                             # 벽에 겹쳐 붙는 종이: 먼저 붙은 것과 겹치면 한 겹 더 띄움 (깜빡임 막기)
         q = [l for a, b, c, d, l in store if abs(a - x) < c + hw and abs(b - z) < d + hh]; l = 1 + max(q) if q else 0; store.append((x, z, hw, hh, l)); return l * step
 
-    def zcheck(s, gap=.02, amin=.12):                                       # 같은 쪽을 보는 면이 gap 안에 겹친 곳 (깜빡일 자리)
+    def _zhits(s, only=None, gap=.02, amin=.12):                              # 같은 쪽을 보는 면이 gap 안에 겹친 쌍 [(면 i, 면 j, 자리, 거리)]
         from mathutils.bvhtree import BVHTree
         F, info = [], []
         for o in s.obs:
-            for p in o.data.polygons: F.append(([o.data.vertices[i].co.copy() for i in p.vertices], p.normal.copy())); info.append((o.name, p.area))
+            vc = [v.co.copy() for v in o.data.vertices]
+            for p in o.data.polygons: F.append(([vc[i] for i in p.vertices], p.normal.copy())); info.append((o.name, p.area, p.index))
         vs, ps = [], []
         for P, n in F: ps.append(tuple(range(len(vs), len(vs) + len(P)))); vs += P
-        t = BVHTree.FromPolygons(vs, ps); hit = {}
+        t = BVHTree.FromPolygons(vs, ps); out = []
         for i, (P, n) in enumerate(F):
-            if info[i][1] < amin: continue
+            if info[i][1] < amin or (only is not None and i not in only): continue
             c = sum(P, V((0, 0, 0))) / len(P)
             if c.z + s.y0 < s.ground(-c.x + s.cx, c.y + s.cz, default=-999) - .3: continue             # 땅속
             for w in (0, .5):
                 for q in ([c] if w == 0 else [c.lerp(p, .5) for p in P]):
                     for loc, nn, j, d in t.find_nearest_range(q, gap):
-                        if j != i and F[j][1].dot(n) > .996 and info[j][1] > .02 and abs((loc - q).dot(n)) >= d * .7 - 1e-6 and (d > 1e-5 or not any((a - b).length < 1e-3 for a in P for b in F[j][0])): k = tuple(sorted((info[i][0], info[j][0]))); hit.setdefault(k, []).append((round(-q.x + s.cx, 1), round(q.z + s.y0, 1), round(q.y + s.cz, 1), round(d, 4)))
-        n = sum(len(v) for v in hit.values()); print("깜빡일 자리", n); [print("  ", k, len(v), v[:3]) for k, v in sorted(hit.items(), key=lambda e: -len(e[1]))[:12]]; return n
+                        if j != i and F[j][1].dot(n) > .996 and info[j][1] > .02 and abs((loc - q).dot(n)) >= d * .7 - 1e-6 and (d > 1e-5 or not any((a - b).length < 1e-3 for a in P for b in F[j][0])): out.append((i, j, q, d))
+        return out, F, info
+
+    def zfix(s, step=.03, rounds=5):                                          # 겹친 쌍에서 작은 덩어리를 바깥으로 살짝 (0.03) 밀어 깜빡임을 없앰
+        isl, area, mem, k = [], [], [], 0                                     # 면마다 덩어리 번호 (이어진 면 묶음)
+        for oi, o in enumerate(s.obs):
+            par = list(range(len(o.data.vertices)))
+            def f(a):
+                while par[a] != a: par[a] = par[par[a]]; a = par[a]
+                return a
+            for p in o.data.polygons:
+                r = f(p.vertices[0])
+                for v in p.vertices[1:]: par[f(v)] = r
+            ids = {}
+            for p in o.data.polygons:
+                r = f(p.vertices[0])
+                if r not in ids: ids[r] = len(area); area.append(0); mem.append((oi, set()))
+                q = ids[r]; isl.append(q); area[q] += p.area; mem[q][1].update(p.vertices)
+        only = None; moved = 0
+        for rd in range(rounds):
+            H, F, info = s._zhits(only); mv = {}; touch = set()
+            for i, j, q, d in H:
+                a, b = isl[i], isl[j]
+                if a == b: continue
+                w = a if area[a] < area[b] else b; L = mv.setdefault(w, []); n = F[i][1]
+                if not any(n.dot(m) > .9 for m in L): L.append(n)
+                touch.update((a, b))
+            if not mv: break
+            for w, L in mv.items():
+                oi, vv = mem[w]; m = s.obs[oi].data; o3 = sum((n * step * (1 + .35 * (w % 3)) for n in L), V((0, 0, 0)))
+                for v in vv: m.vertices[v].co += o3
+            moved += len(mv); only = {i for i, q in enumerate(isl) if q in touch}
+        for o in s.obs: o.data.update()
+        print("깜빡임 고침: 덩어리", moved, "번 밀음")
+
+    def zcheck(s):
+        H, F, info = s._zhits(); hit = {}; own = {}
+        for i, j, q, d in H: k = tuple(sorted((info[i][0], info[j][0]))); hit.setdefault(k, []).append((round(-q.x + s.cx, 1), round(q.z + s.y0, 1), round(q.y + s.cz, 1), round(d, 4)))
+        n = sum(len(v) for v in hit.values()); print("깜빡일 자리", n, "그중 다른 재질", sum(len(v) for k, v in hit.items() if k[0].split("_")[-1] != k[1].split("_")[-1])); [print("  ", k, len(v), v[:3]) for k, v in sorted(hit.items(), key=lambda e: -len(e[1]))[:12]]; return n
 
     # ---- 마무리 ----
     def finish(s):
