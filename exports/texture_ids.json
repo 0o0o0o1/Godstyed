@@ -983,7 +983,9 @@
   "Zone_dept": "86557397736790",
   "Zone_gas": "117680363012755",
   "Zone_clock": "97336006915489",
-  "Zone_alley": "96140726704055"
+  "Zone_alley": "96140726704055",
+  "town2_lod_groups": "104459004023928",
+  "town2_play_measure": "83404065405925"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
