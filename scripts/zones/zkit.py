@@ -246,6 +246,27 @@ class Zone:
                 with s.sub(RX(R.choice((-1, 1)) * 13)): s.slab(key, -w, w, -t, t, -.6, h, ch=.07, chip=.5, step=2.8, skip="-z"); s.col(-w, w, -t, t, 0, h)
             else: s.slab(key, -w, w, -t, t, -.4, h, ch=.07, chip=.4, step=3, skip="-z"); s.box(cap, -w, w, -t - .16, t + .16, h, h + .3); s.col(-w, w, -t, t, 0, h + .3)
 
+    def island(s, X, Z, hx, hz, top, tree=None, seed=0, yaw=0, tufts=4):       # 연석 두른 낮은 화단
+        R = random.Random(seed); s.at(X, Z, yaw, y=top - .2); s.tag = "화단 섬"; s.foot(hx, hz, h=3); q = .7
+        for a in (-1, 1): s.slab("Conc", -hx, hx, a * hz - (q if a > 0 else 0), a * hz + (0 if a > 0 else q), 0, 1.0, ch=.08, chip=.45, step=2.6, skip="-z"); s.slab("Conc", a * hx - (q if a > 0 else 0), a * hx + (0 if a > 0 else q), -hz + q, hz - q, 0, 1.0, ch=.08, chip=.45, step=2.6, skip="-z-y+y")
+        n, m = max(2, int(hx / 1.4)), max(2, int(hz / 1.6)); f = lambda i, j: V((-hx + q + (2 * hx - 2 * q) * i / n, -hz + q + (2 * hz - 2 * q) * j / m, .75 + .45 * MN.noise(V((i * .7, j * .6, seed))) + .3 * math.sin(math.pi * i / n)))
+        for i in range(n):
+            for j in range(m): s.poly("Soil", [f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1)], (0, 0, 1))
+        s.col(-hx, hx, -hz, hz, 0, 1.0); c, k = math.cos(rad(yaw)), math.sin(rad(yaw)); W = lambda a, b: (X + a * c + b * k, Z - a * k + b * c)
+        if tree: p = W(tree[0], tree[1]); s.at(*p, R.uniform(0, 360), y=top + .5); s.tree(h=tree[2], r=tree[2] * .036, seed=seed, lean=R.uniform(3, 9), snap=tree[3] if len(tree) > 3 else None); s.col(-.9, .9, -.9, .9, 0, 12)
+        for _ in range(tufts): p = W(R.uniform(-hx + 1.2, hx - 1.2), R.uniform(-hz + 1.2, hz - 1.2)); s.stock("Kit10", R.choice(("RG_Tuft_A", "RG_Patch_A", "RG_Dand_A")), p[0], p[1], R.randrange(360), y=top + .55, scale=R.uniform(1.1, 1.6))
+
+    def cab(s, key="White"):                                               # 트럭 앞머리 (로컬 −y 앞, y −15~−4.7)
+        s.prism(key, [(-15, 2.4), (-15, 6.4), (-14.6, 7.1), (-11.4, 7.9), (-9.6, 12.3), (-8.9, 12.8), (-4.7, 12.8), (-4.7, 2.4)], -4.1, 4.1); s.col(-4.1, 4.1, -15, -4.7, 2, 7.6); s.col(-4.1, 4.1, -10.4, -4.7, 7.6, 12.8)
+        d = V((0, -4.4, -1.8)).normalized() * .05; s.poly("Dark", [V(p) + d for p in ((-3.6, -11.2, 8.4), (3.6, -11.2, 8.4), (3.4, -9.85, 11.7), (-3.4, -9.85, 11.7))], (0, -1, .4))
+        for a in (-1, 1): s.poly("Dark", [(a * 4.16, -10.7, 8.1), (a * 4.16, -6.2, 8.1), (a * 4.16, -6.2, 11.8), (a * 4.16, -9.2, 11.8)], (a, 0, 0)); s.box("Rust", a * 4.1 - .05, a * 4.1 + .05, -9.5, -5.6, 3.0, 4.1); s.box("Seat", a * 2.9 - .6, a * 2.9 + .6, -15.1, -14.9, 4.9, 6.0); s.box("Metal", a * 4.6 - .3, a * 4.6 + .3, -10.6, -10.3, 8.2, 10.6); s.wheel((a * 3.7, -11, 1.75), 1.85, 1.1)
+        s.box("Dark", -2.1, 2.1, -15.09, -14.95, 3.9, 6.1); s.box("Metal", -4.3, 4.3, -15.7, -14.9, 2.0, 3.1, RZ(2))
+
+    def stain(s, key, X, Z, r, y, seed=0, k=1.0):                           # 바닥에 번진 그을음·기름 (들쭉날쭉한 판)
+        R = random.Random(seed); s.at(X, Z, R.uniform(0, 360), y=y); n = 22; P = []
+        for i in range(n): a = 2 * math.pi * i / n; q = r * (.72 + .5 * MN.noise(V((math.cos(a) * 1.4, math.sin(a) * 1.4, seed * 3.1))) + .16 * R.random()); P.append(V((q * math.cos(a) * k, q * math.sin(a), 0)))
+        for i in range(n): a, b = P[i], P[(i + 1) % n]; s.poly(key, [V((0, 0, 0)), a, b], (0, 0, 1))
+
     def lamp(s, X, Z, yaw, y=None, h=23, lean=0, fallen=False, arm=3.2):    # 주차장 가로등 (머리 둘)
         s.at(X, Z, yaw, y=y); s.tag = "주차장 등"; s.foot(1.3, 1.3, h=h); s.slab("Conc", -1.2, 1.2, -1.2, 1.2, -.3, 1.9, ch=.08, chip=.4, step=3, skip="-z"); s.col(-1.2, 1.2, -1.2, 1.2, 0, 1.9); T = RY(lean)
         if fallen: s.rebar(-.2, -.4, .4, 1.9, 2.0, 4, .1, 3); T = T_((1.6, 0, .8)) @ RY(86)
