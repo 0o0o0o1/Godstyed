@@ -127,6 +127,7 @@ MATS = {
     'g_brass': lambda n: game(n, (.30, .165, .055), (.50, .300, .105), (.88, .66, .34), (.030, .014, .006), .32, .8, cuts=0, grad=(0, 1, .2), facet=0),
     'g_red': lambda n: game(n, (.20, .030, .018), (.33, .055, .030), (.62, .60, .60), (.018, .004, .004), .42, .25, cuts=.6, grad=(0, 1.6, .4)),
     'g_hazard': hazard,
+    'g_gem': lambda n: ((.95, .80, .60), 0., .12, 0., 0.),
     'g_glow': lambda n: ((1., .86, .66), 0., .5, 0., 0.),      # 하얗게 달궈진 빛 (모든 등급 같은 색)
     'g_leather': lambda n: gsoft(n, (.115, .042, .020), (.200, .078, .036), (.46, .22, .105)),
     'g_leatherdk': lambda n: gsoft(n, (.030, .022, .024), (.060, .044, .045), (.22, .165, .155)),
@@ -184,5 +185,8 @@ def make(name):
     bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = bs; n.link(h, bp.inputs['Height']); n.l.new(bv.outputs[0], bp.inputs['Normal'])
     p = n.new('ShaderNodeBsdfPrincipled'); n.link(c, p.inputs['Base Color']); n.link(m, p.inputs['Metallic']); n.link(r, p.inputs['Roughness']); n.l.new(bp.outputs[0], p.inputs['Normal']); out = n.new('ShaderNodeOutputMaterial'); n.l.new(p.outputs[0], out.inputs[0])
     if name == 'g_glow': p.inputs['Emission Color'].default_value = (1., .72, .40, 1); p.inputs['Emission Strength'].default_value = 4.2
+    if name == 'g_gem':                                           # 결정: 깎인 면마다 밝기가 다른 같은 빛
+        ge = n.new('ShaderNodeNewGeometry'); dt = n.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; n.l.new(ge.outputs['True Normal'], dt.inputs[0]); dt.inputs[1].default_value = (.45, -.55, .70)
+        p.inputs['Emission Color'].default_value = (1., .66, .33, 1); n.link(n.add(n.mul(n.st(dt.outputs['Value'], -.5, .95), 2.3), .22), p.inputs['Emission Strength'])
     em = n.new('ShaderNodeEmission'); cb = n.new('ShaderNodeCombineColor'); n.link(m, cb.inputs[0]); n.link(r, cb.inputs[1]); n.link(ao, cb.inputs[2]); img = n.new('ShaderNodeTexImage')
     mat['w'] = 1; return dict(mat=mat, n=n, color=c, mra=cb.outputs[0], bsdf=p.outputs[0], em=em, out=out, img=img)

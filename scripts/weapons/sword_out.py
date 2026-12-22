@@ -21,9 +21,9 @@ if MODE == 'preview':
     if os.environ.get('FR'): z, h = map(float, os.environ['FR'].split(',')); sc.camera.location.z = z; sc.camera.data.ortho_scale = h; sc.render.resolution_x = int(590 * s)
     sc.render.threads_mode = 'FIXED'; sc.render.threads = 5; bpy.ops.render.render(write_still=True); gp = A[2].replace('.png', '_g.png')
     if os.path.exists(gp): os.remove(gp)
-    if 'g_glow' in USED:                                          # 빛만 따로 한 장 → prev.sh 가 번짐으로 얹음 (게임의 블룸 자리)
+    if {'g_glow', 'g_gem'} & set(USED):                                          # 빛만 따로 한 장 → prev.sh 가 번짐으로 얹음 (게임의 블룸 자리)
         for m, u in USED.items():
-            nt = u['mat'].node_tree; e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (1, 1, 1, 1) if m == 'g_glow' else (0, 0, 0, 1); e.inputs[1].default_value = 1.; nt.links.new(e.outputs[0], next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL').inputs[0])
+            nt = u['mat'].node_tree; e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (1, 1, 1, 1) if m == 'g_glow' else (.10, .10, .10, 1) if m == 'g_gem' else (0, 0, 0, 1); e.inputs[1].default_value = 1.; nt.links.new(e.outputs[0], next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL').inputs[0])
         for q in [q for q in sc.objects if q.type == 'LIGHT']: bpy.data.objects.remove(q)
         for q in sc.world.node_tree.nodes:
             if q.type == 'BACKGROUND':
