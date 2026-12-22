@@ -985,7 +985,8 @@
   "Zone_clock": "97336006915489",
   "Zone_alley": "96140726704055",
   "town2_lod_groups": "104459004023928",
-  "town2_play_measure": "83404065405925"
+  "town2_play_measure": "83404065405925",
+  "town2_zfix_decal": "119093180923201"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {

@@ -69,7 +69,7 @@ def forecourt():
     s.rubble(CX, -1332, 26, 20, "Conc", (.3, 1.2), 5)
 
 
-s.stain("Soot", CX + 6, -1312, 13, TOP + .05, 3); s.stain("Oil", CX - 5, -1289, 4.5, TOP + .055, 5, 1.5); s.stain("Oil", -128, -1366, 9, TOP + .05, 8, 1.6)
+s.stain("Soot", CX + 6, -1312, 13, TOP + .09, 3); s.stain("Oil", CX - 5, -1289, 4.5, TOP + .08, 5, 1.5); s.stain("Oil", -128, -1366, 9, TOP + .075, 8, 1.6)
 forecourt()
 
 

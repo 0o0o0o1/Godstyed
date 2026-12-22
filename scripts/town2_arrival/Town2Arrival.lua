@@ -214,6 +214,14 @@ local function buildTruck()
 	return truck, place
 end
 
+-- 첫 컷 자리를 이제 안 불러와도 된다고 서버에 알림
+local function releaseStream()
+	local done = ReplicatedStorage:FindFirstChild("Town2ArrivalDone")
+	if done then
+		done:FireServer()
+	end
+end
+
 local function play()
 	local camera = workspace.CurrentCamera
 	local truck, place = buildTruck()
@@ -232,9 +240,21 @@ local function play()
 	local character = player.Character or player.CharacterAdded:Wait()
 	local root = character:WaitForChild("HumanoidRootPart", 10)
 	Preload.start({ truck }, Path.FOCUS, root and root.Position or Path.STREAM[4])
+	-- 첫 컷은 내릴 자리에서 멀어(약 600) 서버가 장면 동안만 그쪽도 불러옴 (ServerScriptService.Town2ArrivalStream). 다 들어와 수가 멈출 때까지 화면을 가림
+	local streamed = false
 	for _, p in Path.STREAM do
 		task.spawn(pcall, player.RequestStreamAroundAsync, player, p, 6)
 	end
+	task.spawn(function()
+		local last, same = -1, 0
+		while same < 4 do
+			local n = #workspace:GetPartBoundsInRadius(Path.STREAM[1], 240)
+			same = if n > 400 and n == last then same + 1 else 0
+			last = n
+			task.wait(0.2)
+		end
+		streamed = true
+	end)
 
 	-- 같은 모양의 로딩 화면으로 바꿔 두고 (받는 동안 빙글빙글 도는 표시), 장면에 보일 것을 다 받으면 엶
 	local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -268,7 +288,7 @@ local function play()
 		return false
 	end
 	local waitFrom = os.clock()
-	while (loadingUp() or not Preload.done.scene) and os.clock() - waitFrom < COVER_MAX do
+	while (loadingUp() or not Preload.done.scene or not streamed) and os.clock() - waitFrom < COVER_MAX do
 		task.wait(0.05)
 	end
 	script:SetAttribute("CoverSeconds", os.clock() - startedAt)
@@ -339,6 +359,8 @@ local function play()
 	outro = 0.3
 	tween(ui.fade, if skip then 0.3 else 0.6, { BackgroundTransparency = 0 }).Completed:Wait()
 
+	releaseStream()
+
 	-- 내 캐릭터로
 	conn:Disconnect()
 	showCharacters(0)
@@ -368,6 +390,7 @@ end
 local ok, err = pcall(play)
 if not ok then
 	warn("[Town2Arrival] " .. tostring(err))
+	releaseStream()
 	RunService:UnbindFromRenderStep(RENDER_NAME)
 	local left = workspace:FindFirstChild("Town2ArrivalTruck")
 	if left then
