@@ -69,3 +69,11 @@
 4. 큰 건물(사무실 빌딩·대형 마트 192 반투명·병원·상가)의 반투명 조각 — 같은 방법으로 반투명 수부터 재기.
 5. 도로 칠(RoadPaint 알파 SA 3,508) — 같은 텍스처·SA 끼리 합치기.
 - 하지 않기로 한 것: 바닥에 누운 납작한 조각 그림자 끄기 (1,133개 꺼도 그림자 드로우콜 약 30 줄어 효과 없음).
+
+## 5. 메시별 삼각형 순위 (2026-12-22, 읽기만 함)
+- Town2 보이는 MeshPart 메시 1,801종, 삼각형 합 (삼각형 × 쓰인 수) **812만** + 일반 파트 8,270개 약 22만. 34종은 읽기 실패 (권한 추정, 순위에서 빠짐).
+- 빠르게 읽는 법: `CreateEditableMeshAsync` 를 `task.spawn` 10개로 동시에 → 1,051종 68초 (하나씩이면 300종 213초).
+- 묶음별: Props.Wrecks 183만 · WrecksOverpass 55만 · 사무실 빌딩 31만 · Warehouse 30만 · 병원 27만 · WallRubble12 27만 · Overpass7 27만 · Villa 26만 · SidewalkWeeds7 26만 · 상가 4채 24만.
+- 메시 순위 (삼각형 × 개수): 폐차 차체 8종이 1~8위 — Pickup_Rust_Body 5,304×49 · Van_Rust_Body 4,988×52 · Sedan_Rust_Body 4,716×51 · Hatch_Rust_Body 4,348×51 · Pickup_Crash 5,304×26 · Sedan_Crash 4,716×27 · Van_Crash 4,988×23 · Hatch_Crash 4,348×24 (+ Burnt 4종 각 ×9~11). 차체만 약 160만.
+  그다음: WR_Heap_L_White 2,130×37 · PS_Tree1_Leaves 15,680×5 · WR_Heap_M_White 1,534×46 · RD_Pothole_A 879×78 · RG_Tuft_A 240×267 · CC_Tree6_Leaves 12,800×5 · Wreck_*_Interior·Trim 800~1,200×51 · Hydrant_Kit 1,160×45.
+- 다음 후보: 폐차 차체 12종을 Blender 에서 모양 그대로 줄이기 (평면 정리·숨은 면 지우기, 원본 `scripts/wreck_kit_build.py`). 같은 메시를 갈아 끼우면 맵 전체에 한 번에 적용됨.
