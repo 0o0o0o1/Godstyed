@@ -203,6 +203,57 @@ class Zone:
         s.gz = 2; limb(V((0, 0, -.3)), V((math.sin(rad(lean)), 0, 1)), h, r, 0); s.gz = None
 
     # ---- 여러 구역이 같이 쓰는 것 ----
+    def cloth(s, key, f, n, m, skip=None, back=None, off=.05, uv=None):              # 천·우그러진 판: f(u, v) 0~1 → 점. skip(i, j) 참이면 찢긴 칸. 앞뒤 두 겹
+        H = {(i, j) for i in range(n) for j in range(m) if skip and skip(i, j)}; R = random.Random(len(H) * 7 + n); G = []
+        for j in range(m + 1):                                              # 찢긴 가장자리 꼭짓점은 흔들어서 네모 칸 티를 없앰
+            row = []
+            for i in range(n + 1): c = [(i - a, j - b) in H for a in (0, 1) for b in (0, 1) if 0 <= i - a < n and 0 <= j - b < m]; k = .34 if any(c) and not all(c) else 0; row.append(V(f(min(1, max(0, (i + R.uniform(-k, k)) / n)), min(1, max(0, (j + R.uniform(-k, k)) / m)))))
+            G.append(row)
+        for j in range(m):
+            for i in range(n):
+                P = [G[j][i], G[j][i + 1], G[j + 1][i + 1], G[j + 1][i]]; I = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                if (i, j) in H:                                             # 구멍 칸: 이웃 천과 닿은 모서리에 세모 조각을 남김
+                    nb = [(i, j - 1), (i + 1, j), (i, j + 1), (i - 1, j)]; ok = [0 <= a < n and 0 <= b < m and (a, b) not in H for a, b in nb]; t = [q for q in range(4) if ok[q] and ok[q - 1]]
+                    if not t or R.random() < .15: continue
+                    q = R.choice(t); P = [P[q - 1], P[q], P[(q + 1) % 4]]; I = [I[q - 1], I[q], I[(q + 1) % 4]]
+                N = (P[1] - P[0]).cross(P[2] - P[1]) if len(P) == 3 else (P[2] - P[0]).cross(P[3] - P[1])
+                if N.length < 1e-6: continue
+                N.normalize(); w = [uv(i, j, a, b) for a, b in I] if uv else [((p.x + p.y * .3) / 6, (p.z + p.y * .8) / 6) for p in P]; s.poly(key, P, N, w if key in SKIN else None); s.poly(back or key, [p - N * off for p in P], -N, w if (back or key) in SKIN else None)
+
+    def prism(s, key, prof, x0, x1, sides=True):                           # 옆모습 [(y, z)…] (바깥이 왼쪽이 되게 돌지 않아도 됨) 을 x 로 뽑음
+        c = sum((V((0, *p)) for p in prof), V((0, 0, 0))) / len(prof); n = len(prof)
+        for i in range(n): a, b = prof[i], prof[(i + 1) % n]; m = V((0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) - c; d = V((0, b[1] - a[1], -(b[0] - a[0]))); s.poly(key, [(x0, *a), (x1, *a), (x1, *b), (x0, *b)], d if d.dot(m) > 0 else -d)
+        if sides:
+            for x, w in ((x0, -1), (x1, 1)): s.poly(key, [(x, *p) for p in prof], (w, 0, 0))
+
+    def wheel(s, c, r=1.9, w=1.0, flat=.25, key="Rust"):                    # 옆으로 선 바퀴 (축 = x)
+        with s.sub(T_(c) @ RY(90)): s.lathe("Rubber", [(r * .58, -w / 2), (r * .94, -w / 2), (r, -w * .3), (r, w * .3), (r * .94, w / 2), (r * .58, w / 2)], seg=14); s.lathe(key, [(0, -w * .30), (r * .6, -w * .34)], seg=10); s.lathe(key, [(r * .6, w * .34), (r * .25, w * .22), (0, w * .30)], seg=10)
+
+    def fence_wall(s, key, a, b, h=8, L=14, state=None, seed=0, pier=True, t=.42, cap="Conc", first=True):   # 담장: (X,Z) a→b. state = {칸: "low"|"gap"|"lean"}
+        R = random.Random(seed); A, D = V(a), V(b) - V(a); n = max(1, round(D.length / L)); l = D.length / n; yaw = math.degrees(math.atan2(-D.y, D.x)); state = state or {}
+        for i in range(n + 1):
+            p = A + D * i / n
+            if pier and (i or first) and not ((i - 1 in state and state[i - 1] in ("open",)) and (i in state and state[i] == "open")): s.at(p.x, p.y, yaw); s.slab(key, -.85, .85, -.85, .85, -.4, h + .5, ch=.07, chip=.3, step=2.8, skip="-z"); s.slab(cap, -1.05, 1.05, -1.05, 1.05, h + .5, h + .95, ch=.08, chip=.3, step=3); s.col(-.9, .9, -.9, .9, -.4, h + .9)
+            if i == n: break
+            q = A + D * (i + .5) / n; st = state.get(i); s.at(q.x, q.y, yaw); w = l / 2 - .8
+            if st == "open": continue
+            s.tag = "담장"; s.foot(w, .5, h=h)
+            if st == "gap":
+                s.slab(key, w - 2.6, w, -t, t, -.4, h * .7, ch=.07, chip=.5, step=2, brk={"-x": 1.6}, skip="-z"); s.slab(key, -w, -w + 2.2, -t, t, -.4, h * .5, ch=.07, chip=.5, step=2, brk={"+x": 1.4}, skip="-z"); s.col(w - 2, w, -t, t, 0, h * .7); s.col(-w, -w + 1.6, -t, t, 0, h * .5)
+                s.rubble(q.x, q.y, 13, 6, key, (.3, 1.2), seed * 7 + i, mix=None)
+            elif st == "low": s.slab(key, -w, w, -t, t, -.4, h, ch=.07, chip=.5, step=2, brk={"+z": h * .75}, skip="-z"); s.col(-w, w, -t, t, 0, h * .5); s.rubble(q.x, q.y, 8, 5, key, (.25, .9), seed * 7 + i, mix=None)
+            elif st == "lean":
+                with s.sub(RX(R.choice((-1, 1)) * 13)): s.slab(key, -w, w, -t, t, -.6, h, ch=.07, chip=.5, step=2.8, skip="-z"); s.col(-w, w, -t, t, 0, h)
+            else: s.slab(key, -w, w, -t, t, -.4, h, ch=.07, chip=.4, step=3, skip="-z"); s.box(cap, -w, w, -t - .16, t + .16, h, h + .3); s.col(-w, w, -t, t, 0, h + .3)
+
+    def lamp(s, X, Z, yaw, y=None, h=23, lean=0, fallen=False, arm=3.2):    # 주차장 가로등 (머리 둘)
+        s.at(X, Z, yaw, y=y); s.tag = "주차장 등"; s.foot(1.3, 1.3, h=h); s.slab("Conc", -1.2, 1.2, -1.2, 1.2, -.3, 1.9, ch=.08, chip=.4, step=3, skip="-z"); s.col(-1.2, 1.2, -1.2, 1.2, 0, 1.9); T = RY(lean)
+        if fallen: s.rebar(-.2, -.4, .4, 1.9, 2.0, 4, .1, 3); T = T_((1.6, 0, .8)) @ RY(86)
+        with s.sub(T_((0, 0, 1.9)) @ T if not fallen else T):
+            s.tube("Metal", [(0, 0, 0), (0, 0, h * .5), (0, 0, h)], [.36, .3, .22], seg=7); s.box("Metal", -arm, arm, -.12, .12, h - .3, h - .05)
+            for a in (-1, 1): s.box("Metal", a * arm - 1.1, a * arm + 1.1, -.55, .55, h - .42, h + .08); s.box("Seat", a * arm - .9, a * arm + .9, -.4, .4, h - .52, h - .42, skip="+z")
+            s.col(-.4, .4, -.4, .4, 0, h)
+
     def paving(s, key, x0, x1, z0, z1, cell, top, keep, sunk=.10, jit=1.2, lock=None, thick=.9, seed=3):
         """칸 격자 바닥 (가장자리 들쭉날쭉, 드문드문 꺼진 판). top(X,Z) 윗면 높이, keep(X,Z) 참이면 칸을 깜. lock(X,Z) 참인 꼭짓점은 안 흔듦"""
         R = random.Random(seed); nx, nz = round((x1 - x0) / cell), round((z1 - z0) / cell); K = [[bool(keep(x0 + (i + .5) * cell, z0 + (j + .5) * cell)) for i in range(nx)] for j in range(nz)]; g = lambda i, j: 0 <= i < nx and 0 <= j < nz and K[j][i]
@@ -236,6 +287,8 @@ class Zone:
                 for a in range(i, e + 1):
                     for b in range(j, f + 1): used.add((a, b))
                 X, Z = x0 + (i + e + 1) / 2 * cell, z0 + (j + f + 1) / 2 * cell; s.at(X, Z, 0, y=top(X, Z)); w, l = (e - i + 1) * cell / 2, (f - j + 1) * cell / 2; s.col(-w, w, -l, l, -1.2, 0); s.under.append([X - w, X + w, Z - l, Z + l])
+        def flat(X, Z): h = H.get((int((X - x0) // cell), int((Z - z0) // cell))); return bool(h) and max(h) - min(h) < .02 and abs(h[0] - top(X, Z)) < .03
+        return flat
 
     def rebar(s, x, y0, y1, z0, z1, n, L, seed=0, key="Rust"):               # 부러진 면에서 튀어나온 철근 (+x 쪽)
         R = random.Random(seed)
@@ -245,6 +298,13 @@ class Zone:
         R = random.Random(seed)
         for i in range(n):
             a, r = R.uniform(0, 6.28), abs(R.gauss(0, .5)) * spread; q = R.uniform(*size) * (1.25 - .5 * min(1, r / spread)); x, z = X + r * math.cos(a), Z + r * math.sin(a); s.at(x, z, R.uniform(0, 360), tilt=RX(R.uniform(-35, 35)) @ RY(R.uniform(-35, 35))); s.rock(key if R.random() < .7 or not mix else R.choice(mix), (q, q * R.uniform(.5, .9), q * R.uniform(.35, .7)), sub=1, seed=i + seed * 100, bury=.6, cuts=6)
+
+    def chunks(s, X, Z, n, spread, key="Conc", size=(1.2, 3.6), seed=0, hf=None):   # 각진 콘크리트 토막 더미 (판 조각). hf(dx, dz) = 쌓인 높이
+        R = random.Random(seed)
+        for i in range(n):
+            a, r = R.uniform(0, 6.28), math.sqrt(R.random()) * spread; x, z = r * math.cos(a), r * math.sin(a); w, d, t = R.uniform(*size), R.uniform(*size) * .7, R.uniform(.45, .9); s.at(X + x, Z + z, R.uniform(0, 360), up=(hf(x, z) if hf else 0) + R.uniform(-.1, .5), tilt=RX(R.gauss(0, 24)) @ RY(R.gauss(0, 24)))
+            s.slab(key if isinstance(key, str) else R.choice(key), -w / 2, w / 2, -d / 2, d / 2, -t / 2, t / 2, ch=.06, chip=.35, step=1.6, brk={R.choice(("+x", "-x")): w * .3, R.choice(("+y", "-y")): d * .3})
+            if R.random() < .3: s.rebar(w / 2 - .3, -d * .3, d * .3, -.1, .1, 2, 1.7, seed + i)
 
     def candles(s, X, Z, n, spread, seed=0, y=None, big=1):
         R = random.Random(seed)
@@ -284,8 +344,17 @@ class Zone:
     # ---- 마무리 ----
     def finish(s):
         s.col_ = bpy.data.collections.new(s.name); bpy.context.scene.collection.children.link(s.col_); s.obs = []; tot = 0
+        for key in {k for _, k in s.bms}:                                   # 작은 조각(면 260개 아래)은 같은 재질의 가장 큰 메시에 합침 (드로우콜 절약)
+            L = sorted((k for k in s.bms if k[1] == key), key=lambda k: -len(s.bms[k].faces)); big = s.bms[L[0]]
+            for k in L[1:]:
+                if len(s.bms[k].faces) > 260 or len(big.faces) > 9000: continue
+                b = s.bms.pop(k); ul, vl = big.loops.layers.uv.active, b.loops.layers.uv.active; vm = {v: big.verts.new(v.co) for v in b.verts}
+                for f in b.faces:
+                    g = big.faces.new([vm[v] for v in f.verts])
+                    for x, y in zip(g.loops, f.loops): x[ul].uv = y[vl].uv
+                b.free()
         for (ch, key), b in sorted(s.bms.items()):
-            bmesh.ops.remove_doubles(b, verts=b.verts, dist=.0015); bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4]); me = bpy.data.meshes.new("Z_%s_%s" % (ch, key)); b.to_mesh(me); b.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=rad(28 if key in ("Rock",) else 38)); o = bpy.data.objects.new(me.name, me); s.col_.objects.link(o); s.obs.append(o)
+            bmesh.ops.remove_doubles(b, verts=b.verts, dist=.0015); bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4]); me = bpy.data.meshes.new("Z_%s_%s" % (ch, key)); b.to_mesh(me); b.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=rad(28 if key in ("Rock",) else 22 if key in ("HTw",) else 38)); o = bpy.data.objects.new(me.name, me); s.col_.objects.link(o); s.obs.append(o)
             t = sum(len(p.vertices) - 2 for p in me.polygons); tot += t; s.cnt["삼각형 " + key] = s.cnt.get("삼각형 " + key, 0) + t
             if t > 19500: raise SystemExit("메시 하나가 너무 큼 %s %d" % (o.name, t))
         s.bms = {}; print("메시 %d개, 삼각형 %d, 충돌 %d, 재고 %d" % (len(s.obs), tot, len(s.cols), len(s.items))); print({k: v for k, v in sorted(s.cnt.items(), key=lambda q: -q[1])})
@@ -332,7 +401,7 @@ class Zone:
         TD = {"Warehouse": "warehouse", "Shelter": "shelter", "Memorial": "memorial", "ZoneSign": "zones"}; sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples; sc.cycles.use_denoising = True; sc.render.resolution_x, sc.render.resolution_y = res; B = lambda p: V((-(p[0] - s.cx), p[2] - s.cz, p[1] - s.y0)); mats = {}
         for key in {o.name.split("_")[2] for o in s.obs}:
             m = mats[key] = bpy.data.materials.new("PV" + key); m.use_nodes = True; nt = m.node_tree; bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"); bs.inputs["Roughness"].default_value = .88
-            if key in SKIN:
+            if key in SKIN and SKIN[key][0] != "#":
                 g, cn, nn, rn, mn, tone, _ = SKIN[key]; p = ROOT + "/exports/textures/%s/%s_Color.png" % (TD[g], cn); t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(p, check_existing=True); mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; nt.links.new(t.outputs[0], mx.inputs[6]); mx.inputs[7].default_value = (*[(c / 255) ** 2.2 for c in tone], 1); nt.links.new(mx.outputs[2], bs.inputs["Base Color"])
             else:
                 n1 = nt.nodes.new("ShaderNodeTexNoise"); n1.inputs["Scale"].default_value = .35; n1.inputs["Detail"].default_value = 9; n1.inputs["Roughness"].default_value = .68; tc = nt.nodes.new("ShaderNodeTexCoord"); nt.links.new(tc.outputs["Object"], n1.inputs["Vector"]); mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs[1].default_value = .3; mr.inputs[2].default_value = .7; mr.inputs[3].default_value = .6; mr.inputs[4].default_value = 1.25; nt.links.new(n1.outputs[0], mr.inputs[0])

@@ -979,7 +979,8 @@
   "town2_zfix": "107299348291386",
   "ZoneScan": "133600619558968",
   "ZoneMeasure": "76441862539849",
-  "Zone_memorial": "90273875593739"
+  "Zone_memorial": "90273875593739",
+  "Zone_dept": "86557397736790"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1079,7 +1080,8 @@
   "Wreck_Bit_Wheel": "119907034337149",
   "Wreck_Bit_SkidA": "77896256732356",
   "Wreck_Bit_SkidB": "132246116261202",
-  "Zone_memorial": "71520455027516"
+  "Zone_memorial": "71520455027516",
+  "Zone_dept": "86672735023784"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {

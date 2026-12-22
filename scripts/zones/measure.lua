@@ -11,7 +11,7 @@ cam.CameraType = Enum.CameraType.Scriptable
 local function m(c)
 	cam.CFrame = CFrame.lookAt(Vector3.new(c[1], c[2], c[3]), Vector3.new(c[4], c[5], c[6]))
 	local last, same, t0 = -1, 0, os.clock()
-	repeat task.wait(1); local v = St.SceneTriangleCount; if math.abs(v - last) < 2000 then same += 1 else same = 0 end; last = v until same >= 4 or os.clock() - t0 > 22
+	repeat task.wait(.5); local v = St.SceneTriangleCount; if math.abs(v - last) < 2000 then same += 1 else same = 0 end; last = v until same >= 4 or os.clock() - t0 > 12
 	return St.SceneTriangleCount, St.SceneDrawcallCount
 end
 local hide = _G.ZM_HIDE and workspace:FindFirstChild(_G.ZM_HIDE)

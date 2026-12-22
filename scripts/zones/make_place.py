@@ -8,7 +8,7 @@ if "--lua" not in sys.argv:
     if not known: print(pm.communicate()[0][-300:]); pm = None
 ids = json.load(open(J, encoding="utf-8")); I = json.load(open(os.path.join(E, "%s_info.json" % n), encoding="utf-8")); num = lambda v: ", ".join("%g" % round(q, 4) for q in v); keys = {m[2] for m in I["meshes"]}
 def tex(k):
-    g, cn, nn, rn, mn, tone, _ = I["skin"][k]; q = lambda a, ch: str(ids[g][a][ch]) if a and ch in ids[g].get(a, {}) else "false"; return "%s = { %s, %s, %s, %s, RGB(%s) }," % (k, q(cn, "Color"), q(nn, "Normal"), q(rn, "Roughness"), q(mn, "Metalness"), num(tone))
+    g, cn, nn, rn, mn, tone, _ = I["skin"][k]; q = lambda a, ch: a if a and a.isdigit() else str(ids[g][a][ch]) if a and ch in ids.get(g, {}).get(a, {}) else "false"; return "%s = { %s, %s, %s, %s, RGB(%s) }," % (k, q(cn, "Color"), q(nn, "Normal"), q(rn, "Roughness"), q(mn, "Metalness"), num(tone))
 rep = {"NAME": '"%s", %d' % (I["extra"]["folder"], int(ids["_models"]["Zone_%s" % n])), "SKIN": "\n\t".join(tex(k) for k in sorted(keys) if k in I["skin"]), "MAT": "\n\t".join('%s = { Enum.Material.%s, "%s", RGB(%s) },' % (k, *I["mat"][k][:2], num(I["mat"][k][2])) for k in sorted(keys) if k in I["mat"]),
        "MESH": "\n\t".join('{ "%s", "%s", "%s", V(%s), %s },' % (a, b, k, num(c), "false" if k in I["noshadow"] else "true") for a, b, k, c in I["meshes"]), "COLS": "\n\t".join('{ "%s", { %s }, V(%s) },' % (a, num(b), num(c)) for a, b, c in I["cols"]),
        "ITEMS": "\n\t".join('{ "%s", "%s", "%s", %s },' % (*i[:3], num(i[3:])) for i in I["items"]), "UNDER": " ".join("{ %s }," % num(u) for u in I.get("under", [])), "REPL": ", ".join('"%s"' % p for p in I["extra"].get("replace", []))}
