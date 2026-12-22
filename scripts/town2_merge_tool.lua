@@ -163,7 +163,12 @@ function MT.scan(set, list)
 	end
 	table.sort(props)
 	local groups = {}
-	local function split(name, parts, cell)
+	-- 칸으로 나누고, 한 칸이 삼각형 한도를 넘으면 칸을 반으로(4번까지) → 그래도 넘으면 높이 순서로 잘라 담음.
+	-- (층층이 같은 X·Z 에 쌓인 건물 조각은 칸을 아무리 줄여도 안 나뉘어 끝없이 돌았음 → Studio 가 튕김, 2026-12-22)
+	local function put(name, parts, tri)
+		groups[name] = { parts = parts, tri = tri }
+	end
+	local function split(name, parts, cell, depth)
 		local cells, order = {}, {}
 		for _, p in parts do
 			local k = math.floor(p.Position.X / cell) .. "_" .. math.floor(p.Position.Z / cell)
@@ -180,15 +185,41 @@ function MT.scan(set, list)
 				tri += MT.src[p.MeshId].tri
 			end
 			local nm = name .. "_" .. k
-			if tri > MAXT and #cells[k] > 1 then
-				split(nm .. "h", cells[k], cell / 2)
+			if tri <= MAXT or #cells[k] == 1 then
+				put(nm, cells[k], tri)
+			elseif depth < 4 and cell < 1e4 then
+				split(nm .. "h", cells[k], cell / 2, depth + 1)
 			else
-				groups[nm] = { parts = cells[k], tri = tri }
+				local l = table.clone(cells[k])
+				table.sort(l, function(a, b)
+					if a.Position.Y ~= b.Position.Y then
+						return a.Position.Y < b.Position.Y
+					end
+					if a.Position.X ~= b.Position.X then
+						return a.Position.X < b.Position.X
+					end
+					if a.Position.Z ~= b.Position.Z then
+						return a.Position.Z < b.Position.Z
+					end
+					return a.MeshId < b.MeshId
+				end)
+				local n, cur, ct = 0, {}, 0
+				for _, p in l do
+					local t = MT.src[p.MeshId].tri
+					if ct + t > MAXT and #cur > 0 then
+						n += 1
+						put(nm .. "s" .. n, cur, ct)
+						cur, ct = {}, 0
+					end
+					table.insert(cur, p)
+					ct += t
+				end
+				put(nm .. "s" .. (n + 1), cur, ct)
 			end
 		end
 	end
 	for i, k in props do
-		split(("%s_p%d"):format(set.name, i), byProp[k], set.cell)
+		split(("%s_p%d"):format(set.name, i), byProp[k], set.cell, 0)
 	end
 	set.groups = groups
 	local n, t = 0, 0
