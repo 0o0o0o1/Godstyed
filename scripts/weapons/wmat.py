@@ -117,7 +117,47 @@ def hazard(n):
     cav = n.st(n.sub(1., n.ao(.22)), .18, .85); pc = n.mix(n.mul(cav, .8), pc, (.03, .015, .006)); return n.mix(k, c, pc), n.mixf(k, m, 0.), n.mixf(k, r, .55), n.add(h, n.mul(k, .35)), .025
 
 
+def sharp(n, c0, c1, light, rough=.24, met=1., lines='z', la=.35, hair=.5, grad=(.7, 5.8, .35), scr=.25, tint=None):
+    # 날카로운 검: 깨끗한 강철, 가는 숫돌 결(lines = 결이 달리는 방향), 실 같은 모서리 빛만. 얼룩·두꺼운 테두리 없음
+    x = n.xyz(); g = n.noise(7., 3, .6, sc=(2, .5, 11) if lines == 'y' else (4, 13, .22), off=(2, 5, 1)); b = n.noise(1.1, 2, .4, off=(4, 1, 8)); f = n.m('MINIMUM', n.add(n.mul(n.st(g, .30, .70), la), n.add(n.mul(n.st(b, .35, .65), .22), n.mul(n.st(x['Z'], grad[0], grad[1]), grad[2]))), 1.)
+    c = n.mix(f, c0, c1)
+    if tint: c = n.mix(n.mul(n.st(n.add(n.noise(1.6, 3, .5, off=(8, 3, 3)), n.mul(n.sub(1., n.ao(.2)), .3)), .52, .70), tint[1]), c, tint[0])
+    s = n.mul(n.mx(n.st(n.noise(2.2, 1, .3, sc=(6, 14, .5), off=(1, 2, 3), rot=(.55, 0, 0)), .755, .765), n.st(n.noise(2., 1, .3, sc=(6, 14, .5), off=(4, 7, 5), rot=(-.8, 0, 0)), .76, .77)), scr); c = n.mix(s, c, light)
+    c = n.mix(n.mul(n.st(n.edge(.007), .05, .20), hair), c, light); return c, met, n.add(n.mixf(n.st(g, .3, .7), rough, rough * 1.35), 0.), n.mul(g, .5), .003
+
+
+
+def field(n, c0, c1, light, rough=.32, met=1., lines='z', cloud=.6, la=.25, hair=.5, wear=.3, stain=None, scr=.3):
+    # 예전 커먼·언커먼과 같은 결: 은은한 은빛 날 / 검게 태운 강철. 넓은 흐린 구름 + 가는 결 + 모서리만 살짝 닳음
+    x = n.xyz(); b = n.noise(2.1, 4, .55, sc=(1, 1.6, .55), off=(4, 1, 8), dist=.4); g = n.noise(8., 3, .6, sc=(2, .6, 9) if lines == 'y' else (4, 11, .25), off=(2, 5, 1)); f = n.m('MINIMUM', n.add(n.mul(n.st(b, .32, .68), cloud), n.mul(n.st(g, .30, .70), la)), 1.); c = n.mix(f, c0, c1)
+    if stain: c = n.mix(n.mul(n.st(n.add(n.noise(2.8, 4, .6, off=(7, 3, 1)), n.mul(n.sub(1., n.ao(.15)), .35)), .54, .74), stain[1]), c, stain[0])
+    s = n.mul(n.mx(n.st(n.noise(2.4, 1, .3, sc=(6, 16, .6), off=(1, 2, 3), rot=(.5, 0, 0)), .745, .757), n.st(n.noise(2.2, 1, .3, sc=(6, 16, .6), off=(4, 7, 5), rot=(-.75, 0, 0)), .75, .762)), scr); c = n.mix(s, c, light)
+    m = n.noise(9., 3, .55, off=(3, 3, 9)); e = n.st(n.add(n.edge(.012), n.mul(n.sub(m, .5), .16)), .05, .17); c = n.mix(n.mul(e, hair), c, light); cv = n.st(n.sub(1., n.ao(.10)), .25, .9); c = n.mix(n.mul(cv, .6), c, (.006, .005, .004))
+    return c, met, n.add(n.mixf(f, rough * 1.25, rough), n.mul(cv, .2)), n.add(n.mul(g, .4), n.mul(m, wear)), .003
+
+
 MATS = {
+    'f_edge': lambda n: field(n, (.600, .600, .580), (.830, .830, .810), (.95, .95, .93), .34, lines='y', cloud=.55, la=.35, hair=.5, stain=((.20, .19, .175), .35)),
+    'f_body': lambda n: field(n, (.0125, .0125, .0130), (.068, .067, .066), (.40, .40, .39), .36, cloud=.75, hair=.45),
+    'f_steel': lambda n: field(n, (.022, .021, .0205), (.080, .076, .070), (.42, .40, .37), .44, hair=.8, scr=.55, stain=((.070, .038, .022), .5)),
+    'f_black': lambda n: field(n, (.0075, .0075, .0085), (.034, .034, .037), (.34, .34, .36), .31, cloud=.75, hair=.45),
+    'f_ring': lambda n: field(n, (.060, .060, .064), (.130, .130, .134), (.4, .4, .4), .34, hair=0, scr=0),
+    'f_brass': lambda n: field(n, (.250, .135, .036), (.440, .265, .085), (.78, .58, .28), .33, hair=.5, la=.1, scr=.15, stain=((.080, .045, .018), .5)),
+    'f_leather': lambda n: gsoft(n, (.058, .028, .014), (.115, .058, .030), (.24, .135, .075), (.010, .005, .003), .62),
+    'f_leatherdk': lambda n: gsoft(n, (.014, .012, .0125), (.030, .026, .026), (.095, .082, .078), (.004, .003, .003), .56),
+    'f_cord': lambda n: gsoft(n, (.026, .026, .027), (.055, .055, .056), (.14, .14, .14), (.006, .006, .006), .8),
+    'f_red': lambda n: gsoft(n, (.070, .007, .006), (.130, .014, .011), (.24, .05, .04), (.012, .002, .002), .85),
+    'f_cloth': lambda n: gsoft(n, (.360, .325, .265), (.500, .460, .385), (.68, .64, .56), (.05, .035, .022), .9),
+    's_edge': lambda n: sharp(n, (.50, .53, .58), (.74, .77, .82), (.95, .97, 1.), .17, lines='y', la=.30, hair=.6),
+    's_body': lambda n: sharp(n, (.050, .055, .066), (.105, .114, .134), (.60, .64, .70), .27),
+    's_groove': lambda n: sharp(n, (.012, .013, .017), (.022, .024, .030), (.10, .11, .13), .35, hair=0, scr=0),
+    's_black': lambda n: sharp(n, (.0085, .0095, .013), (.022, .024, .032), (.42, .46, .54), .21, hair=.35),
+    's_raw': lambda n: sharp(n, (.095, .095, .100), (.185, .185, .190), (.60, .60, .60), .38, scr=.5, tint=((.075, .052, .040), .65)),
+    's_guard': lambda n: sharp(n, (.120, .128, .146), (.235, .248, .275), (.78, .81, .86), .23, la=.2, grad=(-1., 1.8, .4)),
+    's_wire': lambda n: sharp(n, (.20, .20, .205), (.32, .32, .33), (.7, .7, .7), .3, hair=0, scr=0),
+    's_leather': lambda n: gsoft(n, (.017, .015, .016), (.032, .028, .029), (.10, .090, .088), (.004, .003, .003), .58),
+    's_cloth': lambda n: gsoft(n, (.115, .100, .080), (.185, .165, .135), (.33, .30, .25), (.02, .016, .012), .9),
+    's_glow': lambda n: ((.85, .93, 1.), 0., .4, 0., 0.),      # 서늘한 흰빛 (모든 등급 같은 색)
     'g_edge': lambda n: game(n, (.23, .26, .33), (.52, .56, .64), (.96, .97, 1.), (.030, .038, .060), .22, .85, grad=(1., 6.8, .6), facet=.6),
     'g_edgeold': lambda n: game(n, (.21, .215, .235), (.42, .43, .455), (.84, .84, .83), (.040, .032, .030), .32, .8, patch=((.30, .105, .040), (.42, .165, .060)), patchamt=.12),
     'g_steel': lambda n: game(n, (.17, .185, .22), (.27, .29, .34), (.70, .73, .78), patch=((.25, .085, .032), (.36, .135, .05)), patchamt=.05, grad=(1., 6.8, .3)),
@@ -181,10 +221,11 @@ MATS = {
 
 def make(name):
     mat = bpy.data.materials.new('W_' + name); mat.use_nodes = True; n = N(mat); n.n.clear(); c, m, r, h, bs = MATS[name](n)
-    ao = n.ao(.35); c = n.mix(n.mul(n.sub(1., ao), .55), c, (.004, .0035, .003)); bv = n.new('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .024 if name[:2] == 'g_' else .010 if name not in ('cloth', 'rag', 'leather', 'leather_black', 'cord') else .004
+    ao = n.ao(.35); c = n.mix(n.mul(n.sub(1., ao), .55), c, (.004, .0035, .003)); bv = n.new('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .024 if name[:2] == 'g_' else .005 if name[:2] in ('s_', 'f_') else .010 if name not in ('cloth', 'rag', 'leather', 'leather_black', 'cord') else .004
     bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = bs; n.link(h, bp.inputs['Height']); n.l.new(bv.outputs[0], bp.inputs['Normal'])
     p = n.new('ShaderNodeBsdfPrincipled'); n.link(c, p.inputs['Base Color']); n.link(m, p.inputs['Metallic']); n.link(r, p.inputs['Roughness']); n.l.new(bp.outputs[0], p.inputs['Normal']); out = n.new('ShaderNodeOutputMaterial'); n.l.new(p.outputs[0], out.inputs[0])
     if name == 'g_glow': p.inputs['Emission Color'].default_value = (1., .72, .40, 1); p.inputs['Emission Strength'].default_value = 4.2
+    if name == 's_glow': p.inputs['Emission Color'].default_value = (.74, .88, 1., 1); p.inputs['Emission Strength'].default_value = 5.
     if name == 'g_gem':                                           # 결정: 깎인 면마다 밝기가 다른 같은 빛
         ge = n.new('ShaderNodeNewGeometry'); dt = n.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; n.l.new(ge.outputs['True Normal'], dt.inputs[0]); dt.inputs[1].default_value = (.45, -.55, .70)
         p.inputs['Emission Color'].default_value = (1., .66, .33, 1); n.link(n.add(n.mul(n.st(dt.outputs['Value'], -.5, .95), 2.3), .22), p.inputs['Emission Strength'])
