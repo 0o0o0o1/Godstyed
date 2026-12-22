@@ -10,10 +10,13 @@
 -- 재질은 주차 빌딩 parking_place.lua 와 같음: SA AlphaMode Transparency + MeshPart.Transparency .02, 그림자·충돌·쿼리·터치 끔.
 local STAGE = _G.FW4_STAGE or 1
 local SEED = _G.FW4_SEED or 41
+-- _G.FW4_ONLY8C = true → 1~9 단계는 건너뛰고 8c 만 workspace.Town2_FloorWear_8c 에 놓음 (2026-12-22 다듬기 4:
+--   씬이 바뀌어 STAGE 1 을 다시 돌리면 레이가 조금 달라져 rng 가 어긋나고 기존 조각 자리가 다 바뀜 → 기존 것은 exports/floor_wear_pieces.txt 로 남기고 8c 만 더함)
+local ONLY8C = _G.FW4_ONLY8C
 local SS = game:GetService("ServerStorage")
 local B = workspace.Town2_Blockout
 local ROADS = B["길"]
-local old = workspace:FindFirstChild("Town2_FloorWear")
+local old = workspace:FindFirstChild(ONLY8C and "Town2_FloorWear_8c" or "Town2_FloorWear")
 if old then old:Destroy() end
 if STAGE == 0 then
 	local q = SS:FindFirstChild("Town2_FloorWear_Quads")
@@ -65,7 +68,7 @@ end
 hp.FilterDescendantsInstances = inc
 local op = RaycastParams.new()
 op.FilterType = Enum.RaycastFilterType.Exclude
-local FOLDER = Instance.new("Folder"); FOLDER.Name = "Town2_FloorWear"; FOLDER.Parent = workspace -- 처음부터 넣음 (조각은 CanQuery 끔 → 레이에 안 맞음, 덩어리째 넣는 멈춤 없음)
+local FOLDER = Instance.new("Folder"); FOLDER.Name = ONLY8C and "Town2_FloorWear_8c" or "Town2_FloorWear"; FOLDER.Parent = workspace -- 처음부터 넣음 (조각은 CanQuery 끔 → 레이에 안 맞음, 덩어리째 넣는 멈춤 없음)
 op.FilterDescendantsInstances = { FOLDER, B["잔해띠"] }
 op.RespectCanCollide = false
 
@@ -137,7 +140,7 @@ end
 
 -- 같은 종류 최소 간격 (격자 해시)
 local HASH = {}
-local SPACE = { broad = 0.22, pale = 0.3 } -- 넓은 얼룩·밝은 먼지는 많이 겹쳐도 됨 (겹쳐야 얼룩덜룩), 나머지 0.5
+local SPACE = { broad = 0.22, pale = 0.3, grime = 0 } -- 넓은 얼룩·밝은 먼지는 많이 겹쳐도 됨 (겹쳐야 얼룩덜룩), 나머지 0.5
 local function far(kind, x, z, r)
 	local sp = SPACE[kind] or 0.5
 	local H = HASH[kind]
@@ -232,9 +235,10 @@ local function roadPoint()
 end
 
 local function progress(name, i, n) print(("PGT|%s|%d|%d|%s"):format("바닥 낡음 조각", i, n, name)) end
-local STEPS, step = 10, 0
+local STEPS, step = 11, 0
 local function stepDone(name) step += 1; progress(name, step, STEPS) end
 
+if not ONLY8C then
 -- 1) 연석 밑 모래·먼지 띠: 차도 긴 가장자리를 따라 걸으며, 바깥 0.6 이 차도보다 0.3+ 높으면(연석) 차도 쪽에 띠.
 --    tarc 14~15 (밝은 모래, 이미지 아래 = 진한 쪽) 의 진한 변을 연석에 붙임 (주차 wearg 흙때는 아스팔트 위에서 안 보여 바꿈). 뭉침 지도 따라 끊기고 이어짐, 띠 앞에 부스러기·흙먼지 딸림.
 for _, r in road do
@@ -414,6 +418,97 @@ while n < 170 and tries < 6000 do
 	if tries % 300 == 0 then task.wait() end
 end
 flush(); stepDone("보도 이끼")
+end -- not ONLY8C
+
+-- 8c) 보도 길쭉한 물때·찌든 때 (다듬기 4, 2026-12-22): 8b 조각은 작아 멀리서 보도가 깨끗한 밝은 띠로 보임 →
+--   보도 파트를 따라 걸으며 보도 폭 0.7~1.0 × 길이 2~4배 의 넓은 얼룩(wearg 4~7, kind grime)을 뭉침 지도로 이어 붙임.
+--   연석(차도) 쪽에 좁은 얼룩을 한 겹 더 (빗물 흐른 자국 = 더 진함), 건물 쪽엔 흙먼지(wearf 14~15).
+--   자기 rng(SEED+800) 만 씀 → 1~9 단계 조각 자리는 그대로. grime 은 간격 검사 안 함 (걸으며 이어 붙여 겹침이 일부러).
+do
+	local r8 = Random.new(SEED + 800)
+	local function V(a, b) return a + (b - a) * r8:NextNumber() end
+	local so8 = so + 50.5
+	local function streaky(x, z)
+		return math.noise(x / 70, z / 70, so8) + 0.5 * math.noise(x / 23, z / 23, so8 + 2.2)
+	end
+	local TH = _G.FW4_GRIME_TH or 0 -- 낮출수록 많이 덮음
+	local KMAX = _G.FW4_GRIME_K or 3 -- 2026-12-22 시험: SA 색을 어둡게 해도 그림 알파가 옅어 거의 안 변함 → 거의 같은 자리에 다른 칸을 2~KMAX 겹 쌓아 진하게 (1−(1−a)^k)
+	local STK = _G.FW4_GRIME_STK or 0.25 -- 뭉침이 TH + STK 넘는 곳은 한 겹 더 (진한 자리와 빈 자리 대비)
+	local ws = {}
+	for _, p in ROADS:GetDescendants() do
+		if p:IsA("BasePart") and p.Material == M.Pavement then table.insert(ws, p) end
+	end
+	table.sort(ws, function(a, b) return a.Position.X + a.Position.Z * 0.001 < b.Position.X + b.Position.Z * 0.001 end)
+	local cnt, curbN, dustN, walked, covered, stackN = 0, 0, 0, 0, 0, 0
+	for _, p in ws do
+		local alongX = p.Size.X >= p.Size.Z
+		local L0 = alongX and p.Size.X or p.Size.Z
+		local W0 = alongX and p.Size.Z or p.Size.X
+		local u = alongX and Vector3.xAxis or Vector3.zAxis
+		local v = alongX and Vector3.zAxis or Vector3.xAxis
+		local c0 = p.Position
+		-- 연석(차도) 쪽: 긴 변 바깥 2·5 스터드를 세 군데 재서 차도이거나 더 낮은 쪽
+		local score = 0
+		for _, k in { -0.35, 0, 0.35 } do
+			for _, sgn in { 1, -1 } do
+				for _, off in { 2, 5 } do
+					local q = c0 + u * (k * L0) + v * sgn * (W0 / 2 + off)
+					local y, cls = floorAt(q.X, q.Z)
+					local s = 0
+					if cls == "road" then s += 2 elseif y and y < c0.Y + p.Size.Y / 2 - 0.3 then s += 1 end
+					score += s * sgn
+				end
+			end
+		end
+		local curb = score > 0 and 1 or score < 0 and -1 or (r8:NextNumber() < .5 and 1 or -1)
+		local We = math.min(W0, V(14, 24))
+		local t = -L0 / 2 + V(0, 8)
+		while t < L0 / 2 - 3 do
+			local q = c0 + u * t
+			if inArea(q.X, q.Z) then walked += 1 end
+			local sv = streaky(q.X, q.Z)
+			if sv > TH and inArea(q.X, q.Z) then
+				local L = math.min(We * V(2, 4), L0 / 2 - t + 4)
+				local w = We * V(.7, 1)
+				local lat = (W0 - w) / 2 * V(-.6, .6)
+				local m = c0 + u * (t + L / 2) + v * lat
+				local a = math.rad(V(-3, 3))
+				local d = u * math.cos(a) + v * math.sin(a)
+				if L > 6 and put("grime", "wearg", r8:NextInteger(4, 7), m.X, m.Z, d, L, w, WALKISH, nil, r8:NextNumber() < .5) then
+					cnt += 1; covered += L
+					for _ = 2, r8:NextInteger(2, KMAX) do -- 같은 자리에 겹 (다른 칸·뒤집기·크기 ±5%·0.3 어긋남)
+						local mm = m + u * V(-.3, .3) + v * V(-.3, .3)
+						if put("grime", "wearg", r8:NextInteger(4, 7), mm.X, mm.Z, d, L * V(.95, 1.05), w * V(.95, 1.05), WALKISH, nil, r8:NextNumber() < .5) then stackN += 1 end
+					end
+					if sv > TH + STK then -- 진한 자리: 다른 칸·뒤집기로 한 겹 더 (같은 모양 겹침 피함)
+						local L3, w3 = L * V(.5, .85), w * V(.55, .9)
+						local m4 = c0 + u * (t + L / 2 + V(-.2, .2) * L) + v * (lat + (W0 - w3) / 2 * V(-.3, .3))
+						if put("grime", "wearg", r8:NextInteger(4, 7), m4.X, m4.Z, d, L3, w3, WALKISH, nil, r8:NextNumber() < .5) then stackN += 1 end
+					end
+					if r8:NextNumber() < (_G.FW4_GRIME_CURB or 0.9) then -- 연석 쪽 진한 줄
+						local w2 = W0 * V(.22, .4)
+						local L2 = L * V(.5, .9)
+						local m2 = c0 + u * (t + L / 2 + V(-.2, .2) * L) + v * curb * (W0 / 2 - w2 / 2 - V(.2, .8))
+						if put("grime", "wearg", r8:NextInteger(4, 7), m2.X, m2.Z, u, L2, w2, WALKISH, nil, r8:NextNumber() < .5) then curbN += 1 end
+					end
+					if r8:NextNumber() < 0.5 then -- 건물 쪽 흙먼지
+						local s2 = V(4, 9)
+						local m3 = c0 + u * (t + V(0, 1) * L) - v * curb * (W0 / 2 - s2 / 2 - V(.3, 1.5))
+						if put("dust", "wearf", r8:NextInteger(14, 15), m3.X, m3.Z, u, s2, s2 * V(.5, .9), WALKISH, nil, r8:NextNumber() < .5) then dustN += 1 end
+					end
+					t += L * V(.6, .95)
+				else
+					t += V(4, 8)
+				end
+			else
+				t += V(6, 14)
+			end
+		end
+		task.wait()
+	end
+	_G.FW4_GRIME_INFO = ("grime %d stack %d curb %d dust %d streaklen %d steps %d"):format(cnt, stackN, curbN, dustN, covered, walked)
+end
+flush(); stepDone("보도 긴 얼룩")
 
 stepDone("끝")
 print("PGT|바닥 낡음 조각|end")
