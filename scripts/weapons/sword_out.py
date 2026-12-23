@@ -21,7 +21,7 @@ if MODE == 'preview':
     if os.environ.get('FR'): z, h = map(float, os.environ['FR'].split(',')); sc.camera.location.z = z; sc.camera.data.ortho_scale = h; sc.render.resolution_x = int(float(os.environ.get('RX', 590)) * s)
     sc.render.threads_mode = 'FIXED'; sc.render.threads = 5; bpy.ops.render.render(write_still=True); gp = A[2].replace('.png', '_g.png')
     if os.path.exists(gp): os.remove(gp)
-    GC = {'g_glow': (1, 1, 1, 1), 's_glow': (1, 1, 1, 1), 'g_gem': (.10, .10, .10, 1), 's_ember': (1, .06, .012, 1), 's_blood': (1, .012, .055, 1), 's_ice': (.10, .42, 1, 1), 's_amber': (1, .24, .015, 1), 's_star': (.02, 1, .15, 1)}
+    GC = {'g_glow': (1, 1, 1, 1), 's_glow': (1, 1, 1, 1), 'g_gem': (.10, .10, .10, 1), 's_ember': (1, .06, .012, 1), 's_blood': (1, .012, .055, 1), 's_ice': (.10, .42, 1, 1), 's_amber': (1, .24, .015, 1), 's_star': (.02, 1, .15, 1), 'n_gold': (1, .50, .08, 1), 'w_eye': (.16, .52, 1, 1), 'w_moon': (.022, .05, .085, 1), 'e_core': (.85, .16, .020, 1), 'e_edge': (.13, .003, .006, 1), 'r_hot': (.62, .035, .020, 1), 'r_rim': (.75, .020, .028, 1), 'r_md': (.10, .001, .003, 1), 'r_gem': (1, .025, .040, 1)}
     if set(GC) & set(USED):                                          # 빛만 따로 한 장 → prev.sh 가 번짐으로 얹음 (게임의 블룸 자리)
         for m, u in USED.items():
             nt = u['mat'].node_tree; e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = GC.get(m, (0, 0, 0, 1)); e.inputs[1].default_value = 1.; nt.links.new(e.outputs[0], next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL').inputs[0])
