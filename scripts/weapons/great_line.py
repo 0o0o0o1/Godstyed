@@ -1,9 +1,9 @@
-# 그레이트 소드(기본)·낫창(PRE=scy) 1~6단계를 같은 축척·같은 가드 높이로 한 줄에.  python great_line.py <나온 jpg> [실루엣 1]     5·6단계 그림은 lineup.sh 가 만든 ln_sword_great_*.png
+# 그레이트 소드(기본)·낫창(PRE=scy)·배틀엑스(PRE=axe) 1~6단계를 같은 축척·같은 가드 높이로 한 줄에.  python great_line.py <나온 jpg> [실루엣 1]     5·6단계 그림은 lineup.sh 가 만든 ln_sword_great_*.png
 import sys, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from glow_cmp import bloom
-W = 'D:/god/exports/weapons/'; H = 1500; sil = len(sys.argv) > 2; PRE = os.environ.get('PRE', 'low'); LN = 'ln_sword_scythe_' if PRE == 'scy' else 'ln_sword_great_'; N = ('녹슨 낫창', '벼린 낫창', '흑철의 낫창', '균열의 낫창', '보라 낫창', '보라 낫창') if PRE == 'scy' else ('녹슨 그레이트 소드', '벼린 그레이트 소드', '흑철의 그레이트 소드', '균열의 그레이트 소드', '심연의 그레이트 소드', '종언의 그레이트 소드'); G = ('커먼', '언커먼', '레어', '에픽', '레전더리', '데이사이드'); I = []
+W = 'D:/god/exports/weapons/'; H = 1500; sil = len(sys.argv) > 2; PRE = os.environ.get('PRE', 'low'); SET = {'scy': ('ln_sword_scythe_', '녹슨 낫창|벼린 낫창|흑철의 낫창|균열의 낫창|보라 낫창|보라 낫창'), 'axe': ('ln_sword_axe_', '녹슨 배틀엑스|벼린 배틀엑스|흑철의 배틀엑스|균열의 배틀엑스|백야의 배틀엑스|단죄의 배틀엑스')}; LN, N = SET.get(PRE, ('ln_sword_great_', '녹슨 그레이트 소드|벼린 그레이트 소드|흑철의 그레이트 소드|균열의 그레이트 소드|심연의 그레이트 소드|종언의 그레이트 소드')); N = N.split('|'); G = ('커먼', '언커먼', '레어', '에픽', '레전더리', '데이사이드'); I = []
 for t in range(1, 7):
     i = bloom(f'{W}{PRE}{t}_0.png' if t < 5 else f'{W}{LN}{t}.png', 1. if t > 3 else 0.); i = i.resize((round(i.width * H / i.height), H), 3); a = np.asarray(i, int); m = np.abs(a - a[4, 4]).max(2) > 9; bg = tuple(int(v) for v in a[4, 4]); xs = np.where(m.any(0))[0]
     if sil: i = Image.fromarray(np.where(m[..., None], 215, 18).astype('uint8').repeat(3, 2))

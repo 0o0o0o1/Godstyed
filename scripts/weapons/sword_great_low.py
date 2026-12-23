@@ -5,7 +5,7 @@
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); I = sys.argv.index('--'); TIER = int(sys.argv[I + 1]); VW = int(os.environ.get('V', 0)); sys.argv[I + 1] = '1'
 exec(open(os.path.join(HERE, 'sword_great.py'), encoding='utf-8').read().split("\n\ndef great_L():")[0]); AX = [(0, 0), (1300, 0)]
-OLD_ = G_; G_, C_, L_, E_ = {1: ('gl_rust', 'gl_rustdk', 'gl_hide', 'gl_rust'), 2: ('gl_iron', 'gl_dark', 'gl_hide2', 'gl_edge'), 3: ('gl_silver', 'gl_black', 'v_lacq', 'gl_edge'), 4: ('gl_silver4', 'gl_black', 'v_lacq', 'gl_edge4')}[TIER]
+OLD_ = G_; G_, C_, L_, E_ = {1: ('gl_rust', 'gl_rustdk', 'gl_hide', 'gl_rust'), 2: ('gl_iron', 'gl_dark', 'gl_hide2', 'gl_edge'), 3: ('gl_silver', 'gl_black', 'v_lacq', 'gl_edge'), 4: ('gl_silver4', 'gl_black', 'v_lacq', 'gl_edge4')}.get(TIER, ('x_trim', 'x_black', 'x_hide', 'x_edge'))
 for f_ in (star, ring, collar, rib, claw): f_.__defaults__ = tuple(G_ if d == OLD_ else d for d in f_.__defaults__)
 
 
