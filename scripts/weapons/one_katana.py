@@ -16,7 +16,10 @@ def kline(we, ws, top=6, tip=150, yb=852, n=30, wave=0.):            # (베는 �
 def kblade(we, ws, h, t=.17, wave=2.6, lit=0., body=None, n=64):     # 칼등 몸 + 베는 날 + 그 사이 물결선. lit = 물결선이 가드에서 위로 얼마나 빛나는지 0..1
     E, S = kline(we, ws); H, _ = kline(h, ws, wave=wave); edge([H[0]] + [(x - 3, y) for x, y in H[1:]], S, t, .035, .045, (body or C_, G_), n, ridge=.62, h1=.62); edge(E, [H[0]] + [(x + 7, y) for x, y in H[1:]], t * .80, .10, .02, (B1, E_), n, ridge=.60, h1=.55)
     if lit:
-        P = [p for p in H if p[1] > 852 - 846 * lit]; m = len(P) - 1; w = lambda i: (.35 + 2.5 * min(1, 2.2 * i / m)) if lit < 1 else 2.6 + .9 * i / m; edge([(x - w(i) * .8, y) for i, (x, y) in enumerate(P)], [(x + w(i) * 1.1, y) for i, (x, y) in enumerate(P)], t * .93, .008, .008, (W_, W_), n, h1=.9)
+        k0 = len(K.OBJ)
+        P = [p for p in H if p[1] > 852 - 846 * lit]; m = len(P) - 1; w = lambda i: (.35 + 2.5 * min(1, 2.2 * i / m)) if lit < 1 else 2.6 + .9 * i / m; edge([(x - w(i) * .8, y) for i, (x, y) in enumerate(P)], [(x + w(i) * 1.1, y) for i, (x, y) in enumerate(P)], t * .70, .008, .008, (W_, W_), n, h1=.9)
+        for o in K.OBJ[k0:]:
+            for v in o[0].data.vertices: v.co.x *= .12 + .88 * max(0, min(1, (1132 - v.co.z * 100 - 10) / 190)) ** .8      # 칼끝으로 갈수록 날과 함께 얇아짐
 def sliver(y0, y1, off, w=15, t=.10, mats=None, a=19):             # 칼등에서 갈라져 나와 나란히 흐르는 얇은 날 (잔상처럼): 뿌리는 칼등에 묻히고 끝은 바늘
     L = y0 - y1; o = lambda u: a + off * (1 - (1 - min(1, u * 1.35)) ** 2); W2 = lambda u: w * .5 * (math.sin(PI / 2 * min(1, .25 + u * 2.2))) * (1 - max(0, (u - .45) / .55) ** 1.5); U = [i / 24 for i in range(25)]
     edge([at(o(u) + W2(u), y0 - L * u) for u in U], [at(o(u) - W2(u), y0 - L * u) for u in U], t, .035, .025, mats or (C_, E_), 30)

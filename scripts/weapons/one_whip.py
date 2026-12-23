@@ -39,7 +39,7 @@ def pincer(m, k=1., rot=0., x=0., lit=False, cy=884):               # 전갈 집
     vane(f([(94, 2), (98, -30), (92, -78), (100, -140), (134, -208), (182, -262)]), .185 * k, .15, 0, (C_, B1), pk=.24, n=24, root=.12, be=.055)      # 큰 날: 팔꿈치에서 뾰족하게 나와 위로 휘어 바깥으로
     vane(f([(92, -36), (120, -58), (152, -92), (166, -140), (160, -176)]), .125 * k, .13, 0, (C_, B1), pk=.30, n=18, root=.40, be=.045)      # 마주 보는 날
     vane(f([(100, -20), (126, -24), (158, -44)]), .070 * k, .10, 0, D_, pk=.3, n=10, root=.6)      # 팔꿈치 가시
-    if lit: q = f([(98, -46), (96, -84), (102, -128), (122, -174)]); L = [tuple(v)[1:] for v in resample([V((0, *p)) for p in cr(q, 5)], 14)]; w = lambda i: 2.2 * k * math.sin(PI * min(1, .06 + i / 14 * .94)) + .1; edge([(px - w(i), py) for i, (px, py) in enumerate(L)], [(px + w(i), py) for i, (px, py) in enumerate(L)], .175, .008, .008, (W_, W_), 14, h1=.9)
+    if lit: q = f([(98, -46), (96, -84), (102, -128), (122, -174)]); L = [tuple(v)[1:] for v in resample([V((0, *p)) for p in cr(q, 5)], 14)]; w = lambda i: 2.2 * k * math.sin(PI * min(1, .06 + i / 14 * .94)) + .1; edge([(px - w(i), py) for i, (px, py) in enumerate(L)], [(px + w(i), py) for i, (px, py) in enumerate(L)], .128, .008, .008, (W_, W_), 14, h1=.9)
     for o in K.OBJ[k0:]:
         for v in o[0].data.vertices: v.co.x += x + .05 * (abs(v.co.y) / 1.5) ** 1.4 * (1 if x >= 0 else -1)
 def hilt(y0, y1, r, bands=2, wrap=None):                            # 자루: 겹쳐진 쇠 마디(목) + 감은 가죽 + 끝마디
@@ -81,7 +81,7 @@ def whp_5():                                                        # 레전더�
 def whp_6():                                                        # 데이사이드: 더 크게 굽이치는 꼬리, 길게 뻗은 미늘, 둘로 갈라진 빛나는 독침, 큰 집게와 다리
     C = Line(lambda u: 68 * math.sin(u * 5.6) * u ** .8, y1=66); cord(C, 0, C.L * .97); s = tail(C, 9, 96, 68, 38, 23, 13, {0: 1.2, 2: 1.75, 4: 2.15, 6: 1.3, 7: 1.95}, {1: 1.6, 3: 1.25, 5: 2.15, 8: 1.7}, .18, lit=9); a = [C.at(s - 2), C.at(s + 36)]
     P = a + [(a[1][0] - 6, 50), (a[1][0] - 62, -22), (a[1][0] - 138, -70)]; sting(P, .270, .16); sting([(a[1][0] + 8, a[1][1] + 16), (a[1][0] + 42, 62), (a[1][0] + 42, 2), (a[1][0] + 8, -56)], .135, .12)
-    L = [tuple(v)[1:] for v in resample([V((0, *p)) for p in cr(P, 6)], 24)][3:19]; w = lambda i: 2.6 * math.sin(PI * min(1, .05 + i / 15 * .95)) + .1; edge([(px - w(i), py) for i, (px, py) in enumerate(L)], [(px + w(i), py) for i, (px, py) in enumerate(L)], .185, .008, .008, (W_, W_), 16, h1=.9)
+    L = [tuple(v)[1:] for v in resample([V((0, *p)) for p in cr(P, 6)], 24)][3:19]; w = lambda i: 2.6 * math.sin(PI * min(1, .05 + i / 15 * .95)) + .1; edge([(px - w(i), py) for i, (px, py) in enumerate(L)], [(px + w(i), py) for i, (px, py) in enumerate(L)], .138, .008, .008, (W_, W_), 16, h1=.9)
     pincer(-1, 1.50, -10, lit=True); pincer(1, 1.24, -4, lit=True); heart(1.45, True)
     for m in (-1, 1): spur([(m * 16, 886), (m * 74, 896), (m * 104, 936), (m * 104, 990)], .105, (C_, B1), .06); spur([(m * 14, 894), (m * 44, 914), (m * 54, 962)], .080, (C_, G_), -.07)
     hilt(916, 1082, .100, 3); ring([(.09, z(1080)), (.14, z(1088)), (.11, z(1104)), (0, z(1114))], C_, 6, ang=12); spur([(2, 1090), (-14, 1122), (-62, 1140)], .16, (C_, B1)); spur([(0, 1092), (14, 1112), (38, 1118)], .09, (C_, G_))
