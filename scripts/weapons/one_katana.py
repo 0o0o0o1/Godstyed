@@ -82,4 +82,47 @@ def kat_6():                                                        # 데이사�
     calyx(1.28); tsuka(920, 1090, .110); cloth([(-4, 1102), (-36, 1118), (-84, 1108), (-130, 1066), (-176, 1034), (-250, 1030)], .110, .03, 28); cloth([(-4, 1106), (-40, 1126), (-96, 1124), (-146, 1092), (-188, 1076), (-226, 1082)], .080, -.04, 26)
 
 
-show(globals()['kat_%d' % TIER]); exec("M = Matrix() if VW == 0" + AXE_.split("\nM = Matrix() if VW == 0")[1].replace("Matrix.Translation((0, .45, 0)) if VW == 3", "Matrix() if VW == 3").replace("'7.2,6.3' if TIER < 6 else '7.05,6.9'", "'2.6,4.6'"))
+# ── 새 5·6단계 두 안 (2026-12-23 사용자: 꽃잎 가드가 "너무 정신없어서 아쉬워 문어같아" → "새로운 디자인으로 다시 찾아서 카타나 해줘", "5,6단계 2개", "각각 두개씩 4개야")
+#   인터넷 사진의 공통점: 긴 선 하나를 살리고 꾸밈은 칼날 자체·밑동에만. ALT=a 잔상(칼등 뒤를 나란히 따라오는 날) / ALT=b 초승 활대(붉은 칼몸 + 칼끝에서 손잡이까지 한 번에 휘는 검은 활대). 버린 안: 칼날을 여러 조각으로 벤 '부서진 칼' (빨간 줄이 반복돼 이발소 간판 같음)
+def echo(a, w, y1, t=.12, mats=None, y0=862, tip=130, lit=0., gap=7, n=40):      # 잔상 날: a = 칼 가운데에서 떨어진 자리, y1 = 끝 높이, lit = 앞 날과의 틈에서 새는 빛
+    E, S = [at(a + w, y1)], [at(a + w, y1)]
+    for f in (.12, .30, .52, .76): E.append(at(a + w * (1 - f ** .70), y1 + tip * f)); S.append(at(a + w, y1 + tip * f))
+    for i in range(n + 1): y = y1 + tip + (y0 - y1 - tip) * i / n; E.append(at(a, y)); S.append(at(a + w, y))
+    edge(E, S, t, .070, .014, mats or (C_, E_), n + 8, ridge=.50, h1=.55); yc = y0 - 34 + a * .35; plate(G([at(a - gap - 1, yc + 12), at(a + w * .55, yc + 2), at(a + w + 3, yc - 20), at(a + w + 5, 862), at(a - gap - 1, 862)]), 0, t + .055, C_, bev=.022, ang=22); ya = y1 + tip * .95; Y = [ya + (y0 - 14 - ya) * i / n for i in range(n + 1)]; g = lambda i: min(1, i / n * 5)
+    edge([at(a - gap * g(i) - .4, y) for i, y in enumerate(Y)], [at(a + 1, y) for y in Y], t * .5, .006, .006, (G_, G_), n, h1=.9)
+    if lit: q = lambda i: lit * (.25 + 1.0 * math.sin(PI * min(1, i / n * .92 + .04)) ** .8); edge([at(a - gap / 2 - q(i), y) for i, y in enumerate(Y)], [at(a - gap / 2 + q(i), y) for i, y in enumerate(Y)], t * .74, .006, .006, (W_, W_), n, h1=.9)
+def guard_(L, y=872):                                               # 가드 = 곧은 칼날 막대 [(좌우, 길이, 끝 높이(위 -), 폭, 앞뒤 자리, 재질짝)]: 구부리지 않음
+    for m, lg, dy, w, x, mt in L: vane([(0, y), (m * lg * .34, y + dy * .22), (m * lg * .68, y + dy * .56), (m * lg, y + dy)], w, .15, x, mt, pk=.30, root=.8)
+def seat(r, y=868, mat=None, v=.42, dx=0.): moved(Matrix.Translation((0, dx / 100, 0)), ring, [(r * .72, z(y + 9)), (r, z(y + 3)), (r, z(y - 3)), (r * .78, z(y - 9))], mat or G_, 8, v, ang=14)      # 날들이 꽂히는 납작한 받침쇠
+
+
+def kata_5():                                                       # 첫째 안 5: 날 무늬 전체가 빛나고, 붉은 잔상 날이 칼등을 길게 따라옴
+    kblade(35, 21, 13, .175, 2.8, 1.); echo(28, 21, 256, .130, R_, tip=150); habaki(788, 862, 35, 21, .22, C_); seat(.56, dx=6); guard_([(-1, 124, -46, .160, .02, D_), (1, 118, 34, .145, .02, D_), (-1, 80, 10, .100, -.05, R_)]); tsuka(888, 1092, .108)
+
+
+def kata_6():                                                       # 첫째 안 6: 잔상 날 둘이 층층이 겹쳐 칼끝이 세 번 지나간 것처럼 보이고, 틈에서 핏빛이 샘
+    kblade(38, 22, 15, .185, 3.0, 1.); echo(30, 23, 158, .140, tip=165, lit=1.); echo(59, 18, 372, .115, R_, tip=145, gap=6); habaki(780, 862, 38, 22, .24, C_); seat(.70, dx=16)
+    guard_([(-1, 152, -66, .185, .03, D_), (1, 146, 46, .165, .03, D_), (-1, 104, 2, .115, -.06, R_), (1, 112, -8, .110, -.06, R_)]); tsuka(890, 1090, .110); ring([(.075, z(1118)), (.05, z(1128)), (0, z(1156))], C_, 6, ang=14)
+
+
+def bow_(a, w, y1, yt, fl, t=.15, over=0., mats=None, lit=0., n=60):     # 활대: 칼끝에서 칼등 뒤를 따라 내려와 손잡이 바깥까지 한 번에 휘는 검은 날. a = 떨어진 자리, over = 칼끝에서 바깥으로 벌어짐, fl = 손잡이 쪽에서 바깥으로 벌어짐, yt = 아래 끝
+    X_ = lambda y: cx(y) + a + over * max(0, (y1 + 260 - y) / 260) ** 1.8 + (fl * ((y - 800) / (yt - 800)) ** 1.9 if y > 800 else 0); E, S = [], []
+    for i in range(n + 1): u = i / n; y = y1 + (yt - y1) * u; h = w * .5 * min(1, (u / .15)) ** .80 * min(1, ((1 - u) / .20)) ** .85; E.append((X_(y) - h, y)); S.append((X_(y) + h, y))
+    edge(E, S, t, .045, .045, mats or (C_, E_), n, ridge=.40, h1=.5)
+    if lit: L_ = [p for p in E if y1 + 170 < p[1] < 846]; m = len(L_) - 1; q = lambda i: lit * math.sin(PI * (.03 + .94 * i / m)) ** .6; edge([(x - .8 - q(i) * 1.45, y) for i, (x, y) in enumerate(L_)], [(x - .4, y) for x, y in L_], t * .60, .006, .006, (W_, W_), m, h1=.9)
+def strut(x0, x1, y, dy=-22, h=13, t=.085): plate(G([at(x0, y + h), at(x1, y + dy + h * .45), at(x1, y + dy - h * .45), at(x0, y - h)]), 0, t, C_, bev=.018, ang=24)      # 칼날과 활대를 잇는 비스듬한 다리
+
+
+def katb_5():                                                       # 둘째 안 5: 붉은 칼몸 + 칼등 뒤를 한 번에 휘어 내려오는 검은 활대, 둘 사이는 트여 있어 가벼움
+    globals()['cx'] = lambda y: 134 * max(0, (852 - y) / 846) ** 1.9
+    kblade(32, 17, 9, .165, 2.6, 0, 'x_crim'); bow_(34, 18, 66, 972, 34, .145, -10, lit=.9); [strut(13, 28, y, d) for y, d in ((764, -20), (560, -24), (318, -26))]
+    habaki(792, 862, 32, 17, .21, C_); seat(.44, dx=2); guard_([(-1, 112, -34, .145, 0, D_)]); tsuka(888, 1092, .106)
+
+
+def katb_6():                                                       # 둘째 안 6: 활대가 칼끝을 넘어 솟고 아래로는 손잡이를 감싸며 끝까지 내려와, 칼 전체가 큰 초승달 하나가 됨
+    globals()['cx'] = lambda y: 150 * max(0, (852 - y) / 846) ** 1.9
+    kblade(37, 19, 11, .175, 3.0, 0, 'x_crim'); bow_(44, 25, -44, 1104, 78, .165, 24, lit=1.2); [strut(15, 35, y, d, 15) for y, d in ((752, -24), (596, -28), (388, -30))]
+    habaki(784, 862, 37, 19, .23, C_); seat(.50, dx=3); guard_([(-1, 150, -58, .180, .02, D_), (-1, 92, 6, .110, -.05, R_)]); tsuka(888, 1090, .108); ring([(.075, z(1116)), (.05, z(1126)), (0, z(1152))], C_, 6, ang=14)
+
+
+show(globals()['kat%s_%d' % (os.environ.get('ALT', ''), TIER)]); exec("M = Matrix() if VW == 0" + AXE_.split("\nM = Matrix() if VW == 0")[1].replace("Matrix.Translation((0, .45, 0)) if VW == 3", "Matrix() if VW == 3").replace("'7.2,6.3' if TIER < 6 else '7.05,6.9'", "'2.6,4.6'"))
