@@ -992,7 +992,8 @@
   "town2_ht_walk_test": "72089165705451",
   "town2_sidewalk_unify": "91989989176317",
   "town2_sidewalk_curves": "107159946964790",
-  "town2_s_road": "134248953536786"
+  "town2_s_road": "134248953536786",
+  "W3Test": "131514383856380"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1097,7 +1098,9 @@
   "Zone_gas": "110245206866354",
   "Zone_clock": "104439201204059",
   "Zone_alley": "137756533800302",
-  "cinderbrand_legendary": "92673417622492"
+  "cinderbrand_legendary": "92673417622492",
+  "battle_axe_legendary": "118969694880674",
+  "frostwing_rapier_legendary": "106872985841003"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1997,6 +2000,20 @@
    "Normal": "99236519662371",
    "Roughness": "81481221385286",
    "Emissive": "124495241077624"
+  },
+  "battle_axe_legendary": {
+   "Color": "112554712652232",
+   "Emissive": "132934280482522",
+   "Metalness": "119765459936903",
+   "Normal": "77679854626375",
+   "Roughness": "92128528106888"
+  },
+  "frostwing_rapier_legendary": {
+   "Color": "111233690933925",
+   "Emissive": "107826736757685",
+   "Metalness": "125650118221757",
+   "Normal": "138657568136753",
+   "Roughness": "128854652349285"
   }
  },
  "Weapons3FX": {
