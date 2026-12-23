@@ -1,0 +1,12 @@
+# 보라 무기: 보랏빛 번짐(게임의 블룸 자리)을 얹고 사용자 사진과 나란히.  python glow_cmp.py <사진 png> <나온 jpg> <렌더 png…>
+import sys
+import numpy as np
+from PIL import Image, ImageFilter
+def bloom(f, k=1.):
+    i = Image.open(f).convert('RGB'); a = np.asarray(i, float) / 255; m = np.clip((a[..., 2] - a[..., 1] - .22) * 1.8, 0, 1); M = Image.fromarray((m * 255).astype('uint8')); s = i.height / 1000
+    for r, w in ((3, .35), (12, .45), (45, .60)): b = np.asarray(M.filter(ImageFilter.GaussianBlur(r * s)), float)[..., None] / 255; a = 1 - (1 - a) * (1 - np.clip(b * w * k * np.array([.50, .20, 1.]), 0, 1))
+    return Image.fromarray((a * 255).astype('uint8'))
+if __name__ == '__main__':
+    I = [Image.open(sys.argv[1]).convert('RGB')] + [bloom(f) for f in sys.argv[3:]]; h = 1000; I = [i.resize((round(i.width * h / i.height), h), 3) for i in I]; o = Image.new('RGB', (sum(i.width for i in I), h)); x = 0
+    for i in I: o.paste(i, (x, 0)); x += i.width
+    o.save(sys.argv[2], quality=90); print(o.size)

@@ -141,6 +141,61 @@ def horn(n):       # 짐승 뿔: 뿌리는 검고 끝으로 갈수록 바랜 뼈
     c = n.mix(n.mul(n.st(g, .46, .70), .55), c, (.018, .012, .009)); c = n.mix(n.mul(n.st(n.sub(1., n.ao(.12)), .15, .8), .8), c, (.008, .006, .005)); return c, 0., n.mixf(n.st(g, .4, .7), .40, .58), n.mul(g, .6), .008
 
 
+def cells(n, scale, off=(0, 0, 0), sc=(1, 1, 1)):                    # 보로노이 칸마다 다른 밝기 (붓으로 나눠 칠한 면 느낌)
+    v = n.new('ShaderNodeTexVoronoi'); n.l.new(n.pos(sc, off), v.inputs['Vector']); v.inputs['Scale'].default_value = scale; q = n.new('ShaderNodeSeparateColor'); n.l.new(v.outputs['Color'], q.inputs[0]); return q.outputs[0]
+
+
+def paint_dir(n, lo=-.55, hi=.90):                                 # 손으로 칠한 듯한 명암: 위·왼쪽을 보는 면은 밝고 아래를 보는 면은 어둡게 (색에 구움)
+    g = n.new('ShaderNodeNewGeometry'); d = n.new('ShaderNodeVectorMath', operation='DOT_PRODUCT'); n.l.new(g.outputs['Normal'], d.inputs[0]); d.inputs[1].default_value = (.42, -.45, .79); return n.st(d.outputs['Value'], lo, hi)
+
+
+def chip(n, dark, mid, light, deep, rough=.52, met=.30, crack=1., e0=.017):     # 깨져 나간 검은 돌쇠: 각진 면마다 밝기가 다르고, 금은 아주 드물게, 모서리는 가는 밝은 줄
+    a = cells(n, 4.6, (3, 1, 2)); b = cells(n, 10., (1, 5, 4)); w = n.noise(2.4, 3, .55, off=(6, 2, 1), dist=.6); f = n.add(n.add(n.mul(a, .34), n.mul(b, .14)), n.add(n.mul(n.st(w, .35, .70), .20), n.mul(paint_dir(n), .42))); c = n.mix(n.m('MINIMUM', f, 1.), dark, mid)
+    d = n.voro(4.6, feat='DISTANCE_TO_EDGE', off=(3, 1, 2)); k = n.mul(n.mul(n.sub(1., n.st(d, .006, .020)), n.st(n.noise(2.6, 2, .5, off=(8, 3, 5)), .60, .68)), crack); c = n.mix(n.mul(k, .75), c, deep)
+    m = n.noise(11., 3, .55, off=(3, 3, 9)); e = n.st(n.add(n.edge(e0), n.mul(n.sub(m, .5), .05)), .030, .085); cv = n.st(n.sub(1., n.ao(.16)), .22, .92); c = n.mix(n.mul(cv, .86), c, deep); c = n.mix(n.mul(e, .85), c, light)
+    return c, n.mixf(cv, met, .1), n.mixf(e, n.add(rough, n.mul(n.sub(b, .5), .16)), rough * .7), n.add(n.mul(a, .40), n.add(n.mul(k, -.9), n.mul(m, .22))), .008
+
+
+def gilt(n, dk=(.030, .019, .014), md=(.190, .134, .098), lt=(.560, .450, .350), cv_=(.018, .010, .007)):       # 바랜 은금 테: 그늘진 면은 짙은 갈색, 빛 받는 면은 베이지, 능선은 크림빛 가는 줄
+    b = n.noise(2.6, 3, .5, off=(3, 7, 1), dist=1.); a = cells(n, 6., (2, 4, 1)); f = n.add(n.mul(paint_dir(n, -.35, .95), .80), n.add(n.mul(n.sub(b, .5), .55), n.mul(n.sub(a, .5), .22))); c = n.mix(n.st(f, .0, .50), dk, md); c = n.mix(n.st(f, .42, .95), c, lt); m = n.noise(13., 3, .55, off=(3, 3, 9))
+    cv = n.st(n.sub(1., n.ao(.16)), .14, .80); c = n.mix(n.mul(cv, .85), c, cv_); e = n.st(n.add(n.edge(.013), n.mul(n.sub(m, .5), .05)), .030, .085); c = n.mix(n.mul(e, .92), c, (1., .91, .78)); return c, n.mixf(cv, .55, .2), n.mixf(e, n.add(.38, n.mul(n.sub(b, .5), .2)), .26), n.add(n.mul(a, .30), n.mul(m, .3)), .006
+
+
+def braid(n, k, f, two):       # 자루: 비스듬히 감은 검은 가죽끈 (two = 마름모로 엇갈려 감음)
+    x = n.xyz(); t = n.mul(n.m('ARCTAN2', x['Y'], x['X']), k / 6.2832); z = n.mul(x['Z'], f); tri = lambda q: n.mul(n.m('ABSOLUTE', n.sub(n.m('FRACT', q), .5)), 2.); u = tri(n.add(t, z)); v = tri(n.sub(z, t)) if two else tri(n.add(n.mul(z, .5), n.mul(t, -1.))); h = n.m('MINIMUM', u, v) if two else n.m('MINIMUM', u, n.add(v, .06)); gr = n.sub(1., n.st(h, .05, .17)); hi = n.mul(n.st(h, .14, .22), n.sub(1., n.st(h, .24, .46)))
+    b = n.noise(3., 3, .5, off=(2, 6, 1)); c = n.mix(n.mul(n.st(b, .30, .70), n.add(.35, n.mul(paint_dir(n), .65))), (.0085, .0068, .0068), (.036, .028, .027)); c = n.mix(n.mul(hi, .50), c, (.135, .104, .092)); c = n.mix(n.mul(gr, .95), c, (.002, .0015, .0015)); return c, 0., n.mixf(hi, .55, .42), n.add(n.st(h, .0, .34), n.mul(b, .1)), .028
+
+
+def veins(n, scale, w, off=(0, 0, 0), sc=(1, 1, .45), amt=.5):        # 갈라진 틈으로 새는 빛줄기 0..1
+    d = n.voro(scale, feat='DISTANCE_TO_EDGE', off=off, sc=sc); g = n.st(n.noise(1.9, 3, .55, off=(off[0] + 5, 2, off[2])), .62 - amt * .25, .74 - amt * .25); return n.mul(n.sub(1., n.st(d, w * .25, w)), g)
+
+
+def pale(n):       # 옅은 유리 같은 칼날: 깎인 면마다 밝기가 다르고 그늘은 보랏빛, 모서리는 흰 줄
+    a = cells(n, 3.4, (2, 1, 6), (1, 1, .55)); f = n.add(n.mul(paint_dir(n, -.7, .9), .55), n.add(n.mul(a, .30), n.mul(n.st(n.noise(2.2, 3, .5, off=(1, 4, 2), dist=.8), .35, .65), .25))); c = n.mix(n.st(f, .05, .55), (.180, .115, .400), (.560, .490, .720)); c = n.mix(n.st(f, .42, .90), c, (.95, .92, 1.)); v = veins(n, 2.6, .030, (3, 1, 2)); c = n.mix(n.mul(v, .5), c, (.45, .22, .95)); e = n.st(n.edge(.016), .03, .09); c = n.mix(n.mul(e, .9), c, (1., .97, 1.))
+    cv = n.st(n.sub(1., n.ao(.2)), .3, .95); c = n.mix(n.mul(cv, .7), c, (.05, .02, .13)); return c, .25, .24, n.mul(a, .3), .006, n.mix(e, (.40, .20, .95), (.85, .75, 1.)), n.add(n.mul(v, .45), n.add(n.mul(e, .16), n.mul(cv, .08)))
+
+
+def abyss(n, amt):   # 검은 결정 몸 + 새어 나오는 보랏빛 금
+    r = chip(n, (.0050, .0036, .0085), (.040, .030, .058), (.46, .36, .62), (.0035, .002, .006), .40, .3, .5); v = veins(n, 2.1, .055, (4, 2, 1), amt=amt); v2 = veins(n, 4.4, .035, (1, 7, 3), amt=amt * .8); t = n.m('MINIMUM', n.add(v, n.mul(v2, .6)), 1.); return (*r, n.mix(n.st(t, .3, 1.), (.26, .045, 1.), (.80, .55, 1.)), n.mul(t, 1.5 * amt + .35))
+
+
+def lit(n, lo, hi, s0, s1, a=None):   # 스스로 빛나는 결정: 정면은 희게, 가장자리는 짙은 보라
+    w = n.new('ShaderNodeLayerWeight'); w.inputs[0].default_value = .35; f = n.sub(1., n.st(w.outputs['Facing'], .05, .85)); g = n.st(n.noise(3.2, 4, .6, off=(2, 3, 5), dist=1.6), .35, .68); l_ = n.sub(1., n.st(n.m('ABSOLUTE', n.sub(n.noise(2.6, 3, .55, off=(7, 1, 2), dist=2.2), .5)), .004, .045)); k = n.m('MINIMUM', n.add(n.mul(n.m('POWER', f, 2.4), .62), n.add(n.mul(g, .12), n.mul(l_, .45))), 1.); e = n.st(n.edge(.014), .03, .10); k = n.mx(k, e); r = (n.mix(k, lo, hi), 0., .15, 0., 0., n.mix(k, lo, hi), n.mixf(k, s0, s1)); return r if a is None else (*r, a(n, g, e))
+
+
+def silk(n):       # 보랏빛 불꽃 천: 가운데는 비치고 가장자리·길이 결은 밝음 (UV: x 길이, y 폭 0..1)
+    t = n.new('ShaderNodeTexCoord'); q = n.new('ShaderNodeSeparateXYZ'); n.l.new(t.outputs['UV'], q.inputs[0]); m = n.new('ShaderNodeMapping'); n.l.new(t.outputs['UV'], m.inputs[0]); m.inputs[3].default_value = (1.1, 3.4, 1); w = n.new('ShaderNodeTexNoise'); n.l.new(m.outputs[0], w.inputs['Vector']); w.inputs['Scale'].default_value = 1.7; w.inputs['Detail'].default_value = 4; w.inputs['Distortion'].default_value = 1.3
+    e = n.m('POWER', n.m('ABSOLUTE', n.sub(n.mul(q.outputs[1], 2.), 1.)), 5.); s = n.sub(1., n.st(n.m('ABSOLUTE', n.sub(w.outputs[0], .5)), .006, .050)); g = n.st(w.outputs[0], .36, .66); k = n.m('MINIMUM', n.add(n.mul(e, .85), n.add(n.mul(s, .34), n.mul(g, .20))), 1.); c = n.mix(k, (.050, .008, .230), (.560, .270, 1.)); return c, 0., .3, 0., 0., c, n.mixf(k, .55, 1.25), n.m('MINIMUM', n.add(.24, n.mul(k, .85)), 1.)
+
+
+def lacquer(n):    # 자루: 검보라 옻칠
+    b = n.noise(3., 3, .5, sc=(1, 1, .3), off=(2, 6, 1)); c = n.mix(n.mul(n.st(b, .3, .7), n.add(.3, n.mul(paint_dir(n), .7))), (.0055, .004, .009), (.050, .038, .068)); e = n.st(n.edge(.012), .03, .09); return n.mix(n.mul(e, .7), c, (.36, .28, .46)), .3, .26, n.mul(b, .1), .004
+
+
+def ruby(n):       # 붉은 보석: 빛나지 않고 깎인 면마다 밝기만 다름
+    ge = n.new('ShaderNodeNewGeometry'); dt = n.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; n.l.new(ge.outputs['True Normal'], dt.inputs[0]); dt.inputs[1].default_value = (.35, -.62, .70); c = n.mix(n.st(dt.outputs['Value'], -.45, .85), (.090, .002, .004), (.72, .020, .022)); return n.mix(n.mul(n.st(n.edge(.010), .04, .14), .55), c, (1., .36, .30)), 0., .12, 0., 0.
+
+
 MATS = {
     'f_edge': lambda n: field(n, (.600, .600, .580), (.830, .830, .810), (.95, .95, .93), .34, lines='y', cloud=.55, la=.35, hair=.5, stain=((.20, .19, .175), .35)),
     'f_body': lambda n: field(n, (.0125, .0125, .0130), (.068, .067, .066), (.40, .40, .39), .36, cloud=.75, hair=.45),
@@ -155,6 +210,22 @@ MATS = {
     'f_horn': lambda n: horn(n),
     'f_flag': lambda n: gsoft(n, (.200, .180, .145), (.420, .385, .320), (.62, .58, .50), (.05, .035, .022), .92, stripe=.45),
     'f_cloth': lambda n: gsoft(n, (.360, .325, .265), (.500, .460, .385), (.68, .64, .56), (.05, .035, .022), .9),
+    'h_stone': lambda n: chip(n, (.0075, .0064, .0070), (.058, .051, .053), (.62, .50, .40), (.006, .004, .0035)),
+    'h_plate': lambda n: chip(n, (.028, .025, .027), (.235, .218, .224), (.86, .78, .68), (.022, .015, .012), .42, .4, .6),
+    'h_trim': lambda n: gilt(n),
+    'h_wrap': lambda n: braid(n, 2, 5.0, False),
+    'h_quilt': lambda n: braid(n, 3, 4.8, True),
+    'h_gem': lambda n: ruby(n),
+    'v_trim': lambda n: gilt(n, (.070, .050, .072), (.340, .275, .268), (.820, .740, .690), (.022, .012, .030)),
+    'v_blade': lambda n: pale(n),
+    'v_core': lambda n: abyss(n, .45),
+    'v_core2': lambda n: abyss(n, 1.),
+    'v_lacq': lambda n: lacquer(n),
+    'v_glow': lambda n: lit(n, (.20, .045, .90), (.46, .22, 1.), 1.0, 1.25),
+    'v_glass': lambda n: lit(n, (.060, .010, .300), (.400, .200, .950), .45, 1.15),
+    'v_orb': lambda n: lit(n, (.055, .006, .300), (.66, .34, 1.), .45, 1.5),
+    'v_gem': lambda n: lit(n, (.16, .025, .62), (.74, .46, 1.), .5, 1.25),
+    'v_veil': lambda n: silk(n),
     's_edge': lambda n: sharp(n, (.50, .53, .58), (.74, .77, .82), (.95, .97, 1.), .17, lines='y', la=.30, hair=.6),
     's_body': lambda n: sharp(n, (.050, .055, .066), (.105, .114, .134), (.60, .64, .70), .27),
     's_groove': lambda n: sharp(n, (.012, .013, .017), (.022, .024, .030), (.10, .11, .13), .35, hair=0, scr=0),
@@ -227,10 +298,12 @@ MATS = {
 
 
 def make(name):
-    mat = bpy.data.materials.new('W_' + name); mat.use_nodes = True; n = N(mat); n.n.clear(); c, m, r, h, bs = MATS[name](n)
+    mat = bpy.data.materials.new('W_' + name); mat.use_nodes = True; n = N(mat); n.n.clear(); c, m, r, h, bs, *ex = MATS[name](n)
     ao = n.ao(.35); c = n.mix(n.mul(n.sub(1., ao), .55), c, (.004, .0035, .003)); bv = n.new('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .024 if name[:2] == 'g_' else .005 if name[:2] in ('s_', 'f_') else .010 if name not in ('cloth', 'rag', 'leather', 'leather_black', 'cord') else .004
     bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = bs; n.link(h, bp.inputs['Height']); n.l.new(bv.outputs[0], bp.inputs['Normal'])
     p = n.new('ShaderNodeBsdfPrincipled'); n.link(c, p.inputs['Base Color']); n.link(m, p.inputs['Metallic']); n.link(r, p.inputs['Roughness']); n.l.new(bp.outputs[0], p.inputs['Normal']); out = n.new('ShaderNodeOutputMaterial'); n.l.new(p.outputs[0], out.inputs[0])
+    if ex: n.link(ex[0], p.inputs['Emission Color']); n.link(ex[1], p.inputs['Emission Strength'])                    # 보라 무기: 스스로 빛나는 곳
+    if len(ex) > 2: n.link(ex[2], p.inputs['Alpha'])
     if name == 'g_glow': p.inputs['Emission Color'].default_value = (1., .72, .40, 1); p.inputs['Emission Strength'].default_value = 4.2
     if name == 's_glow': p.inputs['Emission Color'].default_value = (.74, .88, 1., 1); p.inputs['Emission Strength'].default_value = 5.
     if name == 'g_gem':                                           # 결정: 깎인 면마다 밝기가 다른 같은 빛
