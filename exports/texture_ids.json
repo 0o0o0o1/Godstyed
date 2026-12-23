@@ -1109,7 +1109,9 @@
   "frostwing_rapier_uncommon": "101053560096576",
   "frostwing_rapier_rare": "134711381903766",
   "frostwing_rapier_epic": "72578319327822",
-  "cinderbrand_uncommon": "129218818998220"
+  "cinderbrand_uncommon": "129218818998220",
+  "cinderbrand_rare": "117825692495496",
+  "cinderbrand_epic": "104987344420659"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -2081,6 +2083,20 @@
    "Metalness": "76325154209463",
    "Normal": "100082619399645",
    "Roughness": "83171805253034"
+  },
+  "cinderbrand_rare": {
+   "Color": "91374243348168",
+   "Emissive": "74660170580676",
+   "Metalness": "109409846275324",
+   "Normal": "135461671026651",
+   "Roughness": "116885723523935"
+  },
+  "cinderbrand_epic": {
+   "Color": "129941781278991",
+   "Emissive": "99449895523237",
+   "Metalness": "127275765971540",
+   "Normal": "107208413000455",
+   "Roughness": "98278066936358"
   }
  },
  "Weapons3FX": {

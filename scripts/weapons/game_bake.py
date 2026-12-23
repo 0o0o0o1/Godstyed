@@ -49,7 +49,7 @@ def soup():
         for p in q.data.polygons: allf.append([b0 + i for i in p.vertices]); own.append((m, p.index))
     return BVHTree.FromPolygons(allv, allf)
 bv = soup(); ga = math.pi * (3 - 5 ** .5); D = [V((math.sqrt(1 - z * z) * math.cos(ga * i), math.sqrt(1 - z * z) * math.sin(ga * i), z)) for i in range(72) for z in (1 - 2 * (i + .5) / 72,)]
-def outward():                                                      # 면의 안팎 바로잡기: 로블록스는 뒤집힌 면을 그리지 않음. 이어진 조각마다 하늘이 더 많이 보이는 쪽을 바깥으로, 얇은 판은 뒷면도 만듦
+def outward(ms=None):                                                      # 면의 안팎 바로잡기: 로블록스는 뒤집힌 면을 그리지 않음. 이어진 조각마다 하늘이 더 많이 보이는 쪽을 바깥으로, 얇은 판은 뒷면도 만듦
     global bv
     fl = ds = 0; ad = 0.
     def sky(f, sg):
@@ -59,6 +59,7 @@ def outward():                                                      # 면의 안
                 if d.dot(n) > .08: k += 1; h += bv.ray_cast(p + n * .0004, d, 12)[0] is None
         return h / max(k, 1)
     for m, q in LO.items():
+        if ms is not None and m not in ms: continue
         bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update(); seen = set(); dup = []; B = {}
         for f0 in bm.faces:
             if f0 in seen: continue
@@ -77,7 +78,7 @@ def outward():                                                      # 면의 안
             for v in {v for f in nf for v in f.verts}: v.co += v.normal * .0012        # 앞면과 똑같은 자리에 겹치지 않게
         bm.to_mesh(q.data); bm.free(); q.data.update()
     bv = soup(); say('안팎: 뒤집음', fl, '뒷면 더함', ds, '넓이 %.2f' % ad)
-if not PROJ: outward()
+outward([m for m in LO if NT[m] <= 12000] if PROJ else None)      # 투영하는 자루도 얇은 날은 바로잡음 (뒤집힌 칼끝·갈고리 끝이 '안 보이는 면'으로 지워졌었음)
 vis = {m: set() for m in LO}
 for f, (m, i) in zip(allf, own):
     a, b, c = (allv[k] for k in f[:3]); n = (b - a).cross(c - a); 
@@ -89,12 +90,12 @@ for f, (m, i) in zip(allf, own):
     if any(bv.ray_cast(p + n * .0004, d, 12)[0] is None for d in D if d.dot(n) > .04 for p in S_): vis[m].add(i)
 for m, q in LO.items():
     bm = bmesh.new(); bm.from_mesh(q.data); bm.faces.ensure_lookup_table(); keep = {bm.faces[i] for i in vis[m]}
-    keep |= {f for k in list(keep) for v in k.verts for f in v.link_faces} if PROJ else {f for k in list(keep) for e in k.edges for f in e.link_faces}
+    for _ in range(2 if PROJ and NT[m] <= 12000 else 1): keep |= {f for k in list(keep) for v in k.verts for f in v.link_faces} if PROJ else {f for k in list(keep) for e in k.edges for f in e.link_faces}      # 얇은 날은 넉넉히 남김 (칼끝·갈고리 끝이 지워졌었음)
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in keep], context='FACES'); bm.to_mesh(q.data); bm.free()
 for m in [m for m in LO if not len(LO[m].data.polygons)]: bpy.data.objects.remove(LO.pop(m))
 now = {m: len(q.data.polygons) for m, q in LO.items()}; say('보이는 면만', now)
 if sum(now.values()) > TGT:
-    base = {m: min(v, 2500) for m, v in now.items()}; rest = max(0, TGT - sum(base.values()))    # 재질마다 2,500 은 남기고 나머지를 큰 것에 나눔 (고르게 줄이면 가는 칼끝이 뭉툭해짐)
+    base = {m: min(v, 3500) for m, v in now.items()}; rest = max(0, TGT - sum(base.values()))    # 재질마다 3,500 은 남기고 나머지를 큰 것에 나눔 (고르게 줄이면 가는 칼끝이 뭉툭해짐)
     for m, q in LO.items(): dec(q, max(.01, min(1., (base[m] + rest * now[m] / sum(now.values())) / now[m])))
 for m, q in LO.items():
     if PROJ:

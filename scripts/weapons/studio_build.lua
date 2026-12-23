@@ -37,6 +37,7 @@ local function ghost(name, size, parent)
 	local p = Instance.new("Part") p.Name = name p.Size = size p.Transparency = 1 p.CanCollide = false p.CanQuery = false p.CanTouch = false p.Massless = true p.CastShadow = false p.TopSurface = Enum.SurfaceType.Smooth p.BottomSurface = Enum.SurfaceType.Smooth p.Parent = parent return p
 end
 local function weld(h, p) local c = Instance.new("WeldConstraint") c.Part0 = h c.Part1 = p c.Parent = p end
+-- Body.Color 는 어둡게: 그림을 다 받기 전에는 이 색이 발광 세기만큼 빛나서, 흰색이면 무기 전체가 하얗게 번쩍임 (받은 뒤에는 색이 안 보임)
 local MESH = {}
 local function meshId(id) -- 모델 에셋 안의 메시 ID
 	if not MESH[id] then local a = IS:LoadAsset(id) MESH[id] = a:FindFirstChildWhichIsA("MeshPart", true).MeshId a:Destroy() end
@@ -48,7 +49,7 @@ local function build(name, w, fx)
 	local m = Instance.new("Model") m.Name = name
 	local h = ghost("Handle", Vector3.new(0.2, K.handle, 0.2), m)
 	local b = IS:CreateMeshPartAsync(meshId(w.model), Enum.CollisionFidelity.Box, Enum.RenderFidelity.Automatic)
-	b.Name = "Body" b.Size = b.Size * k b.Material = Enum.Material.Metal b.Color = Color3.new(1, 1, 1) b.CanCollide = false b.CanQuery = false b.CanTouch = false b.Massless = true
+	b.Name = "Body" b.Size = b.Size * k b.Material = Enum.Material.Metal b.Color = Color3.fromRGB(40, 40, 44) b.CanCollide = false b.CanQuery = false b.CanTouch = false b.Massless = true
 	b.CFrame = h.CFrame * CFrame.new(Vector3.new(-(w.lo[1] + w.hi[1]) / 2 * k, 0, 0) + at((w.lo[2] + w.hi[2]) / 2, (w.lo[3] + w.hi[3]) / 2)) b.Parent = m
 	local sa = Instance.new("SurfaceAppearance")
 	sa.ColorMapContent = Content.fromAssetId(w.Color) sa.NormalMapContent = Content.fromAssetId(w.Normal) sa.MetalnessMapContent = Content.fromAssetId(w.Metalness) sa.RoughnessMapContent = Content.fromAssetId(w.Roughness)
