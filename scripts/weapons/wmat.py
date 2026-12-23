@@ -298,8 +298,12 @@ MATS = {
     's_ember': lambda n: ((1., .10, .02), 0., .4, 0., 0.),      # 망치 4단계 돌 틈의 잉걸불 (5·6단계의 붉은 보석과 같은 색)
     's_blood': lambda n: ((1., .02, .08), 0., .4, 0., 0.),      # 카타나: 핏빛 날 무늬
     's_ice': lambda n: ((.20, .60, 1.), 0., .4, 0., 0.),       # 레이피어: 서리 빛
-    's_amber': lambda n: ((1., .45, .08), 0., .4, 0., 0.),     # 등불 철퇴: 호박 불빛
-    'x_cloth': lambda n: forge(n, (.0100, .0018, .0024), (.052, .0070, .0095), (.135, .020, .025), (.21, .040, .044), (.0025, .0006, .0008), .86, 0.),      # 해진 검붉은 천
+    's_amber': lambda n: ((1., .45, .08), 0., .4, 0., 0.),     # 사슬검: 호박 불빛
+    's_star': lambda n: ((.20, 1., .60), 0., .4, 0., 0.),      # 철퇴: 운석의 푸른 초록빛
+    'x_crim': lambda n: forge(n, (.014, .0016, .0026), (.090, .0075, .0130), (.330, .030, .042), (.86, .30, .30), (.004, .0006, .0009), .30, .55, keep=.8),      # 검붉게 옻칠한 얇은 쇠 (꽃잎 가드)
+    'x_cloth': lambda n: forge(n, (.022, .0022, .0034), (.105, .0090, .0140), (.270, .027, .036), (.42, .060, .070), (.005, .0008, .0011), .80, 0.),      # 검붉은 천·꽃잎
+    'x_icd': lambda n: forge(n, (.004, .014, .040), (.020, .070, .160), (.085, .240, .440), (.62, .88, 1.), (.0015, .005, .014), .12, .25, keep=.7, grad=.3),      # 깊은 얼음 속
+    'x_ice': lambda n: forge(n, (.035, .072, .125), (.165, .285, .415), (.470, .660, .820), (.92, .98, 1.), (.008, .020, .040), .16, .15, keep=.8, grad=.2),      # 서리 유리
     's_glow': lambda n: ((.85, .93, 1.), 0., .4, 0., 0.),      # 서늘한 흰빛 (모든 등급 같은 색)
     'g_edge': lambda n: game(n, (.23, .26, .33), (.52, .56, .64), (.96, .97, 1.), (.030, .038, .060), .22, .85, grad=(1., 6.8, .6), facet=.6),
     'g_edgeold': lambda n: game(n, (.21, .215, .235), (.42, .43, .455), (.84, .84, .83), (.040, .032, .030), .32, .8, patch=((.30, .105, .040), (.42, .165, .060)), patchamt=.12),
@@ -371,7 +375,7 @@ def make(name):
     if len(ex) > 2: n.link(ex[2], p.inputs['Alpha'])
     if name == 'g_glow': p.inputs['Emission Color'].default_value = (1., .72, .40, 1); p.inputs['Emission Strength'].default_value = 4.2
     if name == 's_ember': p.inputs['Emission Color'].default_value = (1., .050, .010, 1); p.inputs['Emission Strength'].default_value = 1.7
-    if name in ('s_blood', 's_ice', 's_amber'): q_ = {'s_blood': (1., .014, .070, 1.7), 's_ice': (.13, .50, 1., 2.2), 's_amber': (1., .34, .045, 2.2)}[name]; p.inputs['Emission Color'].default_value = (*q_[:3], 1); p.inputs['Emission Strength'].default_value = q_[3]
+    if name in ('s_blood', 's_ice', 's_amber', 's_star'): q_ = {'s_blood': (1., .014, .070, 1.7), 's_ice': (.13, .50, 1., 2.2), 's_amber': (1., .25, .018, 1.9), 's_star': (.030, 1., .16, 1.35)}[name]; p.inputs['Emission Color'].default_value = (*q_[:3], 1); p.inputs['Emission Strength'].default_value = q_[3]
     if name == 's_glow': p.inputs['Emission Color'].default_value = (.74, .88, 1., 1); p.inputs['Emission Strength'].default_value = 5.
     if name == 'g_gem':                                           # 결정: 깎인 면마다 밝기가 다른 같은 빛
         ge = n.new('ShaderNodeNewGeometry'); dt = n.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; n.l.new(ge.outputs['True Normal'], dt.inputs[0]); dt.inputs[1].default_value = (.45, -.55, .70)
