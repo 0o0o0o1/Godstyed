@@ -65,7 +65,7 @@ def relief(out, hf, mat, res=4., holes=(), rim=0., x0=0., ang=60, seed=1, ky=1.6
     for h in H: i, _ = inside(h, C); keep &= ~i
     Vo = np.asarray([tuple(v) for v in vo]); _, D = inside(O, Vo)
     for h in H: D = np.minimum(D, inside(h, Vo)[1])
-    edge_ = D < 1e-3; T = [rim if e else max(.05, hf(p[0], p[1], d)) for p, d, e in zip(Vo, D, edge_)]; bm = bmesh.new(); F = [bm.verts.new(P3((x0 + t, p[0], p[1]))) for p, t in zip(Vo, T)]; Bk = [f if (e and rim == 0) else bm.verts.new(P3((x0 - t, p[0], p[1]))) for f, p, t, e in zip(F, Vo, T, edge_)]; cnt = {}
+    edge_ = D < 1e-3; T = [(max(.05, rim(p[0], p[1])) if callable(rim) else rim) if e else max(.05, hf(p[0], p[1], d)) for p, d, e in zip(Vo, D, edge_)]; bm = bmesh.new(); F = [bm.verts.new(P3((x0 + t, p[0], p[1]))) for p, t in zip(Vo, T)]; Bk = [f if (e and rim == 0) else bm.verts.new(P3((x0 - t, p[0], p[1]))) for f, p, t, e in zip(F, Vo, T, edge_)]; cnt = {}
     for f, k in zip(fo, keep):
         if not k: continue
         for S_, q in ((F, f), (Bk, f[::-1])):
@@ -77,3 +77,6 @@ def relief(out, hf, mat, res=4., holes=(), rim=0., x0=0., ang=60, seed=1, ky=1.6
             if (b_, a) not in cnt: bm.faces.new((F[b_], F[a], Bk[a], Bk[b_]))
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); return mesh_(bm, mat, ang)
 def smp(P, k=6): return [tuple(p) for p in cr(P, k)]
+def edge_in(E, off, win=16, y0=None):                                # 날선 E 에서 안쪽으로 off 만큼 들어간 매끈한 선 (이 빠진 자리는 넓게 돌아감). off = 수 또는 off(높이)
+    ys = np.arange(E[0][1], E[-1][1] + .1, 3.); xs = np.interp(ys, [p[1] for p in E], [p[0] for p in E]); m = max(1, int(win / 3)); p = np.pad(xs, m, 'edge'); mx = np.max([p[i:i + len(xs)] for i in range(2 * m + 1)], 0); p = np.pad(mx, m, 'edge'); sm = np.mean([p[i:i + len(xs)] for i in range(2 * m + 1)], 0); xs = np.maximum(sm, xs + 1.5)
+    return [(float(x + (off(y) if callable(off) else off)), float(y)) for x, y in zip(xs, ys)]
