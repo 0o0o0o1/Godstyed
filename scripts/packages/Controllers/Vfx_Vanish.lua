@@ -45,7 +45,7 @@ type Veil = {
 	character: Model,
 	value: number,
 	parts: { [Instance]: boolean },
-	guis: { [Instance]: boolean }, -- 남 화면에서 꺼 둔 것 (이름표·입자·광선·빛·하이라이트) → 끝나면 다시 켬
+	guis: { [Instance]: boolean }, -- 남 화면에서 꺼 두는 것 (이름표·입자·광선·빛·하이라이트). true = 켜진 것을 끔 → 끝나면 다시 켬
 	conns: { RBXScriptConnection },
 	highlight: Highlight?,
 	dim: ColorCorrectionEffect?,
@@ -58,19 +58,27 @@ local function ownerOf(character: Model): Player?
 	return Players:GetPlayerFromCharacter(character)
 end
 
+-- 켜져 있으면 끄고, 끝날 때 다시 켜도록 적어 둔다
+local function hush(v: Veil, d: Instance)
+	if (d :: any).Enabled then
+		v.guis[d] = true
+		(d :: any).Enabled = false
+		if d:IsA("ParticleEmitter") then
+			d:Clear()
+		end
+	end
+end
+
 local function track(v: Veil, d: Instance)
 	if d:IsA("BasePart") or d:IsA("Decal") then
 		v.parts[d] = true
 	elseif v.value >= 1 and (d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam")
 		or d:IsA("Light") or d:IsA("Fire") or d:IsA("Smoke") or d:IsA("Sparkles") or d:IsA("Highlight")) then
-		-- 남에게는 이름표·체력바와 무기 빛·입자·광선도 숨김 (투명도로는 안 숨겨짐)
-		if (d :: any).Enabled then
-			v.guis[d] = true
-			(d :: any).Enabled = false
-			if d:IsA("ParticleEmitter") then
-				d:Clear()
-			end
-		end
+		-- 남에게는 캐릭터 안의 표시와 무기 빛·입자·광선도 숨김 (투명도로는 안 숨겨짐).
+		-- 지금 꺼져 있는 것도 지켜본다: 은신 중에 다른 코드가 켜는 것이 있음 (무기 테두리는 0.5초마다 다시 고르고, 창을 닫으면 테두리가 되돌아옴).
+		-- 머리 위 이름·체력바는 PlayerGui 에 있어서 여기가 아니라 MonsterBarController.StealthAnchor 가 맡음
+		v.guis[d] = false
+		hush(v, d)
 	end
 end
 
@@ -137,8 +145,9 @@ local function reveal(character: Model, token: {}?)
 			(part :: any).LocalTransparencyModifier = 0
 		end
 	end
-	for gui in v.guis do
-		if gui.Parent then
+	for gui, wasOn in v.guis do
+		-- OutlineWanted = false: 숨어 있는 동안 꺼지기로 바뀐 테두리 (악명, HighlightHideController 와 같은 약속)
+		if wasOn and gui.Parent and gui:GetAttribute("OutlineWanted") ~= false then
 			(gui :: any).Enabled = true
 		end
 	end
@@ -180,8 +189,8 @@ local function veil(character: Model, life: number)
 		end
 		-- 다른 컨트롤러가 다시 켜도 꺼 둠 (무기 빛 등)
 		for gui in v.guis do
-			if gui.Parent and (gui :: any).Enabled then
-				(gui :: any).Enabled = false
+			if gui.Parent then
+				hush(v, gui)
 			end
 		end
 	end))

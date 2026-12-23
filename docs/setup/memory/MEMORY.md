@@ -17,3 +17,4 @@
 - [지형 화면 확인은 카메라 세워 두고](studio-capture-terrain-lod.md) — screen_capture 에 좌표를 바로 주면 거친 지형이 찍힘, CurrentCamera 옮기고 6~20초 뒤 좌표 없이 찍기
 - [아이콘 룬 느낌](icon-rune-style.md) — 기존 라이트 비석·헤비 돌 느낌 그대로, 룬 문양만 교체(획은 칼날 모양), 견본은 기존 것과 나란히
 - [무기 외형 방향](weapon-look-direction.md) — 원래 커먼·언커먼 느낌을 잇기, 가늘고 날카롭게(유치·묵직 금지), 등급 색 금지, 실루엣은 다르게, 사용자가 보낸 사진이 기준, 오로라 띠·동그란 고리/톱니 금지
+- [두 명 시험](studio-two-player-test.md) — StudioTestService 로 서버+클라이언트 2명 시험 가능, 남의 화면은 복제 흉내 말고 이걸로
