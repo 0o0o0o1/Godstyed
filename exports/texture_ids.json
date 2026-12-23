@@ -1111,7 +1111,8 @@
   "frostwing_rapier_epic": "72578319327822",
   "cinderbrand_uncommon": "129218818998220",
   "cinderbrand_rare": "117825692495496",
-  "cinderbrand_epic": "104987344420659"
+  "cinderbrand_epic": "104987344420659",
+  "cinderbrand_common": "120608584293992"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -2006,11 +2007,11 @@
  },
  "Weapons3": {
   "cinderbrand_legendary": {
-   "Color": "137227125494507",
-   "Metalness": "114589664634848",
-   "Normal": "95944976890856",
-   "Roughness": "111013620507637",
-   "Emissive": "129594015085499"
+   "Color": "85009697347349",
+   "Metalness": "131904915654276",
+   "Normal": "96859350739021",
+   "Roughness": "120363070344413",
+   "Emissive": "83232347620774"
   },
   "battle_axe_legendary": {
    "Color": "112554712652232",
@@ -2092,11 +2093,17 @@
    "Roughness": "116885723523935"
   },
   "cinderbrand_epic": {
-   "Color": "129941781278991",
-   "Emissive": "99449895523237",
-   "Metalness": "127275765971540",
-   "Normal": "107208413000455",
-   "Roughness": "98278066936358"
+   "Color": "76474911369088",
+   "Emissive": "92174322683349",
+   "Metalness": "113238586602632",
+   "Normal": "75150800463583",
+   "Roughness": "137263460671906"
+  },
+  "cinderbrand_common": {
+   "Color": "113213020878928",
+   "Normal": "94126962762745",
+   "Metalness": "130795110528333",
+   "Roughness": "76695442838651"
   }
  },
  "Weapons3FX": {
@@ -2111,6 +2118,62 @@
   },
   "w3fx_smoke": {
    "Id": "99226251404202"
+  }
+ },
+ "Weapons3Icons": {
+  "icon_battle_axe_common": {
+   "Id": "98993162593258"
+  },
+  "icon_battle_axe_deicide": {
+   "Id": "80403674105994"
+  },
+  "icon_battle_axe_epic": {
+   "Id": "128540790132581"
+  },
+  "icon_battle_axe_legendary": {
+   "Id": "103443332655877"
+  },
+  "icon_battle_axe_rare": {
+   "Id": "117642164581071"
+  },
+  "icon_battle_axe_uncommon": {
+   "Id": "114779223519692"
+  },
+  "icon_cinderbrand_common": {
+   "Id": "119639606788302"
+  },
+  "icon_cinderbrand_deicide": {
+   "Id": "105369933249000"
+  },
+  "icon_cinderbrand_epic": {
+   "Id": "103174477536941"
+  },
+  "icon_cinderbrand_legendary": {
+   "Id": "90461772328339"
+  },
+  "icon_cinderbrand_rare": {
+   "Id": "121153914277944"
+  },
+  "icon_cinderbrand_uncommon": {
+   "Id": "113422797722556"
+  },
+  "icon_frostwing_rapier_common": {
+   "Id": "102377882477038"
+  },
+  "icon_frostwing_rapier_deicide": {
+   "Id": "123280017875711"
+  },
+  "icon_frostwing_rapier_epic": {
+   "Id": "115383316445874"
+  },
+  "icon_frostwing_rapier_legendary": {
+   "Id": "101857321918096"
+  },
+  "icon_frostwing_rapier_rare": {
+   "Id": "72530323106579"
+  },
+  "icon_frostwing_rapier_uncommon": {
+   "Id": "81667937353874"
   }
  }
 }

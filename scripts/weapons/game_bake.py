@@ -170,7 +170,7 @@ def save(a, ch):
     if a.ndim == 2: a = np.repeat(a[..., None], 3, 2)
     n = a.shape[0]; im = bpy.data.images.new('s', n, n, is_data=True); im.colorspace_settings.name = 'Non-Color'; im.pixels.foreach_set(np.dstack([a, np.ones((n, n), 'f4')]).astype('f4').ravel()); im.filepath_raw = f'{OUT}{NAME}_{ch}.png'; im.file_format = 'PNG'; im.save(); bpy.data.images.remove(im)
 def half(a): return (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
-C, MR, EMI = (spread(np.clip(x[..., :3], 0, 8)) for x in (C, MR, EMI)); NO = spread(NO[..., :3]); nv = NO * 2 - 1; nv[~np.isfinite(nv)] = 0; ln = np.linalg.norm(nv, axis=2, keepdims=True); nv = np.where(ln > .2, nv / np.maximum(ln, 1e-6), (0, 0, 1)); NO = nv * .5 + .5
+C, MR, EMI = (spread(np.clip(x[..., :3], 0, 8)) for x in (C, MR, EMI)); NO = spread(NO[..., :3]); nv = NO * 2 - 1; nv[~np.isfinite(nv)] = 0; ln = np.linalg.norm(nv, axis=2, keepdims=True); nv = np.where(ln > .2, nv / np.maximum(ln, 1e-6), (0, 0, 1)); nv = np.where(nv[..., 2:3] < 0, -nv, nv) if PROJ else nv; NO = nv * .5 + .5      # 투영: 견본의 뒤집힌 면에서 구운 방향은 거꾸로라 되돌림 (칼끝이 검게 보였음)
 es = EMI.max(2); q1 = np.minimum(es, 1)[..., None]; C = np.clip(C * (1 - q1) + EMI / np.maximum(es, 1)[..., None], 0, 1); es = np.where(es > .004, es / np.maximum(C.max(2), 1e-3), 0)      # 게임에서 색 × 발광 = 견본의 빛 색이 되게
 top = float(np.percentile(es[cov], 99.7)) if (es[cov] > .02).any() else 0.
 save(srgb(C), 'Color'); save(NO, 'Normal'); save(half(np.clip(MR[..., 0], 0, 1)), 'Metalness'); save(half(np.clip(MR[..., 1], .04, 1)), 'Roughness')
