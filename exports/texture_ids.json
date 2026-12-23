@@ -1096,7 +1096,8 @@
   "Zone_dept": "86672735023784",
   "Zone_gas": "110245206866354",
   "Zone_clock": "104439201204059",
-  "Zone_alley": "137756533800302"
+  "Zone_alley": "137756533800302",
+  "cinderbrand_legendary": "92673417622492"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1987,6 +1988,29 @@
   "Relic_judgment_halo": {
    "Id": "117863458238276",
    "old": "82702888015999"
+  }
+ },
+ "Weapons3": {
+  "cinderbrand_legendary": {
+   "Color": "119425291838815",
+   "Metalness": "134219443151324",
+   "Normal": "99236519662371",
+   "Roughness": "81481221385286",
+   "Emissive": "124495241077624"
+  }
+ },
+ "Weapons3FX": {
+  "w3fx_ash": {
+   "Id": "103644828317780"
+  },
+  "w3fx_frostfly": {
+   "Id": "80927137867626"
+  },
+  "w3fx_sliver": {
+   "Id": "115785934555846"
+  },
+  "w3fx_smoke": {
+   "Id": "99226251404202"
   }
  }
 }

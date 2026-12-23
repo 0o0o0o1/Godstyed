@@ -38,7 +38,7 @@ def _req(method, url, key, body=None, ctype=None):
     raise RuntimeError("재시도 4번 실패")
 
 
-CHANNELS = {"Color", "Normal", "Roughness", "Metalness"}
+CHANNELS = {"Color", "Normal", "Roughness", "Metalness", "Emissive"}
 
 
 def _split(stem):
