@@ -4,9 +4,9 @@
 --   시전 (phase 없음)  내 캐릭터는 이동 방향(서 있으면 바라보는 쪽)으로 살짝 대시 (SKILL.dashSpeed × dashTime, 벽에서 멈춤) — 분신은 누른 자리에 남음
 --                      castDelay 뒤 몸을 숨김 — 남: 완전히 안 보임(이름표·무기 포함) / 파티원: 아주 흐린 윤곽 / 나: 반투명 + 검은 보라 실루엣
 --                      나만: 발밑 검은 연기 + 화면이 살짝 어두워짐 + 작은 소리 (남에게는 이펙트·소리 없음, 분신만 보임 — 분신은 서버가 만듦)
---   분신 사라짐 "decoy"  분신 자리에 검은 연기 (나만. 사용자: 남은 이펙트가 아예 안 보여야 하고 스킬을 쓴지도 몰라야 함)
---   남 화면에는 어떤 연기·빛·소리도 없음: 연출이 오는 즉시(분신과 같은 순간) 내 몸만 숨김
---   끝 "end"           몸이 다시 보임, 내 화면 효과 거둠
+--   분신 사라짐 "decoy"  분신 자리에 검은 연기 (모두에게 보임. 2026-12-23 사용자: 사라질 때는 남들한테도 효과가 보이게)
+--   시전 때 남 화면에는 어떤 연기·빛·소리도 없음 (스킬을 쓴지도 모르게): 연출이 오는 즉시(분신과 같은 순간) 내 몸만 숨김
+--   끝 "end"           몸이 다시 보임 + 나타난 자리에 같은 검은 연기 (모두에게 보임. 2026-12-23 사용자), 내 화면 효과 거둠. 소리는 나만
 -- 숨김은 화면마다 LocalTransparencyModifier (매 프레임 다시 적용: 카메라 스크립트가 내 몸 값을 바꾸는 것을 덮음)
 
 local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 멈추는 시간 (은신 화면·지속도 멈춤)
@@ -58,10 +58,12 @@ local function ownerOf(character: Model): Player?
 	return Players:GetPlayerFromCharacter(character)
 end
 
--- 켜져 있으면 끄고, 끝날 때 다시 켜도록 적어 둔다
-local function hush(v: Veil, d: Instance)
+-- 켜져 있으면 끈다. remember 면 끝날 때 다시 켜도록 적어 둔다
+local function hush(v: Veil, d: Instance, remember: boolean)
 	if (d :: any).Enabled then
-		v.guis[d] = true
+		if remember then
+			v.guis[d] = true
+		end
 		(d :: any).Enabled = false
 		if d:IsA("ParticleEmitter") then
 			d:Clear()
@@ -78,7 +80,7 @@ local function track(v: Veil, d: Instance)
 		-- 지금 꺼져 있는 것도 지켜본다: 은신 중에 다른 코드가 켜는 것이 있음 (무기 테두리는 0.5초마다 다시 고르고, 창을 닫으면 테두리가 되돌아옴).
 		-- 머리 위 이름·체력바는 PlayerGui 에 있어서 여기가 아니라 MonsterBarController.StealthAnchor 가 맡음
 		v.guis[d] = false
-		hush(v, d)
+		hush(v, d, not d:GetAttribute("SwingTrail")) -- 검흔(SwingTrails)은 잠깐 켜졌다 꺼지는 것: 다시 켜면 켜진 채 남는다
 	end
 end
 
@@ -129,6 +131,14 @@ local function smoke(ctx: Kit.Ctx, at: Vector3, count: number, size: number)
 		(glow :: any).FlipbookStartRandom = false
 	end)
 	glow:Emit(math.ceil(count * 0.5))
+end
+
+-- 사라지거나 다시 나타나는 자리의 연기 (모두에게 보임): 몸 높이의 잉크 연기 + 바닥에 퍼지는 고리
+local function puff(name: string, at: Vector3, ignore: { Instance })
+	local ctx = Kit.begin(name, 1.2)
+	table.insert(ignore, ctx.folder)
+	smoke(ctx, at, 10, 5)
+	Kit.smokeRing(ctx, Kit.ground(at, ignore), 2.6, { duration = 0.6, count = 6, color = SMOKE, light = 0.6 })
 end
 
 local function reveal(character: Model, token: {}?)
@@ -190,7 +200,7 @@ local function veil(character: Model, life: number)
 		-- 다른 컨트롤러가 다시 켜도 꺼 둠 (무기 빛 등)
 		for gui in v.guis do
 			if gui.Parent then
-				hush(v, gui)
+				hush(v, gui, gui:IsA("Highlight")) -- 은신 중에 켜진 것은 테두리만 되돌린다 (나머지는 잠깐 켜지는 연출)
 			end
 		end
 	end))
@@ -296,16 +306,16 @@ function Vanish.play(payload: any, character: Model)
 	if phase == nil then
 		onCast(payload, character)
 	elseif phase == "decoy" then
-		-- 분신이 연기로 사라짐 (나만. 남에게는 연기 없이 사라짐)
-		if ownerOf(character) ~= player then
-			return
-		end
-		local ctx = Kit.begin("VanishDecoy", 1.2)
-		local at = payload.origin.Position
-		smoke(ctx, at, 10, 5)
-		Kit.smokeRing(ctx, Kit.ground(at, { ctx.folder }), 2.6, { duration = 0.6, count = 6, color = SMOKE, light = 0.6 })
+		-- 분신이 연기로 사라짐 (은신이 끝나거나 분신이 맞았을 때, 모두에게 보임)
+		puff("VanishDecoy", payload.origin.Position, {})
 	elseif phase == "end" then
 		reveal(character, nil)
+		-- 다시 나타나는 연기: 내 화면에 보이는 몸 자리에서 (서버 자리는 움직이는 중이면 조금 어긋남).
+		-- 은신을 이어 쓰거나(refresh) 캐릭터가 이미 치워졌으면 나타나는 것이 아니므로 없음
+		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and character:IsDescendantOf(workspace) and payload.reason ~= "refresh" then
+			puff("VanishReveal", root.Position, { character })
+		end
 		if ownerOf(character) == player then
 			Kit.sound(SOUNDS.reveal)
 		end

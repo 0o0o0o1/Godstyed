@@ -26,7 +26,7 @@
    본보기: `parking_layout.py`·`parking_build.py`·`parking_textures.py`·`parking_place.py`.
 3. **건물을 다 지은 뒤**: 콘크리트·미장 더미 (⑦-9 보류분), ⑦ 구조물 붕괴 → 분위기 (누런 먼지 낮) — 아래 ⑦ 기획 줄.
 4. **사용자가 할 일**: place 저장 (마을 82342558870429, 상가), 카메라 천장 문제의 **Controllers 패키지 게시** (0-18, 기록 문서) — 이미 했으면 이 줄을 지울 것.
-   Ctrl 달리기 + 은신 이름표 숨김 (2026-12-23): **Controllers 만 게시** 대기 — `Town_기록.md` "Ctrl 달리기 · 은신".
+   Ctrl 달리기 + 은신 이름표 숨김·연기 (2026-12-23): **Controllers 만 게시** 대기 (이 PC Studio 에 열린 마을에만 있음, 닫기 전에 게시) — `Town_기록.md` "Ctrl 달리기 · 은신".
    도감 등급 칩·상가 등급 모습 (2026-12-21): **Controllers·Services·Shared 패키지 게시** 대기 — `docs/handoff/도감_등급칩.md`.
 
 **녹 파트 규칙**: 마을 place 는 CorrodedMetal 을 `Town_RustDark` 로 덮어씀. 새 녹 파트는 Color 의 가장 밝은 채널을 252 로 올리고 원래 색을 속성 `OrigColor` 에 둔다.

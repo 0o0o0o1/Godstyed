@@ -2,7 +2,9 @@
 -- StudioTestService 로 진짜 서버 1 + 클라이언트 2 를 띄운다. 임시 스크립트는 끝나면 지운다.
 -- 보는 쪽(두 번째 플레이어) 화면에서 숨은 플레이어의 몸·이펙트·머리 위 표시·소리가 남아 있는지 글로 돌려준다.
 -- 경우 다섯: timeout(시간 끝) / attack(공격으로 끊음) / pop(분신이 맞아 사라짐) / party(파티원) / death(죽음)
--- 정상: 은신 중 보이는 파트 0, 켜진 이펙트 없음, MonsterBar@분신 켜짐(pop 뒤에는 꺼짐), 기본이름표=None. 파티원만 흐린 몸 + MonsterBar@본인
+-- 정상: 은신 중 보이는 파트 0, 켜진 이펙트 없음, MonsterBar·StatusIcons@분신 켜짐(pop 뒤에는 @본인 꺼짐), 기본이름표=None. 파티원만 흐린 몸 + MonsterBar@본인.
+-- "연기"는 보는 쪽 화면에서 경우마다 두 번: VanishDecoy(분신이 사라진 자리) + VanishReveal(다시 나타난 몸 자리, 거리 약 0).
+-- 시전 때 나는 연기(폴더 이름 "Vanish")는 쓴 사람 화면에만 있어야 한다
 local STS = game:GetService("StudioTestService")
 local SSS, SPS, RS = game:GetService("ServerScriptService"), game:GetService("StarterPlayer").StarterPlayerScripts, game:GetService("ReplicatedStorage")
 
@@ -46,6 +48,8 @@ task.spawn(function()
 			local party = if mode == "party" then "시험" else nil
 			a:SetAttribute("PartyId", party) b:SetAttribute("PartyId", party)
 			task.wait(0.2)
+			game:GetService("CollectionService"):AddTag(a.Character, "StatusTarget") -- 상태 아이콘 판도 만들어 같이 잰다 (StatusIcons)
+			task.wait(0.3)
 			remote:FireClient(b, a, "before")
 			task.wait(0.5)
 			local payload = Skill.fxPayload(a, "vanish")
@@ -94,6 +98,28 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local remote = RS:WaitForChild("TmpVanishProbe", 60)
 local FX = { "ParticleEmitter", "Trail", "Beam", "Light", "Fire", "Smoke", "Sparkles", "Highlight", "BillboardGui", "SurfaceGui" }
+-- 이 화면에 생긴 은신 연기: 어느 것인지(폴더 이름), 숨은 사람 몸·분신 자리에서 얼마나 떨어졌는지, 그때 몸이 보이는지
+local watching, decoyAt = nil, nil
+RunService.Heartbeat:Connect(function()
+	local folder = workspace:FindFirstChild("StealthDecoys")
+	local m = folder and folder:FindFirstChildOfClass("Model")
+	if m then decoyAt = m:GetPivot().Position end
+end)
+workspace.DescendantAdded:Connect(function(d)
+	if d.Name ~= "VanishInk" then return end
+	local kind = d.Parent and d.Parent.Name
+	RunService.PreRender:Wait()
+	RunService.Heartbeat:Wait()
+	local n = 0
+	for _, e in d:GetDescendants() do
+		if e:IsA("ParticleEmitter") then n += 1 end
+	end
+	local c = watching and watching.Character
+	local root = c and c:FindFirstChild("HumanoidRootPart")
+	local torso = c and (c:FindFirstChild("UpperTorso") or c:FindFirstChild("Torso"))
+	remote:FireServer(("  연기 %s: 이미터 %d개, 몸에서 %.1f, 분신 자리에서 %.1f, 몸 숨김값 %.2f"):format(tostring(kind), n,
+		root and (root.Position - d.Position).Magnitude or -1, decoyAt and (decoyAt - d.Position).Magnitude or -1, torso and torso.LocalTransparencyModifier or -1))
+end)
 local function look(target, tag)
 	local c = target.Character
 	if not c then remote:FireServer(tag .. ": 캐릭터 없음") return end
@@ -130,6 +156,7 @@ local function look(target, tag)
 		decoy and decoy.Name or "없음", gap, dh and dh.DisplayDistanceType.Name or "-", dh and dh.DisplayName or "-"))
 end
 remote.OnClientEvent:Connect(function(target, tag)
+	watching = target
 	if tag == "start" then
 		-- 처음 몇 프레임에 새는지: 그리기 직전 값
 		for i = 1, 4 do
@@ -147,6 +174,15 @@ remote.OnClientEvent:Connect(function(target, tag)
 			glow.FillTransparency = 1
 			glow.Parent = c
 		end
+		-- 휘두르던 검흔 흉내: 은신 직전·도중에 켜졌다가 끝나면 꺼져 있어야 한다 ("after" 에 TmpSwing 이 나오면 안 됨)
+		local swing = c and c:FindFirstChild("TmpSwing")
+		if c and not swing then
+			swing = Instance.new("Trail")
+			swing.Name = "TmpSwing"
+			swing:SetAttribute("SwingTrail", true)
+			swing.Parent = c
+		end
+		if swing and (tag == "before" or tag == "hidden") then swing.Enabled = true end
 		if tag == "before" and glow then glow.Enabled = false elseif tag == "hidden" and glow then glow.Enabled = true end
 		RunService.PreRender:Wait()
 		RunService.Heartbeat:Wait()
