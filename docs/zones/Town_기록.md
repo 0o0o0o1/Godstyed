@@ -1700,3 +1700,4 @@
 - **연기를 남에게도 (2026-12-23 사용자)**: 분신이 사라지는 자리와 쓴 사람이 다시 나타나는 자리에 같은 검은 연기(잉크 연기 + 바닥 고리)가 **모두에게** 보임. `Vfx.Vanish` 의 `puff` — 폴더 이름 `VanishDecoy`·`VanishReveal`. 시전 때 연기·소리와 끝 소리는 전처럼 쓴 사람만. 은신을 이어 쓰면(refresh) 나타나는 연기는 없음. 서버 코드는 그대로.
 - **검흔**: 은신 직전에 켜져 있던 휘두르기 궤적(`SwingTrail`)은 은신이 끝나도 다시 켜지 않음 (켜진 채 남을 수 있었음).
 - **다시 시험**: 두 명 시험에 연기·상태 아이콘·검흔 확인을 넣어 다시 돌림 — 다섯 경우 모두 보는 쪽 화면에 연기 두 번(분신 자리·몸 자리에서 거리 0). "timeout" 경우의 숨김 확인은 보는 쪽 창이 늦게 떠서 못 잼(앞선 실행에서 통과, 끝나는 방식이 같은 "party" 는 통과). 연기 모양은 혼자 플레이로 화면 확인. 연기를 사진으로 찍을 때는 반복 간격을 0.7초로 두지 말 것(찍는 간격과 같아 늘 빈 순간만 찍힘).
+- **튜토리얼 안내 글에 Ctrl (2026-12-23)**: `Shared.Config.TutorialConfig` move 단계 + `Shared.Data.LanguageData` 의 `Tutorial.Move.Text` = "W를 빠르게 두 번 누르거나 Ctrl을 누르면 달립니다. …". 저장소 `ko.tsv`·`LanguageData.lua` 의 같은 줄도 고침 (저장소 번역은 여전히 Studio 의 절반 크기 — 다시 빌드해 Studio 에 넣지 말 것). ⚠ Studio `LanguageData` 는 20만 바이트가 넘어 `.Source =` 로 못 씀 → `multi_edit` 이나 `ScriptEditorService:UpdateSourceAsync`.

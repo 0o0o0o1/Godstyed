@@ -642,7 +642,7 @@
 - | Click an exit to ping it | 탈출구를 클릭해 핑을 찍으세요
 Tutorial.Equip.Title | Equip your weapon | 무기를 장착하세요
 Tutorial.Move.Title | Go to the training dummy | 훈련용 허수아비로 가세요
-Tutorial.Move.Text | Hold Shift to sprint. Press Q to dash at least once on the way. | Shift를 누르고 있으면 달립니다. 가는 길에 Q로 대시를 한 번 이상 해 보세요.
+Tutorial.Move.Text | Double-tap W or press Ctrl to sprint. Press Q to dash at least once on the way. | W를 빠르게 두 번 누르거나 Ctrl을 누르면 달립니다. 가는 길에 Q로 대시를 한 번 이상 해 보세요.
 Tutorial.Attack.Title | Strike the training dummy | 훈련용 허수아비를 공격하세요
 Tutorial.Attack.Text | Click to attack. Keep clicking to chain a combo. | 클릭하면 공격합니다. 계속 클릭하면 연속 공격이 이어집니다.
 Tutorial.Buy.Title | Buy a bandage | 붕대를 사세요
