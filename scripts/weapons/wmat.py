@@ -188,6 +188,18 @@ def silk(n):       # 보랏빛 불꽃 천: 가운데는 비치고 가장자리·
     e = n.m('POWER', n.m('ABSOLUTE', n.sub(n.mul(q.outputs[1], 2.), 1.)), 5.); s = n.sub(1., n.st(n.m('ABSOLUTE', n.sub(w.outputs[0], .5)), .006, .050)); g = n.st(w.outputs[0], .36, .66); k = n.m('MINIMUM', n.add(n.mul(e, .85), n.add(n.mul(s, .34), n.mul(g, .20))), 1.); c = n.mix(k, (.050, .008, .230), (.560, .270, 1.)); return c, 0., .3, 0., 0., c, n.mixf(k, .55, 1.25), n.m('MINIMUM', n.add(.24, n.mul(k, .85)), 1.)
 
 
+def frost(n, q):   # 대검 6단계 가시 날: 옅은 유리(pale)에 보랏빛을 q 만큼 더함
+    r = list(pale(n)); r[0] = n.mix(q, r[0], (.25, .095, .82)); r[6] = n.add(r[6], q * .42); return tuple(r)
+
+
+def deep_core(n):  # 대검 심: 거의 검은 결정에 가는 보랏빛 금만 드문드문
+    r = chip(n, (.0040, .0028, .0075), (.034, .025, .052), (.42, .32, .60), (.0030, .0016, .006), .38, .3, .6); t = n.m('MINIMUM', n.add(n.mul(veins(n, 3.1, .022, (4, 2, 1), (1, 1, .32), .55), .8), n.mul(veins(n, 6.2, .020, (1, 7, 3), (1, 1, .40), .35), .5)), 1.); return (*r, n.mix(n.st(t, .3, 1.), (.17, .030, .95), (.46, .20, 1.)), n.mul(t, 1.35))
+
+
+def eyeball(n):    # 칼날에 박힌 눈: 무늬 없이 가운데가 밝은 보랏빛
+    w = n.new('ShaderNodeLayerWeight'); w.inputs[0].default_value = .30; f = n.sub(1., n.st(w.outputs['Facing'], .02, .80)); c = n.mix(f, (.09, .013, .55), (.33, .14, 1.)); return c, 0., .12, 0., 0., c, n.mixf(f, .5, 1.2)
+
+
 def lacquer(n):    # 자루: 검보라 옻칠
     b = n.noise(3., 3, .5, sc=(1, 1, .3), off=(2, 6, 1)); c = n.mix(n.mul(n.st(b, .3, .7), n.add(.3, n.mul(paint_dir(n), .7))), (.0055, .004, .009), (.050, .038, .068)); e = n.st(n.edge(.012), .03, .09); return n.mix(n.mul(e, .7), c, (.36, .28, .46)), .3, .26, n.mul(b, .1), .004
 
@@ -222,9 +234,17 @@ MATS = {
     'v_core2': lambda n: abyss(n, 1.),
     'v_lacq': lambda n: lacquer(n),
     'v_glow': lambda n: lit(n, (.20, .045, .90), (.46, .22, 1.), 1.0, 1.25),
-    'v_glass': lambda n: lit(n, (.060, .010, .300), (.400, .200, .950), .45, 1.15),
+    'v_glass': lambda n: frost(n, .72),
+    'g_stone': lambda n: chip(n, (.012, .008, .015), (.088, .068, .106), (.74, .64, .90), (.005, .002, .009), .48, .25, 1.2),
+    'g_trim': lambda n: gilt(n, (.052, .034, .070), (.310, .250, .318), (.88, .81, .92), (.016, .008, .030)),
+    'g_core': lambda n: deep_core(n),
+    'g_barb': lambda n: frost(n, .30),
+    'g_hot': lambda n: frost(n, .66),
+    'g_rim': lambda n: (*[(.80, .68, 1.), 0., .2, 0., 0.], (.74, .56, 1.), 1.05),
+    'g_eye': lambda n: eyeball(n),
+    'g_void': lambda n: ((.0025, .001, .007), 0., 1., 0., 0.),
     'v_orb': lambda n: lit(n, (.055, .006, .300), (.66, .34, 1.), .45, 1.5),
-    'v_gem': lambda n: lit(n, (.16, .025, .62), (.74, .46, 1.), .5, 1.25),
+    'v_gem': lambda n: lit(n, (.14, .022, .62), (.50, .24, 1.), .5, 1.2),
     'v_veil': lambda n: silk(n),
     's_edge': lambda n: sharp(n, (.50, .53, .58), (.74, .77, .82), (.95, .97, 1.), .17, lines='y', la=.30, hair=.6),
     's_body': lambda n: sharp(n, (.050, .055, .066), (.105, .114, .134), (.60, .64, .70), .27),
