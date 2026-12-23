@@ -295,6 +295,11 @@ MATS = {
     's_wire': lambda n: sharp(n, (.20, .20, .205), (.32, .32, .33), (.7, .7, .7), .3, hair=0, scr=0),
     's_leather': lambda n: gsoft(n, (.017, .015, .016), (.032, .028, .029), (.10, .090, .088), (.004, .003, .003), .58),
     's_cloth': lambda n: gsoft(n, (.115, .100, .080), (.185, .165, .135), (.33, .30, .25), (.02, .016, .012), .9),
+    's_ember': lambda n: ((1., .10, .02), 0., .4, 0., 0.),      # 망치 4단계 돌 틈의 잉걸불 (5·6단계의 붉은 보석과 같은 색)
+    's_blood': lambda n: ((1., .02, .08), 0., .4, 0., 0.),      # 카타나: 핏빛 날 무늬
+    's_ice': lambda n: ((.20, .60, 1.), 0., .4, 0., 0.),       # 레이피어: 서리 빛
+    's_amber': lambda n: ((1., .45, .08), 0., .4, 0., 0.),     # 등불 철퇴: 호박 불빛
+    'x_cloth': lambda n: forge(n, (.0100, .0018, .0024), (.052, .0070, .0095), (.135, .020, .025), (.21, .040, .044), (.0025, .0006, .0008), .86, 0.),      # 해진 검붉은 천
     's_glow': lambda n: ((.85, .93, 1.), 0., .4, 0., 0.),      # 서늘한 흰빛 (모든 등급 같은 색)
     'g_edge': lambda n: game(n, (.23, .26, .33), (.52, .56, .64), (.96, .97, 1.), (.030, .038, .060), .22, .85, grad=(1., 6.8, .6), facet=.6),
     'g_edgeold': lambda n: game(n, (.21, .215, .235), (.42, .43, .455), (.84, .84, .83), (.040, .032, .030), .32, .8, patch=((.30, .105, .040), (.42, .165, .060)), patchamt=.12),
@@ -365,6 +370,8 @@ def make(name):
     if ex: n.link(ex[0], p.inputs['Emission Color']); n.link(ex[1], p.inputs['Emission Strength'])                    # 보라 무기: 스스로 빛나는 곳
     if len(ex) > 2: n.link(ex[2], p.inputs['Alpha'])
     if name == 'g_glow': p.inputs['Emission Color'].default_value = (1., .72, .40, 1); p.inputs['Emission Strength'].default_value = 4.2
+    if name == 's_ember': p.inputs['Emission Color'].default_value = (1., .050, .010, 1); p.inputs['Emission Strength'].default_value = 1.7
+    if name in ('s_blood', 's_ice', 's_amber'): q_ = {'s_blood': (1., .014, .070, 1.7), 's_ice': (.13, .50, 1., 2.2), 's_amber': (1., .34, .045, 2.2)}[name]; p.inputs['Emission Color'].default_value = (*q_[:3], 1); p.inputs['Emission Strength'].default_value = q_[3]
     if name == 's_glow': p.inputs['Emission Color'].default_value = (.74, .88, 1., 1); p.inputs['Emission Strength'].default_value = 5.
     if name == 'g_gem':                                           # 결정: 깎인 면마다 밝기가 다른 같은 빛
         ge = n.new('ShaderNodeNewGeometry'); dt = n.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; n.l.new(ge.outputs['True Normal'], dt.inputs[0]); dt.inputs[1].default_value = (.45, -.55, .70)
