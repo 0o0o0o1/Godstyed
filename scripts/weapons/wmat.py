@@ -189,19 +189,22 @@ def silk(n):       # 보랏빛 불꽃 천: 가운데는 비치고 가장자리·
 
 
 # ── 그레이트 소드 1~4단계 (2026-12-23 사용자: "ai티를 없애줘"): 다각형 얼룩·실금·자글자글한 점 없이, 넓고 차분한 명암이 모양을 따라가고 밝은 모서리는 군데군데 끊김
+GL = dict(k=1., grad=(2.4, 8.6), zc=None, ns=1., bare=0.)      # 무기 크기에 맞추기: k = 모서리 줄 굵기 배, ns = 녹 무늬 크기, bare = 드러난 쇠 더하기, grad = 밝아지는 높이, zc = 녹이 몰리는 높이들 (None = 대검 가드)
+
+
 def forge(n, dk, md, lt, hi, deep, rough=.42, met=.5, ew=.014, keep=.25, grad=0., k=(-.55, .95)):
     w = n.noise(.75, 2, .45, sc=(1.4, 1.4, .55), off=(3, 1, 7)); g = n.noise(2.2, 2, .5, sc=(4., 4., .14), off=(1, 6, 2)); f = n.add(n.mul(paint_dir(n, *k), .74), n.add(n.mul(n.st(w, .30, .70), .20), n.mul(n.st(g, .30, .70), .08)))
-    if grad: f = n.add(f, n.mul(n.sub(n.st(n.xyz()['Z'], 2.4, 8.6), .5), grad))
+    if grad: f = n.add(f, n.mul(n.sub(n.st(n.xyz()['Z'], *GL['grad']), .5), grad))
     c = n.mix(n.st(f, .05, .58), dk, md); c = n.mix(n.st(f, .52, 1.02), c, lt); cv = n.st(n.sub(1., n.ao(.20)), .22, .92); c = n.mix(n.mul(cv, .86), c, deep)
-    b = n.noise(1.5, 3, .55, off=(8, 2, 5)); e = n.mul(n.st(n.edge(ew), .03, .10), n.mixf(n.st(b, .44, .58), keep, 1.)); c = n.mix(n.mul(e, .88), c, hi); return c, n.mixf(cv, met, .1), n.mixf(e, n.add(rough, n.mul(n.sub(w, .5), .12)), rough * .7), n.mul(g, .25), .004
+    b = n.noise(1.5, 3, .55, off=(8, 2, 5)); e = n.mul(n.st(n.edge(ew * GL['k']), .03, .10), n.mixf(n.st(b, .44, .58), keep, 1.)); c = n.mix(n.mul(e, .88), c, hi); return c, n.mixf(cv, met, .1), n.mixf(e, n.add(rough, n.mul(n.sub(w, .5), .12)), rough * .7), n.mul(g, .25), .004
 
 
 def oxide(n, more=0.):       # 1단계 녹: 가드·홈·이 빠진 자리에 짙은 녹딱지가 앉고, 날 가장자리로 갈수록 닳아 쇠가 드러남. 녹딱지 경계는 뜯긴 듯 또렷하고 안쪽은 차분
-    w = n.noise(1.05, 4, .58, off=(2, 7, 1), dist=.5); w2 = n.noise(3.4, 5, .64, off=(4, 4, 1), dist=.3); d = n.noise(2.4, 3, .5, sc=(3.2, 3.2, .20), off=(1, 5, 2)); p = paint_dir(n, -.6, .9); cv = n.st(n.sub(1., n.ao(.30)), .10, .85); zg = n.sub(1., n.st(n.xyz()['Z'], 2.3, 5.4)); rimw = n.st(n.edge(.075), .004, .075); r2 = n.sub(w2, .5)
-    t = n.add(n.add(n.mul(w, .95), n.mul(r2, .62)), n.add(n.mul(cv, .28), n.add(n.mul(zg, .15), n.mul(n.sub(d, .5), .30)))); t = n.sub(n.add(t, more), n.mul(rimw, .24)); m = n.st(t, .405, .445); thick = n.st(n.add(t, n.mul(r2, .35)), .600, .665)
+    w = n.noise(1.05 * GL['ns'], 4, .58, off=(2, 7, 1), dist=.5); w2 = n.noise(3.4 * GL['ns'], 5, .64, off=(4, 4, 1), dist=.3); d = n.noise(2.4 * GL['ns'], 3, .5, sc=(3.2, 3.2, .20), off=(1, 5, 2)); p = paint_dir(n, -.6, .9); cv = n.st(n.sub(1., n.ao(.30)), .10, .85); zg = n.sub(1., n.st(n.xyz()['Z'], 2.3, 5.4)) if GL['zc'] is None else n.sub(1., n.st(n.m('ABSOLUTE', n.sub(n.xyz()['Z'], GL['zc'])), .5, 3.)); rimw = n.st(n.edge(.075), .004, .075); r2 = n.sub(w2, .5)
+    t = n.add(n.add(n.mul(w, .95), n.mul(r2, .62)), n.add(n.mul(cv, .28), n.add(n.mul(zg, .15), n.mul(n.sub(d, .5), .30)))); t = n.sub(n.add(t, more - GL['bare']), n.mul(rimw, .24)); m = n.st(t, .405, .445); thick = n.st(n.add(t, n.mul(r2, .35)), .600, .665)
     iron = n.mix(n.add(n.mul(p, .70), n.mul(n.st(w2, .3, .7), .30)), (.014, .0125, .0125), (.128, .116, .110)); f = n.add(n.mul(p, .55), n.mul(n.st(n.add(n.mul(w2, .6), n.mul(d, .4)), .34, .66), .45)); r = n.mix(n.st(f, .10, .85), (.034, .0092, .0050), (.200, .057, .0165)); crust = n.mix(n.st(f, .15, .95), (.0125, .0048, .0036), (.072, .0225, .0105)); lip = n.mul(n.st(t, .405, .44), n.sub(1., n.st(t, .45, .53)))
     r = n.mix(n.mul(lip, .60), r, (.315, .108, .0280)); r = n.mix(n.mul(thick, .90), r, crust); c = n.mix(m, iron, r); c = n.mix(n.mul(n.mul(n.st(t, .360, .400), n.sub(1., m)), .75), c, (.011, .0055, .0045)); c = n.mix(n.mul(n.st(cv, .30, 1.), .80), c, (.0070, .0032, .0026))
-    e = n.mul(n.st(n.edge(.018), .035, .11), n.st(n.noise(1.7, 3, .6, off=(6, 1, 4)), .42, .60)); c = n.mix(n.mul(e, .80), c, n.mix(m, (.50, .48, .46), (.36, .165, .070))); return c, n.mixf(m, .55, 0.), n.mixf(m, .42, .96), n.add(n.mul(m, .60), n.add(n.mul(w2, .85), n.mul(thick, .55))), .034
+    e = n.mul(n.st(n.edge(.018 * GL['k']), .035, .11), n.st(n.noise(1.7, 3, .6, off=(6, 1, 4)), .42, .60)); c = n.mix(n.mul(e, .80), c, n.mix(m, (.50, .48, .46), (.36, .165, .070))); return c, n.mixf(m, .55, 0.), n.mixf(m, .42, .96), n.add(n.mul(m, .60), n.add(n.mul(w2, .85), n.mul(thick, .55))), .034
 
 
 def frost(n, q):   # 대검 6단계 가시 날: 옅은 유리(pale)에 보랏빛을 q 만큼 더함
@@ -261,6 +264,7 @@ MATS = {
     'gl_dark': lambda n: forge(n, (.0085, .0088, .0105), (.046, .047, .054), (.115, .118, .135), (.31, .32, .36), (.003, .003, .004), .46, .45),
     'gl_iron': lambda n: forge(n, (.020, .018, .018), (.105, .095, .090), (.300, .275, .255), (.66, .62, .57), (.007, .006, .006), .40, .5),
     'gl_black': lambda n: forge(n, (.0052, .0055, .0078), (.030, .032, .042), (.092, .097, .122), (.40, .43, .52), (.0022, .0022, .0036), .40, .45),
+    'gl_black2': lambda n: forge(n, (.0028, .0030, .0045), (.0145, .0155, .0215), (.046, .049, .064), (.42, .45, .55), (.0012, .0012, .0022), .40, .40),
     'gl_silver': lambda n: forge(n, (.028, .028, .035), (.165, .165, .188), (.500, .500, .545), (.90, .90, .95), (.009, .009, .013), .34, .55),
     'gl_silver4': lambda n: forge(n, (.026, .022, .034), (.150, .134, .176), (.470, .435, .530), (.88, .84, .95), (.009, .007, .014), .34, .5),
     'gl_edge4': lambda n: forge(n, (.090, .078, .150), (.320, .290, .435), (.690, .655, .820), (.96, .94, 1.), (.026, .020, .050), .26, .5, keep=.8, grad=.2),
