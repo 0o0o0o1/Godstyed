@@ -1,5 +1,5 @@
 # 원래 커먼·언커먼(게임에서 찍은 옆 사진, 초록 배경 지움) + 새 레어~데이사이드 렌더를 한 장으로.
-#   python line_sheet.py <old_side.jpg> <all_전체.jpg(FR=2.45,7.7)> <all_손잡이.jpg(0.95,3.1)> <나온 이름 앞부분>
+#   python line_sheet.py <old_side.jpg> <all_전체.jpg(FR=2.45,7.7)> <all_손잡이.jpg(0.95,3.1)> <나온 이름 앞부분> [레어,에픽,레전더리,데이사이드 이름]
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -19,7 +19,8 @@ def cell(i, z, h, W, H, bg):
 
 F = lambda s, b=1: ImageFont.truetype('C:/Windows/Fonts/malgun%s.ttf' % ('bd' if b else ''), int(s))
 N = (('커먼', '원래 검 그대로'), ('언커먼', '원래 검 그대로'), ('레어', '톱등 장검'), ('에픽', '뼈대 검'), ('레전더리', '두 날 검'), ('데이사이드', '이어 붙인 검'))
-for src, z, h, c, tag in ((full, 2.45, 7.7, 6, '전체'), (hilt, .95, 3.1, 3, '손잡이')):
+if len(sys.argv) > 5: N = N[:2] + tuple((a[0], b) for a, b in zip(N[2:], sys.argv[5].split(',')))   # 다른 안의 이름 넷
+for src, z, h, c, tag in ((full, 2.45, 7.7, 6, '전체'), (hilt, float(sys.argv[6]) if len(sys.argv) > 6 else .95, 3.1, 3, '손잡이')):
     W = src.width // 4; H = src.height; bg = tuple(int(v) for v in np.median(np.asarray(src)[4:30, 4:60].reshape(-1, 3), 0)); T = int(W * (.23 if c == 6 else .15)); r = 6 // c; out = Image.new('RGB', (W * c, (H + T) * r), (40, 42, 46)); d = ImageDraw.Draw(out)
     for t in range(6):
         x, y = t % c * W, t // c * (H + T); out.paste(cell(t, z, h, W, H, bg) if t < 2 else src.crop(((t - 2) * W, 0, (t - 1) * W, H)), (x, y + T)); q = W / 470 if c == 6 else W / 700
