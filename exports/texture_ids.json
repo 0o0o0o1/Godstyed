@@ -1100,7 +1100,16 @@
   "Zone_alley": "137756533800302",
   "cinderbrand_legendary": "92673417622492",
   "battle_axe_legendary": "118969694880674",
-  "frostwing_rapier_legendary": "106872985841003"
+  "frostwing_rapier_legendary": "106872985841003",
+  "battle_axe_common": "111126814662471",
+  "battle_axe_uncommon": "98269763401274",
+  "battle_axe_rare": "136629881438324",
+  "battle_axe_epic": "88590735702159",
+  "frostwing_rapier_common": "99067595224334",
+  "frostwing_rapier_uncommon": "101053560096576",
+  "frostwing_rapier_rare": "134711381903766",
+  "frostwing_rapier_epic": "72578319327822",
+  "cinderbrand_uncommon": "129218818998220"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -1995,11 +2004,11 @@
  },
  "Weapons3": {
   "cinderbrand_legendary": {
-   "Color": "119425291838815",
-   "Metalness": "134219443151324",
-   "Normal": "99236519662371",
-   "Roughness": "81481221385286",
-   "Emissive": "124495241077624"
+   "Color": "137227125494507",
+   "Metalness": "114589664634848",
+   "Normal": "95944976890856",
+   "Roughness": "111013620507637",
+   "Emissive": "129594015085499"
   },
   "battle_axe_legendary": {
    "Color": "112554712652232",
@@ -2014,11 +2023,69 @@
    "Metalness": "125650118221757",
    "Normal": "138657568136753",
    "Roughness": "128854652349285"
+  },
+  "battle_axe_common": {
+   "Color": "104601262819549",
+   "Metalness": "124831844429059",
+   "Normal": "77824295760309",
+   "Roughness": "84287749461725"
+  },
+  "battle_axe_uncommon": {
+   "Color": "78075811246228",
+   "Metalness": "119617292475870",
+   "Normal": "113972792095567",
+   "Roughness": "100400824343623"
+  },
+  "battle_axe_rare": {
+   "Color": "99739253897158",
+   "Emissive": "127957795236546",
+   "Metalness": "90660953204947",
+   "Normal": "89485475091432",
+   "Roughness": "134956617222512"
+  },
+  "battle_axe_epic": {
+   "Color": "99081768520000",
+   "Emissive": "113595247700869",
+   "Metalness": "127127020431906",
+   "Normal": "107216296032509",
+   "Roughness": "85251210283439"
+  },
+  "frostwing_rapier_common": {
+   "Color": "75353604684446",
+   "Metalness": "124948721946091",
+   "Normal": "102580861688021",
+   "Roughness": "117711953175479"
+  },
+  "frostwing_rapier_uncommon": {
+   "Color": "80164578307173",
+   "Metalness": "82413938337723",
+   "Normal": "100678501328140",
+   "Roughness": "84845117997753"
+  },
+  "frostwing_rapier_rare": {
+   "Color": "128448030206920",
+   "Metalness": "108211092712169",
+   "Normal": "131012606120296",
+   "Roughness": "130627681381791"
+  },
+  "frostwing_rapier_epic": {
+   "Color": "99629161775818",
+   "Emissive": "129020165969356",
+   "Metalness": "105486288944344",
+   "Normal": "90704590237222",
+   "Roughness": "89811216731646"
+  },
+  "cinderbrand_uncommon": {
+   "Color": "85136817034740",
+   "Emissive": "80920238702233",
+   "Metalness": "76325154209463",
+   "Normal": "100082619399645",
+   "Roughness": "83171805253034"
   }
  },
  "Weapons3FX": {
   "w3fx_ash": {
-   "Id": "103644828317780"
+   "Id": "115688052834109"
   },
   "w3fx_frostfly": {
    "Id": "80927137867626"

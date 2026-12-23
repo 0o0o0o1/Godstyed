@@ -40,7 +40,7 @@ def dec(ob, r):
 LO = {}
 for m, h in HI.items(): q = h.copy(); q.data = h.data.copy(); q.name = 'L_' + m; sc.collection.objects.link(q); LO[m] = q
 if PROJ:
-    for m, q in LO.items(): dec(q, min(1., max(.02, 90000 / tot)) if NT[m] > 3000 else 1.)
+    for m, q in LO.items(): dec(q, min(1., max(.02, 90000 / tot)) if NT[m] > 12000 else 1.)
 def soup():
     global allv, allf, own
     allv, allf, own = [], [], []
@@ -94,9 +94,8 @@ for m, q in LO.items():
 for m in [m for m in LO if not len(LO[m].data.polygons)]: bpy.data.objects.remove(LO.pop(m))
 now = {m: len(q.data.polygons) for m, q in LO.items()}; say('보이는 면만', now)
 if sum(now.values()) > TGT:
-    small = sum(v for v in now.values() if v <= 1500); big = sum(v for v in now.values() if v > 1500)
-    for m, q in LO.items():
-        if now[m] > 1500: dec(q, max(.01, (TGT - small) / big))
+    base = {m: min(v, 2500) for m, v in now.items()}; rest = max(0, TGT - sum(base.values()))    # 재질마다 2,500 은 남기고 나머지를 큰 것에 나눔 (고르게 줄이면 가는 칼끝이 뭉툭해짐)
+    for m, q in LO.items(): dec(q, max(.01, min(1., (base[m] + rest * now[m] / sum(now.values())) / now[m])))
 for m, q in LO.items():
     if PROJ:
         bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.dissolve_degenerate(bm, dist=.0008, edges=bm.edges); bmesh.ops.triangulate(bm, faces=bm.faces)

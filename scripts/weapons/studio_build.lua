@@ -2,7 +2,7 @@
 --   모델 = Handle(투명 Part, PrimaryPart, TrailBase·TrailTip) + Body(MeshPart 하나 + SurfaceAppearance, 발광 지도 포함) + (데이사이드만) FxArea(투명 Part, 파티클)
 --   Blender (x, y, z) → Roblox (-x, z, y): 칼날·큰 도끼날이 -Z 쪽. 손잡이 축 = Handle +Y
 local IS = game:GetService("InsertService")
-local FXT = { ash = 103644828317780, fly = 80927137867626, sliver = 115785934555846, smoke = 99226251404202, dot = 85363479331004 }
+local FXT = { ash = 115688052834109, fly = 80927137867626, sliver = 115785934555846, smoke = 99226251404202, dot = 85363479331004 }
 local KIND = {
 	battle_axe = { scale = 0.88, gripZ = 2.7, gripY = 0, handle = 2, trail = { 5.0, 10.0 }, tipY = 0, glow = 0.45, area = { z = { 5.3, 9.6 }, y = { -2.9, 1.5 }, x = 0.4 } },
 	frostwing_rapier = { scale = 0.76, gripZ = 1.2, gripY = 0, handle = 1.4, trail = { 2.9, 9.5 }, tipY = 0, glow = 0.8, area = { z = { 1.8, 8.6 }, y = { -0.9, 0.9 }, x = 0.4 } },
@@ -18,19 +18,19 @@ local function emitter(part, name, tex, p)
 end
 local FX = {
 	cinderbrand = function(a)
-		emitter(a, "Ash", FXT.ash, { grid = NumberRange.new(11, 17), Rate = 5, Lifetime = NumberRange.new(1.3, 2.4), Size = NS { 0, 0, 0.12, 0.26, 0.75, 0.20, 1, 0 }, Transparency = NS { 0, 0.4, 0.1, 0, 0.7, 0.1, 1, 1 }, Speed = NumberRange.new(0.3, 0.9), Acceleration = Vector3.new(0, 0.7, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-70, 70), Drag = 0.7, LightEmission = 0.25, Brightness = 1.8 })
-		emitter(a, "Embers", FXT.dot, { Rate = 13, Lifetime = NumberRange.new(0.6, 1.5), Size = NS { 0, 0, 0.15, 0.11, 0.6, 0.07, 1, 0 }, Transparency = NS { 0, 0.2, 0.7, 0.1, 1, 1 }, Color = CS({ 255, 214, 120 }, { 255, 120, 30 }, { 170, 24, 8 }), Speed = NumberRange.new(0.2, 1.0), Acceleration = Vector3.new(0, 1.6, 0), Drag = 0.5, LightEmission = 1, Brightness = 3 })
+		emitter(a, "Ash", FXT.ash, { grid = NumberRange.new(11, 17), Rate = 6, Lifetime = NumberRange.new(1.3, 2.4), Size = NS { 0, 0, 0.12, 0.26, 0.75, 0.20, 1, 0 }, Transparency = NS { 0, 0.4, 0.1, 0, 0.7, 0.1, 1, 1 }, Speed = NumberRange.new(0.3, 0.9), Acceleration = Vector3.new(0, 0.7, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-70, 70), Drag = 0.7, LightEmission = 0.1, Brightness = 1.8 })
+		emitter(a, "Embers", FXT.dot, { Rate = 17, Lifetime = NumberRange.new(0.6, 1.5), Size = NS { 0, 0, 0.15, 0.11, 0.6, 0.07, 1, 0 }, Transparency = NS { 0, 0.2, 0.7, 0.1, 1, 1 }, Color = CS({ 255, 214, 120 }, { 255, 120, 30 }, { 170, 24, 8 }), Speed = NumberRange.new(0.2, 1.0), Acceleration = Vector3.new(0, 1.6, 0), Drag = 0.5, LightEmission = 1, Brightness = 3 })
 		emitter(a, "Fume", FXT.smoke, { grid = 1, once = true, Rate = 2.5, Lifetime = NumberRange.new(1.2, 2.0), Size = NS { 0, 0.5, 1, 1.3 }, Transparency = NS { 0, 1, 0.25, 0.72, 1, 1 }, Color = CS({ 60, 44, 40 }, { 24, 20, 22 }), Speed = NumberRange.new(0.1, 0.4), Acceleration = Vector3.new(0, 0.8, 0), Rotation = NumberRange.new(-25, 25), LightEmission = 0, LightInfluence = 0.6 })
 	end,
 	frostwing_rapier = function(a)
-		emitter(a, "Frostflies", FXT.fly, { grid = NumberRange.new(20, 28), Rate = 1.7, Lifetime = NumberRange.new(1.8, 3.0), Size = NS { 0, 0, 0.15, 0.42, 0.8, 0.38, 1, 0 }, Transparency = NS { 0, 1, 0.12, 0, 0.75, 0.05, 1, 1 }, Speed = NumberRange.new(0.5, 1.2), Acceleration = Vector3.new(0, 0.3, 0), Rotation = NumberRange.new(-40, 40), RotSpeed = NumberRange.new(-28, 28), Drag = 0.4, LightEmission = 0.55, Brightness = 1.7 })
-		emitter(a, "IceSlivers", FXT.sliver, { grid = NumberRange.new(12, 18), Rate = 4, Lifetime = NumberRange.new(0.9, 1.8), Size = NS { 0, 0, 0.15, 0.17, 0.75, 0.13, 1, 0 }, Transparency = NS { 0, 0.3, 0.7, 0.1, 1, 1 }, Color = CS({ 214, 244, 255 }, { 110, 196, 255 }), Speed = NumberRange.new(0.2, 0.6), Acceleration = Vector3.new(0, -0.5, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Drag = 0.5, LightEmission = 0.5, Brightness = 1.6 })
-		emitter(a, "Frost", FXT.dot, { Rate = 9, Lifetime = NumberRange.new(0.8, 1.7), Size = NS { 0, 0, 0.25, 0.08, 0.7, 0.06, 1, 0 }, Transparency = NS { 0, 1, 0.2, 0.1, 0.5, 0.5, 0.7, 0.1, 1, 1 }, Color = CS({ 225, 248, 255 }, { 120, 205, 255 }), Speed = NumberRange.new(0.1, 0.4), Acceleration = Vector3.new(0, -0.25, 0), Drag = 0.5, LightEmission = 1, Brightness = 2 })
+		emitter(a, "Frostflies", FXT.fly, { grid = NumberRange.new(20, 28), Rate = 2, Lifetime = NumberRange.new(1.8, 3.0), Size = NS { 0, 0, 0.15, 0.42, 0.8, 0.38, 1, 0 }, Transparency = NS { 0, 1, 0.12, 0, 0.75, 0.05, 1, 1 }, Speed = NumberRange.new(0.5, 1.2), Acceleration = Vector3.new(0, 0.3, 0), Rotation = NumberRange.new(-40, 40), RotSpeed = NumberRange.new(-28, 28), Drag = 0.4, LightEmission = 0.55, Brightness = 1.7 })
+		emitter(a, "IceSlivers", FXT.sliver, { grid = NumberRange.new(12, 18), Rate = 6, Lifetime = NumberRange.new(0.9, 1.8), Size = NS { 0, 0, 0.15, 0.17, 0.75, 0.13, 1, 0 }, Transparency = NS { 0, 0.3, 0.7, 0.1, 1, 1 }, Color = CS({ 214, 244, 255 }, { 110, 196, 255 }), Speed = NumberRange.new(0.2, 0.6), Acceleration = Vector3.new(0, -0.5, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Drag = 0.5, LightEmission = 0.5, Brightness = 1.6 })
+		emitter(a, "Frost", FXT.dot, { Rate = 14, Lifetime = NumberRange.new(0.8, 1.7), Size = NS { 0, 0, 0.25, 0.08, 0.7, 0.06, 1, 0 }, Transparency = NS { 0, 1, 0.2, 0.1, 0.5, 0.5, 0.7, 0.1, 1, 1 }, Color = CS({ 225, 248, 255 }, { 120, 205, 255 }), Speed = NumberRange.new(0.1, 0.4), Acceleration = Vector3.new(0, -0.25, 0), Drag = 0.5, LightEmission = 1, Brightness = 2 })
 	end,
 	battle_axe = function(a)
 		emitter(a, "BlackMist", FXT.smoke, { grid = 1, once = true, Rate = 7, Lifetime = NumberRange.new(1.0, 1.9), Size = NS { 0, 0.8, 1, 2.0 }, Transparency = NS { 0, 1, 0.2, 0.30, 0.6, 0.55, 1, 1 }, Color = CS({ 12, 12, 16 }, { 4, 4, 7 }), Speed = NumberRange.new(0.1, 0.5), Acceleration = Vector3.new(0, 0.6, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-22, 22), Drag = 0.5, LightEmission = 0 })
-		emitter(a, "SteelSlivers", FXT.sliver, { grid = NumberRange.new(13, 20), Rate = 5, Lifetime = NumberRange.new(0.8, 1.6), Size = NS { 0, 0, 0.12, 0.24, 0.75, 0.18, 1, 0 }, Transparency = NS { 0, 0.3, 0.7, 0.05, 1, 1 }, Speed = NumberRange.new(0.3, 0.9), Acceleration = Vector3.new(0, 0.5, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-80, 80), Drag = 0.6, LightEmission = 0.35, Brightness = 1.7 })
-		emitter(a, "WhiteSparks", FXT.dot, { Rate = 11, Lifetime = NumberRange.new(0.4, 1.0), Size = NS { 0, 0, 0.15, 0.10, 0.6, 0.06, 1, 0 }, Transparency = NS { 0, 0.1, 0.7, 0.1, 1, 1 }, Color = CS({ 255, 255, 255 }, { 205, 216, 255 }), Speed = NumberRange.new(0.4, 1.4), Acceleration = Vector3.new(0, 1.0, 0), Drag = 0.8, LightEmission = 1, Brightness = 3 })
+		emitter(a, "SteelSlivers", FXT.sliver, { grid = NumberRange.new(13, 20), Rate = 7, Lifetime = NumberRange.new(0.8, 1.6), Size = NS { 0, 0, 0.12, 0.24, 0.75, 0.18, 1, 0 }, Transparency = NS { 0, 0.3, 0.7, 0.05, 1, 1 }, Speed = NumberRange.new(0.3, 0.9), Acceleration = Vector3.new(0, 0.5, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-80, 80), Drag = 0.6, LightEmission = 0.35, Brightness = 1.7 })
+		emitter(a, "WhiteSparks", FXT.dot, { Rate = 15, Lifetime = NumberRange.new(0.4, 1.0), Size = NS { 0, 0, 0.15, 0.10, 0.6, 0.06, 1, 0 }, Transparency = NS { 0, 0.1, 0.7, 0.1, 1, 1 }, Color = CS({ 255, 255, 255 }, { 205, 216, 255 }), Speed = NumberRange.new(0.4, 1.4), Acceleration = Vector3.new(0, 1.0, 0), Drag = 0.8, LightEmission = 1, Brightness = 3 })
 	end,
 }
 local function ghost(name, size, parent)
@@ -59,6 +59,7 @@ local function build(name, w, fx)
 		local A = K.area local p = ghost("FxArea", Vector3.new(A.x, (A.z[2] - A.z[1]) * k, (A.y[2] - A.y[1]) * k), m)
 		p.CFrame = h.CFrame * CFrame.new(at((A.y[1] + A.y[2]) / 2, (A.z[1] + A.z[2]) / 2)) FX[kindName](p) weld(h, p)
 	end
-	m.PrimaryPart = h m:SetAttribute("GripRotation", 180) m:SetAttribute("GripFromBottom", K.handle / 2)
+	m.PrimaryPart = h m:SetAttribute("GripRotation", 0) -- 0 이어야 칼날·큰 도끼날(-Z)이 휘두르는 쪽을 향함 (180 이면 등으로 때림, 2026-12-23 플레이로 잼)
+	m:SetAttribute("GripFromBottom", K.handle / 2)
 	return m
 end
