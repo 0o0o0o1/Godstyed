@@ -18,7 +18,7 @@ def studio(px=(620, 1500), samples=48, dist=1.0, zc=2.80, h=9.4, yaw=-24, x=0):
 if MODE == 'preview':
     s = float(A[3]) if len(A) > 3 else 1; studio((int(520 * s), int(1500 * s)), int(A[4]) if len(A) > 4 else 32, yaw=float(os.environ.get('YAW', -24))); sc.render.filepath = A[2]
     if len(A) > 5: z, h = map(float, A[5].split(',')); sc.camera.location.z = z; sc.camera.data.ortho_scale = h; sc.render.resolution_x = sc.render.resolution_y = int(1100 * s)
-    if os.environ.get('FR'): z, h = map(float, os.environ['FR'].split(',')); sc.camera.location.z = z; sc.camera.data.ortho_scale = h; sc.render.resolution_x = int(590 * s)
+    if os.environ.get('FR'): z, h = map(float, os.environ['FR'].split(',')); sc.camera.location.z = z; sc.camera.data.ortho_scale = h; sc.render.resolution_x = int(float(os.environ.get('RX', 590)) * s)
     sc.render.threads_mode = 'FIXED'; sc.render.threads = 5; bpy.ops.render.render(write_still=True); gp = A[2].replace('.png', '_g.png')
     if os.path.exists(gp): os.remove(gp)
     if {'g_glow', 'g_gem', 's_glow'} & set(USED):                                          # 빛만 따로 한 장 → prev.sh 가 번짐으로 얹음 (게임의 블룸 자리)
