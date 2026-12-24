@@ -5,7 +5,8 @@
 --   MODE "side" 옆모습(원근 거의 없음) / "diag" 왼쪽 앞 비스듬 / "game" 게임 시점(등 뒤, 시야각 70, 화면 그대로의 크기). 프레임마다 화면 위 작은 창(ViewportFrame)에 따로 그려 COLS 칸씩 펼침 → 1초 뒤 screen_capture (좌표 없이)
 --        FRAMES 는 60분의 1초 단위이고 소수도 됨. NOTEXT = true 면 시각 글자를 안 씀 (움직이는 그림용)
 --   MODE "clean" 다 지우기 (끝나면 꼭). 작업 화면 카메라는 안 건드린다.
-local KEYS, MODE, FRAMES, COLS, NOTEXT = ...
+--   SPEED = 걷기·달리기를 볼 때 앞으로 가는 빠르기(스터드/초). 주면 바닥 눈금이 그만큼 뒤로 흘러 발이 미끄러지는지 보임 (없으면 멈춘 바닥)
+local KEYS, MODE, FRAMES, COLS, NOTEXT, SPEED = ...
 
 local ORDER = {"Root","Waist","Neck","RightShoulder","RightElbow","RightWrist","LeftShoulder","LeftElbow","LeftWrist","RightHip","RightKnee","RightAnkle","LeftHip","LeftKnee","LeftAnkle"}
 local COL = {Head="e0b594",RightHand="e0b594",LeftHand="e0b594",UpperTorso="3d4a63",LowerTorso="2c3547",RightUpperArm="3d4a63",LeftUpperArm="3d4a63",RightLowerArm="e0b594",LeftLowerArm="e0b594",
@@ -76,10 +77,11 @@ for i, f in FRAMES do
 	else c.FieldOfView = 70 c.CFrame = CFrame.lookAt(Vector3.new(0, 4.735, 12.07), Vector3.new(0, 1.5, 0)) end
 	c.Parent = v v.CurrentCamera = c
 	build(f, CFrame.identity, v)
+	local run = f / 60 * (SPEED or 0) % 2 -- 눈금 무늬는 2 스터드마다 같음
 	if side then slab(Vector3.new(4, 6, 60), 105, CFrame.new(0, GROUND - 3, 0), v)
-		for k = -14, 6 do slab(Vector3.new(.1, k % 2 == 0 and .4 or .2, .05), 40, CFrame.new(-2.1, GROUND - (k % 2 == 0 and .2 or .1), k), v) end -- 1 스터드 눈금
+		for k = -14, 6 do slab(Vector3.new(.1, k % 2 == 0 and .4 or .2, .05), 40, CFrame.new(-2.1, GROUND - (k % 2 == 0 and .2 or .1), k + run), v) end -- 1 스터드 눈금
 	else slab(Vector3.new(60, .1, 60), 120, CFrame.new(0, GROUND - .05, -10), v)
-		for k = -6, 6 do slab(Vector3.new(.05, .02, 60), 95, CFrame.new(k * 2, GROUND + .01, -10), v) slab(Vector3.new(40, .02, .05), 95, CFrame.new(0, GROUND + .01, k * 2), v) end
+		for k = -6, 6 do slab(Vector3.new(.05, .02, 60), 95, CFrame.new(k * 2, GROUND + .01, -10), v) slab(Vector3.new(40, .02, .05), 95, CFrame.new(0, GROUND + .01, k * 2 + run), v) end
 	end
 	if not NOTEXT then local t = Instance.new("TextLabel") t.BackgroundTransparency = 1 t.Text = string.format("%.3f", f / 60) t.TextSize = 16 t.Size = UDim2.fromOffset(60, 20) t.TextColor3 = Color3.new(1, 1, 1) t.Parent = cell end
 	if i % 4 == 0 then task.wait() end
