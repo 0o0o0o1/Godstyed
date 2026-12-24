@@ -143,7 +143,7 @@ def build_player(S, A, root, torso=(0, 0, 0), hips=(0, -0.35, 0), hip_rot=(0, 0,
     for p in S.j["parts"]:
         if p["k"] != "sword":
             continue
-        t = tex_path(p["tex"])
+        t = tex_path(p["sa"][0])
         r, m = {"Blade": (0.32, 0.75), "Crystal": (0.2, 0.0), "Guard": (0.42, 0.7), "Handle": (0.7, 0.0)}[p["n"]]
         put("P_Sword_" + p["n"], S.mesh(p, 35), material("sword_" + p["n"], tex=t, rough=r, metal=m), SW @ cf(p["c"]), where)
     return G, SW, HD
