@@ -1,7 +1,7 @@
-# 레이피어 동작 일곱 개(motion1~3, move_*)의 관절 값 → KeyframeSequence(.rbxmx) → 그룹 소유 애니메이션으로 올림.
+# 레이피어 동작 아홉 개(chain1~3 = 이어 치기 판, link1~2 = 움직이며 이어 칠 때 상체, move_*)의 관절 값 → KeyframeSequence(.rbxmx) → 그룹 소유 애니메이션으로 올림.
 #   python scripts/rapier/make_anims.py                      → exports/anims/Rapier_*.rbxmx 만 만들고 되읽어 검사
 #   python scripts/rapier/make_anims.py upload [Walk Idle …] → 올리고 exports/texture_ids.json 의 "RapierAnims" 에 ID 기록 (이름을 적으면 그것만. 올릴 때마다 새 ID 가 생기므로 CombatConfig·MovementConfig 의 ID 도 바꿀 것)
-# 키 사이는 곧게(Linear) 이음 — '키로 남길 프레임' 을 고를 때 그렇게 이어질 것으로 계산했기 때문. 들기(Hold)는 상체만: 다리 칸은 아예 없고 골반은 무게 0 이라 점프·낙하 동작이 다리를 맡는다.
+# 키 사이는 곧게(Linear) 이음 — '키로 남길 프레임' 을 고를 때 그렇게 이어질 것으로 계산했기 때문. 들기(Hold)·이어 가기(Link)는 상체만: 다리 칸은 아예 없고 골반은 무게 0 이라 점프·낙하 동작이 다리를 맡는다.
 import json, os, sys, uuid
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -11,14 +11,15 @@ from anim_kit import TREE
 
 PART = {c: j for j, (_, c, _, _) in J.items()}      # 부위 → 관절
 CLIP = {  # 이름: (json, 되풀이, 우선순위(표시용, 게임 코드가 다시 정함), 마커 {프레임: 이름})
-    "Attack1": ("motion1", False, 3, {10: "TrailStart", 17: "TrailEnd"}), "Attack2": ("motion2", False, 3, {10: "TrailStart", 17: "TrailEnd"}), "Attack3": ("motion3", False, 3, {10: "TrailStart", 17: "TrailEnd"}),
+    "Attack1": ("chain1", False, 3, {10: "TrailStart", 17: "TrailEnd"}), "Attack2": ("chain2", False, 3, {10: "TrailStart", 17: "TrailEnd"}), "Attack3": ("chain3", False, 3, {10: "TrailStart", 17: "TrailEnd"}),
+    "Link1": ("link1", False, 3, {}), "Link2": ("link2", False, 3, {}),      # 움직이며 이어 칠 때 상체만
     "Idle": ("move_idle", True, 2, {}), "Hold": ("move_hold", True, 2, {}), "Walk": ("move_walk", True, 0, {}), "Sprint": ("move_sprint", True, 1, {})}
 HIT = 16                                              # 맞는 순간은 꼭 키로 남김
 
 
 def build(name):
     src, looped, prio, marks = CLIP[name]; d = json.load(open(os.path.join(HERE, src + ".json"), encoding="utf-8")); F = d["프레임"]
-    ks = sorted(set(d["키로 남길 프레임"]) | set(marks) | ({HIT} if not looped else set())); upper = name == "Hold"; n = [0]
+    ks = sorted(set(d["키로 남길 프레임"]) | set(marks) | ({HIT} if name.startswith("Attack") else set())); upper = name == "Hold" or name.startswith("Link"); n = [0]
     def ref(): n[0] += 1; return f"RBX{n[0]}"
     def cf(p, R): return '<CoordinateFrame name="CFrame"><X>%.6g</X><Y>%.6g</Y><Z>%.6g</Z>' % tuple(p) + "".join(f"<R{i}{j}>{R[i][j]:.7f}</R{i}{j}>" for i in range(3) for j in range(3)) + "</CoordinateFrame>"
     def pose(part, f):
