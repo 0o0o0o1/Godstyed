@@ -29,6 +29,7 @@
    본보기: `parking_layout.py`·`parking_build.py`·`parking_textures.py`·`parking_place.py`.
 3. **건물을 다 지은 뒤**: 콘크리트·미장 더미 (⑦-9 보류분), ⑦ 구조물 붕괴 → 분위기 (누런 먼지 낮) — 아래 ⑦ 기획 줄.
 4. **사용자가 할 일**: place 저장 (마을 82342558870429, 상가 — 2026-12-24 가로등 134개 넣음, `Town_기록.md` 0-20), 카메라 천장 문제의 **Controllers 패키지 게시** (0-18, 기록 문서) — 이미 했으면 이 줄을 지울 것.
+   텍스트 크기 설정이 UI 를 못 키우게 막음 (2026-12-24): **Controllers 게시** 대기 — `docs/handoff/텍스트크기_고정.md`.
    Ctrl 달리기 + 은신 이름표 숨김·연기 (2026-12-23): Controllers 게시됨. 튜토리얼 안내 글에 Ctrl 추가 → **Shared 만 게시** 대기 — `Town_기록.md` "Ctrl 달리기 · 은신".
    도감 등급 칩·상가 등급 모습 (2026-12-21): **Controllers·Services·Shared 패키지 게시** 대기 — `docs/handoff/도감_등급칩.md`.
 
