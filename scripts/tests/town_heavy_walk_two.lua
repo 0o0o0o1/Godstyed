@@ -1,55 +1,88 @@
--- 무기를 들고 서기·걷기·달리기·걷기·점프·걷기·서기를 두 명으로 재는 시험 (마을 place, Studio 편집 모드에서 execute_luau 로 실행, timeout 300).
--- 걷는 사람 화면과 보는 사람 화면에서 각각: 무기 축이 위(세움)에서 몇 도 기울었는지, 몸 기준 방향, 재생 중인 동작(ID 끝 4자리·우선순위·무게)을 글로 돌려준다.
--- 정상: 같은 단계에서 두 화면의 무기 방향 차이가 5도 안쪽 (2026-12-24 사용자: "상대가 걸을 때 배틀액스를 세워서 들고 다니는 것처럼 보여, 나는 괜찮은데")
--- WEAPONS 를 바꾸면 다른 무기도 잰다. 가방은 건드리지 않음 (WeaponHolder.attach 로 손에만 붙임)
+-- 무기를 들고 서기·걷기·달리기·걷기·점프·걷기·서기를 두 명으로 재는 시험 (마을 place, Studio 편집 모드에서 execute_luau 로 실행, timeout 600, 4분쯤).
+-- 걷는 사람(본인) 화면과 보는 사람(상대) 화면에서 무기 축·왼다리 방향을 1.6초 동안 모아 비교한다. 상대 화면은 조금 늦게 보이므로 늦은 만큼 당겨 맞춘 뒤의 평균 차이를 본다.
+-- O = 맞춘 뒤 무기 차이 5도 안쪽. "평균 차이"는 당기기 전 평균 방향끼리의 차이(참고).
+-- "발" = 본인 화면에서 들기 동작과 기본 걷기 동작의 박자 차이(한 주기 = 100%), 발소리 맞춤(StepSync)이 둘을 같이 끄는지 본다.
+-- "대조" 단계 = 고치기 전처럼 Animate 걷기에 들기와 같은 ID 를 넣은 것. X 가 나와야 시험이 문제를 잡아낼 수 있다는 뜻.
+-- (2026-12-24 사용자: "상대가 걸을 때 배틀액스를 세워서 들고 다니는 것처럼 보여, 나는 괜찮은데")
+-- 시험 창을 누르면 공격이 나가 섞임 → 공격 동작이 보이면 그 단계를 다시 잰다. 가방은 건드리지 않음 (WeaponHolder.attach 로 손에만 붙임)
 local STS = game:GetService("StudioTestService")
 local SSS, SPS, RS = game:GetService("ServerScriptService"), game:GetService("StarterPlayer").StarterPlayerScripts, game:GetService("ReplicatedStorage")
 local remote = Instance.new("RemoteEvent") remote.Name = "TmpWalkProbe" remote.Parent = RS
 
 local server = Instance.new("Script") server.Name = "TmpWalkServer"
 server.Source = [==[
-local WEAPONS = { { "battle_axe", "Rare" }, { "nail_bat", "Common" }, { "cinderbrand", "Common" }, { "karambit", "Common" }, { "stone_spear", "Common" }, { "battle_axe", "Legendary" } }
+local WEAPONS = { { "battle_axe", "Rare", true }, { "battle_axe", "Legendary" }, { "nail_bat", "Common" }, { "cinderbrand", "Common" }, { "karambit", "Common" }, { "stone_spear", "Common" } }
 local STS, Players, RS = game:GetService("StudioTestService"), game:GetService("Players"), game:GetService("ReplicatedStorage")
 local remote = RS:WaitForChild("TmpWalkProbe")
 local log = {}
 local function add(s) table.insert(log, s) end
-local role = {}
-local got = {}
-remote.OnServerEvent:Connect(function(p, label, dir, text) got[role[p] or p.Name] = { dir = dir, text = text } end)
+local role, got, ticket = {}, {}, 0
+remote.OnServerEvent:Connect(function(p, id, r) if id == ticket then got[role[p] or p.Name] = r end end)
 local function ready(p) local c = p.Character local h = c and c:FindFirstChildOfClass("Humanoid") return c and h and h.Health > 0 and c:FindFirstChild("HumanoidRootPart") ~= nil end
+local function deg(a, b) return math.deg(a:Angle(b)) end
+local function mean(list) local s = Vector3.zero for _, v in list do s += v end return s.Unit end
+-- 상대 표본을 lag 초 당겨 본인 표본과 견준 평균 각도 (lag 는 무기와 다리 차이의 합이 가장 작은 것)
+local function gap(x, y, key, lag)
+	local sum, n, j = 0, 0, 1
+	for i, t in x.t do
+		while j < #y.t and y.t[j + 1] <= t + lag do j += 1 end
+		if y.t[j] <= t + lag and y.t[j + 1] then
+			local k = math.clamp((t + lag - y.t[j]) / math.max(y.t[j + 1] - y.t[j], 1e-4), 0, 1)
+			local v = y[key][j]:Lerp(y[key][j + 1], k)
+			sum += deg(x[key][i], v) n += 1
+		end
+	end
+	return if n >= 4 then sum / n else math.huge
+end
+local function measure(a, label, seconds)
+	for try = 1, 3 do
+		ticket += 1 got = {}
+		remote:FireAllClients("probe", a, ticket, seconds)
+		local t0 = os.clock()
+		repeat task.wait(0.05) until (got["본인"] and got["상대"]) or os.clock() - t0 > seconds + 4
+		local x, y = got["본인"], got["상대"]
+		if not (x and y and x.t and y.t and #x.t > 5 and #y.t > 5) then
+			if try == 3 then add(("X %s: 못 잼 (본인 %s, 상대 %s)"):format(label, x and (x.err or #x.t) or "답 없음", y and (y.err or #y.t) or "답 없음")) end
+			task.wait(0.5) continue
+		end
+		if (x.attack or y.attack) and try < 3 then task.wait(1.5) continue end
+		local best, lag = math.huge, 0
+		for l = -0.1, 0.4, 0.02 do local g = gap(x, y, "w", l) + gap(x, y, "leg", l) if g < best then best, lag = g, l end end
+		best = gap(x, y, "w", lag)
+		add(("%s %s: 무기 %.0f도 · 왼다리 %.0f도 (%.2f초 늦음, 평균 차이 %.0f) 기울기 본인 %.0f 상대 %.0f%s%s\n    본인 %s\n    상대 %s"):format(
+			best <= 5 and "O" or "X", label, best, gap(x, y, "leg", lag), lag, deg(mean(x.w), mean(y.w)), deg(mean(x.w), Vector3.yAxis), deg(mean(y.w), Vector3.yAxis),
+			x.phase and (" · 발 %.0f%%"):format(x.phase * 100) or "", (x.attack or y.attack) and " · 공격 섞임" or "", x.text, y.text))
+		return
+	end
+end
 task.spawn(function()
 	local ok, err = pcall(function()
 		local t0 = os.clock()
 		repeat task.wait(0.5) until (#Players:GetPlayers() >= 2 and ready(Players:GetPlayers()[1]) and ready(Players:GetPlayers()[2])) or os.clock() - t0 > 90
 		local list = Players:GetPlayers() add(("플레이어 %d명, %.0f초"):format(#list, os.clock() - t0))
 		if #list < 2 then return end
-		task.wait(10)
+		task.wait(12)
 		local a, b = list[1], list[2] role[a] = "본인" role[b] = "상대"
 		local WH = require(game.ServerScriptService.Services.Combat.WeaponHolder)
 		local defs = {} for _, d in require(RS.Shared.Data.Weapons.MeleeWeapons) do if type(d) == "table" and d.id then defs[d.id] = d end end
 		-- 넓고 빈 바닥 (하늘 위 판)
-		local pad = Instance.new("Part") pad.Anchored = true pad.Size = Vector3.new(400, 2, 400) pad.CFrame = CFrame.new(2460, 1200, -2532) pad.Parent = workspace
+		local pad = Instance.new("Part") pad.Anchored = true pad.Size = Vector3.new(600, 2, 600) pad.CFrame = CFrame.new(2460, 1200, -2532) pad.Parent = workspace
 		task.wait(1)
-		for _, w in WEAPONS do
+		for i, w in WEAPONS do
 			local def = defs[w[1]]
 			if not def then add("무기 없음 " .. w[1]) continue end
 			a.Character:PivotTo(CFrame.new(2460, 1205, -2532)) b.Character:PivotTo(CFrame.new(2475, 1205, -2532))
 			WH.attach(a.Character, def, w[2])
 			add("== " .. w[1] .. " " .. w[2] .. " (" .. tostring(def.weaponType) .. ")")
-			task.wait(2.5)
-			for _, s in { { "서기", 0, 1 }, { "걷기", 1, 1.6 }, { "달리기", 1, 1.6, "sprint" }, { "달린 뒤 걷기", -1, 1.6, "stop" }, { "점프", -1, 0.25, "jump" }, { "착지 뒤 걷기", -1, 1.6 }, { "다시 서기", 0, 1.2 } } do
+			task.wait(if i == 1 then 6 else 2.5)
+			local steps = { { "서기", 0, 1, nil, 0.8 }, { "걷기", 1, 1.6 }, { "달리기", 1, 1.6, "sprint" }, { "달린 뒤 걷기", -1, 1.6, "stop" }, { "점프", -1, 0.2, "jump", 0.45 }, { "착지 뒤 걷기", -1, 1.6 }, { "다시 서기", 0, 1.2, nil, 0.8 } }
+			if w[3] then table.insert(steps, { "대조(고치기 전 방식) 걷기", 1, 1.6, "old" }) end
+			for _, s in steps do
 				remote:FireClient(a, "move", Vector3.new(0, 0, s[2]), s[4])
 				task.wait(s[3])
-				got = {}
-				remote:FireAllClients("probe", a, s[1], if s[4] == "jump" then 6 else 20)
-				task.wait(0.8)
-				local x, y = got["본인"], got["상대"]
-				if x and y and x.dir and y.dir then
-					local diff = math.deg(x.dir.Unit:Angle(y.dir.Unit))
-					add(("%s %s: 차이 %.0f도 (본인 기울기 %.0f, 상대 %.0f)\n    본인 %s\n    상대 %s"):format(diff <= 5 and "O" or "X", s[1], diff, math.deg(x.dir.Unit:Angle(Vector3.yAxis)), math.deg(y.dir.Unit:Angle(Vector3.yAxis)), x.text, y.text))
-				else add("X " .. s[1] .. " 못 잼 " .. tostring(x and x.text) .. " / " .. tostring(y and y.text)) end
+				measure(a, s[1], s[5] or 1.6)
 			end
-			remote:FireClient(a, "move", Vector3.zero)
+			remote:FireClient(a, "move", Vector3.zero, if w[3] then "restore" else nil)
 		end
 	end)
 	if not ok then add("오류 " .. tostring(err)) end
@@ -63,29 +96,47 @@ local client = Instance.new("LocalScript") client.Name = "TmpWalkClient"
 client.Source = [==[
 local RS, Players, RunService = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("RunService")
 local remote = RS:WaitForChild("TmpWalkProbe")
-local move = Vector3.zero
+local HOLD = require(RS.Shared.Config.CombatConfig).ANIMATIONS.R15.holdByType
+local PHASES = require(RS.Shared.Config.MovementConfig).STEP_PHASES
+local move, kept = Vector3.zero, {}
 RunService:BindToRenderStep("TmpMove", 9999, function() local c = Players.LocalPlayer.Character local h = c and c:FindFirstChildOfClass("Humanoid") if h and move ~= Vector3.zero then h:Move(move, false) end end)
-remote.OnClientEvent:Connect(function(kind, x, label, frames)
+local function numeric(track) return track.Animation and track.Animation.AnimationId:match("(%d+)$") or "?" end
+remote.OnClientEvent:Connect(function(kind, x, id, seconds)
 	if kind == "move" then
 		move = x
-		if label == "sprint" then RS.Remotes.MovementAction:FireServer("Sprint", true) elseif label == "stop" then RS.Remotes.MovementAction:FireServer("Sprint", false)
-		elseif label == "jump" then Players.LocalPlayer.Character.Humanoid.Jump = true end
+		local c = Players.LocalPlayer.Character
+		if id == "sprint" then RS.Remotes.MovementAction:FireServer("Sprint", true) elseif id == "stop" then RS.Remotes.MovementAction:FireServer("Sprint", false)
+		elseif id == "jump" then c.Humanoid.Jump = true
+		elseif id == "old" then for _, n in { "walk", "run" } do for _, an in c.Animate[n]:GetChildren() do if an:IsA("Animation") then kept[an] = an.AnimationId an.AnimationId = HOLD[c:GetAttribute("HeldWeaponType")] end end end
+		elseif id == "restore" then for an, old in kept do an.AnimationId = old end kept = {} end
 		return
 	end
 	local c = x.Character local hold = c and c:FindFirstChild("HeldWeapon") local handle = hold and hold:FindFirstChild("Handle")
-	if not handle then remote:FireServer(label, nil, "무기 안 보임") return end
-	local root, sum, n = c.HumanoidRootPart, Vector3.zero, 0
-	for _ = 1, frames do
-		local d = root.CFrame:VectorToObjectSpace(handle.CFrame.UpVector) sum += d n += 1
-		task.wait()
-	end
+	if not handle then remote:FireServer(id, { err = "무기 안 보임" }) return end
+	local root, hum = c.HumanoidRootPart, c.Humanoid
+	local r = { t = {}, w = {}, leg = {}, attack = false }
+	local t0, worst = os.clock(), nil
+	repeat
+		RunService.PreRender:Wait()
+		table.insert(r.t, workspace:GetServerTimeNow())
+		table.insert(r.w, root.CFrame:VectorToObjectSpace(handle.CFrame.UpVector).Unit)
+		table.insert(r.leg, root.CFrame:VectorToObjectSpace(c.LeftFoot.Position - c.LeftUpperLeg.Position).Unit)
+		local first
+		for _, t in hum.Animator:GetPlayingAnimationTracks() do
+			if t.Priority.Value >= Enum.AnimationPriority.Action2.Value and t.Priority ~= Enum.AnimationPriority.Core and t.WeightCurrent > 0.05 then r.attack = true end
+			local ph = PHASES["rbxassetid://" .. numeric(t)]
+			if ph and t.Length > 0 and t.WeightCurrent > 0.1 then
+				local p = t.TimePosition / t.Length - ph
+				if first then worst = math.max(worst or 0, math.abs((p - first + 0.5) % 1 - 0.5)) else first = p end
+			end
+		end
+	until os.clock() - t0 >= seconds
+	r.phase = worst
 	local L = {}
-	for _, t in c.Humanoid.Animator:GetPlayingAnimationTracks() do
-		local id = t.Animation and t.Animation.AnimationId:match("(%d+)$") or "?"
-		table.insert(L, ("%s:%s %.2f"):format(id:sub(-4), t.Priority.Name, t.WeightCurrent))
-	end
+	for _, t in hum.Animator:GetPlayingAnimationTracks() do table.insert(L, ("%s:%s %.2f x%.2f"):format(numeric(t):sub(-4), t.Priority.Name, t.WeightCurrent, t.Speed)) end
 	table.sort(L)
-	remote:FireServer(label, sum / n, ("속도 %.0f | %s"):format(root.AssemblyLinearVelocity.Magnitude, table.concat(L, " / ")))
+	r.text = ("속도 %.0f, %d장 | %s"):format(root.AssemblyLinearVelocity.Magnitude, #r.t, table.concat(L, " / "))
+	remote:FireServer(id, r)
 end)
 ]==]
 client.Parent = SPS
