@@ -412,9 +412,13 @@ function AttendanceController.init()
 		end
 	end)
 
-	-- 창이 처음 열릴 때 깃발·도장이 늦게 뜨지 않게 미리 받는다
+	-- 창이 처음 열릴 때 깃발·도장이 늦게 뜨지 않게 미리 받는다 (주소 글자로 넘기면 실패한다: ImageLabel 로)
 	task.spawn(function()
-		ContentProvider:PreloadAsync({ BANNER, RAYS, CREST, STAMP })
+		local images = {}
+		for i, image in { BANNER, RAYS, CREST, STAMP } do
+			images[i] = create("ImageLabel", { Image = image })
+		end
+		ContentProvider:PreloadAsync(images)
 	end)
 
 	task.spawn(function()
