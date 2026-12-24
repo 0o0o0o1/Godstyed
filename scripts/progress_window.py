@@ -77,7 +77,7 @@ class Job:
         self.end = self.tend = None                          # None / "end" / "fail" / "cut"
         self.hid = None                                      # 창에서 치웠을 때의 상태: "open" / "closed"
         self.ask, self.busy, self.log, self.logpos, self.bg, self.err = False, False, None, None, 0, False      # Claude 줄 전용
-        self.tools, self.off = {}, set()
+        self.tools, self.off, self.of, self.ask_id, self.ask_t = {}, set(), {}, None, 0.0
         self.past = None                                     # 같은 작업이 지난번에 걸린 시간
         self.over = False                                    # 끝난 지 오래됨 → 창이 더 안 살핌
         self.was, self.flash, self.ease = None, 0.0, None    # 창 전용: 앞 박자의 상태, 밝게 보일 때까지, 그려진 막대 길이
@@ -153,8 +153,13 @@ class Job:
         else:
             if i and i in self.off: self.t = max(self.t, t); return        # 끝 알림이 시작 알림보다 먼저 온 짧은 도구
             self.end = self.tend = None                                    # 끝난 뒤 다시 움직이면 이어서 일하는 것
+            if self.ask_id and t - self.ask_t > 1.5 and not ev.get("sub") and not ev.get("ask"):
+                self.tools.pop(self.ask_id, None); self.ask_id = None      # 사용자가 거절하면 끝 알림이 안 옴 → Claude 가 다음 도구를 쓰면 끝난 것
             self.ask = (ev.get("for") or "id") if ev.get("ask") else False
-            if i: self.tools[i] = cur
+            if ev.get("for"):
+                self.ask_t = t
+                self.ask_id = next((k for k in reversed(list(self.tools)) if self.of.get(k) == ev["for"]), None)
+            if i: self.tools[i], self.of[i] = cur, ev.get("of")
         self.busy = bool(self.tools or ev.get("busy"))
         self.cur, self.t = cur or self.cur, max(self.t, t)
 

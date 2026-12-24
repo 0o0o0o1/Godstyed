@@ -531,7 +531,8 @@ def _hook(d):
         name, inp = str(d.get("tool_name") or ""), d.get("tool_input")
         t = _tool_text(name, inp if isinstance(inp, dict) else {})
         if name in ("AskUserQuestion", "ExitPlanMode"): out = {"now": T("please_answer"), "ask": 1, "id": tid}
-        elif t: out = {"now": (T("helper") + " · " if agent else "") + t, "n": 1, "busy": 1, "id": tid}
+        elif t: out = {"now": (T("helper") + " · " if agent else "") + t, "n": 1, "busy": 1, "id": tid, "of": name}
+        if agent and out: out["sub"] = 1
     elif ev == "PermissionRequest": out = {"now": T("please_allow"), "ask": 1, "for": d.get("tool_name")}
     else: out = {"now": T("thinking"), "off": tid, "of": d.get("tool_name")}
     if out: put(path, out)

@@ -23,7 +23,7 @@ def ours(h):
 
 def python_ok(exe):
     try:
-        return subprocess.run([exe, "-c", "import tkinter; tkinter.Tcl()"], capture_output=True, stdin=subprocess.DEVNULL, timeout=60).returncode == 0
+        return subprocess.run([exe, "-c", "import sys, tkinter; tkinter.Tcl(); sys.exit(sys.version_info < (3, 11))"], capture_output=True, stdin=subprocess.DEVNULL, timeout=60).returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False
 
@@ -100,7 +100,7 @@ def main():
     remove = "--remove" in sys.argv
     py = None if remove else find_python()
     if not remove and not py:
-        say("창을 띄울 수 있는 파이썬(tkinter 포함)이 없습니다. python.org 에서 파이썬을 설치한 뒤 다시 눌러 주세요.", "No Python with tkinter was found. Install Python from python.org and try again."); return 1
+        say("파이썬 3.11 이상(tkinter 포함)이 없습니다. python.org 에서 새 파이썬을 설치한 뒤 다시 눌러 주세요.", "Python 3.11 or later with tkinter was not found. Install it from python.org and try again."); return 1
     if not remove and any(not os.path.exists(os.path.join(HERE, n)) for n in FILES):
         say("파일이 빠졌습니다. 압축을 다시 풀고 그 폴더 안에서 눌러 주세요.", "Files are missing. Extract the zip again and run it from there."); return 1
     os.makedirs(BASE, exist_ok=True)

@@ -3,7 +3,7 @@ Shows what Claude Code is doing and how far long jobs have got, in a small alway
 
 You need
   - Windows 10 or 11 (the window does not open on macOS or Linux)
-  - Claude Code (the Code tab of the desktop app, or the terminal)
+  - Claude Code 2.1.139 or later (the Code tab of the desktop app, or the terminal)
   - Python 3.11 or later from https://www.python.org/downloads/ - tick "Add python.exe to PATH" in the installer.
 
 Install

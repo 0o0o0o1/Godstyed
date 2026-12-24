@@ -3,7 +3,8 @@
 import sys, os, json, time, tempfile, unittest, subprocess, shutil, threading
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.environ.get("PROGRESS_SRC") or os.path.dirname(HERE)
 DATA = os.path.join(HERE, "progress_data"); PY = sys.executable
-TMP = os.environ["PROGRESS_DIR"] = tempfile.mkdtemp(prefix="progress_test_")
+POOL = os.environ.get("PROGRESS_POOL")                       # 여러 프로세스 시험의 자식은 부모의 폴더를 씀
+TMP = os.environ["PROGRESS_DIR"] = POOL or tempfile.mkdtemp(prefix="progress_test_")
 os.environ["PROGRESS_WINDOW"] = "0"
 os.environ["PROGRESS_STUDIO_LOGS"] = os.path.join(TMP, "studio")
 for k in ("CLAUDE_PROJECT_DIR", "PROGRESS_SKIP", "PROGRESS_SHOW"): os.environ.pop(k, None)
@@ -297,6 +298,14 @@ class Hook(Base):
         self.h("UserPromptSubmit", prompt="<task-notification>끝</task-notification>"); self.assertEqual([x.title for x in self.c()], ["나무를 심어 줘 두 번째 줄"])          # 앱이 이어 하게 한 것
         self.h("SessionEnd"); self.assertEqual(self.c(), [])
 
+    def test_denied(self):
+        """거절한 도구가 '명령 실행 중'으로 남지 않음"""
+        a = dict(tool_name="Bash", tool_input={"description": "지우기"}, tool_use_id="1"); b = dict(tool_name="Read", tool_input={}, tool_use_id="2"); now = time.time()
+        self.h("UserPromptSubmit", prompt="가"); self.h("PreToolUse", **a); self.h("PermissionDenied", **a); j = self.c()[0]; self.assertEqual((j.busy, j.cur, j.ask), (False, "생각하는 중", False))      # 자동 모드가 거절
+        a["tool_use_id"] = "3"; self.h("PreToolUse", **a); self.h("PermissionRequest", tool_name="Bash"); self.assertEqual(self.c()[0].state(now, Fake()), "ask")
+        time.sleep(1.7); self.h("PreToolUse", **b); self.assertEqual(list(self.c()[0].tools), ["2"]); self.h("PostToolUse", **b); j = self.c()[0]; self.assertEqual((j.busy, j.cur, j.state(now, Fake())), (False, "생각하는 중", "run"))      # 사용자가 거절: 끝 알림이 안 옴
+        a["tool_use_id"] = "4"; self.h("PreToolUse", **a); self.h("PermissionRequest", tool_name="Bash"); time.sleep(1.7); self.h("PreToolUse", agent_id="x", **dict(b, tool_use_id="5")); self.assertIn("4", self.c()[0].tools)      # 도우미의 도구는 상관없음
+
     def test_late_start(self):
         self.h("UserPromptSubmit", prompt="가"); self.h("PostToolUse", tool_name="Read", tool_use_id="9"); self.h("PreToolUse", tool_name="Read", tool_input={}, tool_use_id="9"); self.assertFalse(self.c()[0].busy)
 
@@ -530,9 +539,8 @@ def _child(p):
 if __name__ == "__main__":
     if sys.argv[1:] == ["--pool"]:
         import multiprocessing
-        P.DIR = os.environ["PROGRESS_POOL"]
         with P.Progress("여러 프로세스", 1200) as p, multiprocessing.Pool(4) as q: q.map(_child, [p] * 12)
-        shutil.rmtree(TMP, ignore_errors=True); sys.exit(0)
+        sys.exit(0)
     groups = [n for n, c in list(globals().items()) if isinstance(c, type) and issubclass(c, Base) and c is not Base]
     if len(sys.argv) == 1:                                       # 묶음마다 프로세스 하나씩 동시에
         ps = [(g, subprocess.Popen([PY, os.path.abspath(__file__), g], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)) for g in groups]; bad = 0

@@ -3,7 +3,7 @@ Claude Code 가 지금 무엇을 하는지, 긴 작업이 몇 개 중 몇 개 �
 
 필요한 것
   - 윈도우 10 또는 11 (맥·리눅스에서는 창이 뜨지 않습니다)
-  - Claude Code (데스크톱 앱의 Code 탭 또는 터미널)
+  - Claude Code 2.1.139 이상 (데스크톱 앱의 Code 탭 또는 터미널. 앱을 최신으로 업데이트하면 됩니다)
   - 파이썬 3.11 이상. 없으면 https://www.python.org/downloads/ 에서 받고, 설치 첫 화면의 "Add python.exe to PATH" 를 꼭 켜세요.
 
 설치

@@ -31,12 +31,12 @@ if not exist install.py (
   exit /b 1
 )
 set PY=
-python -c "import tkinter" >nul 2>nul && set PY=python
-if not defined PY py -c "import tkinter" >nul 2>nul && set PY=py
+python -c "import sys,tkinter;sys.exit(sys.version_info[1]<11)" >nul 2>nul && set PY=python
+if not defined PY py -c "import sys,tkinter;sys.exit(sys.version_info[1]<11)" >nul 2>nul && set PY=py
 if not defined PY (
-  echo 파이썬이 없습니다. https://www.python.org/downloads/ 에서 설치한 뒤 다시 눌러 주세요.
+  echo 파이썬 3.11 이상이 없습니다. https://www.python.org/downloads/ 에서 설치한 뒤 다시 눌러 주세요.
   echo 설치 첫 화면에서 "Add python.exe to PATH" 를 꼭 켜세요.
-  echo Python was not found. Install it from python.org and tick "Add python.exe to PATH".
+  echo Python 3.11 or later was not found. Install it from python.org and tick "Add python.exe to PATH".
   pause
   exit /b 1
 )
