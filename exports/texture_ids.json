@@ -1048,7 +1048,8 @@
   "AttendanceTest": "139983440599562",
   "FrostBurst": "107260175619525",
   "FrostTest": "87982049067569",
-  "FrostInstall": "120138185821248"
+  "FrostInstall": "120138185821248",
+  "FrostFlurryInstall": "132439914962263"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -2240,7 +2241,8 @@
   "Walk": "83353300730769",
   "Sprint": "121151768525329",
   "Link1": "113232079754934",
-  "Link2": "93440104952646"
+  "Link2": "93440104952646",
+  "Flurry": "87295111640293"
  },
  "AttendanceUI": {
   "attendance_icon": {
@@ -2307,6 +2309,32 @@
   },
   "fx_wing_c_hind3": {
    "Id": "99704364522353"
+  },
+  "fx_thorn0": {
+   "Id": "80034987749328"
+  },
+  "fx_thorn1": {
+   "Id": "97775763090060"
+  }
+ },
+ "LoadingArt": {
+  "CityLoading1_1": {
+   "Id": "126182361508066"
+  },
+  "CityLoading1_2": {
+   "Id": "113894675035977"
+  },
+  "ShopLoading3_1": {
+   "Id": "75919356698744"
+  },
+  "ShopLoading3_2": {
+   "Id": "76324205079090"
+  },
+  "SteelworksLoading3_1": {
+   "Id": "90116031976182"
+  },
+  "SteelworksLoading3_2": {
+   "Id": "86741043445016"
   }
  }
 }
