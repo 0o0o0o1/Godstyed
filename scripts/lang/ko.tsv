@@ -501,6 +501,7 @@
 - | %d+   (YOU %d) | %d+   (나 %d)
 - | %d MIN | %d분
 - | UP TO %d | 최대 %d명
+- | UP TO %d PLAYERS | 최대 %d명
 - | This zone is not open yet. | 아직 열리지 않은 구역입니다.
 - | Reach level %d to enter. | 레벨 %d부터 입장할 수 있습니다.
 - | Escaped | 탈출 성공
@@ -831,6 +832,7 @@ Places.ShopDistrict.Name | Shop District | 상가 거리
 Places.ShopDistrict.Description | A ruined shopping street. Shutters open at random. | 폐허가 된 상가 거리. 셔터가 무작위로 열립니다.
 Places.Steelworks.Name | Steelworks | 제철소
 Places.Steelworks.Description | A dead steel mill. The furnaces are cold, but the workers never left. | 멈춰 버린 제철소. 용광로는 식었지만 작업자들은 떠나지 않았습니다.
+Places.RuinedCity.Name | Ruined City | 폐허 도시
 Places.TownTower.Name | Town Tower | 마을 탑
 
 ## Currency

@@ -685,6 +685,7 @@ Items.ForemanRelicChestII.Description | A crane-yellow gang box chained shut on 
 - | %d+   (YOU %d) | %d+   (나 %d)
 - | %d MIN | %d분
 - | UP TO %d | 최대 %d명
+- | UP TO %d PLAYERS | 최대 %d명
 - | This zone is not open yet. | 아직 열리지 않은 구역입니다.
 - | Die and you lose the loot and gold from this raid. | 죽으면 이번 레이드에서 얻은 전리품과 골드를 잃습니다.
 - | Reach level %d to enter. | 레벨 %d부터 입장할 수 있습니다.
@@ -1154,6 +1155,7 @@ Places.ShopDistrict.Name | Shop District | 상가 거리
 Places.ShopDistrict.Description | A ruined shopping street. Shutters open at random. | 폐허가 된 상가 거리. 셔터가 무작위로 열립니다.
 Places.Steelworks.Name | Steelworks | 제철소
 Places.Steelworks.Description | A dead steel mill. The furnaces are cold, but the workers never left. | 멈춰 버린 제철소. 용광로는 식었지만 작업자들은 떠나지 않았습니다.
+Places.RuinedCity.Name | Ruined City | 폐허 도시
 Places.TownTower.Name | Town Tower | 마을 탑
 ## Currency
 Currency.Gold.Description | Currency used in the ruins. Spend it in shops and trades. | 폐허에서 쓰는 화폐. 상점과 거래에 씁니다.
