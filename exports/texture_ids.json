@@ -2052,11 +2052,11 @@
    "Emissive": "83232347620774"
   },
   "battle_axe_legendary": {
-   "Color": "112554712652232",
-   "Emissive": "132934280482522",
-   "Metalness": "119765459936903",
-   "Normal": "77679854626375",
-   "Roughness": "92128528106888"
+   "Color": "70772784125054",
+   "Emissive": "87637085189358",
+   "Metalness": "136060232237323",
+   "Normal": "103462858876855",
+   "Roughness": "82457234282314"
   },
   "frostwing_rapier_legendary": {
    "Color": "111233690933925",
@@ -2085,11 +2085,11 @@
    "Roughness": "134956617222512"
   },
   "battle_axe_epic": {
-   "Color": "99081768520000",
-   "Emissive": "113595247700869",
-   "Metalness": "127127020431906",
-   "Normal": "107216296032509",
-   "Roughness": "85251210283439"
+   "Color": "109301182128235",
+   "Emissive": "134258422688757",
+   "Metalness": "73509951859680",
+   "Normal": "122708315175473",
+   "Roughness": "90326842892225"
   },
   "frostwing_rapier_common": {
    "Color": "75353604684446",
@@ -2163,13 +2163,13 @@
    "Id": "98993162593258"
   },
   "icon_battle_axe_deicide": {
-   "Id": "80403674105994"
+   "Id": "112266797455665"
   },
   "icon_battle_axe_epic": {
-   "Id": "128540790132581"
+   "Id": "74953920557896"
   },
   "icon_battle_axe_legendary": {
-   "Id": "103443332655877"
+   "Id": "114313078485858"
   },
   "icon_battle_axe_rare": {
    "Id": "117642164581071"

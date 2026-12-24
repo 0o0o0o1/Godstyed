@@ -3,8 +3,9 @@
 --   Blender (x, y, z) → Roblox (-x, z, y): 칼날·큰 도끼날이 -Z 쪽. 손잡이 축 = Handle +Y
 local IS = game:GetService("InsertService")
 local FXT = { ash = 115688052834109, fly = 80927137867626, sliver = 115785934555846, smoke = 99226251404202, dot = 85363479331004 }
+-- drop = 등급별로 자루가 아래로 늘어난 길이 (sword_axe.py 의 LONG × 0.00848). 쥐는 높이를 그만큼 내려 손과 자루 끝 사이가 다른 등급과 같게 함 (2026-12-24)
 local KIND = {
-	battle_axe = { scale = 0.88, gripZ = 2.7, gripY = 0, handle = 2, trail = { 5.0, 10.0 }, tipY = 0, glow = 0.45, area = { z = { 5.3, 9.6 }, y = { -2.9, 1.5 }, x = 0.4 } },
+	battle_axe = { scale = 0.88, gripZ = 2.7, drop = { epic = 0.678, legendary = 1.526, deicide = 1.526 }, gripY = 0, handle = 2, trail = { 5.0, 10.0 }, tipY = 0, glow = 0.45, area = { z = { 5.3, 9.6 }, y = { -2.9, 1.5 }, x = 0.4 } },
 	frostwing_rapier = { scale = 0.76, gripZ = 1.2, gripY = 0, handle = 1.4, trail = { 2.9, 9.5 }, tipY = 0, glow = 0.8, area = { z = { 1.8, 8.6 }, y = { -0.9, 0.9 }, x = 0.4 } },
 	cinderbrand = { scale = 0.77, gripZ = 1.3, gripY = 0.13, handle = 1.4, trail = { 3.0, 9.5 }, tipY = 0.55, glow = 0.8, area = { z = { 2.4, 8.6 }, y = { -0.3, 0.5 }, x = 0.3 } },
 }
@@ -45,7 +46,8 @@ local function meshId(id) -- 모델 에셋 안의 메시 ID
 end
 local function build(name, w, fx)
 	local kindName = name:match("^(.*)_%a+$") local K = KIND[kindName] local k = K.scale
-	local function at(y, z) return Vector3.new(0, (z - K.gripZ) * k, (y - K.gripY) * k) end
+	local gripZ = K.gripZ - (K.drop and K.drop[name:match("_(%a+)$")] or 0)
+	local function at(y, z) return Vector3.new(0, (z - gripZ) * k, (y - K.gripY) * k) end
 	local m = Instance.new("Model") m.Name = name
 	local h = ghost("Handle", Vector3.new(0.2, K.handle, 0.2), m)
 	local b = IS:CreateMeshPartAsync(meshId(w.model), Enum.CollisionFidelity.Box, Enum.RenderFidelity.Automatic)

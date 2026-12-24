@@ -2,7 +2,7 @@
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); B_ = sys.argv[sys.argv.index('--') + 1:]; SRC, NAME = B_[0], B_[2]; GD = 'D:/god/exports/weapons/game/'
 sys.argv = [sys.argv[0], '--', B_[1], 'preview', B_[3]] + B_[4:]; __file__ = os.path.join(HERE, SRC + '.py'); SRCT_ = open(__file__, encoding='utf-8').read(); AXS_ = open(os.path.join(HERE, 'sword_axe.py'), encoding='utf-8').read()
-exec(AXS_.split("\n\ndef axe_1():")[0]); T_ = "M = Matrix() if VW == 0" + AXS_.split("\nM = Matrix() if VW == 0")[1]
+exec(AXS_.split("\n\ndef axe_1():")[0]); AF_ = max(LONG.values()) if SRC == 'sword_axe' else 0; T_ = "M = Matrix() if VW == 0" + AXS_.split("\nM = Matrix() if VW == 0")[1]
 if SRC == 'one_ember': exec('import re'); L_ = SRCT_.split("\nfor a, b in (")[1].split(")): assert LT.count")[0]; R_ = eval('(' + L_ + '),)')
 elif SRC == 'one_rapier': R_ = (("Matrix.Translation((0, .45, 0)) if VW == 3", "Matrix() if VW == 3"), ("'7.2,6.3' if TIER < 6 else '7.05,6.9'", "'2.6,4.6'"))
 else: R_ = ()
