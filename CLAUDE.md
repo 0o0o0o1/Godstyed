@@ -30,7 +30,7 @@ Roblox Studio(MCP) + Blender(MCP)로 포스트 아포칼립스 맵 존을 만드
    - 큰 Luau(수만 자)는 대화로 붙여 넣지 말고 `python scripts/upload_luau.py <이름> <lua>` → 모델 에셋으로 올려 Studio 에서 `InsertService:LoadAsset` + `loadstring` (Studio HTTP 는 localhost·github 막힘).
    - Studio 작업도 한 `execute_luau` 안에서 여러 개를 처리하고, 결과는 숫자·실패 목록만 돌려받는다.
    - 명령 출력·파일 읽기는 `tail`·`grep`·줄 범위로 필요한 줄만, **한 번에 약 200줄 이하**.
-   - **여러 개를 처리하거나 20초 넘게 걸리는 명령에는 진행 막대를 붙인다** (2026-12-20, 사용자가 작업 중인지 보이게 해 달라고 해서 만듦): 스킬 `progress-bar`, 도구 `scripts/progress.py`. 숫자는 스크립트가 스스로 올림 — 숫자를 보려고 도구를 부르지 않는다.
+   - **여러 개를 처리하거나 20초 넘게 걸리는 명령에는 진행 막대를 붙인다** (2026-12-20, 사용자가 작업 중인지 보이게 해 달라고 해서 만듦): 스킬 `progress-bar`, 도구 `scripts/progress.py`. 숫자는 스크립트가 스스로 올림 — 숫자를 보려고 도구를 부르지 않는다. 이상하면 `python scripts/progress.py doctor`. 도구를 고치면 `python scripts/tests/test_progress.py`(약 30초) 통과 + 설명서는 `scripts/progress_share/SKILL.ko.md` 를 고친 뒤 `python scripts/progress_share/make_zip.py` (스킬 폴더의 SKILL.md 는 여기서 만들어짐).
 3. **1시간 넘게 쉬었으면 이어 하지 말고 새 세션** (2026-12-19): 캐시가 사라져 긴 대화를 통째로 다시 쓰는 값이 든다.
 4. **화면 캡처는 확인할 자리만 묶어서 2~3장**.
 5. **새 세션에서 읽을 문서(인수인계)의 첫 줄은 1,000자 이하**, 문서 전체는 40KB 이하로 유지. 옛 내력은 덧붙이지 말고 `Town_기록.md` 로 옮긴다.
