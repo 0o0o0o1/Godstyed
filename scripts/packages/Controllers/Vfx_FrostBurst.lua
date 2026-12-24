@@ -392,7 +392,9 @@ local function build(kind: string): Rig
 	end
 	for i, m in D.mist do -- { 각도, 거리, 시작, 사는 시간, 크기, 돌림, 도는 정도 }
 		local a, s = m[1] + 0.45, m[5]
-		puff(m[3], V(0, 0.35 + s * 0.23, 0), V(m[2] * cos(a), 0.6 + s * 0.59, -m[2] * sin(a)), m[4], s * 0.55, s * 1.4, m[6], m[7], 0.57, i, 2)
+		local x, z = m[2] * cos(a), -m[2] * sin(a)
+		local near = if z > 0 and math.abs(x) < 2.6 then 0 else 2 -- 때린 사람 앞으로 오는 덩이는 안 당김 (등을 덮음)
+		puff(m[3], V(0, 0.35 + s * 0.23, 0), V(x, 0.6 + s * 0.59, z), m[4], s * 0.55, s * 1.4, m[6], m[7], 0.57, i, near)
 	end
 	for i, m in D.puff do
 		local w, z = look.wide, look.tall
