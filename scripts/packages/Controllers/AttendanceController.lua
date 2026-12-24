@@ -387,9 +387,7 @@ local function build(playerGui)
 	subtitle.FontFace = UI.FONT
 	subtitle.TextSize = 17
 	subtitle.Text = "One a day. Miss a day and you pick up where you left off."
-	-- 버튼으로 만들어 창 안 빈 곳을 누른 것을 여기서 삼킨다 (Frame 이면 뒤 막까지 지나가서 창이 닫힌다)
-	cellFolder = create("TextButton", { Name = "Days", Size = UDim2.fromScale(1, 1), Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Parent = window })
-	window.Close.ZIndex = 2
+	cellFolder = create("Frame", { Name = "Days", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = window })
 	claimButton = UI.button({ Name = "Claim", AnchorPoint = Vector2.new(0.5, 0), Size = px(BUTTON_W, BUTTON_H), Visible = false, Parent = window }, "Claim", "gold", 18)
 	claimButton.button.Activated:Connect(claim)
 	timeLabel = text({ Name = "NextIn", AnchorPoint = Vector2.new(0.5, 0), Size = px(500, BUTTON_H), TextSize = 16, TextColor3 = C.soft, TextXAlignment = CENTER, Visible = false, Parent = window })
