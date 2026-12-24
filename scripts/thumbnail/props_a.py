@@ -27,7 +27,7 @@ for n, x, y, r, s in [("PD_Large_A", 5.5, -9.5, 14, 1.9), ("PD_Mid_B", -4.0, -4.
                       ("PD_Mid_A", 0, 34, 0, 2.6), ("PD_Small_A", 16, -6, 0, 1.4)]:
     place(PD[n], mp, x, y, 0.045, r, (s, s, 1))
 # 폐차: 가장자리와 먼 안개 속에만 (사람·칼 뒤는 비움)
-for a in [("Hatch", "Side", "Green", -33.0, 28.0, 84), ("Sedan", "Crash", "Red", 25.0, 24.0, 118), ("Van", "Rust", "Beige", 21.5, 64.0, 96), ("Pickup", "Front", "Blue", -46, 84, 24),
+for a in [("Sedan", "Crash", "Red", 25.0, 24.0, 118), ("Van", "Rust", "Beige", 21.5, 64.0, 96), ("Pickup", "Front", "Blue", -46, 84, 24),
           ("Sedan", "Rear", "White", -6, 96, 60), ("Hatch", "Rust", "Green", 12, 118, 20), ("Van", "Crash", "White", -18, 170, 110), ("Pickup", "Rust", "Gray", 8, 176, 80), ("Sedan", "Rust", "Blue", -70, 112, 10)]:
     wreck(*a)
 # 가로등

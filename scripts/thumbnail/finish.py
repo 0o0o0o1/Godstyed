@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sky as SKY
 D = r"D:\god\exports\thumbnail"
-P = dict(expo=0.95, fog=230.0, fogp=1.7, fogmax=0.90, fog2=215.0, rays=0.45, bloom=0.22, red=1.1, blue=1.0, lift=0.0, sat=1.06, contrast=1.15, logo_w=0.235)
+P = dict(expo=0.95, fog=230.0, fogp=1.7, fogmax=0.90, fog2=215.0, rays=0.30, bloom=0.22, red=1.1, blue=1.0, lift=0.0, sat=1.06, contrast=1.25, logo_w=0.235)
 
 
 def blur(a, s):
@@ -62,7 +62,7 @@ def main():
     fw = v[1] * np.cos(p) + v[2] * np.sin(p); up = -v[1] * np.sin(p) + v[2] * np.cos(p)
     sx, sy = (v[0] / fw * lens / 36 + .5) * w, (.5 - up / fw * lens / 36 * w / h) * h
     if P["rays"] > 0:
-        q = 4; src = np.maximum(bg * (1 - al) - 0.75, 0)[::q, ::q]; hh, ww = src.shape[:2]; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); acc = 0; tot = 0
+        q = 4; s_ = bg * (1 - al); src = (s_ * np.clip(1 - 0.75 / np.maximum(s_.max(-1, keepdims=True), 1e-6), 0, 1))[::q, ::q]; hh, ww = src.shape[:2]; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); acc = 0; tot = 0
         for i in range(48):
             t = 1 - 0.75 * i / 48; X = np.clip(((xx - sx / q) * t + sx / q), 0, ww - 1).astype(int); Y = np.clip(((yy - sy / q) * t + sy / q), 0, hh - 1).astype(int); k = 0.965 ** i; acc = acc + src[Y, X] * k; tot += k
         ray = blur(acc / tot, 1.5); ray = np.stack([np.asarray(Image.fromarray(ray[..., i].astype(np.float32)).resize((w, h), Image.BICUBIC)) for i in range(3)], -1)
