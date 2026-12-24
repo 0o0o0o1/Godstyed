@@ -121,7 +121,7 @@ for K, n, m, a, b, r, s in [(RD2, "RD_Crack_D", m2, 7, -6, 20, 1.5), (RD2, "RD_C
                             (RD1, "RD_Pothole_B", m1, 44, -7, 0, 1.3), (RD2, "RD_Gravel_D", m2, 17, -10, 0, 1.2), (RD2, "RD_Gravel_B", m2, 30, 11, 60, 1.2), (RD2, "RD_Debris_B", m2, 48, 8, 40, 1.3),
                             (RD2, "RD_Crack_D", m2, 58, 3, 45, 1.9), (RD2, "RD_Gravel_A", m2, 9, 9, 0, 1.2), (RD1, "RD_Pothole_D", m1, 70, 4, 0, 1.5), (RD2, "RD_Crack_A", m2, 84, -5, 10, 2.0), (RD2, "RD_Debris_A", m2, 38, -12, 0, 1.0)]:
     x, z = road(a, b); putk(K, n, m, x, z, r, s, 0.03, "Decal")
-for n, a, b, r, s in [("PD_Large_A", 16, -3.5, 14, 1.25), ("PD_Mid_B", 20.0, 5.6, 60, 1.2), ("PD_Rut_A", 40, -3, 4, 1.9), ("PD_Small_A", 9.5, 7.5, 20, 0.9), ("PD_Gutter_B", 33, 12.0, 90 + ROADROT, 1.6), ("PD_Large_A", 60, -6, 170, 2.0), ("PD_Mid_A", 82, 5, 0, 2.2), ("PD_Gutter_A", 52, -12.0, 90 + ROADROT, 1.8)]:
+for n, a, b, r, s in [("PD_Large_A", 16, -3.5, 14, 1.25), ("PD_Mid_B", 20.0, 5.6, 60, 1.2), ("PD_Rut_A", 40, -3, 4, 1.9), ("PD_Small_A", 9.5, 7.5, 20, 0.9), ("PD_Gutter_B", 33, 12.0, 90 + ROADROT, 1.6), ("PD_Large_A", 67, 8, 170, 1.7), ("PD_Mid_A", 82, 5, 0, 2.2), ("PD_Gutter_A", 52, -12.0, 90 + ROADROT, 1.8)]:
     x, z = road(a, b); putk(PD, n, mp, x, z, r, (s, s, 1), 0.045, "Decal")
 for i in range(150):
     a = rg.uniform(4, 190); sd = rg.choice((-1, 1)); x, z = road(a, sd * (13.6 + rg.uniform(-0.5, 0.3)) if rg.random() < 0.7 else sd * rg.uniform(26, 34)); k = rg.choice(("RG_Line_A", "RG_Line_B", "RG_Tuft_B", "RG_Tuft_A", "RG_Patch_A"))

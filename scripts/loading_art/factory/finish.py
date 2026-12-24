@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sky as SKY
 D = r"D:\god\exports\loading_factory\render"
-P = dict(expo=1.0, fog=1500.0, fogp=1.15, fogmax=0.93, gden=0.0085, gh=6.5, gfar=520.0, gcol=0.72, rays=0.20, bloom=0.20, glow=1.0, lift=0.0, sat=1.08, contrast=1.22, smoke=1.0, vig=0.12, cool=0.7)
+P = dict(expo=1.0, fog=1500.0, fogp=1.15, fogmax=0.93, gden=0.0085, gh=6.5, gfar=520.0, gcol=0.72, rays=0.20, bloom=0.20, glow=1.0, lift=0.0, sat=1.08, contrast=1.22, smoke=0.75, vig=0.12, cool=0.7)
 
 
 def blur(a, s):
