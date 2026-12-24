@@ -489,7 +489,6 @@
 - | %d MIN | %d분
 - | UP TO %d | 최대 %d명
 - | This zone is not open yet. | 아직 열리지 않은 구역입니다.
-- | Die and you lose everything in your bag. | 죽으면 가방에 든 것을 모두 잃습니다.
 - | Reach level %d to enter. | 레벨 %d부터 입장할 수 있습니다.
 - | Escaped | 탈출 성공
 - | Secured Loot | 확보한 전리품
@@ -532,6 +531,7 @@
 - | EXTRACTING · EXIT %s · %.1fs | 탈출 중 · 출구 %s · %.1f초
 - | [M] Close | [M] 닫기
 - | Tap to close | 눌러서 닫기
+- | Die and you lose the loot from this raid. | 죽으면 이번 레이드에서 주운 전리품을 잃습니다.
 
 ## UI.Merchant
 - | The merchant is not here. | 상인이 여기 없습니다.
@@ -729,7 +729,7 @@ Story.Transplant.Title | Transplant a trait to your weapon | 특성을 내 무�
 Story.Transplant.Text | On the TRANSPLANT tab, put your equipped weapon in RECEIVER and the new one in DONOR, then move the trait. | 이식 탭에서 장착한 무기는 받는 쪽(RECEIVER), 새 무기는 주는 쪽(DONOR)에 넣고 특성을 옮기세요.
 Story.Transplant.Offer | Move that trait onto the weapon you're holding. The forge's TRANSPLANT tab does it. | 그 특성을 네가 들고 있는 무기로 옮겨. 대장간 이식 탭에서 할 수 있어.
 Story.Transplant.Waiting | Your equipped weapon goes in RECEIVER, the new one in DONOR. Then move the trait. | 장착한 무기는 받는 쪽, 새 무기는 주는 쪽. 그다음 특성을 옮겨.
-Story.Transplant.TurnIn | Now your weapon has both an enhancement and a trait. | 이제 네 무기는 강화도 특성도 다 갖었어.
+Story.Transplant.TurnIn | Now your weapon has both an enhancement and a trait. | 이제 네 무기는 강화도 특성도 다 갖췄어.
 Story.Level.Title | Reach level 5 | 5레벨을 달성하세요
 Story.Level.Text | Raids are the fastest way to grow. Come back to the Blacksmith at level 5. | 레이드가 가장 빠르게 강해지는 방법입니다. 5레벨이 되면 대장장이에게 돌아오세요.
 Story.Level.Offer | Get a bit stronger. Come back when you reach level 5. | 조금 더 강해져서 와. 5레벨이 되면 다시 와.
@@ -769,16 +769,14 @@ Story2.Socket.Offer | Now set the relic I gave you into that socket. | 이제 �
 Story2.Socket.Waiting | On the SOCKET tab, choose your weapon, then the relic. | 소켓 탭에서 무기를 고르고, 그다음 성유물을 고르게.
 Story2.Socket.TurnIn | It has taken hold. Can you feel it? | 자리를 잡았군. 느껴지는가?
 Story2.Skill.Title | Use the relic's skill | 성유물 스킬을 사용하세요
-Story2.Skill.Text | Hold the weapon with the relic and press the skill key shown on your skill bar. The training dummy will do. | 성유물을 끼운 무기를 들고 스킬 칸에 표시된 키를 누르세요. 훈련용 허수아비에 써도 됩니다.
+Story2.Skill.Text | Hold the weapon with the relic and use its skill once. The training dummy will do. | 성유물을 끼운 무기를 들고 스킬을 한 번 쓰세요. 훈련용 허수아비에 써도 됩니다.
 Story2.Skill.Offer | Now call on its power. Hold that weapon and use the skill once. | 이제 그 힘을 불러 보게. 그 무기를 들고 스킬을 한 번 써 보게.
-Story2.Skill.Waiting | Hold the weapon with the relic and press its skill key. | 성유물을 끼운 무기를 들고 스킬 키를 누르게.
+Story2.Skill.Waiting | Hold the weapon with the relic and use its skill. | 성유물을 끼운 무기를 들고 스킬을 쓰게.
 Story2.Skill.TurnIn.1 | That is a god's power, now in your hands. | 그것이 신의 힘일세. 이제 자네 손에 있네.
 Story2.Skill.TurnIn.2 | If you want more relics, defeat bosses. They sometimes leave behind a Relic Chest. Open it from your bag, and a relic comes out. | 성유물을 더 얻고 싶다면 보스를 쓰러뜨리게. 보스는 가끔 성유물 상자를 남기지. 가방에서 열면 성유물이 하나 나온다네.
 Story2.Skill.TurnIn.3 | Bring me two of the same relic, and I will merge them into a stronger one. Those you don't need can be broken into shards. | 같은 성유물 두 개를 가져오면 더 강한 하나로 합쳐 주겠네. 필요 없는 것은 부숴서 조각으로 만들 수 있네.
 
 ## UI.Loading
-- | Your bag is only secured once you extract. | 가방 속 물건은 탈출해야만 확보됩니다.
-- | Die in a raid and your bag drops where you fall. | 레이드에서 죽으면 쓰러진 자리에 가방을 떨어뜨립니다.
 - | When the timer runs out, you fail to extract. | 시간이 다 되면 탈출에 실패합니다.
 - | Gear is locked during a raid. Choose it in Godstayed. | 레이드 중에는 장비를 바꿀 수 없습니다. 신이 머물렀다에서 고르세요.
 - | Deicide Stone is the blood of a god, crystallized into red ore. | 신살석은 붉은 광석으로 굳은 신의 피입니다.
@@ -791,6 +789,8 @@ Story2.Skill.TurnIn.3 | Bring me two of the same relic, and I will merge them in
 - | Lobby | 로비
 - | Craft and upgrade | 제작과 업그레이드
 - | Traveling | 이동 중
+- | Raid loot is only secured once you extract. | 레이드에서 주운 물건은 탈출해야만 확보됩니다.
+- | Die in a raid and your raid loot drops where you fall. | 레이드에서 죽으면 그 판에서 주운 전리품이 쓰러진 자리에 떨어집니다.
 
 ## World
 - | Squad Up | 파티 모집
@@ -861,7 +861,7 @@ Upgrades.StorageSpace.Description | More shelves in your vault. Raises how many 
 Upgrades.BiggerBag.Name | Bigger Bag | 더 큰 가방
 Upgrades.BiggerBag.Description | A tougher, roomier pack. More bag slots, so you can carry more loot out of a raid. | 더 튼튼하고 넉넉한 배낭. 가방 칸이 늘어 레이드에서 전리품을 더 많이 가지고 나올 수 있습니다.
 Upgrades.SecurePouch.Name | Secure Pouch | 안전 주머니
-Upgrades.SecurePouch.Description | A hidden pouch for your best finds. If you die in a raid, your most valuable loot stacks stay with you. | 가장 좋은 전리품을 숨겨 두는 주머니. 레이드에서 죽어도 가장 값진 전리품 묶음은 남습니다.
+Upgrades.SecurePouch.Description | A hidden pouch for your best finds. Drag loot into it during a raid. If you die, what is in the pouch stays with you. | 가장 좋은 전리품을 숨겨 두는 주머니. 레이드 중에 전리품을 끌어다 넣으세요. 죽어도 주머니에 든 것은 남습니다.
 
 ## Skills
 Skills.BladeWhirl.Name | Blade Whirl | 칼날 회오리
@@ -908,6 +908,7 @@ Skills.ExecutionersFall.Name | Executioner's Fall | 처형인의 일격
 Skills.ExecutionersFall.Description | Hold to raise your weapon and gather its weight, then release to bring it down. The longer you hold, the harder and wider it lands, and the wounded suffer most. | 누르고 있으면 무기를 들어 올려 무게를 모으고, 떼면 내리칩니다. 오래 누를수록 더 세고 넓게 떨어지며, 다친 적일수록 더 큰 피해를 입습니다.
 Skills.IronWill.Name | Iron Will | 강철 의지
 Skills.IronWill.Description | A great shield of light crashes down before you. For a few seconds nothing can move you, you take less damage, and every nearby enemy turns to face you. | 거대한 빛의 방패가 앞에 내리꽂힙니다. 몇 초 동안 밀려나지 않고, 받는 피해가 줄며, 근처의 모든 적이 당신을 향해 돌아섭니다.
+Skills.SunderedAir.Description | Cut the air itself where you aim. The slashes hang there, drawing foes in, until your blade slides home and every one of them opens at once. | 조준한 곳의 허공을 벱니다. 칼자국은 그 자리에 남아 적을 끌어들이다가, 칼이 칼집에 들어가는 순간 한꺼번에 벌어집니다.
 
 ## Relics
 Relics.Parry.Description | A shard of the Transcendent's shield, cracked when the god fell. Bolted to scrap steel, it still knows how to turn a killing blow aside. | 신이 쓰러질 때 금이 간 초월자의 방패 조각. 고철에 볼트로 박혀 있지만, 아직도 치명적인 일격을 흘려 낼 줄 압니다.
@@ -946,7 +947,7 @@ Items.GrindingStone.Name | Grinding Stone | 숫돌
 Items.GrindingStone.Description | A high-density sharpening stone salvaged from a building maintenance workshop. | 건물 관리 작업장에서 건진 고밀도 숫돌.
 Items.SurgicalBlade.Name | Surgical Blade | 수술용 칼날
 Items.SurgicalBlade.Description | Found inside sealed medical supply cases in a deserted hospital. | 버려진 병원의 봉인된 의료 용품 상자 안에서 찾았습니다.
-Items.CrystallizedBlade.Name | Crystallized Blade | 결정화된 칼날
+Items.CrystallizedBlade.Name | Crystallized Catalyst | 결정화된 촉매
 Items.CrystallizedBlade.Description | Unstable chemical crystals recovered from a ruined school science lab. | 무너진 학교 과학실에서 건진 불안정한 화학 결정.
 Items.DeicideStoneShard.Name | Deicide Stone Shard | 신살석 파편
 Items.DeicideStoneShard.Description | A razor-sharp shard chipped from a Deicide Stone. Cold to the touch, it pulses with a faint crimson light. | 신살석에서 떨어져 나온 면도날처럼 날카로운 파편. 만지면 차갑고, 희미한 진홍빛으로 맥동합니다.
@@ -989,6 +990,20 @@ Items.JunkyardRipperBlueprint.Description | Grease-stained plans for mounting a 
 Items.RustyGreatswordBlueprint.Description | A forger's outline of a long, notched greatsword with a hooked guard. Use it to learn the recipe at the blacksmith. | 갈고리 날밑이 달린, 이 빠진 긴 대검을 그린 대장장이의 밑그림. 사용하면 대장장이에게서 제작법을 배웁니다.
 Items.StoneSpearBlueprint.Description | A long pole, a knapped stone head, and wire wound in a cage to hold it. Use it to learn the recipe at the blacksmith. | 긴 장대, 깨뜨려 다듬은 돌 창끝, 그리고 그것을 감싸 고정하는 철사. 사용하면 대장장이에게서 제작법을 배웁니다.
 Items.KarambitBlueprint.Description | A hooked blade traced on the back of a receipt, with a grip ring made of hex nuts. Use it to learn the recipe at the blacksmith. | 영수증 뒷면에 따라 그린 갈고리 칼날. 손잡이 고리는 육각 너트로 만들었습니다. 사용하면 대장장이에게서 제작법을 배웁니다.
+Items.SteelRivets.Name | Steel Rivets | 강철 리벳
+Items.SteelRivets.Description | A tin of mill rivets, still bright under the soot. They hold plate together where nails would shear. | 그을음 아래에서도 아직 반짝이는 제철소 리벳 한 통. 못이 부러질 곳에서도 판을 단단히 묶어 줍니다.
+Items.FireproofCanvas.Name | Fireproof Canvas | 방화 캔버스
+Items.LuxuryWristwatch.Description | Gold and steel around a dark green dial. It once cost more than a car. | 짙은 녹색 문자판을 금과 강철로 감쌌습니다. 한때는 차보다 비쌌습니다.
+Items.OilLighter.Description | A brass case and a sure spark. Fire is worth paying for these days. | 황동 케이스에 불꽃이 확실히 튑니다. 요즘은 불도 돈을 주고 삽니다.
+Items.GoldFountainPen.Description | The foreman signed every order with it. The ink bottle is still half full. | 공장장은 모든 지시서에 이 펜으로 서명했습니다. 잉크병은 아직 반쯤 남았습니다.
+Items.CopperNozzle.Description | A water-cooled copper nozzle that blew hot air into the furnace. Heavy, and all copper. | 용광로에 뜨거운 바람을 불어 넣던 수랭식 구리 노즐. 무겁고, 전부 구리입니다.
+Items.TungstenRods.Name | Tungsten Rod Bundle | 텅스텐 봉 묶음
+Items.ChromeBearing.Description | A mill roll bearing, chrome races and a full ring of balls. It still spins clean. | 압연기 롤에 들어가던 베어링. 크롬 레이스와 가득 찬 구슬. 아직도 매끄럽게 돕니다.
+Items.VanadiumSamples.Description | Alloy samples in a felt-lined case, each heat-tinted its own color. | 펠트를 댄 상자에 담긴 합금 시편. 열처리로 제각기 다른 빛을 띱니다.
+Items.CoffeeSack.Description | Real coffee beans, still in the sack. Worth more than most things in the yard. | 자루에 그대로 담긴 진짜 커피 원두. 야적장의 웬만한 물건보다 비쌉니다.
+Items.CannedFood.Name | Canned Food Bundle | 통조림 꾸러미
+Items.BatteryPack.Name | Battery Pack | 건전지 꾸러미
+Items.PearlJewelryBox.Description | Black lacquer inlaid with pearl flowers. Shipped from far away and never claimed. | 검은 옻칠에 자개 꽃을 박은 함. 멀리서 실려 왔지만 주인이 찾지 않았습니다.
 
 ## Weapons
 Weapons.NovicesSword.Name | Novice's Sword | 초보자의 검
@@ -1297,3 +1312,48 @@ Traits.AttackUp.Description | +{value}% damage. | 피해 +{value}%.
 # Grade 등급: Common 일반 · Uncommon 고급 · Rare 희귀 · Epic 영웅 · Legendary 전설 · Deicide 신살 · Divine 신성
 # Bleed 출혈 · Infection 감염 · Slow 둔화 · Freeze 빙결 · Frozen 얼어붙음 · Rooted 속박 · Stack 중첩
 # Godwound 신의 상처 · Deicide Stone 신살석 · Godscar Pearl 신흔 진주 · Godstayed 신이 머물렀다 · Transcendent 초월자
+
+## UI.Missing
+- | Unique Ability | 고유 능력
+- | Defeated | 처치
+- | Unclaimed | 받지 않은 보상
+- | Click a dark slot to claim | 어두운 칸을 누르면 보상을 받습니다
+- | Click an entry to see it | 항목을 누르면 자세히 볼 수 있습니다
+- | +%d more archive entries | 도감 기록 %d개 추가
+- | ABSORBED | 흡수 완료
+- | %s  (was %s) | %s  (이전: %s)
+- | Drop on the slot to socket relics into it. | 칸에 놓으면 성유물을 끼울 수 있습니다.
+- | Unsecured | 미확보
+- | "Fresh stock. Well, fresh enough." | "신선한 물건이야. 뭐, 이 정도면 신선하지."
+- | "No refunds. Don't ask." | "환불은 없어. 묻지도 마."
+- | "Stock changes every hour. Don't wait too long." | "물건은 한 시간마다 바뀌어. 너무 오래 고민하지 마."
+- | "Scrap's scrap, friend. Price is fair." | "고철은 고철이지, 친구. 값은 제대로 쳐 줄게."
+- | "Everything has a price down here." | "이 아래에선 모든 것에 값이 있지."
+- | "Bring me something worth the trip." | "찾아온 보람이 있는 물건으로 가져와."
+- | Add to sell list | 판매 목록에 담기
+- | Change amount | 수량 바꾸기
+- | Click to change amount, drag out to remove | 클릭: 수량 바꾸기, 밖으로 끌면 빼기
+- | In bag: %d | 가방에 %d개
+- | %d stacks · %d items | %d칸 · %d개
+- | Nothing in the sell list yet. | 아직 판매 목록이 비어 있습니다.
+- | Receipt | 영수증
+- | OPEN THE BUY TAB | 구매 탭을 여세요
+- | Crushed out of a broken dimension | 부서진 차원에서 으스러져 나온 것
+- | Gear is locked during a raid. | 레이드 중에는 장비를 바꿀 수 없습니다.
+- | Door | 문
+- | Lava | 용암
+- | Burning | 화상
+- | Nothing left to search here. | 더 뒤질 것이 없습니다.
+- | Pearls can only be used on weapons and armor. | 진주는 무기와 방어구에만 쓸 수 있습니다.
+- | No target in reach. | 닿는 거리에 대상이 없습니다.
+- | You can't escape right after attacking. | 공격한 직후에는 탈출할 수 없습니다.
+- | Only the party leader can start a raid. | 파티장만 레이드를 시작할 수 있습니다.
+- | All party members must be alive to start. | 파티원이 모두 살아 있어야 출발할 수 있습니다.
+- | Teleport failed. Please try again. | 이동하지 못했습니다. 다시 시도해 주세요.
+- | %s is closing. Returning to the city. | %s 입장이 마감됩니다. 마을로 돌아갑니다.
+- | Some items were left on the ground. | 일부 아이템은 바닥에 남았습니다.
+- | You can't carry any more gold. | 골드를 더 들 수 없습니다.
+- | A baseball bat with rusty nails driven through it and tape wound around the grip. | 녹슨 못을 박고 손잡이에 테이프를 감은 야구 방망이.
+- | Use the stick to walk there. Tap DASH at least once on the way. | 스틱으로 걸어가세요. 가는 길에 대시 버튼을 한 번 이상 눌러 보세요.
+- | Tap the attack button. Keep tapping to chain a combo. | 공격 버튼을 누르세요. 계속 누르면 연속 공격이 이어집니다.
+- | A shop near you has opened. Defeat the monsters in front of it. Tap DASH to get out of their swings. | 가까운 가게의 셔터가 올라갔습니다. 가게 앞의 몬스터를 처치하세요. 공격이 날아오면 대시 버튼으로 피하세요.

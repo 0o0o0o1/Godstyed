@@ -81,7 +81,15 @@ local RS = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local remote = RS:WaitForChild("TmpCanalProbe", 60)
+-- 게임 조작 모듈이 매 프레임 Move/Jump 를 덮어쓰므로 그 뒤(9999)에 넣는다
+local move, jump = Vector3.zero, false
+RunService:BindToRenderStep("TmpCanal", 9999, function()
+	local c = Players.LocalPlayer.Character
+	local h = c and c:FindFirstChildOfClass("Humanoid")
+	if h then h:Move(move, false) if jump then h.Jump = true end end
+end)
 remote.OnClientEvent:Connect(function(name, pos, dir, kind)
+	move, jump = Vector3.zero, false
 	local c = Players.LocalPlayer.Character
 	local root, h = c:WaitForChild("HumanoidRootPart"), c:WaitForChild("Humanoid")
 	local cf = CFrame.lookAt(pos, pos + dir)
@@ -96,14 +104,13 @@ remote.OnClientEvent:Connect(function(name, pos, dir, kind)
 	local firstOut
 	while os.clock() - t0 < limit and root.Parent do
 		if kind ~= "lunge" then
-			h:Move(dir, false)
-			if kind == "exit" then h.Jump = true end
+			move, jump = dir, kind == "exit"
 		end
 		minY = math.min(minY, root.Position.Y)
 		if not firstOut and root.Position.Y > 2.5 and kind == "exit" and h.FloorMaterial ~= Enum.Material.Air then firstOut = os.clock() - t0 break end
 		RunService.PreSimulation:Wait()
 	end
-	h:Move(Vector3.zero, false)
+	move, jump = Vector3.zero, false
 	local e = root.Parent and root.Position or Vector3.zero
 	remote:FireServer("end", ("%s: (%.0f,%.1f,%.0f) %s → (%.0f,%.1f,%.0f) 간 거리 %.1f 최저Y %.1f%s"):format(name, from.X, from.Y, from.Z, state, e.X, e.Y, e.Z, ((e - from) * Vector3.new(1, 0, 1)).Magnitude, minY, kind == "exit" and (firstOut and (" 나옴 %.1f초"):format(firstOut) or " 못 나옴") or ""))
 end)

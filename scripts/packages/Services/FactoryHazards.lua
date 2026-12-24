@@ -6,7 +6,7 @@
 --    화염 스택마다 초당 1 피해 (1~10스택 = 초당 1~10).
 --    스택은 캐릭터 속성 FireStacks → 클라이언트 FactoryFireHud 가 표시. 몬스터 발밑에 범위 원(HeatRing).
 -- 2) Slag Walker(slag_walker, 식은 검은 몬스터): 체력이 75% 아래로 내려가면 균열 빛이 세지고 노랗게 변함(10%에서 최대),
---    30% 아래면 깜빡임 + 불티·연기 증가 → 폭발 예고. 죽으면 범위 원이 BURST_DELAY 초 번쩍이고 암석 폭발,
+--    30% 아래면 깜빡임 + 불티·연기 증가 → 폭발 예고. 죽으면 범위 원이 BURST_DELAY 초 번챍이고 암석 폭발,
 --    HEAT_RADIUS 안 플레이어에게 BURST_DAMAGE 피해.
 -- 3) Hook Hauler(hook_hauler, 실내): 등의 갈고리가 약점 — 앞에서 맞으면 피해 50%, 등 뒤에서 맞으면 150% + 갈고리 불티·쇳소리.
 -- 피해는 적 기본 공격과 같은 방식: Humanoid:TakeDamage(피해 × DamageTaken(캐릭터)), LastHitBy 기록 (ForceField 면 막힘)
@@ -41,6 +41,7 @@ local function run()
 	}
 
 	local DamageTaken = require(ReplicatedStorage.Shared.Util.DamageTaken)
+	local LethalGuard = require(ReplicatedStorage.Shared.Util.LethalGuard) -- 스탯 불굴
 	local enemies = workspace:WaitForChild("Enemies")
 
 	local molten = {} -- [Model] = root
@@ -51,7 +52,7 @@ local function run()
 			return
 		end
 		char:SetAttribute("LastHitBy", by)
-		hum:TakeDamage(amount * DamageTaken(char))
+		hum:TakeDamage(LethalGuard(hum, amount * DamageTaken(char)))
 	end
 
 	local function ring(parent: Instance, cf: CFrame, radius: number, transparency: number): Part
@@ -73,6 +74,7 @@ local function run()
 	local MAX_HEIGHT_DIFF = 7
 	local losParams = RaycastParams.new()
 	losParams.FilterType = Enum.RaycastFilterType.Exclude
+	losParams.RespectCanCollide = true -- 건물 메시는 충돌이 꺼져 있고 투명 상자가 막는다
 	local function reaches(from: Vector3, to: Vector3, radius: number): boolean
 		local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
 		if flat.Magnitude > radius or math.abs(to.Y - from.Y) > MAX_HEIGHT_DIFF then
@@ -86,7 +88,7 @@ local function run()
 		end
 		losParams.FilterDescendantsInstances = ignore
 		local hit = workspace:Raycast(from, to - from, losParams)
-		return hit == nil or not hit.Instance.CanCollide
+		return hit == nil
 	end
 
 	-- 발밑 높이 (HRP 아래 HipHeight + 반 높이)
@@ -166,7 +168,7 @@ local function run()
 			snd.Parent = holder
 			table.insert(sounds, snd)
 		end
-		-- 경고: 범위 원이 바로 나타나 BURST_DELAY 동안 번쩍이고 터짐 (밝은 테두리 + 옅은 안쪽)
+		-- 경고: 범위 원이 바로 나타나 BURST_DELAY 동안 번챍이고 터짐 (밝은 테두리 + 옅은 안쪽)
 		local rim = ring(fx, base * CFrame.new(0, -0.03, 0), HEAT_RADIUS + 0.5, 0.15)
 		rim.Anchored = true
 		local warnRing = ring(fx, base, HEAT_RADIUS, 0.55)
@@ -234,7 +236,7 @@ local function run()
 		end)
 	end
 
-	-- 체력이 낮을수록 균열이 밝게 벌어짐 (SlagFX 의 피격 번쩍임이 끝난 뒤 다시 맞춤)
+	-- 체력이 낮을수록 균열이 밝게 벌어짐 (SlagFX 의 피격 번챍임이 끝난 뒤 다시 맞춤)
 	local function setupCracks(model: Model, hum: Humanoid)
 		local sas, light, emitters = {}, nil, {}
 		for _, d in model:GetDescendants() do
@@ -273,7 +275,7 @@ local function run()
 			end
 			token += 1
 			local my = token
-			task.delay(0.35, function() -- SlagFX 피격 번쩍임(0.3초) 뒤
+			task.delay(0.35, function() -- SlagFX 피격 번챍임(0.3초) 뒤
 				if my ~= token or hum.Health <= 0 then
 					return
 				end
@@ -459,7 +461,7 @@ local function run()
 				char:SetAttribute("FireStacks", stacks)
 				if stacks > 0 then
 					hurt(char, stacks * DAMAGE_PER_STACK, "Burning")
-					char:SetAttribute("BurnTick", (char:GetAttribute("BurnTick") or 0) + 1) -- 클라이언트 화면 번쩍임
+					char:SetAttribute("BurnTick", (char:GetAttribute("BurnTick") or 0) + 1) -- 클라이언트 화면 번챍임
 				end
 			end
 		end

@@ -110,6 +110,14 @@ end
 function GamePauseController.init()
 	GameClock.Paused:Connect(onPaused)
 	GameClock.Resumed:Connect(onResumed)
+	-- 멈춘 동안 새로 생긴 내 캐릭터도 고정
+	player.CharacterAdded:Connect(function(character)
+		local root = character:WaitForChild("HumanoidRootPart", 5)
+		if held and root and root:IsA("BasePart") and not root.Anchored and character == player.Character then
+			held.root, held.linear = root, Vector3.zero
+			root.Anchored = true
+		end
+	end)
 	if GameClock.isPaused() then
 		task.defer(onPaused) -- 멈춘 동안 들어옴
 	end

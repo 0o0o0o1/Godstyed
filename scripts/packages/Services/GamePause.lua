@@ -2,7 +2,7 @@
 -- 게임 전체 일시정지 — 서버 쪽 세상 멈추기 (2026-12-02, 보스 등장 연출)
 -- 시간은 Shared.Util.GameClock (멈춤·풀림은 BossEvent 가 부른다). 여기서는 물리·애니메이션만:
 --   적(workspace.Enemies, 은신 분신 제외) 몸통을 Anchored 로 고정하고 속도를 기억 → 풀릴 때 되돌림
---   서버가 틀고 있는 애니메이션 트랙(적·플레이어 캐릭터) 속도 0 → 풀릴 때 원래 속도
+--   서버가 틀고 있는 애니메이션 트랙(적·플레이어 캡터) 속도 0 → 풀릴 때 원래 속도
 -- 보스 등장 연출의 보스(모델 속성 BossEvent)는 건드리지 않는다 (연출이 직접 올리고 푼다)
 -- 플레이어 캐릭터는 각자 클라이언트가 고정 (Controllers.GamePauseController, 물리 주인이 클라이언트)
 -- 입력(공격·스킬·대시)은 Combat·Skill·Movement 가 GameClock.isPaused() 면 버린다
@@ -57,6 +57,7 @@ local function onResumed()
 		local root = h[1]
 		if root.Parent then
 			root.Anchored = false
+			pcall(root.SetNetworkOwner, root, nil) -- 고정을 풀면 소유권이 자동으로 돌아가므로 다시 서버 소유로
 			root.AssemblyLinearVelocity = h[2]
 			root.AssemblyAngularVelocity = h[3]
 		end
