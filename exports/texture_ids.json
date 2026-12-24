@@ -1046,7 +1046,9 @@
   "AttendanceService": "126925184767847",
   "AttendanceController": "127198373090527",
   "AttendanceTest": "139983440599562",
-  "FrostBurst": "107260175619525"
+  "FrostBurst": "107260175619525",
+  "FrostTest": "87982049067569",
+  "FrostInstall": "120138185821248"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
