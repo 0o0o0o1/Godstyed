@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서리 나비 소리 고르기</title>
+<meta name="claude:search" content="레이피어 1번 스킬의 소리 후보를 들어 보고 고르는 화면. 켤 때, 맞힐 때, 한 대 남았을 때, 터질 때 네 자리마다 세 가지 소리가 있고, 고른 소리로 처음부터 끝까지 이어서 들을 수 있다. 어두운 얼음빛 화면에 폭발 그림이 함께 움직인다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#20262f;--deep:#171c23;--ink:#eef4fa;--dim:#a9b7c6;--ice:#9fd8ff;--line:#3a4554}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--ice)}button:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+header{background:var(--deep)}
+.top,main,.end{max-width:1160px;margin:auto;padding:24px 16px}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center}
+canvas{width:100%;aspect-ratio:440/268;display:block;border-radius:10px;background:#2b313d}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:0 0 12px;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:0}
+p{margin:0 0 14px;max-width:60ch}.dim{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:#10202c;font-weight:700}
+.big{background:var(--ink);color:#14202b;border-color:var(--ink);font-weight:700;font-size:18px;padding:12px 24px}
+#steps{display:flex;gap:4px;margin:14px 0 0;padding:0;list-style:none}
+#steps li{flex:1 1 0;border-top:4px solid var(--line);padding-top:6px;font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+#steps li.on{border-color:var(--ice);color:var(--ink)}#steps li.hot{border-color:#fff;color:#fff;font-weight:700}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 40px;padding-block:36px}
+section>p{margin:4px 0 12px}
+.c{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.c b{display:block}.c span{color:var(--dim);font-size:15px;line-height:1.4;display:block}
+.c .play{min-width:76px}.c.now .play{border-color:var(--ice);color:var(--ice)}
+footer{background:var(--deep);position:sticky;bottom:0;border-top:1px solid var(--line)}
+.end{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding-block:12px}
+#pick{font-size:20px;font-weight:700;flex:1 1 260px}
+@media(max-width:820px){.top,main{grid-template-columns:minmax(0,1fr)}.c{gap:10px}}
+</style></head><body>
+<header><div class="top">
+<canvas id="cv" width="880" height="536" role="img" aria-label="나비가 터지는 장면"></canvas>
+<div><h1>서리 나비 소리 고르기</h1>
+<p>자리마다 셋 중 하나를 고르고, 이어서 들어 보세요. 게임에서와 똑같은 때에 소리가 납니다.</p>
+<div class="row" id="grades" aria-label="등급"></div>
+<div class="row"><button class="big" id="all">처음부터 이어서 듣기</button><button id="stop">멈춤</button></div>
+<ol id="steps"></ol>
+<p class="dim" id="say" style="margin-top:12px" aria-live="polite">소리를 준비하고 있어요…</p></div>
+</div></header>
+<main id="slots"></main>
+<footer><div class="end"><div id="pick"></div><button id="copy">고른 것 복사</button></div></footer>
+<script>{
+const $=i=>document.getElementById(i),BEAT=.62,CAST=2.65;
+const SLOTS=[
+{k:'cast',t:'켤 때',d:'나비가 하나씩 칼에 스며드는 2.65초, 다 스미면 마지막에 한 번 울립니다.',o:[
+ ['나비 한 마리씩','얇은 날갯짓이 다가와 칼에 닿을 때마다 작게 ‘팅’. 나비 수만큼 납니다.'],
+ ['서리 숨','찬 바람이 차오르며 얼음이 자잘하게 금 가다가 ‘쩍’ 하고 맺힙니다.'],
+ ['유리 떨림','가느다란 유리 소리가 점점 높고 크게 차오르다 칼날이 웁니다.']]},
+{k:'hit',t:'맞힐 때마다',d:'맞힐수록 음이 높아집니다. 여기서는 언커먼처럼 다섯 번 들려줍니다.',o:[
+ ['유리 톡','맑고 얇은 유리잔 소리.'],
+ ['얼음 금','‘짝’ 하고 짧게 금 가는 소리. 음은 덜 느껴지고 제일 날카롭습니다.'],
+ ['가는 칼 울림','레이피어 칼날이 가늘게 우는 소리.']]},
+{k:'armed',t:'한 대 남았을 때',d:'칼이 하얗게 두근거리는 동안입니다.',o:[
+ ['한 번만','다 찬 순간 ‘키잉’ 하고 끝. 그 뒤로는 조용합니다.'],
+ ['유리 심장','칼이 두근거릴 때마다 작게 ‘팅-팅’. 다섯 번쯤 지나면 더 작아집니다.'],
+ ['얼음 떨림','두근거릴 때마다 찬 김이 부풀었다 꺼지듯 ‘스으-’.']]},
+{k:'burst',t:'터질 때',d:'위에서 등급을 바꾸면 작은 폭발과 큰 폭발이 바뀝니다.',o:[
+ ['유리 깨짐','날카롭게 깨지고 조각이 튄 뒤 나비가 흩어집니다.'],
+ ['서리 돌풍','찬 바람이 확 터지고 날갯짓이 한꺼번에 퍼집니다. 셋 중 나비가 제일 많이 들립니다.'],
+ ['얼음 종','맞힐 때 올라가던 음이 여기서 울림으로 풀립니다. 셋 중 여운이 제일 깁니다.']]}];
+const N3=['가','나','다'],L3=['a','b','c'];
+const G={u:{t:'언커먼',need:6,fly:4,big:0,sheet:'u',n:45},l:{t:'레전더리',need:4,fly:7,big:1,wave:.34},d:{t:'데이사이드',need:3,fly:8,big:1,wave:.44,sheet:'d',n:70}};
+const NAMES=['cast_a_fly','cast_a_soak','cast_a_ring','cast_b_bed','cast_b_ring','cast_c_bed','cast_c_ring','hit_a','hit_b','hit_c','armed_a_once','armed_b_beat','armed_c_beat'].concat(...L3.map(x=>['small','grand','wave'].map(y=>`burst_${x}_${y}`)));
+let pick={cast:0,hit:2,armed:1,burst:0,wave:1},grade='d',ctx,out,live=[],marks=[],shot=null,end=0,raf=0,load=null;
+try{Object.assign(pick,JSON.parse(localStorage.getItem('frostSound')||'{}'))}catch{}
+const raw={},buf={},img={};
+for(const k of['u','d']){img[k]=new Image();img[k].onload=()=>shot||draw(-1);img[k].src=k+'.jpg'}
+const ready=Promise.all(NAMES.map(n=>fetch(n+'.wav').then(r=>{if(!r.ok)throw n;return r.arrayBuffer()}).then(b=>raw[n]=b))).then(()=>say('준비됐어요. 소리를 켜고 눌러 보세요.'),e=>{say('소리를 불러오지 못했어요. 화면을 새로 열어 주세요.');throw e});
+const say=s=>$('say').textContent=s;
+
+async function wake(){
+  ctx??=new AudioContext();
+  if(!out){out=ctx.createGain();out.gain.value=.75;out.connect(ctx.destination)}
+  await ctx.resume();await ready;
+  load??=Promise.all(NAMES.map(async n=>buf[n]=await ctx.decodeAudioData(raw[n])));await load}
+function halt(){for(const s of live)try{s.stop()}catch{}live=[];marks=[];shot=null;end=0;cancelAnimationFrame(raf);light(-1);draw(-1);document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'))}
+function put(n,at,g=1,rate=1,stop){const s=ctx.createBufferSource(),v=ctx.createGain();s.buffer=buf[n];s.playbackRate.value=rate;v.gain.value=g;s.connect(v).connect(out);s.start(at);
+  if(stop){v.gain.setValueAtTime(g,stop);v.gain.linearRampToValueAtTime(0,stop+.06);s.stop(stop+.08)}
+  live.push(s);end=Math.max(end,at+buf[n].duration/rate)}
+const scale=[-12,-9,-7,-5,-2,0],pitch=f=>2**(scale[Math.min(5,Math.round(f*5))]/12); // f = 맞힌 수 / (필요한 수 - 1)
+const PLAY={
+ cast(t,c=pick.cast){const g=G[grade],x=L3[c];
+  if(c)put(`cast_${x}_bed`,t);else for(let i=0;i<g.fly;i++){const q=i/(g.fly-1),a=t+(CAST-1.45)*q;put('cast_a_fly',a+.12,.75,.9+.22*((i*.618)%1));put('cast_a_soak',a+1.42,.35+.5*q,pitch(.2+.8*q))}
+  put(`cast_${x}_ring`,t+CAST);return CAST+.75},
+ hit(t,f,c=pick.hit){put('hit_'+L3[c],t,.62+.38*f,pitch(f))},
+ armed(t,stop,c=pick.armed){if(!c)return put('armed_a_once',t,1,1,stop);for(let i=0;t+i*BEAT<stop-.02;i++)put(`armed_${L3[c]}_beat`,t+i*BEAT,Math.max(.45,1-.14*i),1,stop)},
+ burst(t,c=pick.burst){const g=G[grade],x=L3[c];put(`burst_${x}_${g.big?'grand':'small'}`,t);if(g.wave&&pick.wave)put(`burst_${x}_wave`,t+g.wave,.85);shot={t,g}}};
+
+function run(){cancelAnimationFrame(raf);const tick=()=>{const now=ctx.currentTime;let m=-1;for(const k of marks)if(now>=k.t)m=k.i;light(m);draw(shot?now-shot.t:-1);
+  if(now<Math.max(end,shot?shot.t+2.1:0)+.05)raf=requestAnimationFrame(tick);else halt()};tick()}
+async function solo(k,c,el){halt();try{await wake()}catch{return}halt();el.classList.add('now');const t=ctx.currentTime+.06;
+  if(k=='cast')PLAY.cast(t,c);if(k=='hit')for(let i=1;i<6;i++)PLAY.hit(t+(i-1)*.6,i/5,c);
+  if(k=='armed')PLAY.armed(t,t+BEAT*5,c);if(k=='burst')PLAY.burst(t,c);run()}
+async function all(){halt();try{await wake()}catch{return}halt();const g=G[grade];let t=ctx.currentTime+.1,i=0;marks.push({t,i:i++});t+=PLAY.cast(t);
+  for(let n=1;n<g.need;n++){PLAY.hit(t,n/(g.need-1));marks.push({t,i:i++});if(n==g.need-1){PLAY.armed(t,t+BEAT*3);t+=BEAT*3}else t+=.75}
+  PLAY.burst(t);marks.push({t,i});run()}
+
+const cv=$('cv'),cx=cv.getContext('2d');
+function draw(t){const g=shot?shot.g:G[grade],k=g.sheet||'u',m=img[k],n=g.sheet?g.n:45;if(!m.complete||!m.naturalWidth)return;
+  let f=t<0?0:Math.floor(t/.0333)+1;if(f>n)f=0;if(!g.sheet)f=0;
+  cx.drawImage(m,440*(f%8),268*Math.floor(f/8),440,268,0,0,880,536);
+  if(!g.sheet){cx.fillStyle='#eef4fa';cx.font='500 30px "IBM Plex Sans KR",sans-serif';cx.textAlign='center';cx.fillText('레전더리는 아직 그림이 없어 소리만 납니다',440,70)}}
+function light(m){[...$('steps').children].forEach((e,i,a)=>e.className=i==m?(i==a.length-2?'hot':'on'):'')}
+function show(){const g=G[grade];
+  $('grades').innerHTML=Object.entries(G).map(([k,v])=>`<button data-g="${k}" aria-pressed="${k==grade}">${v.t}</button>`).join('');
+  $('steps').innerHTML=['켬',...Array.from({length:g.need-1},(_,i)=>i==g.need-2?'한 대 남음':i+1+'대'),'터짐'].map(s=>`<li>${s}</li>`).join('');
+  $('slots').innerHTML=SLOTS.map((s,i)=>`<section><h2>${i+1}. ${s.t}</h2><p class="dim">${s.d}</p>${s.o.map((o,c)=>`<div class="c"><button class="play" data-p="${s.k}" data-c="${c}">${N3[c]} 듣기</button><div><b>${o[0]}</b><span>${o[1]}</span></div><button data-s="${s.k}" data-c="${c}" aria-pressed="${pick[s.k]==c}" aria-label="${s.t} ${N3[c]} 고르기">${pick[s.k]==c?'고름':'고르기'}</button></div>`).join('')}
+   ${s.k=='burst'?`<div class="c" style="grid-template-columns:minmax(0,1fr) auto"><div><b>두 번째 소리</b><span>레전더리는 0.34초 뒤 두 번째 물결, 데이사이드는 0.44초 뒤 큰 나비가 떼로 흩어질 때 하나 더.</span></div><button data-w aria-pressed="${!!pick.wave}">${pick.wave?'넣음':'뺌'}</button></div>`:''}</section>`).join('');
+  $('pick').textContent=line();draw(-1)}
+const line=()=>SLOTS.map((s,i)=>i+1+N3[pick[s.k]]).join(' ')+', 두 번째 소리 '+(pick.wave?'넣기':'빼기');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.p)return solo(d.p,+d.c,b.parentNode);if(b.id=='all')return all();if(b.id=='stop')return halt();
+  if(b.id=='copy')return navigator.clipboard.writeText(line()).then(()=>say('복사했어요. 대화창에 붙여 넣어 주세요.'),()=>say('복사가 안 돼요. 아래 줄을 그대로 적어 주세요.'));
+  const id=d.g?`[data-g=${d.g}]`:d.s?`[data-s=${d.s}][data-c="${d.c}"]`:'[data-w]';halt();
+  if(d.g)grade=d.g;if(d.s)pick[d.s]=+d.c;if('w'in d)pick.wave=pick.wave?0:1;
+  try{localStorage.setItem('frostSound',JSON.stringify(pick))}catch{}show();document.querySelector(id)?.focus()});
+show();
+}</script></body></html>
