@@ -1,5 +1,5 @@
 - [무기별 스킬 색](weapon-color-palette.md) — 창=흰+초록, 헤비=주황, 대거=보라, 라이트=파랑, 원핸드=자홍
-- [스킬 VFX 제작 방식](skill-vfx-pipeline.md) — Blender 시뮬·렌더 플립북, AI티 금지, PC 우선 고품질
+- [스킬 VFX 제작 방식](skill-vfx-pipeline.md) — Blender 시뮬·렌더 플립북, AI티 금지, PC 우선 고품질 (부활 표시 같은 다른 이펙트도)
 - [VFX는 화면으로 확인](vfx-visual-check.md) — 플레이 중 Intro 숨기고 캡처, 숫자만 보고 정상 보고 금지, UI 는 computer-use 로
 - [맵 결부터 맞추기](match-map-style-first.md) — 그 맵 자체 재질·식생만 쓰기(상가 키트 금지), 메시 겹침 전수 검사
 - [갈아엎지 말고 작게](tweak-not-rebuild.md) — '결이 다르다' 피드백은 색부터, 좋다고 한 모양은 유지

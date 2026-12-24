@@ -714,6 +714,8 @@ Items.ForemanRelicChestII.Description | A crane-yellow gang box chained shut on 
 - | Your loot  ·  %d | 내 전리품  ·  %d
 - | %s's party only  ·  %d | %s 파티 전용  ·  %d
 - | %s's loot | %s의 전리품
+- | %s revived | %s 부활
+- | %s, who you took down, has revived. | 쓰러뜨린 %s 님이 부활했습니다.
 - | 1 item | 1개
 - | %d items | %d개
 - | Open | 열기
@@ -1906,11 +1908,11 @@ Traits.Scavenger.Description | Crates take {value}% less time to open. | 상자�
 - | %s declined your invite. | %s 님이 초대를 거절했습니다.
 - | %s cancelled the party invite. | %s 님이 파티 초대를 취소했습니다.
 - | You left the party. | 파티를 나갔습니다.
-- | %s left the party. You are now the leader. | %s 님이 파티를 나갔습니다. 이제 당신이 파티장입니다.
+- | %s left the party. | %s 님이 파티를 나갔습니다.
 - | The party was disbanded. | 파티가 해산됐습니다.
 - | You are now the party leader. | 이제 당신이 파티장입니다.
 - | %s is now the party leader. | 이제 %s 님이 파티장입니다.
-- | %s left the server. You are now the leader. | %s 님이 서버를 떠났습니다. 이제 당신이 파티장입니다.
+- | %s left the server. | %s 님이 서버를 떠났습니다.
 - | Your invite to %s expired. | %s 님에게 보낸 초대가 만료됐습니다.
 - | Your party is back together. | 파티가 다시 모였습니다.
 - | %s must be level %d to enter. | %s 님은 레벨 %d이 돼야 입장할 수 있습니다.
@@ -2450,6 +2452,7 @@ Traits.Scavenger.Description | Crates take {value}% less time to open. | 상자�
 - | Pearls can only be used on weapons and armor. | 진주는 무기와 방어구에만 쓸 수 있습니다.
 - | No target in reach. | 닿는 거리에 대상이 없습니다.
 - | You can't escape right after attacking. | 공격한 직후에는 탈출할 수 없습니다.
+- | Only %s's party can use this portal. | %s 님과 파티원만 쓸 수 있는 포탈입니다.
 - | Only the party leader can start a raid. | 파티장만 레이드를 시작할 수 있습니다.
 - | All party members must be alive to start. | 파티원이 모두 살아 있어야 출발할 수 있습니다.
 - | Teleport failed. Please try again. | 이동하지 못했습니다. 다시 시도해 주세요.
