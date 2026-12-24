@@ -38,14 +38,14 @@ local IMG = {
 	flash = id(108287489283271),
 	floor = id(98229818628378),
 	glit = id(131489179291373),
-	mist = { id(105762900636868), id(118948447083283), id(73583598685161), id(73422981812642) },
+	mist = { id(95169735442962), id(118119420459654), id(97465443832398), id(93100877546879) },
 }
 
 -- 조정용 (크기·빠르기·나비 수는 견본 숫자라 burst_time.py 에서)
 local LOOK = { Uncommon = "small", Rare = "small", Epic = "small", Legendary = "small", Deicide = "grand" } -- 가운데 등급은 아직 견본이 없어 작은 폭발
 local HIT, BIG_AT, BIG_BREAK, BIG_D, BIG_S = -0.15, 0.02, 0.44, 0.36, 1.52
 local WING_GLOW, BIG_GLOW, SHARD_GLOW = 1.12, 1.45, 1.15 -- 밝기 배율
-local LIGHT_POWER = 3
+local LIGHT_POWER = 1.7
 local FAR = 150 -- 이보다 먼 폭발은 가루·조각을 줄임
 local KEEP, MAX_IDLE = 40, 3 -- 안 쓰는 벌을 두는 시간(초), 등급마다 남겨 두는 수
 local END = { small = 1.35, grand = 2.15 }
@@ -53,7 +53,7 @@ local END = { small = 1.35, grand = 2.15 }
 -- 마을은 화면 전체에 따뜻한 색 보정(255,238,210)이 걸려 파랑이 청록·흰색이 누렇게 보임 → 그만큼 파랗게 당겨 둠
 local WING_TINT, SHARD_TINT = ColorSequence.new(Color3.fromRGB(216, 212, 255)), ColorSequence.new(Color3.fromRGB(188, 216, 255))
 local ICE_WHITE, ICE_BLUE = Color3.fromRGB(186, 224, 255), Color3.fromRGB(66, 156, 255)
-local MIST_COLOR = Color3.fromRGB(226, 240, 255)
+local MIST_COLOR = Color3.fromRGB(196, 218, 255)
 local V, CF = Vector3.new, CFrame.fromMatrix
 local exp, sin, cos, sqrt, abs, max, min, clamp, floor, pi = math.exp, math.sin, math.cos, math.sqrt, math.abs, math.max, math.min, math.clamp, math.floor, math.pi
 local UP = Vector3.yAxis
@@ -301,8 +301,8 @@ local function build(kind: string): Rig
 	for i, d in D.ray do -- 바늘처럼 뻗는 빛줄 (그림 없이 끝으로 갈수록 가늘게)
 		local r = newIce(air, i, d)
 		r.beam.Texture = ""
-		r.beam.LightEmission, r.beam.Brightness = 1, 2.5
-		r.beam.Color = ColorSequence.new(ICE_WHITE)
+		r.beam.LightEmission, r.beam.Brightness = 1, 1.7
+		r.beam.Color = ColorSequence.new(Color3.fromRGB(150, 204, 255))
 		rig.rays[i] = r
 	end
 	if grand then
@@ -346,7 +346,7 @@ local function build(kind: string): Rig
 		table.insert(fades, 2, { 0.06, 1 - thick * 0.95 })
 		local e = emitter(a, {
 			Texture = IMG.mist[k % 4 + 1], FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
-			LightInfluence = 1, LightEmission = 0, Color = ColorSequence.new(MIST_COLOR), Size = seq(sizes), Transparency = seq(fades),
+			LightInfluence = 0.7, LightEmission = 0, Color = ColorSequence.new(MIST_COLOR), Size = seq(sizes), Transparency = seq(fades),
 			Lifetime = NumberRange.new(life), Speed = NumberRange.new(go.Magnitude * 3.4 / life), Drag = 3.4 / life / math.log(2), SpreadAngle = Vector2.zero, EmissionDirection = Enum.NormalId.Front,
 			Rotation = NumberRange.new(math.deg(rot)), RotSpeed = NumberRange.new(math.deg(spin) / life),
 		})
@@ -385,7 +385,7 @@ local function build(kind: string): Rig
 
 	local lamp = Instance.new("PointLight")
 	lamp.Color = Color3.fromRGB(71, 158, 255)
-	lamp.Range = if grand then 24 else 16
+	lamp.Range = if grand then 28 else 20
 	lamp.Shadows = false
 	lamp.Enabled = false
 	lamp.Parent = attach(air, V(0, 5.2, 0.4))

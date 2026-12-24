@@ -3,7 +3,7 @@
 #   날개·몸통·얼음 조각은 Beam 에 입힘. Beam 은 그림의 세로를 길이 방향으로 쓰므로(2026-12-24 화면으로 확인) 저장할 때 오른쪽으로 90도 돌림: 위 = 뿌리·온전한 날개, 아래 = 끝·흩어진 단계. 흩어지는 식은 burst_render.wing_mat 과 같음.
 import os, sys, math
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageFilter, ImageDraw
 from scipy import ndimage as nd
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); from burst_time import ROOT, ICE, GRADE, BIG_BREAK; from wing_paint import noise, sm, N as WN
 IMG = os.path.join(H, '..', '..', 'exports', 'rapier_fx'); OUT = os.path.join(IMG, 'game'); os.makedirs(OUT, exist_ok=True)
@@ -47,9 +47,10 @@ def shard(W=256, HH=64, K=4):                                       # 얼음 조
         up = v < ri; fr = u > pk; g = np.where(up, np.where(fr, (.95, .42, .78, .60)[k], (.55, .80, .40, .92)[k]), np.where(fr, (.34, .70, .20, .45)[k], (.16, .30, .62, .22)[k])); g = g + .35 * np.exp(-((v - ri) * h / 10) ** 2) + .25 * np.exp(-(np.minimum(top + v, bot - v) * h / 12) ** 2); g = np.clip(g + (u - .5) * .12, 0, 1.05)[..., None]; rgb = np.where(g < .5, ICE[0] + (ICE[1] - ICE[0]) * g * 2, ICE[1] + (ICE[2] - ICE[1]) * np.clip(g * 2 - 1, 0, 1)); a = a * .94
         q = np.stack([small(rgb[..., i], W, HH) for i in range(3)], -1); C.append(srgb(q)); A.append(small(a, W, HH) * (np.arange(W) > 0) * (np.arange(W) < W - 1))
     save('fx_shard', np.concatenate(C, 1), np.concatenate(A, 1), True)
-def mist(k, N_=256):                                                # 찬 김 넘김 그림 4x4: 옅은 곳부터 뜯겨 나감. 사라지는 진하기는 게임에서 입힘
+def blur(a, r): return np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1')).filter(ImageFilter.GaussianBlur(r)), 'f4') / 255
+def mist(k, N_=256):                                                # 찬 김 넘김 그림 4x4: 옅은 곳부터 뜯겨 나감, 가장자리는 흐리게(날카로우면 불꽃처럼 보임). 사라지는 진하기는 게임에서 입힘
     k = int(k); a = np.asarray(Image.open(os.path.join(IMG, f'burst_mist{k}.png')), 'f4')[..., 3] / 255; R = []
-    for i in range(16): th = .02 + .40 * (i / 15) ** 1.6; b = np.clip((a - th) / .55, 0, 1); R.append(b * sm(1., .90, np.hypot(*(np.mgrid[0:N_, 0:N_] / (N_ - 1) * 2 - 1))))
+    for i in range(16): th = .02 + .40 * (i / 15) ** 1.6; b = np.clip((a - th) / .55, 0, 1); b = .3 * b + .8 * blur(b, 8); R.append(b * sm(1., .90, np.hypot(*(np.mgrid[0:N_, 0:N_] / (N_ - 1) * 2 - 1))))
     A = np.concatenate([np.concatenate(R[i * 4:i * 4 + 4], 1) for i in range(4)]); save(f'fx_mist{k}', np.ones((*A.shape, 3)), A)
 def glit(n=64): Y, X = (np.mgrid[0:n * 4, 0:n * 4] + .5) / (n * 2) - 1; a = np.clip((.80 - np.abs(X) / .62 - np.abs(Y)) * 9, 0, 1) + .35 * np.exp(-(np.hypot(X, Y) / .42) ** 2) * sm(1., .7, np.hypot(X, Y)); a = small(np.clip(a, 0, 1), n, n); save('fx_glit', np.ones((n, n, 3)), a)
 def copy(): [save('fx_' + k, np.ones((*(a := np.asarray(Image.open(os.path.join(IMG, f'burst_{k}.png')), 'f4')[..., 3] / 255).shape, 3)), a) for k in ('flash', 'floor')]
