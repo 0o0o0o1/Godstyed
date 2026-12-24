@@ -9,7 +9,7 @@
 --     큰 폭발(grand)   큰 나비 한 마리가 날개를 확 펼침 → 0.44초부터 끝에서부터 46마리 떼로 흩어짐
 --     끝까지          찬 김과 바닥 서리
 --   날개는 Beam: 주변 빛을 안 받아 밤에도 색이 그대로고, 두 끝 방향으로 진짜 날개처럼 휨. 흩어지는 단계는 그림 띠에 구워 둠(위 → 아래).
---   칼 둘레에 모이는 나비·켤 때 모여드는 나비·마지막 찌르기에 날아드는 나비 = 아래 Swarm 모듈 (캐릭터 속성 SwarmHits 를 읽음)
+--   켤 때 칼에 스미는 나비·맞힐수록 점점 빛나는 무기 = 아래 Swarm 모듈 (캐릭터 속성 SwarmHits 를 읽음)
 --   한 벌(rig)을 만들어 두고 돌려 씀 — 3대마다 터지는 스킬이라 매번 새로 만들면 끊김.
 -- payload: { phase = "begin" } = 스킬을 켬 / { phase = "prepare", grade } = 레이피어를 듦 /
 --   { phase = "burst", origin = 때린 사람 CFrame, target = 맞은 자리(가슴), grade = 등급, victim = 맞은 모델?, gather = 칼 둘레에서 도는 시간?, lead = 신호부터 터지기까지?, timeScale? }
@@ -28,7 +28,7 @@ local Kit = require(script.Parent.Parent.VfxKit)
 local CameraShake = require(game:GetService("ReplicatedStorage").Shared.Util.CameraShake)
 local DATA = require(script.Data) :: any
 local seq = Kit.seq
-local swarm: any = nil -- 칼 둘레 나비 (Swarm 모듈, 맨 아래에서 켬)
+local swarm: any = nil -- 칼의 빛과 켤 때 나비 (Swarm 모듈, 맨 아래에서 켬)
 
 -- 그림: 저장소 scripts/rapier_fx/game_tex.py, 번호 exports/texture_ids.json RapierFx
 local function id(n: number): string
@@ -952,8 +952,8 @@ local function burst(p: any, character: Instance?)
 			give(rig)
 		end
 	end)
-	if swarm and p.lead then -- 게임에서 터짐: 칼 둘레 나비도 여기로 (미리보기는 견본대로 stepGather)
-		swarm.burst(character, at)
+	if swarm and p.lead then -- 게임에서 터짐: 칼의 빛이 빠져나감 (미리보기는 견본대로 stepGather)
+		swarm.burst(character)
 	end
 	return rig
 end
@@ -971,7 +971,7 @@ function FrostBurst.play(p: any, character: Instance?)
 	end
 end
 
--- 칼 둘레 나비: 켜 두면 스스로 지켜봄 (모든 사람 화면)
+-- 칼의 빛과 켤 때 나비: 켜 두면 스스로 지켜봄 (모든 사람 화면)
 if RunService:IsRunning() then
 	local ok, err = pcall(function()
 		local module: any = require(script.Swarm)
@@ -983,7 +983,7 @@ if RunService:IsRunning() then
 		swarm = module
 	end)
 	if not ok then
-		warn("[FrostBurst] 칼 둘레 나비를 켜지 못함: " .. tostring(err))
+		warn("[FrostBurst] 칼의 빛을 켜지 못함: " .. tostring(err))
 	end
 end
 
