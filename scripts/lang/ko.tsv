@@ -262,6 +262,19 @@
 - | Shop | 상가
 - | Dungeon | 던전
 
+## UI.Attendance
+- | Daily Rewards | 출석 보상
+- | Daily | 출석
+- | One a day. Miss a day and you pick up where you left off. | 하루에 하나씩. 빠진 날이 있어도 이어서 받습니다.
+- | Day %d | %d일차
+- | Claim | 받기
+- | Today | 오늘
+- | Next reward in %dh %dm | 다음 보상까지 %d시간 %d분
+- | Next reward in %dm | 다음 보상까지 %d분
+- | Daily reward claimed! | 출석 보상을 받았습니다!
+- | Daily rewards are still loading. | 출석 보상을 아직 불러오는 중입니다.
+- | Finish the tutorial first. | 튜토리얼을 먼저 끝내세요.
+- | You can't carry any more crystals. | 크리스탈을 더 들 수 없습니다.
 ## UI.Blacksmith
 - | You do not have this blueprint. | 이 설계도를 가지고 있지 않습니다.
 - | Blueprint learned. You can craft it now. | 설계도를 배웠습니다. 이제 제작할 수 있습니다.

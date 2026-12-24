@@ -20,3 +20,4 @@
 - [두 명 시험](studio-two-player-test.md) — StudioTestService 로 서버+클라이언트 2명 시험 가능, 남의 화면은 복제 흉내 말고 이걸로
 - [연타는 끊김 없이](combo-flow-no-reset.md) — 타 사이에 준비 자세로 돌아와 멈추지 말고 다음 당김으로 바로 이어지게, 좋다고 한 타격 동작은 그대로
 - [맵에 견본·이미지 올리지 않기](studio-ask-before-screen.md) — 친구가 같은 place 에 접속 중, 편집 모드에 이미지·모션·시험용 물건 금지, 코드 작업·내 PC 플레이는 됨
+- [제일 좋은 칸은 전용 그림](top-tier-own-art.md) — 크기·빛만 키우면 '똑같다'고 봄, 윤곽·재질이 다른 그림으로

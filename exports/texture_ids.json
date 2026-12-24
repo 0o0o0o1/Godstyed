@@ -1041,7 +1041,11 @@
   "RaidGold": "137477030614591",
   "RaidTimeUpTest": "78658175152358",
   "town_revive_party_fall": "78912104382659",
-  "raid_gold_time_two": "86678174535968"
+  "raid_gold_time_two": "86678174535968",
+  "AttendanceConfig": "128443614538890",
+  "AttendanceService": "126925184767847",
+  "AttendanceController": "127198373090527",
+  "AttendanceTest": "139983440599562"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -2234,5 +2238,22 @@
   "Sprint": "121151768525329",
   "Link1": "113232079754934",
   "Link2": "93440104952646"
+ },
+ "AttendanceUI": {
+  "attendance_icon": {
+   "Id": "95025092998900"
+  },
+  "attendance_check": {
+   "Id": "81671878487342"
+  },
+  "attendance_crest": {
+   "Id": "109713803396940"
+  },
+  "attendance_banner": {
+   "Id": "119957099384879"
+  },
+  "attendance_rays": {
+   "Id": "111453727162353"
+  }
  }
 }

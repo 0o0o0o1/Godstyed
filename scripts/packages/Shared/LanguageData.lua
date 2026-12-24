@@ -301,6 +301,19 @@ local SOURCE = [==[
 - | Extract | 탈출
 - | Shop | 상가
 - | Dungeon | 던전
+## UI.Attendance
+- | Daily Rewards | 출석 보상
+- | Daily | 출석
+- | One a day. Miss a day and you pick up where you left off. | 하루에 하나씩. 빠진 날이 있어도 이어서 받습니다.
+- | Day %d | %d일차
+- | Claim | 받기
+- | Today | 오늘
+- | Next reward in %dh %dm | 다음 보상까지 %d시간 %d분
+- | Next reward in %dm | 다음 보상까지 %d분
+- | Daily reward claimed! | 출석 보상을 받았습니다!
+- | Daily rewards are still loading. | 출석 보상을 아직 불러오는 중입니다.
+- | Finish the tutorial first. | 튜토리얼을 먼저 끝내세요.
+- | You can't carry any more crystals. | 크리스탈을 더 들 수 없습니다.
 ## UI.Blacksmith
 - | You do not have this blueprint. | 이 설계도를 가지고 있지 않습니다.
 - | Blueprint learned. You can craft it now. | 설계도를 배웠습니다. 이제 제작할 수 있습니다.
@@ -609,6 +622,10 @@ Items.ForemanRelicChestII.Description | A crane-yellow gang box chained shut on 
 - | Press Key | 키 입력
 - | Could not save. Try again. | 저장하지 못했습니다. 다시 시도하세요.
 - | Relic Skills | 성유물 스킬
+- | Skill Keys | 스킬 키
+- | Weapon Skill | 무기 스킬
+- | Shield | 보호막
+- | Unlocks at %s grade | %s 등급부터 사용할 수 있습니다
 - | Changes are saved automatically. | 바꾼 내용은 바로 저장됩니다.
 - | Display | 화면
 - | My Overhead Bar | 내 머리 위 체력바
@@ -649,7 +666,11 @@ Items.ForemanRelicChestII.Description | A crane-yellow gang box chained shut on 
 - | Disband | 해산
 - | Party Chat | 파티 채팅
 - | Send | 보내기
-- | Invite Players | 플레이어 초대
+- | PLAYERS | 플레이어
+- | Leave Party | 파티 나가기
+- | Info | 정보
+- | Loading... | 불러오는 중...
+- | Could not load this player's gear. | 이 플레이어의 장비를 불러오지 못했습니다.
 - | All | 전체
 - | Friends | 친구
 - | Search name or display name | 이름 또는 표시 이름 검색
@@ -965,7 +986,7 @@ Tutorial.Retry.Text | Head out again. Reach an exit alive to finish the tutorial
 - | CLICK THE HAMMER TWICE | 망치를 두 번 누르세요
 - | WEAPONS TAB | 무기 탭
 - | ADD THE PEARL | 진주를 넣으세요
-- | CLICK THE NOVICE'S SWORD | 초보자의 검을 클릭하세요
+- | CLICK THE KNIGHT'S SWORD | 기사의 검을 클릭하세요
 - | EXPAND TAB | 확장 탭
 - | SOCKET TAB | 소켓 탭
 - | CLICK THE RELIC | 성유물을 클릭하세요
@@ -1003,7 +1024,7 @@ Story.Enhance.TurnIn.1 | Feel the difference? Here, take this pearl. | 달라진
 Story.Enhance.TurnIn.2 | Put it in when you craft, and the new weapon comes out with a trait. | 제작할 때 넣으면 새 무기에 특성이 붙어 나와.
 Story.Craft.Title | Craft a weapon with a pearl | 진주를 넣어 무기를 제작하세요
 Story.Craft.Text | On the CRAFT tab, put the Godscar Pearl in the pearl slot and craft a weapon. | 제작 탭에서 신흔 진주를 진주 칸에 넣고 무기를 제작하세요.
-Story.Craft.Offer | A Novice's Sword takes 25 Scrap Metal and 10 Duct Tape. Gather them and craft one with the pearl. | 초보자의 검은 고철 25개와 덕트 테이프 10개가 들어. 모아서 진주를 넣고 하나 만들어 봐.
+Story.Craft.Offer | A Knight's Sword takes 25 Scrap Metal and 10 Duct Tape. Gather them and craft one with the pearl. | 기사의 검은 고철 25개와 덕트 테이프 10개가 들어. 모아서 진주를 넣고 하나 만들어 봐.
 Story.Craft.Waiting | 25 Scrap Metal, 10 Duct Tape, and the pearl in the pearl slot. Then craft. | 고철 25개, 덕트 테이프 10개, 그리고 진주 칸에 진주. 그다음에 제작해.
 Story.Craft.TurnIn | It came out with a trait. But you don't have to use that weapon. | 특성이 붙어서 나왔네. 그런데 그 무기를 꼭 쓸 필요는 없어.
 Story.Craft.Offer.2 | Then, right there at the forge, move its trait onto the weapon you're holding. | 다 만들면 바로 대장간에서 그 특성을 네가 들고 있는 무기로 옮겨.
@@ -1216,6 +1237,13 @@ Skills.PhantomEdge.Name | Phantom Edge | 환영 칼날
 Skills.PhantomEdge.Description | Leave a blue afterimage where you stand. For a few seconds it repeats your strikes a heartbeat later, then shatters in a burst of steel. Press again to step into it and break it at once. | 선 자리에 푸른 잔상을 남깁니다. 몇 초 동안 잔상이 한순간 늦게 당신의 공격을 따라 하다가 강철 파편으로 부서집니다. 다시 누르면 잔상 속으로 들어가 바로 부숩니다.
 Skills.SunderedAir.Name | Sundered Air | 허공 절단
 Skills.SunderedAir.Description | Cut the air itself where you aim. The slashes hang there, drawing foes in, until your blade slides home and every one of them opens at once. | 조준한 곳의 허공을 벱니다. 칼자국은 그 자리에 남아 적을 끌어들이다가, 칼이 칼집에 들어가는 순간 한꺼번에 벌어집니다.
+Skills.RedHarvest.Name | Red Harvest | 붉은 수확
+Skills.RedHarvest.Description | Spin the blade and begin the harvest. For {duration} seconds, every strike leaves a hook in your foe, up to {maxMarks}. Cast again to tear them all out at once for up to {p_damage}% of weapon damage, more for every hook. When time runs out, they tear free on their own. | 칼을 돌려 쥐고 수확을 시작합니다. {duration}초 동안 공격이 맞을 때마다 적에게 갈고리 자국을 하나씩, 최대 {maxMarks}개까지 남깁니다. 다시 쓰면 모든 자국을 한꺼번에 뜯어 자국 수에 따라 무기 피해의 최대 {p_damage}%를 줍니다. 시간이 다 되면 저절로 뜯겨 나갑니다.
+Skills.StoneHusk.Name | Stone Husk | 돌껍질
+Skills.StoneHusk.NoBurstDescription | Drive your spear into the ground and wear the stone it wakes. The husk takes damage in your place, up to {p_shieldRatio}% of your max health, and crumbles away over {duration} seconds. From Epic grade, it bursts when it gives out. | 창을 땅에 박아 깨어난 돌을 몸에 두릅니다. 돌껍질은 최대 체력의 {p_shieldRatio}%까지 피해를 대신 받고 {duration}초에 걸쳐 부서져 내립니다. 영웅 등급부터는 다 부서질 때 사방으로 터집니다.
+Skills.StoneHusk.Description | Drive your spear into the ground and wear the stone it wakes. The husk takes damage in your place, up to {p_shieldRatio}% of your max health, and crumbles away over {duration} seconds. When it gives out, it bursts for {p_damage}% of weapon damage to everything within {radius} studs. | 창을 땅에 박아 깨어난 돌을 몸에 두릅니다. 돌껍질은 최대 체력의 {p_shieldRatio}%까지 피해를 대신 받고 {duration}초에 걸쳐 부서져 내립니다. 다 부서지면 사방으로 터져 {radius}스터드 안의 모든 적에게 무기 피해의 {p_damage}%를 줍니다.
+Skills.NamelessVow.Name | Nameless Vow | 이름 없는 맹세
+Skills.NamelessVow.Description | Raise your blade until the gem's light fills it, then bring it down in one long stroke, cutting everything within {length} studs ahead for {p_damage}% of weapon damage. | 보석의 빛이 칼날에 가득 찰 때까지 검을 들어 올렸다가 한 번에 길게 내려베어, 앞쪽 {length}스터드 안의 모든 적에게 무기 피해의 {p_damage}%를 줍니다.
 Skills.Earthbreaker.Name | Earthbreaker | 대지 분쇄
 Skills.Earthbreaker.Description | Bring your weapon down with all your weight. The ground splits around you and hurls every nearby enemy away. | 온 체중을 실어 무기를 내리칩니다. 주위의 땅이 갈라지며 근처의 모든 적을 날려 버립니다.
 Skills.ShoulderCharge.Name | Shoulder Charge | 어깨 돌진
@@ -1322,7 +1350,7 @@ Items.EmberforgePlateBlueprint.Description | A smith's plan scorched at the edge
 Items.RiftveilMantleBlueprint.Description | A sheet torn from the Shutterback's shell. The lines on it keep shifting a little to the left. Use it to learn the recipe at the blacksmith. | 셔터 갑각의 껍데기에서 뜯어낸 종이. 그려진 선이 자꾸 조금씩 왼쪽으로 밀립니다. 사용하면 대장장이에게서 제작법을 배웁니다.
 Items.LastlightWarhideBlueprint.Description | A hide pattern sketched in charcoal, horns drawn huge in the margins and a cage of ribs traced around the body. Use it to learn the recipe at the blacksmith. | 숯으로 그린 가죽 재단 도안. 여백에 뿔이 크게 그려져 있고, 몸통을 감싸는 갈비뼈가 덧그려져 있습니다. 사용하면 대장장이에게서 제작법을 배웁니다.
 Items.GalewardHarnessBlueprint.Description | A scout's pattern pinned down with a stone so the wind could not take it: crossed straps, a short split cape, feathered shoulder scales. Use it to learn the recipe at the blacksmith. | 바람에 날아가지 않게 돌로 눌러 둔 정찰병의 본. 엇갈린 끌, 두 갈래로 갈라진 짧은 망토, 깃털 모양 어깨 비늘이 그려져 있습니다. 사용하면 대장장이에게서 제작법을 배웁니다.
-Items.NovicesSwordBlueprint.Description | A smudged sketch of a slender sword with a horned guard and a blue gem set at its center. Use it to learn the recipe at the blacksmith. | 뿔처럼 휜 날밑 한가운데에 푸른 보석이 박힌 날렵한 검의 번진 스케치. 사용하면 대장장이에게서 제작법을 배웁니다.
+Items.KnightsSwordBlueprint.Description | A smudged sketch of a nameless knight's sword, with a horned guard and a blue gem set at its center. Use it to learn the recipe at the blacksmith. | 이름 모를 기사가 지니던 검의 번진 스케치. 뿔처럼 휜 날밑 한가운데에 푸른 보석이 박혀 있습니다. 사용하면 대장장이에게서 제작법을 배웁니다.
 Items.NailBatBlueprint.Description | A page torn from a notebook: a baseball bat, nails, and a lot of tape. Use it to learn the recipe at the blacksmith. | 공책에서 찢어 낸 한 장. 야구 배트, 못, 그리고 테이프가 잔뜩. 사용하면 대장장이에게서 제작법을 배웁니다.
 Items.JunkyardRipperBlueprint.Description | Grease-stained plans for mounting a saw blade on a pipe handle. Use it to learn the recipe at the blacksmith. | 파이프 손잡이에 톱날을 다는 법이 적힌 기름 얼룩진 설계도. 사용하면 대장장이에게서 제작법을 배웁니다.
 Items.RustyGreatswordBlueprint.Description | A forger's outline of a long, notched greatsword with a hooked guard. Use it to learn the recipe at the blacksmith. | 갈고리 날밑이 달린, 이 빠진 긴 대검을 그린 대장장이의 밑그림. 사용하면 대장장이에게서 제작법을 배웁니다.
@@ -1602,8 +1630,8 @@ Items.GemstoneCase.Description | Rubies, sapphires, emeralds and diamonds, cut a
 Items.GoldCommutator.Name | Solid Gold Commutator | 순금 정류자
 Items.GoldCommutator.Description | Twenty-four segments of solid gold from the plant's great generator. Resting on its blocks, still bright. | 발전소 큰 발전기에서 나온 순금 조각 스물네 개. 받침 위에서 아직도 빛납니다.
 ## Weapons
-Weapons.NovicesSword.Name | Novice's Sword | 초보자의 검
-Weapons.NovicesSword.Description | A plain sword that survivors first take in hand. | 생존자들이 처음 손에 쥐는 평범한 검.
+Weapons.KnightsSword.Name | Knight's Sword | 기사의 검
+Weapons.KnightsSword.Description | A slender sword once carried by a nameless knight. The blue gem in its guard still holds its light. | 이름 모를 기사가 지니던 날렵한 검. 날밑의 푸른 보석은 아직 빛을 잃지 않았다.
 Weapons.RustyGreatsword.Name | Rusty Greatsword | 녹슨 대검
 Weapons.RustyGreatsword.Description | A long blade gone red with rust. Quick enough to swing, and its last strike shakes the ground. | 녹으로 붉게 변한 긴 칼날. 휘두르기에 충분히 빠르고, 마지막 일격은 땅을 뒤흔듭니다.
 Weapons.NailBat.Name | Nail Bat | 못 박힌 배트
@@ -1743,7 +1771,7 @@ Traits.Adrenaline.Description | After taking damage, gain +{value}% attack speed
 Traits.LastStand.Name | Last Stand | 배수진
 Traits.LastStand.Description | Below {threshold}% health, take {value}% less damage. | 체력이 {threshold}% 미만이면 받는 피해 {value}% 감소.
 Traits.Focus.Name | Focus | 집중
-Traits.Focus.Description | Relic skill cooldowns are {value}% shorter. | 성유물 스킬 재사용 대기시간 {value}% 감소.
+Traits.Focus.Description | Skill cooldowns are {value}% shorter. | 스킬 재사용 대기시간 {value}% 감소.
 Traits.Breaker.Name | Breaker | 분쇄
 Traits.Breaker.Description | +{value}% groggy power against bosses. | 보스 그로기 공격력 +{value}%.
 Traits.Thorns.Name | Thorns | 가시
@@ -1840,7 +1868,7 @@ Traits.Scavenger.Description | Crates take {value}% less time to open. | 상자�
 - | Absorb an item with a higher item level. | 아이템 레벨이 더 높은 아이템을 흡수하세요.
 - | That recipe does not exist. | 그 제작법은 없습니다.
 - | You have not learned this blueprint yet. | 아직 이 설계도를 배우지 않았습니다.
-- | Finish the Blacksmith's lesson first: craft a Novice's Sword. | 대장장이 수업부터 끝내세요: 초보자의 검을 제작하세요.
+- | Finish the Blacksmith's lesson first: craft a Knight's Sword. | 대장장이 수업부터 끝내세요: 기사의 검을 제작하세요.
 - | Pearls can only be used on weapons. | 진주는 무기에만 쓸 수 있습니다.
 - | That pearl cannot be used. | 그 진주는 쓸 수 없습니다.
 - | You do not have that pearl. | 그 진주가 없습니다.
@@ -2517,3 +2545,7 @@ return {
 	names = { en = "English", ko = "한국어" },
 	entries = entries,
 }
+
+
+
+
