@@ -211,7 +211,7 @@ local function build(grade: string): Rig
 	rig.puff = mist(attach(air, HEART + V(0, 0.3, 0)), 1, 1.9, 0.6, 0.3, {})
 	for i = 1, 5 do -- 찌른 길의 찬 김
 		local z = -5 - far * (i - 0.6) / 4.6
-		rig.mists[i] = mist(attach(air, V((i % 2 - 0.5) * (2.2 + 0.4 * i), -1.4 + (i % 3) * 0.5, z)), i, 2.6 + 0.35 * i * power, 1.35, 0.42, { SpreadAngle = Vector2.new(30, 30), EmissionDirection = Enum.NormalId.Front, Speed = NumberRange.new(2, 5) })
+		rig.mists[i] = mist(attach(air, V((i % 2 - 0.5) * (2.2 + 0.4 * i), -1.4 + (i % 3) * 0.5, z)), i, 2.6 + 0.35 * i * power, 1.35, 0.42, { ZOffset = 2.5, SpreadAngle = Vector2.new(30, 30), EmissionDirection = Enum.NormalId.Front, Speed = NumberRange.new(2, 5) })
 	end
 	-- 바닥에 번지는 서리
 	local frost = newBeam(still, IMG.floor, 1)
