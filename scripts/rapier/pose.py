@@ -84,6 +84,14 @@ def arm(S, W, C, s, pole, Rh=None, tw=(0,), wt=(1, 1, 1)):
     return best[1], best[2], best[3], best[4], best[5], over
 
 
+def arm_dir(S, W, s, el, tw):
+    """팔꿈치가 향할 쪽(el, 세상 기준)과 아래팔 비틀림(tw)을 정해 주고 바로 푼다. arm() 처럼 고르지 않으므로 이어지는 프레임에서 튀지 않음 (움직임용)"""
+    d = W - S; D = np.linalg.norm(d); c = (D**2 - AX**2 - A1**2 - A2**2) / (2 * A1 * A2); t = np.degrees(np.arccos(np.clip(c, -1, 1)))
+    a, b = unit(V(AX * s, -A1, 0) + rx(t) @ V(0, -A2, 0)), unit(d); side = lambda v, ax: unit(v - np.dot(v, ax) * ax)
+    p, q = side(V(AX * s, -A1, 0), a), side(el, b); U = np.column_stack([b, q, np.cross(b, q)]) @ np.column_stack([a, p, np.cross(a, p)]).T
+    return U, U @ rx(t) @ ry(tw), S + U @ V(AX * s, -A1, 0), t, D / np.sqrt(AX**2 + (A1 + A2)**2)
+
+
 def foot(f):
     """발 하나: x, z = 바닥에 평평히 놓았을 때 발 가운데, yaw, pitch(- 뒤꿈치 듦 / + 발끝 듦), up(공중)"""
     yaw, p, up = f.get("yaw", 0), f.get("pitch", 0), f.get("up", 0); e = V(0, -FOOT_H, -FOOT_L if p < 0 else FOOT_L)

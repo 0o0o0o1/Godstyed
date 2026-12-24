@@ -7,27 +7,27 @@
 REAR1 = dict(x=-.42, z=1.05, yaw=52, pitch=-14, knee=42)      # 준비·1타 내내 붙어 있는 뒷발(왼발)
 REAR2 = dict(x=-.42, z=.9, yaw=50, pitch=-8, knee=40)      # 2타 내내 붙어 있는 뒷발(왼발)
 REAR3 = dict(x=.42, z=1.1, yaw=-24, pitch=-14, knee=-16)     # 3타 내내 붙어 있는 뒷발(오른발)
-def waist(x=-1.2, y=.28, z=-.12, ex=-1, ey=.1, ez=.55): return dict(hipHand=(x, y, z), elbow=(ex, ey, ez), wrist=(0, 0, 0))
+def waist(x=-1.49, y=.17, z=-.02, ex=-1, ey=0, ez=.45): return dict(hipHand=(x, y, z), elbow=(ex, ey, ez), wrist=(0, 0, 0))
 
 POSES = {
     "준비": dict(hip=(0, 1.86, -.28), pelvis=(38, -2, 2), chest=(52, -5, -3), head=(8, 0, 2),
         rightFoot=dict(x=.35, z=-1.3, yaw=4), leftFoot=REAR1,
         grip=(1.42, -36, 0), bladeAim=(27, 6), elbow=(.6, -1, .3), left=waist()),
-    "1타당김": dict(hip=(.05, 1.62, .55), pelvis=(26, -2, -5), chest=(4, -4, 8), head=(4, 2, -2),
-        rightFoot=dict(x=.35, z=-.95, yaw=2, pitch=18), leftFoot=REAR1,
-        grip=(1.1, -45, -10), bladeAim=(7, 6), elbow=(.5, -.1, 1), left=waist(y=.55, z=.05)),
+    "1타당김": dict(hip=(.05, 1.62, .35), pelvis=(26, -2, -5), chest=(4, -4, 8), head=(4, 2, -2),
+        rightFoot=dict(x=.35, z=-1.3, yaw=4, pitch=18), leftFoot=REAR1,
+        grip=(1.1, -45, -10), bladeAim=(7, 6), elbow=(.5, -.1, 1), left=waist(x=-1.44, y=.61, z=.1, ey=-.3, ez=.7)),
     "1타찌름": dict(hip=(.02, 1.62, -.62), pelvis=(46, 3, 3), chest=(66, 4, -5), head=(12, 2, 4),
         rightFoot=dict(x=.35, z=-1.75, yaw=0), leftFoot=dict(REAR1, pitch=-26),
         grip=(1.55, 2, -8), bladeAim=(9, 5), back=(1, .2, 0), elbow=(.6, -1, 0), left=waist()),
     "2타당김": dict(hip=(-.05, 2.02, .68), pelvis=(26, -4, -4), chest=(16, -10, 6), head=(4, -3, -2),
         rightFoot=dict(x=.3, z=.1, yaw=4, pitch=-28, up=.05), leftFoot=REAR2,
-        grip=(1.25, 36, -16), bladeAim=(62, 10), elbow=(1, -.6, .2), left=waist(y=.5)),
+        grip=(1.25, 36, -16), bladeAim=(62, 10), elbow=(1, -.6, .2), left=waist(x=-1.47, y=.5, z=-.05, ey=-.1, ez=.6)),
     "2타찌름": dict(hip=(0, 1.82, -.6), pelvis=(38, 5, 4), chest=(52, 9, -8), head=(12, 5, 5),
         rightFoot=dict(x=.32, z=-1.6, yaw=0), leftFoot=dict(REAR2, pitch=-20),
-        grip=(1.62, 38, -20), bladeAim=(1, 4), back=(1, -.5, 0), elbow=(1, -.2, 0), left=waist()),
+        grip=(1.62, 38, -20), bladeAim=(1, 4), back=(1, -.5, 0), elbow=(1, -.2, 0), left=waist(y=.13, z=.1)),
     "3타당김": dict(hip=(.05, 1.6, .62), pelvis=(-4, 10, 4), chest=(-20, 16, 5), head=(2, 4, 0),
         rightFoot=REAR3, leftFoot=dict(x=-.45, z=.05, yaw=4, pitch=-20, up=.4),
-        grip=(1.05, -24, -28), bladeAim=(5, 4), elbow=(.35, .1, 1), left=waist(x=-1.45, y=.62, z=.35, ez=.3)),
+        grip=(1.05, -24, -28), bladeAim=(5, 4), elbow=(.35, .1, 1), left=waist(x=-1.45, y=.62, z=.35, ey=.1, ez=.3)),
     "3타찌름": dict(hip=(.02, 1.12, -1.0), pelvis=(-8, 14, -2), chest=(36, 30, -4), head=(6, 8, 3),
         rightFoot=dict(REAR3, pitch=-48), leftFoot=dict(x=-.42, z=-2.15, yaw=0),
         grip=(1.53, 12, -16), bladeAim=(3, 2), back=(1, -.35, 0), elbow=(1, -.4, 0),
