@@ -1032,7 +1032,8 @@
   "ReviveFx": "113382742033234",
   "ReviveTest": "135719602948308",
   "ReviveShow": "107191566641526",
-  "HeavyWalkTwo": "109880219033813"
+  "HeavyWalkTwo": "109880219033813",
+  "RapierStage": "86115969031336"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -2214,5 +2215,14 @@
   "icon_frostwing_rapier_uncommon": {
    "Id": "81667937353874"
   }
+ },
+ "RapierAnims": {
+  "Attack1": "138297022648957",
+  "Attack2": "97370626819958",
+  "Attack3": "72338897656828",
+  "Idle": "91514800214499",
+  "Hold": "127265340063084",
+  "Walk": "83353300730769",
+  "Sprint": "121151768525329"
  }
 }
