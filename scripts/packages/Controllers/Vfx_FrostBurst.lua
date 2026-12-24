@@ -247,26 +247,18 @@ type Rig = {
 	kind: string, grand: boolean, data: any, folder: Folder, base: BasePart, air: BasePart,
 	flies: { Fly }, gather: { Fly }, ices: { Ice }, rays: { Ice }, big: { fore: { Wing }, hind: { Wing }, body: Wing }?,
 	burst: { ParticleEmitter }, wingDust: { { e: ParticleEmitter, at: Attachment, d: { number }, fired: boolean } },
-	mist: { { e: ParticleEmitter, at: number, fired: boolean } }, flash: { { gui: BillboardGui, img: ImageLabel, t0: number, pos: Vector3, size: number, rot: number } },
+	mist: { { e: ParticleEmitter, at: number, fired: boolean } }, flash: { Flash },
 	floorPart: BasePart, floor: ImageLabel, light: PointLight, offsets: boolean, freed: number, bigOn: boolean,
 }
 local idle: { [string]: { Rig } } = { small = {}, grand = {} }
 
-local function flashCard(air: BasePart, t0: number, pos: Vector3, size: number, rot: number, near: number)
-	local gui = Instance.new("BillboardGui")
-	gui.LightInfluence, gui.Brightness = 0, 3
-	gui.StudsOffset = V(0, 0, near)
-	gui.Adornee = attach(air, pos)
-	gui.Size = UDim2.fromScale(size * 2, size * 2)
-	gui.Enabled = false
-	local img = Instance.new("ImageLabel")
-	img.BackgroundTransparency = 1
-	img.AnchorPoint, img.Position, img.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1, 1)
-	img.Image = IMG.flash
-	img.ImageColor3 = Color3.fromRGB(206, 236, 255)
-	img.Parent = gui
-	gui.Parent = air
-	return { gui = gui, img = img, t0 = t0, pos = pos, size = size, rot = rot }
+-- 번쩍임 한 장: 화면을 똑바로 보게 매 장 놓는 Beam (FaceCamera 를 켜면 그림이 좌우로 뒤집힘). (BillboardGui 는 켠 첫 장에 크기 계산이 늦어, 제일 밝은 순간이 반 칸 옆에 찍힘 - 2026-12-24 마을 녹화로 확인)
+type Flash = { beam: Beam, a0: Attachment, a1: Attachment, t0: number, pos: Vector3, size: number, rot: number, near: number }
+local function flashCard(air: BasePart, t0: number, pos: Vector3, size: number, rot: number, near: number): Flash
+	local b = wingBeam(air, IMG.flash, 1)
+	b.Segments, b.Brightness = 1, 3
+	b.Color = ColorSequence.new(Color3.fromRGB(206, 236, 255))
+	return { beam = b, a0 = b.Attachment0 :: Attachment, a1 = b.Attachment1 :: Attachment, t0 = t0, pos = pos, size = size, rot = rot, near = near }
 end
 
 local function build(kind: string): Rig
@@ -363,7 +355,7 @@ local function build(kind: string): Rig
 	end
 
 	table.insert(rig.flash, flashCard(air, HIT, V(0, 3.1, 0.9), 1.1, 0.9, 0.8))
-	table.insert(rig.flash, flashCard(air, 0, CHEST, set.flash, 0, 1.7))
+	table.insert(rig.flash, flashCard(air, 0, CHEST, set.flash, 0, 2.5)) -- 팔이 옆으로 2칸까지 나와 있어 그보다 앞에 (견본 1.7 이면 옆에서 볼 때 팔이 가운데를 덮음)
 	if grand then
 		table.insert(rig.flash, flashCard(air, BIG_BREAK + 0.03, V(0, 6, -0.3), 3.4, 1.2, 1.2))
 	end
@@ -418,7 +410,7 @@ local function rest(rig: Rig)
 		end
 	end
 	for _, f in rig.flash do
-		f.gui.Enabled = false
+		f.beam.Enabled = false
 	end
 	for _, m in rig.mist do
 		m.fired = false
@@ -483,7 +475,7 @@ local function hold()
 	Kit.decor(part)
 	part.CFrame = CFrame.new(0, 600, 0)
 	local held: { [string]: Instance } = {}
-	for _, list in { { IMG.wingA, IMG.body, IMG.shard }, IMG.fore, IMG.hind } do
+	for _, list in { { IMG.wingA, IMG.body, IMG.shard, IMG.flash }, IMG.fore, IMG.hind } do
 		for _, texture in list do
 			held[texture] = wingBeam(part, texture, 1) -- 꺼 둔 채로
 		end
@@ -495,13 +487,11 @@ local function hold()
 	end
 	local gui = Instance.new("SurfaceGui")
 	gui.Parent = part
-	for _, texture in { IMG.flash, IMG.floor } do
-		local img = Instance.new("ImageLabel")
-		img.BackgroundTransparency, img.ImageTransparency = 1, 1
-		img.Image = texture
-		img.Parent = gui
-		held[texture] = img
-	end
+	local img = Instance.new("ImageLabel")
+	img.BackgroundTransparency, img.ImageTransparency = 1, 1
+	img.Image = IMG.floor
+	img.Parent = gui
+	held[IMG.floor] = img
 	part.Parent = workspace
 	realTask.spawn(function()
 		local gap = 1
@@ -786,17 +776,23 @@ local function stepIce(rig: Rig, t: number, share: number)
 end
 
 local function stepRest(rig: Rig, t: number)
+	local camera = workspace.CurrentCamera
 	for _, f in rig.flash do -- 번쩍임: 아주 짧게 세 단계
 		local k = (t - f.t0) / 0.09
-		local on = k >= 0 and k < 1
+		local on = k >= 0 and k < 1 and camera ~= nil and ready(IMG.flash)
 		if on then
 			local s = f.size * 2 * (0.62 + 0.6 * sqrt(k))
-			f.gui.Size = UDim2.fromScale(s, s)
-			f.img.Rotation = math.deg(f.rot + 0.1 * k)
-			f.img.ImageTransparency = if k < 0.34 then 0 elseif k < 0.67 then 0.15 else 0.62
+			local view = camera.CFrame
+			local a = f.rot + 0.1 * k -- 화면에서 시계 방향으로 돌린 정도
+			local up, right = view.UpVector * cos(a) + view.RightVector * sin(a), view.RightVector * cos(a) - view.UpVector * sin(a)
+			local mid = rig.air.CFrame * f.pos
+			mid += (view.Position - mid).Unit * f.near -- 몸에 묻히지 않게 카메라 쪽으로
+			f.a0.WorldCFrame, f.a1.WorldCFrame = CF(mid + up * (s / 2), -up, -right), CF(mid - up * (s / 2), -up, -right) -- 그림 위 → 아래
+			f.beam.Width0, f.beam.Width1 = s, s
+			f.beam.Transparency = NumberSequence.new(if k < 0.34 then 0 elseif k < 0.67 then 0.15 else 0.62)
 		end
-		if f.gui.Enabled ~= on then
-			f.gui.Enabled = on
+		if f.beam.Enabled ~= on then
+			f.beam.Enabled = on
 		end
 	end
 	for _, m in rig.mist do

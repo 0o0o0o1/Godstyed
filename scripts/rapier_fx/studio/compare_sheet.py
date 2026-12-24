@@ -1,6 +1,7 @@
 # 견본(Blender)과 게임 녹화를 같은 순간끼리 위아래로 붙인 비교 그림
 #   python compare_sheet.py <녹화 폴더> <out.jpg> <u|d> <제목> <장면...>
 #   장면 = 이름:어두움(dark|day):카메라(game|side):터지는 순간의 녹화 시각(초)      예) "밤 · 게임 시점:dark:game:9.34"
+#   터지는 순간 = 가슴의 큰 번쩍임이 처음 나온 장 (밝기가 가장 크게 바뀐 장이 아님, 한 장도 빼지 말고 잘라서 고를 것)
 #   견본 칸은 burst_sheet.comp 로 그 장을 바로 합성 (exports/rapier_fx/burst 의 렌더가 있어야 함)
 import sys, os, glob, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -16,7 +17,7 @@ while True:
     if not ok: break
     T.append(c.get(cv2.CAP_PROP_POS_MSEC) / 1000); V.append(f)
 T = np.array(T)
-WHEN = {'d': [-.12, .09, .3, .54, .75, 1.02, 1.6], 'u': [-.12, .06, .15, .3, .5, .75, 1.05]}[g]
+WHEN = {'d': [-.12, .03, .09, .3, .54, .75, 1.02, 1.6], 'u': [-.12, .03, .09, .15, .3, .5, .75, 1.05]}[g]
 w, h = 400, 274; S = Image.new('RGB', (w * len(WHEN) + 6 * (len(WHEN) - 1), 58 + len(shots) * (2 * h + 44)), (10, 11, 16)); D = ImageDraw.Draw(S); D.text((14, 12), title, font=F(26), fill=(235, 242, 250)); y = 58
 times = np.array([tm(g, i) for i in range(N[g])])
 for name, l, v, t0 in shots:
