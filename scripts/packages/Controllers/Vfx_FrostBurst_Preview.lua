@@ -76,6 +76,8 @@ function Preview.show(FrostBurst: any, grade: string, timeScale: number?): boole
 end
 
 function Preview.start(FrostBurst: any)
+	FrostBurst.prepare("Uncommon") -- 실제 게임에서는 레이피어를 드는 순간 부를 것
+	FrostBurst.prepare("Deicide")
 	UserInputService.InputBegan:Connect(function(input, typing)
 		local grade = KEYS[input.KeyCode]
 		if grade and not typing then

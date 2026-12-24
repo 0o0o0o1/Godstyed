@@ -14,6 +14,7 @@
 -- 원본: 저장소 scripts/packages/Controllers/Vfx_FrostBurst.lua (Data = Vfx_FrostBurst_Data.lua, Preview = Vfx_FrostBurst_Preview.lua)
 
 local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지 동안 멈추는 시간
+local realTask = task -- 그림 받기는 게임이 멈춘 동안에도 계속
 local os, task = GameClock.os, GameClock.task
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
@@ -247,7 +248,7 @@ type Rig = {
 	flies: { Fly }, gather: { Fly }, ices: { Ice }, rays: { Ice }, big: { fore: { Wing }, hind: { Wing }, body: Wing }?,
 	burst: { ParticleEmitter }, wingDust: { { e: ParticleEmitter, at: Attachment, d: { number }, fired: boolean } },
 	mist: { { e: ParticleEmitter, at: number, fired: boolean } }, flash: { { gui: BillboardGui, img: ImageLabel, t0: number, pos: Vector3, size: number, rot: number } },
-	floorPart: BasePart, floor: ImageLabel, light: PointLight, offsets: boolean, freed: number,
+	floorPart: BasePart, floor: ImageLabel, light: PointLight, offsets: boolean, freed: number, bigOn: boolean,
 }
 local idle: { [string]: { Rig } } = { small = {}, grand = {} }
 
@@ -284,7 +285,7 @@ local function build(kind: string): Rig
 		return p
 	end
 	local base, air = plate("Ground"), plate("Air")
-	local rig: any = { kind = kind, grand = grand, data = D, folder = folder, base = base, air = air, flies = {}, gather = {}, ices = {}, rays = {}, burst = {}, wingDust = {}, mist = {}, flash = {}, offsets = false, freed = 0 }
+	local rig: any = { kind = kind, grand = grand, data = D, folder = folder, base = base, air = air, flies = {}, gather = {}, ices = {}, rays = {}, burst = {}, wingDust = {}, mist = {}, flash = {}, offsets = false, freed = 0, bigOn = false }
 
 	for i, f in D.fly do
 		rig.flies[i] = newFly(air, f)
@@ -410,6 +411,7 @@ local function rest(rig: Rig)
 			i.beam.Enabled = false
 		end
 	end
+	rig.bigOn = false
 	if rig.big then
 		for _, w in { rig.big.fore[1], rig.big.fore[2], rig.big.hind[1], rig.big.hind[2], rig.big.body } do
 			w.beam.Enabled = false
@@ -460,37 +462,74 @@ local function give(rig: Rig)
 	end)
 end
 
----------------------------------------------------------------- 그림 준비: 아직 못 받은 그림을 단 Beam 은 흰 판으로 보여서, 받은 것만 켬
+---------------------------------------------------------------- 그림 붙들기
+-- 마을에서 확인한 것 (2026-12-24):
+--   1. 접속 때 한꺼번에 받으면 일부가 '실패'로 끝나고, 다시 달라고 하기 전에는 계속 실패로 남음 (다시 달라고 하면 3초 안에 받음)
+--   2. 받은 그림도 그 그림을 단 물건이 하나도 없으면 기억에서 빠져, 다음에 쓸 때 또 몇 초 걸림 (큰 나비 날개가 흰 판으로 보이던 까닭)
+--   → 그림마다 안 보이는 물건에 하나씩 달아 계속 두고, 다 받을 때까지 다시 달라고 함
 
-local loaded: { [string]: boolean } = {}
-local function ready(texture: string): boolean
-	if not loaded[texture] then
-		loaded[texture] = ContentProvider:GetAssetFetchStatus(texture) == Enum.AssetFetchStatus.Success
-	end
-	return loaded[texture]
+local function ready(texture: string): boolean -- 기억해 두지 않고 그때그때 봄 (받았던 것도 빠질 수 있음)
+	return ContentProvider:GetAssetFetchStatus(texture) == Enum.AssetFetchStatus.Success
 end
-local function preload()
-	local list = {}
-	local function add(v: any)
-		if type(v) == "table" then
-			for _, one in v do
-				add(one)
-			end
-		else
-			local d = Instance.new("Decal")
-			d.Texture = v
-			table.insert(list, d)
+local holding = false
+local function hold()
+	if holding then
+		return
+	end
+	holding = true
+	local part = Instance.new("Part")
+	part.Name = "FrostBurstImages"
+	part.Size, part.Transparency = V(0.2, 0.2, 0.2), 1
+	Kit.decor(part)
+	part.CFrame = CFrame.new(0, 600, 0)
+	local held: { [string]: Instance } = {}
+	for _, list in { { IMG.wingA, IMG.body, IMG.shard }, IMG.fore, IMG.hind } do
+		for _, texture in list do
+			held[texture] = wingBeam(part, texture, 1) -- 꺼 둔 채로
 		end
 	end
-	add(IMG)
-	pcall(function()
-		ContentProvider:PreloadAsync(list)
+	for _, list in { { IMG.glit }, IMG.mist } do
+		for _, texture in list do
+			held[texture] = emitter(part, { Texture = texture })
+		end
+	end
+	local gui = Instance.new("SurfaceGui")
+	gui.Parent = part
+	for _, texture in { IMG.flash, IMG.floor } do
+		local img = Instance.new("ImageLabel")
+		img.BackgroundTransparency, img.ImageTransparency = 1, 1
+		img.Image = texture
+		img.Parent = gui
+		held[texture] = img
+	end
+	part.Parent = workspace
+	realTask.spawn(function()
+		local gap = 1
+		while part.Parent do
+			local missing = {}
+			for texture, thing in held do
+				if not ready(texture) then
+					table.insert(missing, thing)
+				end
+			end
+			if #missing > 0 then
+				pcall(function()
+					ContentProvider:PreloadAsync(missing)
+				end)
+				realTask.wait(gap)
+				gap = min(gap * 1.5, 15)
+			else
+				gap = 1
+				realTask.wait(10)
+			end
+		end
+		holding = false
 	end)
 end
-task.spawn(preload)
 
--- 스킬을 켜는 순간 미리 불러 두면 첫 폭발에서 끊기지 않음
+-- 미리 불러 두면 첫 폭발에서 끊기지 않고 빠지는 겹도 없음. 그림을 받는 데 몇 초 걸리므로 스킬을 켤 때보다 일찍, 레이피어를 드는 순간이 좋음
 function FrostBurst.prepare(grade: string?)
+	hold()
 	local kind = LOOK[grade or "Uncommon"] or "small"
 	if #idle[kind] == 0 then
 		give(take(kind))
@@ -649,12 +688,13 @@ local function stepBig(rig: Rig, t: number, dust: number)
 		b.beam.Brightness = 1.6 * glow
 		b.beam.Transparency = NumberSequence.new(clamp((c - 0.78) / 0.2, 0, 1))
 		b.beam.Enabled = ready(IMG.body)
-	elseif big.body.beam.Enabled then
+	elseif rig.bigOn then -- 몸통 그림이 없어도 날개는 꼭 끔
 		for _, w in all do
 			w.beam.Enabled = false
 		end
 		big.body.beam.Enabled = false
 	end
+	rig.bigOn = on
 	-- 날개에서 돋는 가루: 끝에서부터 차례로 (d = 앞날개?, 좌우, 가로, 세로, 뿌리에서 먼 정도)
 	for _, w in rig.wingDust do
 		local d = w.d
@@ -817,6 +857,7 @@ local function groundUnder(at: Vector3, ignore: { Instance }): (Vector3, Vector3
 end
 
 local function burst(p: any, character: Instance?)
+	hold()
 	local kind = LOOK[p.grade or "Uncommon"] or "small"
 	local at: Vector3 = p.target or (p.origin * CFrame.new(0, 0, -7)).Position
 	local ignore: { Instance } = {}
