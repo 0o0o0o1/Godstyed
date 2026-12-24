@@ -204,10 +204,10 @@ def planks(g, M, u0, u1, z0, z1, v, rng):
 
 def ivy(g, M, u0, u1, z0, z1, v, rng, dens=1.0):
     """벽에 붙은 잎 뭉치 (줄기는 안 그림). 잡음이 높은 곳에만 자라 가장자리가 불규칙."""
-    s = rng.uniform(0, 99); n = int((u1 - u0) * (z1 - z0) * 4.2 * dens)
+    s = rng.uniform(0, 99); n = int((u1 - u0) * (z1 - z0) * 6.5 * dens)
     for _ in range(n):
         u, z = rng.uniform(u0, u1), rng.uniform(z0, z1)
-        if mnoise.noise((u * 0.14 + s, z * 0.09, s)) + (z1 - z) / (z1 - z0) * -0.25 + 0.05 < 0:
+        if mnoise.noise((u * 0.14 + s, z * 0.09, s)) + (z1 - z) / (z1 - z0) * -0.25 + 0.10 < 0:
             continue
         r = rng.uniform(0.26, 0.56); a = rng.uniform(0, 6.28); t = rng.uniform(0.15, 0.9)
         d = Vector((math.cos(a) * r, 0, math.sin(a) * r)); e = Vector((-math.sin(a) * r * 0.62, 0, math.cos(a) * r * 0.62)); o = Vector((0, -t * r, 0))
@@ -398,7 +398,8 @@ def lamp(x, y, side, lean=0.0, spin=0.0):
 
 # ---------- 길 ----------
 def asphalt():
-    m = grime("st_road", t1("asphalt_c"), (0.75, 0.72, 0.70), rough=0.85, nor=t1("asphalt_n"), amount=0.35, scale=0.7, spec=0.4)
+    m = grime("st_road", t1("asphalt_c"), (0.75, 0.72, 0.70), rough=0.80, nor=t1("asphalt_n"), amount=0.45, scale=0.9, spec=0.45)
+    next(n for n in m.node_tree.nodes if n.type == "NORMAL_MAP").inputs["Strength"].default_value = 1.3
     return m
 
 
@@ -411,7 +412,7 @@ def ground(length, y0, cross):
         for i in range(n):
             u, w = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
             q = [V((x0, u, z)), V((x1, u, z)), V((x1, w, z)), V((x0, w, z))]; g.quad(m, q, [(k.x / s, k.y / s) for k in q])
-    flat(r, -27, 27, y0, length, 0, 22)
+    flat(r, -27, 27, y0, length, 0, 15)
     for sd in (-1, 1):
         spans = [(y0, length)]
         if sd < 0 and cross:

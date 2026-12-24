@@ -38,7 +38,7 @@ Tp = Matrix.Translation(PLAYER["loc"]) @ Matrix.Rotation(math.radians(PLAYER["ya
 for o in coll("Player").objects:
     o.matrix_world = Tp @ o.matrix_world
 bx, by, _ = BOSS["loc"]
-out, miss = build_boss(S, BOSS_POSE, Matrix.Translation((bx, 0, -by)) @ ang(0, 180 + BOSS["yaw"], 0), glow=0.55)
+out, miss = build_boss(S, BOSS_POSE, Matrix.Translation((bx, 0, -by)) @ ang(0, 180 + BOSS["yaw"], 0), glow=0.42)
 assert not miss, miss
 low = {}
 for o in coll("Boss").objects:
@@ -120,13 +120,22 @@ aim("p_rimL", 4200, (1.0, 0.60, 0.30), PL + Vector((-8, 9, 9)), PL + Vector((0, 
 aim("p_rimR", 4600, (1.0, 0.68, 0.38), PL + Vector((7, 10, 8)), PL + Vector((0, 0, 3.6)), 3, "Player")
 aim("p_key", 520, (1.0, 0.90, 0.80), PL + Vector((-9, -13, 8)), PL + Vector((0, 0, 3)), 7, "Player")
 BL = Vector((bx, by, 0))
-aim("b_rimL", 60000, (1.0, 0.56, 0.26), BL + Vector((-20, 14, 30)), BL + Vector((0, 0, 13)), 8, "Boss")
-aim("b_rimR", 52000, (1.0, 0.56, 0.26), BL + Vector((21, 13, 26)), BL + Vector((0, 0, 12)), 8, "Boss")
+aim("b_rimL", 95000, (1.0, 0.56, 0.26), BL + Vector((-20, 14, 30)), BL + Vector((0, 0, 13)), 8, "Boss")
+aim("b_rimR", 85000, (1.0, 0.56, 0.26), BL + Vector((21, 13, 26)), BL + Vector((0, 0, 12)), 8, "Boss")
 aim("b_key", 2300, (0.80, 0.86, 1.0), BL + Vector((-22, -30, 16)), BL + Vector((0, 0, 11)), 14, "Boss")
 hd = PL + Vector((4.6, 0.6, 5.6))
 light("POINT", "blade", 170, (0.25, 0.55, 1.0), loc=hd, size=0.8)
 core = Vector((bx, by, 0)) + Matrix.Rotation(math.radians(BOSS["yaw"]), 3, "Z") @ Vector((0, -7.5, 11.5))
-light("POINT", "core", 1500, (1.0, 0.10, 0.04), loc=core, size=1.2)
+light("POINT", "core", 420, (1.0, 0.10, 0.04), loc=core, size=1.2)
+
+# 불티: 보스 둘레에서 바람에 날림 (작고 적게)
+if STAGE != "box":
+    er = random.Random(12); eg = Geo(); em_ = material("ember", (1, .4, .1), emit=(1.0, 0.27, 0.05), estr=11.0)
+    for i in range(46):
+        c = Vector((bx + er.gauss(-3, 9), by + er.uniform(-16, 8), abs(er.gauss(8, 7)) + 0.6)); q = er.uniform(0.018, 0.05); L = q * er.uniform(1, 3.2); a = er.uniform(-0.3, 1.1)
+        u, v = Vector((math.cos(a), 0, math.sin(a))) * L, Vector((-math.sin(a), 0, math.cos(a))) * q
+        eg.quad(em_, [c - u, c - v, c + u, c + v])
+    eg.flush("ember", Matrix.Identity(4), "Fx")
 
 # ---------- 가림판(보스·사람·칼) ----------
 vl = sc.view_layers[0]

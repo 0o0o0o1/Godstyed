@@ -49,7 +49,7 @@ def sky(d, clouds=True):
         den = _ss(0.47, 0.66, n) * _ss(4, 13, el); lit = np.clip((n - n2) * 6 + 0.40, 0, 1)
         dark = _mix(B(0.62, 0.24, 0.10), B(0.20, 0.115, 0.13), far); hot = _mix(B(1.9, 1.05, 0.46), B(0.95, 0.46, 0.27), far)
         c = _mix(c, _mix(dark, hot, lit), den * 0.80)
-    return c + np.array([0.95, 0.55, 0.19]) * np.exp(-th / 11.0)[..., None] + np.array([1.7, 1.35, 0.80]) * np.exp(-(th / 7.0) ** 2)[..., None]
+    return c + np.array([0.80, 0.43, 0.13]) * np.exp(-th / 12.0)[..., None] + np.array([1.05, 0.68, 0.25]) * np.exp(-(th / 7.5) ** 2)[..., None]
 
 
 def equirect(w=1024, h=512):

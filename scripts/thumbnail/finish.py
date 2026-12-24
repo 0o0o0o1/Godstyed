@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sky as SKY
 D = r"D:\god\exports\thumbnail"
-P = dict(expo=0.80, fog=185.0, fogp=2.0, fogmax=0.90, rays=0.30, bloom=0.16, red=1.0, blue=1.0, lift=0.0, sat=1.04, contrast=1.04, logo_w=0.21)
+P = dict(expo=0.95, fog=230.0, fogp=1.7, fogmax=0.90, fog2=215.0, rays=0.45, bloom=0.22, red=1.1, blue=1.0, lift=0.0, sat=1.06, contrast=1.15, logo_w=0.235)
 
 
 def blur(a, s):
@@ -26,7 +26,7 @@ def tone(x):
     """밝은 쪽만 부드럽게 눌러 붉은 고리·주황 하늘 색이 바래지 않게 함 (0.55 아래는 그대로)"""
     a = 0.55; m = x.max(-1, keepdims=True); y = np.where(m > a, a + (1 - a) * (1 - np.exp(-(m - a) / (1 - a))), m)
     c = x * y / np.maximum(m, 1e-6)
-    over = np.clip((m - 1.0) / 3.0, 0, 1) * 0.55      # 아주 밝으면 조금 희게
+    over = np.clip((m - 1.0) / 3.0, 0, 1) * 0.55 * np.clip(x.min(-1, keepdims=True) / np.maximum(m, 1e-6) * 6, 0.25, 1)      # 아주 밝으면 조금 희게
     return c + (y - c) * over
 
 
@@ -51,6 +51,8 @@ def main():
     dec = np.asarray(Image.fromarray((np.clip(z["decal"].astype(np.float32), 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 8
     ground = np.where(d[..., 2] < -1e-3, float(z["camz"]) / np.maximum(-d[..., 2], 1e-3), depth); dist = np.where(dec[..., None], ground[..., None], dist)
     f = np.minimum(1 - np.exp(-(dist / P["fog"]) ** P["fogp"]), P["fogmax"])
+    fig = np.clip(z["boss"].astype(np.float32) + z["player"].astype(np.float32), 0, 1)[..., None]      # 배경만 안개를 조금 더해 사람·보스를 띄움 (땅은 빼고)
+    f2 = np.minimum(1 - np.exp(-(dist / P["fog2"]) ** 1.25), P["fogmax"]); f = np.where((d[..., 2:] > -0.02), np.maximum(f, f2 * (1 - fig) + f * fig), f)
     sw, bo = z["sword"][..., None].astype(np.float32), z["boss"][..., None].astype(np.float32)
     em = E * (P["blue"] * sw + P["red"] * (1 - sw)); rgb = np.maximum(C[..., :3] - E, 0) + em
     rgb = rgb * (1 - f) + hz * f * al + bg * (1 - al)
@@ -67,7 +69,7 @@ def main():
         rgb = rgb + np.maximum(ray, 0) * P["rays"] * np.array([1, .72, .42])
     # 빛번짐: 빛나는 부분(붉은 고리·가슴·칼) + 아주 밝은 하늘 조금
     u = w / 1920.0; hi = np.maximum(rgb - 1.4, 0) * 0.25; src = np.minimum(em * al, 12) + hi
-    bl = blur(src, 5 * u) * .5 + blur(src, 16 * u) * .32 + blur(src, 48 * u) * .26
+    bl = blur(src, 5 * u) * .5 + blur(src, 16 * u) * .36 + blur(src, 52 * u) * .34
     rgb = rgb + bl * P["bloom"] * 4
     x = tone(rgb * P["expo"]); x = srgb(x)
     l = (x * [.2126, .7152, .0722]).sum(-1, keepdims=True); x = l + (x - l) * P["sat"]
