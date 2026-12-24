@@ -36,8 +36,27 @@ return {
 		gradeStats = {
 			burstHits = { Uncommon = 6, Rare = 5, Epic = 5, Legendary = 4, Deicide = 3 },
 			radius = { Uncommon = 6, Rare = 7, Epic = 8, Legendary = 9, Deicide = 10 },
+			-- 2번 (켜져 있는 동안 스킬 키를 다시 누름, 아래 frostwing_flurry): 적은 등급부터 열림. 피해는 무기 피해의 배율 (2026-12-24 사용자)
+			flurryQuick = { Epic = 0.4, Legendary = 0.4, Deicide = 0.4 }, -- 빠른 찌르기 한 번
+			flurryHeavy = { Epic = 0.8, Legendary = 1.2, Deicide = 1.6 }, -- 마지막 찌르기. 맞으면 나비가 꼭 터지고(위 damage) 세던 횟수는 0부터
+			flurryReach = { Epic = 11, Legendary = 14, Deicide = 18 }, -- 마지막 찌르기가 닿는 거리 (기본 공격 9)
+			flurryPierce = { Deicide = 1 }, -- 있으면 길 위의 적을 모두 꿰뚫음. 없으면 처음 닿은 적만
 		},
 		flinch = 0.4,
 		vfx = "FrostBurst",
+	},
+	-- 서리날개 2번: 빠르게 세 번 + 강하게 한 번 찌르기. 직접 쓰는 스킬이 아니라 Skill.SwarmState 가 연출을 보낼 때 쓰는 칸 (피해·거리는 위 frostwing_swarm 의 flurry 값)
+	frostwing_flurry = {
+		id = "frostwing_flurry",
+		kind = "swarm",
+		name = "Frostwing Flurry", -- 화면에 안 나옴
+		description = "",
+		cooldown = 30,
+		damage = 0,
+		castDelay = 0,
+		quickAt = { 8 / 60, 14 / 60, 20 / 60 }, -- 빠른 찌르기가 닿는 때 (초). 동작 scripts/rapier/flurry.py 의 HITS 와 같게
+		heavyAt = 35 / 60, -- 마지막 찌르기가 닿는 때
+		quickFlinch = 0.3, -- 다음 찌르기까지 못 벗어나게
+		vfx = "FrostFlurry",
 	},
 }

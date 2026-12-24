@@ -12,6 +12,7 @@ from anim_kit import TREE
 PART = {c: j for j, (_, c, _, _) in J.items()}      # 부위 → 관절
 CLIP = {  # 이름: (json, 되풀이, 우선순위(표시용, 게임 코드가 다시 정함), 마커 {프레임: 이름})
     "Attack1": ("chain1", False, 3, {10: "TrailStart", 17: "TrailEnd"}), "Attack2": ("chain2", False, 3, {10: "TrailStart", 17: "TrailEnd"}), "Attack3": ("chain3", False, 3, {10: "TrailStart", 17: "TrailEnd"}),
+    "Flurry": ("flurry", False, 3, {6: "TrailStart", 9: "TrailEnd", 12: "TrailStart", 15: "TrailEnd", 18: "TrailStart", 21: "TrailEnd", 31: "TrailStart", 38: "TrailEnd"}),      # 2번 스킬 (flurry.py)
     "Link1": ("link1", False, 3, {}), "Link2": ("link2", False, 3, {}),      # 움직이며 이어 칠 때 상체만
     "Idle": ("move_idle", True, 2, {}), "Hold": ("move_hold", True, 2, {}), "Walk": ("move_walk", True, 0, {}), "Sprint": ("move_sprint", True, 1, {})}
 HIT = 16                                              # 맞는 순간은 꼭 키로 남김

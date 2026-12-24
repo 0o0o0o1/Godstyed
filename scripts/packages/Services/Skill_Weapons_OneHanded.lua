@@ -4,6 +4,7 @@
 -- Skill 본체의 plan이 kind로 찾아 부른다. 공용 도구는 Skill/SkillUtil
 --   projectile: 투사체가 맞을 지점을 계산해 도착 시각에 폭발 범위 피해
 --   swarm:      켜 두고 기본 공격을 정한 횟수만큼 맞히면 나비가 터짐 (횟수·터짐은 SwarmState)
+--               켜져 있는 동안 다시 누르면 빠르게 세 번 + 강하게 한 번 찌르기 (Epic부터, SwarmState.flurry)
 
 local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지(보스 등장 연출) 동안 멈추는 시간: os.clock·task.wait/delay 를 가린다
 local os, task = GameClock.os, GameClock.task
@@ -77,7 +78,13 @@ kinds.projectile = function(player: Player, character: Model, root: BasePart, fa
 end
 
 kinds.swarm = function(player: Player, character: Model, root: BasePart, facing: Vector3, skill: Skills.SkillDef, isRecast: boolean?, isEcho: boolean?, aim: any?, claimedOrigin: any?): (any, (number) -> ())
-	return { origin = CFrame.lookAt(root.Position, root.Position + facing), phase = "begin", duration = skill.duration }, function(weaponDamage)
+	local origin = CFrame.lookAt(root.Position, root.Position + facing)
+	if isRecast and not isEcho then -- 켜져 있는 동안 다시 누름: 2번 찌르기 (연출은 SwarmState 가 frostwing_flurry 로 따로 보냄)
+		return { origin = origin, phase = "flurry" }, function(weaponDamage)
+			SwarmState.flurry(player, character, weaponDamage)
+		end
+	end
+	return { origin = origin, phase = "begin", duration = skill.duration }, function(weaponDamage)
 		if not isEcho then -- 분신이 따라 해도 내 상태를 다시 켜지 않음
 			SwarmState.begin(player, character, skill, weaponDamage)
 		end
