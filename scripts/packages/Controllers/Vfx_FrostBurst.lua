@@ -10,7 +10,8 @@
 --     끝까지          찬 김과 바닥 서리
 --   날개는 Beam: 주변 빛을 안 받아 밤에도 색이 그대로고, 두 끝 방향으로 진짜 날개처럼 휨. 흩어지는 단계는 그림 띠에 구워 둠(위 → 아래).
 --   한 벌(rig)을 만들어 두고 돌려 씀 — 3대마다 터지는 스킬이라 매번 새로 만들면 끊김.
--- payload: { phase = "burst", origin = 때린 사람 CFrame, target = 맞은 자리(가슴), grade = 등급, victim = 맞은 모델?, gather = 칼 둘레에서 도는 시간?, timeScale? }
+-- payload: { phase = "burst", origin = 때린 사람 CFrame, target = 맞은 자리(가슴), grade = 등급, victim = 맞은 모델?, gather = 칼 둘레에서 도는 시간?, lead = 신호부터 터지기까지?, timeScale? }
+--   게임은 lead = 0 (Skill.SwarmState): 찌르기가 닿았다는 신호가 온 바로 그때 터짐. lead 가 없으면(미리보기) 나비가 날아드는 0.15초부터 나옴
 -- 원본: 저장소 scripts/packages/Controllers/Vfx_FrostBurst.lua (Data = Vfx_FrostBurst_Data.lua, Preview = Vfx_FrostBurst_Preview.lua)
 
 local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지 동안 멈추는 시간
@@ -882,7 +883,7 @@ local function burst(p: any, character: Instance?)
 	local dust = if away > FAR then 0.25 elseif touch then 0.45 else 1
 	local share = if away > FAR or touch then 0.5 else 1
 
-	local lead = max(p.gather or 0, 0) - HIT -- 터지기 전 시간
+	local lead = p.lead or (max(p.gather or 0, 0) - HIT) -- 터지기 전 시간
 	local life = lead + END[kind]
 	local ctx = Kit.begin("FrostBurst", life + 0.2, p.timeScale)
 	for _, list in { rig.burst } do
@@ -906,10 +907,13 @@ local function burst(p: any, character: Instance?)
 	local fired, broke, done = false, false, false
 	local mine = character ~= nil and Players.LocalPlayer ~= nil and character == Players.LocalPlayer.Character
 	local shake = if mine then 1 else clamp(1 - away / 70, 0, 1) * 0.6
-	ctx:step(life, function(clock)
+	local late: number? = nil
+	ctx:step(life + 0.1, function(clock)
 		if done then
 			return
 		end
+		late = late or min(clock, 0.1) -- 첫 장이 나올 때까지 지난 시간은 뺌: 바로 터질 때 제일 밝은 번쩍임을 건너뛰지 않게
+		clock -= late :: number
 		local t = clock - lead
 		if ready(IMG.wingA) then
 			stepGather(rig, t, blade, dust)
