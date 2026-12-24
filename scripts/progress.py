@@ -91,7 +91,11 @@ class Progress:
 
     def step(self, n=1, ok=True):
         """n개 끝남. ok=False 면 '실패 N개'로 따로 센다 (처리한 개수에는 들어감)."""
-        self._w({"n": n} if ok else {"n": n, "bad": n})
+        ev = {}
+        if isinstance(n, str): ev["now"], n = n[:200], 1      # step("파일 이름") 으로 불러도 1개로 셈
+        ev["n"] = n
+        if not ok: ev["bad"] = n
+        self._w(ev)
 
     def now(self, text):
         """지금 하는 일 (한 줄). 개수는 안 올라가지만 '움직임'으로 친다."""
@@ -170,7 +174,7 @@ class Job:
         for l in lines:
             try:
                 self.feed(json.loads(l.decode("utf-8")))
-            except ValueError:
+            except (ValueError, TypeError, KeyError, AttributeError):    # 잘못 적힌 줄 하나 때문에 창이 꺼지지 않게 건너뜀
                 pass
 
     def feed(self, ev):
@@ -188,7 +192,7 @@ class Job:
         if self.kind == "studio" and self.t == self.t0: self.tb = self.t = t       # 기다린 시간은 빼고 첫 숫자부터 잼
         self.gap = max(self.gap, t - self.t)
         self.t = max(self.t, t)
-        if "n" in ev: self.done_n += ev["n"]; self.tcount = t
+        if "n" in ev: self.done_n += 1 if isinstance(ev["n"], str) else ev["n"]; self.tcount = t
         if "done" in ev:
             if ev["done"] != self.done_n: self.tcount = t
             self.done_n = ev["done"]
