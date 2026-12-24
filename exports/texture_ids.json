@@ -1049,7 +1049,9 @@
   "FrostBurst": "107260175619525",
   "FrostTest": "87982049067569",
   "FrostInstall": "120138185821248",
-  "FrostFlurryInstall": "132439914962263"
+  "FrostFlurryInstall": "132439914962263",
+  "SoundProbe": "91399792471092",
+  "RapierSoundTwo": "88875818707125"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -2336,5 +2338,16 @@
   "SteelworksLoading3_2": {
    "Id": "86741043445016"
   }
+ },
+ "RapierSound": {
+  "cast_a_fly": "109058297417387",
+  "cast_a_soak": "101718479740246",
+  "cast_a_ring": "87563177648988",
+  "hit_a": "70776261994777",
+  "armed_a_once": "89723497454722",
+  "burst_b_small": "122896349011128",
+  "burst_b_grand": "102868160063796",
+  "burst_b_wave": "101256898705044",
+  "armed_c_beat": "96995870777088"
  }
 }

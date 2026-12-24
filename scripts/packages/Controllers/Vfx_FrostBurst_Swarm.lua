@@ -12,6 +12,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage.Shared
 local GameClock = require(Shared.Util.GameClock) -- 게임 일시정지 동안 멈추는 시간
@@ -22,6 +23,7 @@ local Skills = require(Shared.Data.Skills)
 
 -- 조정용
 local COUNT, SKILL, WEAPON = "SwarmHits", "frostwing_swarm", "frostwing_rapier"
+local TOUCH = "HitTouched" -- 내 화면에서 타격음이 난 순간 CombatController 가 올리는 수 (나한테만 있음)
 local FADE = 0.6 -- 켜는 도중에 꺼지면 나비가 흩어지는 시간
 local CAST_FLIES = { Uncommon = 4, Rare = 5, Epic = 6, Legendary = 7, Deicide = 8 }
 local CAST_TIME, CAST_LIFE = 2.65, 1.45 -- 켤 때 마지막 나비가 칼에 스미는 때, 한 마리가 생겨나서 스밀 때까지
@@ -31,7 +33,19 @@ local FAR = 150
 local IDLE, LOW, HIGH, FULL = 0.06, 0.1, 0.74, 1
 local POP = 0.4 -- 맞힌 순간 더 밝아졌다 가라앉는 양
 local BEAT = 0.62 -- 다 찼을 때 두근거리는 사이(초)
+local BEAT_LEAD = 0.05 -- 떨림 소리는 부풀어 오르는 데 시간이 걸려 빛보다 이만큼 먼저 틂
 local BLUE, WHITE = Color3.fromRGB(52, 104, 255), Color3.fromRGB(168, 202, 255) -- 쌓이는 동안, 다 찼을 때. 마을의 따뜻한 색 보정 때문에 더 파랗게 (아니면 청록·누런 흰색으로 보임)
+
+-- 소리 (2026-12-24 사용자가 고름: 1가 2가 3다. 직접 만든 소리 scripts/rapier_fx/sound_make.py, 설명 docs/handoff/레이피어_소리.md)
+--   번쩍임을 그리는 바로 그 장에서 냄. speed 는 부를 때 정함
+local SOUNDS = {
+	fly = { id = "rbxassetid://109058297417387", volume = 0.5, range = 45 }, -- 켤 때 나비 한 마리의 날갯짓
+	soak = { id = "rbxassetid://101718479740246", volume = 0.6, range = 60 }, -- 칼에 스밀 때 '팅'
+	ring = { id = "rbxassetid://87563177648988", volume = 0.7, range = 90 }, -- 다 스민 순간
+	hit = { id = "rbxassetid://70776261994777", volume = 0.8, range = 90 }, -- 맞힐 때마다. 맞힐수록 높게
+	beat = { id = "rbxassetid://96995870777088", volume = 0.8, range = 70 }, -- 한 대 남음: 두근거릴 때마다 얼음이 떨림. 갈수록 조금씩 작게
+}
+local STEPS = { -12, -9, -7, -5, -2, 0 } -- 맞힐 때 음 높이(반음). 등급마다 횟수가 달라도 한 대 남을 때 늘 마지막 음
 
 local V = Vector3.new
 local exp, sin, cos, max, min, clamp, floor, pi = math.exp, math.sin, math.cos, math.max, math.min, math.clamp, math.floor, math.pi
@@ -43,7 +57,7 @@ local Swarm = {}
 
 type Moth = {
 	fly: any, size: number, ph: number, p: Vector3, v: Vector3, face: Vector3, side: Vector3, fade: number?,
-	come: { t0: number, life: number, r: number, a: number, y: number, sweep: number, at: number }, -- 켤 때 날아오는 길
+	come: { t0: number, life: number, r: number, a: number, y: number, sweep: number, at: number, rank: number }, -- 켤 때 날아오는 길 (rank = 몇 번째로 스미는지 0~1)
 	veil: number, veiled: number, crumb: number, -- 비치는 정도(바라는 것, 지금 것), 가루 양
 }
 type Nest = {
@@ -54,6 +68,9 @@ type Nest = {
 	power: number, fill: number, heat: number, -- 지금 빛 세기, 빛이 칼끝까지 찬 정도, 하얗게 달아오른 정도 (모두 천천히 따라감)
 	shell: MeshPart?, glow: Beam, lamp: PointLight, glint: any, sparks: { { at: Attachment, e: ParticleEmitter } }, motes: { { at: Attachment, e: ParticleEmitter } },
 	cast: number?, castEnd: number, castFill: number, rang: boolean, quiet: boolean,
+	wings: { Sound }, tone: Sound?, tolled: boolean, -- 지금 나는 날갯짓 소리들, 한 대 남음 소리 / 다 스민 소리를 냈거나 내지 않기로 함
+	beats: number, -- 두근거림 소리를 몇 번째까지 냈나
+	early: number, earlyAt: number, countAt: number, -- 서버보다 먼저 낸 대(몇 번째)와 그때, 서버 횟수가 먼저 와서 낸 때
 }
 local nests: { [Instance]: Nest } = {}
 
@@ -64,6 +81,34 @@ end
 local function beatAt(t: number): number
 	local q = t % BEAT
 	return exp(-((q - 0.05) / 0.045) ^ 2) + 0.55 * exp(-((q - 0.21) / 0.05) ^ 2)
+end
+
+---------------------------------------------------------------- 소리
+
+local function pitchAt(f: number): number -- f = 0~1
+	return 2 ^ (STEPS[clamp(floor(f * (#STEPS - 1) + 0.5), 0, #STEPS - 1) + 1] / 12)
+end
+-- 내 것은 화면 전체에, 남의 것은 그 사람 자리에서. 은신한 남의 자리는 소리로도 들키지 않게
+local function say(nest: any, def: any, loud: number, speed: number, skip: number?): Sound?
+	local mine = nest.character == me.Character
+	if nest.gone or not mine and nest.character:GetAttribute("Stealthed") then
+		return nil
+	end
+	return T.Kit.sound({ id = def.id, volume = def.volume * loud, speed = speed, range = def.range, startAt = skip }, if mine then nil else nest.origin)
+end
+local function hush(s: Sound?) -- 뚝 끊기지 않게 아주 짧게 줄임
+	if s and s.Parent then
+		local tween = TweenService:Create(s, TweenInfo.new(0.07), { Volume = 0 })
+		tween.Completed:Once(function()
+			local holder = s.Parent
+			if holder and holder:IsA("BasePart") then
+				holder:Destroy()
+			else
+				s:Destroy()
+			end
+		end)
+		tween:Play()
+	end
 end
 
 ---------------------------------------------------------------- 둥지 (캐릭터마다 하나)
@@ -106,6 +151,8 @@ local function nestOf(character: Model): Nest
 		count = nil, need = 3, armed = false, armedAt = 0, hitAt = 0, power = 0, fill = 0, heat = 0,
 		shell = nil, glow = glow, lamp = lamp, glint = T.flashCard(air, 0, Vector3.zero, 1.4, 0.4, 1.6), sparks = sparks, motes = motes,
 		cast = nil, castEnd = 0, castFill = 0, rang = true, quiet = false,
+		wings = {}, tone = nil, tolled = true,
+		beats = 0, early = 0, earlyAt = -10, countAt = -10,
 	}
 	nests[character] = new
 	return new
@@ -136,6 +183,12 @@ local function scatter(nest: Nest, now: number) -- 꺼짐: 날아오던 나비�
 		end
 	end
 	table.clear(nest.comers)
+	for _, s in nest.wings do
+		hush(s)
+	end
+	table.clear(nest.wings)
+	hush(nest.tone)
+	nest.tone, nest.tolled = nil, true
 	nest.armed = false
 	nest.castEnd = min(nest.castEnd, now)
 end
@@ -272,6 +325,10 @@ local function stepMoths(nest: Nest, now: number, dt: number, dust: number, show
 		local v = if m.p == Vector3.zero or dt <= 0 then V(-sin(a), 0.2, -cos(a)) * 2 else (p - m.p) / dt
 		if m.p == Vector3.zero then
 			m.face = v
+			local wing = say(nest, SOUNDS.fly, 1, 0.9 + 0.22 * math.random())
+			if wing then
+				table.insert(nest.wings, wing)
+			end
 		end
 		m.v, m.p = v, p
 		m.face = m.face:Lerp(v, 1 - exp(-9 * dt))
@@ -285,6 +342,9 @@ local function stepMoths(nest: Nest, now: number, dt: number, dust: number, show
 				m.fly.trail:Emit(floor(7 * dust))
 			end
 			nest.cast = min((nest.cast or 0) + 1, 99)
+			if not nest.quiet then
+				say(nest, SOUNDS.soak, 0.4 + 0.6 * c.rank, pitchAt(0.2 + 0.8 * c.rank)) -- 차례로 높아지고 커짐
+			end
 			retire(nest, m)
 		end
 	end
@@ -313,7 +373,16 @@ local function stepGlow(nest: Nest, now: number, dt: number, dust: number, show:
 	nest.heat += ((if armed then 1 else 0) - nest.heat) * (1 - exp(-(if armed then 20 else 10) * dt))
 	local since = now - nest.armedAt
 	local beat = if armed then beatAt(since) else 0
-	local pop = if n and n > 0 then POP * exp(-(now - nest.hitAt) / 0.11) else 0
+	if armed then
+		local k = floor((since + BEAT_LEAD) / BEAT)
+		if k >= nest.beats then
+			nest.beats = k + 1
+			if (since + BEAT_LEAD) % BEAT < 0.15 then
+				nest.tone = say(nest, SOUNDS.beat, max(0.45, 1 - 0.14 * k), 1)
+			end
+		end
+	end
+	local pop = if n and (n > 0 or now - nest.earlyAt < 1) then POP * exp(-(now - nest.hitAt) / 0.11) else 0
 	local lit = max(nest.power * (1 - 0.22 * nest.heat) + pop * (1 - 0.5 * nest.heat) + 0.3 * beat, castLit)
 	local on = lit > 0.02 and show
 	local tint = BLUE:Lerp(WHITE, clamp(nest.heat + 0.25 * pop, 0, 1))
@@ -346,6 +415,10 @@ local function stepGlow(nest: Nest, now: number, dt: number, dust: number, show:
 		T.setRate(mo.e, if show and n and n > 0 and i <= 4 * nest.fill + 0.5 then floor((if armed then 9 else 1 + 3 * f) * dust + 0.5) else 0)
 	end
 
+	if not nest.tolled and nest.cast and after >= 0 then
+		nest.tolled = true
+		say(nest, SOUNDS.ring, 1, 1)
+	end
 	if not nest.rang and nest.cast and after >= 0 then -- 다 스민 순간 한 번
 		nest.rang = true
 		if show then
@@ -409,10 +482,12 @@ function Swarm.cast(character: Instance?)
 		table.insert(nest.comers, newMoth(nest, 0.24 + 0.1 * math.random() ^ 1.4, { -- 하나씩 차례로 생겨남. 이웃한 차례는 서로 먼 쪽에서
 			t0 = now + (CAST_TIME - CAST_LIFE) * q, life = CAST_LIFE,
 			r = 2.5 + 1.3 * math.random(), a = turn + 2.39996 * i, y = -0.9 + 3.1 * ((i * 0.618) % 1), sweep = 1.1 + 0.8 * math.random(),
-			at = 0.25 + 0.65 * ((i * 0.382) % 1),
+			at = 0.25 + 0.65 * ((i * 0.382) % 1), rank = (i - 1) / max(n - 1, 1),
 		}))
 	end
 	nest.cast, nest.castEnd, nest.castFill, nest.rang, nest.quiet = 0, now + CAST_TIME, 0, false, false
+	table.clear(nest.wings) -- 앞서 켠 것은 벌써 끝난 소리
+	nest.tolled = false
 end
 
 -- 터짐 신호가 옴: 칼의 빛이 한꺼번에 빠져나감
@@ -422,12 +497,15 @@ function Swarm.burst(character: Instance?)
 		return
 	end
 	if os.clock() < nest.castEnd then -- 모여드는 도중에 벌써 터졌으면 마무리 번쩍임은 안 함
-		nest.rang, nest.quiet = true, true
+		nest.rang, nest.quiet, nest.tolled = true, true, true
 	end
+	hush(nest.tone) -- 터지는 소리에 자리를 내줌
+	nest.tone = nil
 	if nest.power > 0.5 and findBlade(nest) then
 		spray(nest, 9)
 	end
 	nest.power, nest.fill, nest.heat, nest.armed = 0, 0, 0, false
+	nest.early, nest.earlyAt = 0, -10
 	if nest.count then -- 횟수(속성)가 신호보다 늦게 와도 한 장 다시 켜지지 않게
 		nest.count = 0
 	end
@@ -445,6 +523,31 @@ end
 
 ---------------------------------------------------------------- 지켜보기
 
+-- 한 대 맞힘: 칼이 번쩍이고 '톡'. n = 몇 번째
+local function strike(nest: Nest, n: number, now: number)
+	nest.hitAt = now
+	local f = min(n / max(nest.need - 1, 1), 1)
+	say(nest, SOUNDS.hit, 0.62 + 0.38 * f, pitchAt(f))
+end
+
+-- 내 칼이 닿은 바로 그 순간 (타격음과 같은 때). 서버 횟수는 다녀오는 만큼 늦게 와서, 기다리면 타격음과 따로 들림
+local function onTouch(character: Model)
+	local nest = nests[character]
+	local count = nest and nest.count
+	if not nest or not count then
+		return
+	end
+	local now = os.clock()
+	if now - nest.countAt < 0.25 then -- 이번 대의 서버 횟수가 먼저 와서 벌써 냄
+		return
+	end
+	local n = (if now - nest.earlyAt < 1 then max(count, nest.early) else count) + 1
+	if n < nest.need then -- 마지막 한 대는 터지는 소리가 맡음
+		nest.early, nest.earlyAt = n, now
+		strike(nest, n, now)
+	end
+end
+
 local function onCount(character: Model, late: boolean?) -- late = 쌓이는 것을 못 보고 나중에 봄 (번쩍임 없이)
 	local n = character:GetAttribute(COUNT)
 	local now = os.clock()
@@ -460,10 +563,18 @@ local function onCount(character: Model, late: boolean?) -- late = 쌓이는 것
 	nest.need = (WeaponSkill.atGrade((Skills :: any)[SKILL], gradeOf(character)) :: any).burstHits or 3
 	local armed = n > 0 and n >= nest.need - 1
 	if n > (nest.count or 0) and not late then
-		nest.hitAt = now
+		if now - nest.earlyAt >= 1 or nest.early < n then -- 닿는 순간에 벌써 냈으면 또 내지 않음
+			strike(nest, n, now)
+			nest.countAt = now
+		end
 	end
 	if armed and not nest.armed then
 		nest.armedAt = if late then now - 10 else now
+		nest.beats = 0
+		if not late then
+			nest.beats = 1
+			nest.tone = say(nest, SOUNDS.beat, 1, 1, 0.035) -- 첫 번은 미리 틀 수 없으니 바로 틀고 부풀어 오르는 앞을 조금 건너뜀
+		end
 	end
 	if n == 0 and nest.armed then -- 다 찼다가 터짐: 신호가 조금 늦게 와도 빛은 여기서 빠짐
 		Swarm.burst(character)
@@ -475,6 +586,11 @@ local function watch(character: Model)
 	character:GetAttributeChangedSignal(COUNT):Connect(function()
 		onCount(character)
 	end)
+	if character == me.Character then
+		character:GetAttributeChangedSignal(TOUCH):Connect(function()
+			onTouch(character)
+		end)
+	end
 	if character:GetAttribute(COUNT) ~= nil then -- 이미 켜 둔 사람이 있는 서버에 들어옴
 		onCount(character, true)
 	end
@@ -495,6 +611,7 @@ end
 
 function Swarm.start(tools: any)
 	T = tools
+	T.Kit.preloadSounds(SOUNDS)
 	Players.PlayerAdded:Connect(watchPlayer)
 	for _, player in Players:GetPlayers() do
 		watchPlayer(player)

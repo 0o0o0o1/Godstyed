@@ -65,6 +65,23 @@ local KIND = {
 	grand = { stop = 2.15, frost = 2.05, lamp = 28, wide = 2.55, tall = 1.6, shake = 0.5 },
 }
 
+-- 터지는 소리 (2026-12-24 사용자가 고름: 4나 서리 돌풍 + 두 번째 소리. 직접 만든 소리, docs/handoff/레이피어_소리.md)
+--   소리는 틀고 나서 0.04초쯤 뒤에 들려서, 신호를 받자마자 틀어야 다음 장에 그려지는 번쩍임과 맞음
+local SMALL, GRAND, WAVE = "rbxassetid://122896349011128", "rbxassetid://102868160063796", "rbxassetid://101256898705044"
+local SOUNDS = {
+	small = { id = SMALL, volume = 0.9, speed = 1.04, range = 160 },
+	rare = { id = SMALL, volume = 0.95, speed = 0.98, range = 170 },
+	epic = { id = GRAND, volume = 0.9, speed = 1.08, range = 180 },
+	legend = { id = GRAND, volume = 0.95, speed = 1.03, range = 190 },
+	grand = { id = GRAND, volume = 1, speed = 0.98, range = 200 },
+}
+local AGAIN = { -- 레전더리: 두 번째 물결 / 데이사이드: 큰 나비가 떼로 흩어질 때
+	legend = { id = WAVE, volume = 0.85, speed = 1.04, range = 190 },
+	grand = { id = WAVE, volume = 0.9, speed = 0.96, range = 200 },
+}
+Kit.preloadSounds(SOUNDS)
+Kit.preloadSounds(AGAIN)
+
 -- 마을은 화면 전체에 따뜻한 색 보정(255,238,210)이 걸려 파랑이 청록·흰색이 누렇게 보임 → 그만큼 파랗게 당겨 둠
 local WING_TINT, SHARD_TINT = ColorSequence.new(Color3.fromRGB(216, 212, 255)), ColorSequence.new(Color3.fromRGB(188, 216, 255))
 local ICE_WHITE, ICE_BLUE = Color3.fromRGB(186, 224, 255), Color3.fromRGB(66, 156, 255)
@@ -354,7 +371,7 @@ local function build(kind: string): Rig
 	end
 
 	-- 찬 김: 덩이마다 바깥으로 밀려 나가다 멈춤 (Drag 로 견본의 1 - e^(-3.4q) 와 같은 길)
-	local function puff(at: number, from: Vector3, to: Vector3, life: number, s0: number, s1: number, rot: number, spin: number, thick: number, k: number)
+	local function puff(at: number, from: Vector3, to: Vector3, life: number, s0: number, s1: number, rot: number, spin: number, thick: number, k: number, near: number) -- near = 카메라 쪽으로 당겨 그림 (바닥에 묻혀 네모나게 잘리지 않게)
 		local go = to - from
 		local a = attach(base, from)
 		a.CFrame = CFrame.lookAt(from, to)
@@ -369,17 +386,17 @@ local function build(kind: string): Rig
 			Texture = IMG.mist[k % 4 + 1], FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
 			LightInfluence = 0.7, LightEmission = 0, Color = ColorSequence.new(MIST_COLOR), Size = seq(sizes), Transparency = seq(fades),
 			Lifetime = NumberRange.new(life), Speed = NumberRange.new(go.Magnitude * 3.4 / life), Drag = 3.4 / life / math.log(2), SpreadAngle = Vector2.zero, EmissionDirection = Enum.NormalId.Front,
-			Rotation = NumberRange.new(math.deg(rot)), RotSpeed = NumberRange.new(math.deg(spin) / life),
+			Rotation = NumberRange.new(math.deg(rot)), RotSpeed = NumberRange.new(math.deg(spin) / life), ZOffset = near,
 		})
 		table.insert(rig.mist, { e = e, at = at, fired = false })
 	end
 	for i, m in D.mist do -- { 각도, 거리, 시작, 사는 시간, 크기, 돌림, 도는 정도 }
 		local a, s = m[1] + 0.45, m[5]
-		puff(m[3], V(0, 0.35 + s * 0.23, 0), V(m[2] * cos(a), 0.6 + s * 0.59, -m[2] * sin(a)), m[4], s * 0.55, s * 1.4, m[6], m[7], 0.57, i)
+		puff(m[3], V(0, 0.35 + s * 0.23, 0), V(m[2] * cos(a), 0.6 + s * 0.59, -m[2] * sin(a)), m[4], s * 0.55, s * 1.4, m[6], m[7], 0.57, i, 2)
 	end
 	for i, m in D.puff do
 		local w, z = look.wide, look.tall
-		puff(0.01 * i, CHEST, CHEST + V(w * cos(m[1]), m[2], -0.5 * sin(m[1])), 0.42, 1.2 * z, 2.9 * z, m[1], 0.8, 0.6, i + 1)
+		puff(0.01 * i, CHEST, CHEST + V(w * cos(m[1]), m[2], -0.5 * sin(m[1])), 0.42, 1.2 * z, 2.9 * z, m[1], 0.8, 0.6, i + 1, 0)
 	end
 
 	table.insert(rig.flash, flashCard(air, HIT, V(0, 3.1, 0.9), 1.1, 0.9, 0.8))
@@ -942,6 +959,14 @@ local function burst(p: any, character: Instance?)
 	local second = if rig.grand then BIG_BREAK else rig.wave
 	local mine = character ~= nil and Players.LocalPlayer ~= nil and character == Players.LocalPlayer.Character
 	local shake = if mine then 1 else clamp(1 - away / 70, 0, 1) * 0.6
+	local function boom()
+		if not p.timeScale then
+			Kit.sound(SOUNDS[kind], if mine then nil else at)
+		end
+	end
+	if lead <= 0 then
+		boom()
+	end
 	local late: number? = nil
 	ctx:step(life + 0.1, function(clock)
 		if done then
@@ -961,6 +986,9 @@ local function burst(p: any, character: Instance?)
 		stepRest(rig, t)
 		if t >= 0 and not fired then
 			fired = true
+			if lead > 0 then
+				boom()
+			end
 			for _, e in rig.burst do
 				e:Emit(floor(rig.data.set.dust * 0.45 * dust))
 			end
@@ -970,6 +998,9 @@ local function burst(p: any, character: Instance?)
 		end
 		if second and t >= second and not broke then -- 큰 나비가 흩어질 때 / 두 번째 물결
 			broke = true
+			if AGAIN[kind] and not p.timeScale then
+				Kit.sound(AGAIN[kind], if mine then nil else at)
+			end
 			for _, e in rig.again do
 				e:Emit(floor(rig.data.set.dust * 0.3 * dust))
 			end
