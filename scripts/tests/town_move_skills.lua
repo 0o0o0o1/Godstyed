@@ -124,7 +124,7 @@ remote.OnClientEvent:Connect(function(mode, name, O, pos, dir, skill)
 	task.wait(0.25)
 	local from, minY, maxY, maxD = root.Position, 1e9, -1e9, 0
 	if mode == "fall" then
-		if skill == "걸어서" then move = dir else move = Vector3.zero root.AssemblyLinearVelocity = dir * 150 + Vector3.new(0, 20, 0) end
+		if skill == "걸어서" then move = dir else move = Vector3.zero local s = os.clock() while os.clock() - s < 0.35 do root.AssemblyLinearVelocity = dir * 150 + Vector3.new(0, 20, 0) RunService.Heartbeat:Wait() end end -- 땅 마찰에 멈추지 않게 0.35초 동안 계속 민다
 		local t0, back = os.clock(), nil
 		while os.clock() - t0 < 9 and root.Parent do
 			minY = math.min(minY, root.Position.Y - O.Y)

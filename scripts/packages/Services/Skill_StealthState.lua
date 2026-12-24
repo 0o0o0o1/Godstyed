@@ -83,6 +83,7 @@ local function makeDecoy(player: Player, character: Model, at: CFrame?): Model?
 			d:Destroy()
 		elseif d:IsA("BasePart") then
 			d.CanCollide = false
+			d.CollisionGroup = "Enemies" -- 돌진(Lunging 그룹)이 뚫고 지나가게 (Enemy.COLLISION_GROUP)
 			d.CanTouch = false
 			d.Anchored = false
 			d.Massless = true
@@ -129,6 +130,17 @@ local function makeDecoy(player: Player, character: Model, at: CFrame?): Model?
 	end
 	clone:PivotTo(CFrame.lookAt(pos, pos + flat.Unit))
 	clone.Parent = folder()
+	-- Humanoid 가 몸통의 CanCollide 를 다시 켠다 → 분신에 부딪혀 밀리거나 돌진이 막히지 않게 다시 끈다
+	for _, d in clone:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+			d:GetPropertyChangedSignal("CanCollide"):Connect(function()
+				if d.CanCollide then
+					d.CanCollide = false
+				end
+			end)
+		end
+	end
 	decoys[clone] = player
 	local last = cloneHumanoid.Health
 	cloneHumanoid.HealthChanged:Connect(function(health)

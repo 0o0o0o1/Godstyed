@@ -151,7 +151,7 @@
    (참고 기록) 이 게임은 스폰 위치가 없고 스크립트가 플레이어를 옮김 → 플레이어 캐릭터로 테스트하면 엉뚱한 데로 감. 서버에서 `Players:CreateHumanoidModelFromDescription`으로 **NPC를 만들어** `MoveTo` 경로 테스트. Pathfinding은 좁은 계단(폭 5.5)에서 NoPath가 나와 신뢰 불가.
 
 ## 1. 현재 상태
-> **2026-12-24 운하·경계 고침** (저장 버전 183, 게시 전): 운하 세 끝벽(서 x −1248·북 z 1248·동 x 45), 갈림목 구멍, 얕은 바닥 연장 + 비탈, `MapBoundary.East_ExtJog` (−582,130,1424). 새 파트 속성 `HoleFix`. 자세히 `docs/handoff/2026-12-24_버그찾기.md`
+> **2026-12-24 운하·경계 고침** (저장 버전 192, 게시 전): 운하 세 끝벽(서 x −1248·북 z 1248·동 x 45), 갈림목 구멍, 얕은 바닥 연장 + 비탈, `MapBoundary.East_ExtJog` (−582,130,1424). 새 파트 속성 `HoleFix`. 자세히 `docs/handoff/2026-12-24_버그찾기.md`
 
 - 계획서 + 미리보기 이미지(`images/Factory_preview_*.png`).
 - 블록아웃 `Workspace.FactoryBlockout` (구역 C, E 나머지, F~H, K_Common). D(2026-11-18)·B(2026-11-19)는 삭제(실제 에셋으로 교체). **A_BlastFurnace 블록아웃은 삭제**(옛 위치 백업: `ServerStorage.A_BlastFurnace_OldBlockout`).

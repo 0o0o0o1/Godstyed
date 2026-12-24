@@ -453,7 +453,7 @@ index e02e49d..0c00d1b 100644
  		local feet = Kit.ground(pos, { ctx.folder, model :: any })
  		if model then
 diff --git a/C/SkillController/Vfx/PiercingLunge.lua b/C/SkillController/Vfx/PiercingLunge.lua
-index 9f90b40..d1dc2c5 100644
+index 9f90b40..4fe6697 100644
 --- a/C/SkillController/Vfx/PiercingLunge.lua
 +++ b/C/SkillController/Vfx/PiercingLunge.lua
 @@ -186,7 +186,7 @@ local function driveCharacter(character: Model, origin: CFrame, distance: number
@@ -477,8 +477,14 @@ index 9f90b40..d1dc2c5 100644
  		if track and track.IsPlaying and not animation then
  			track:AdjustSpeed(THRUST_SPEED)
  		end
-@@ -214,11 +219,22 @@ local function driveCharacter(character: Model, origin: CFrame, distance: number
+@@ -212,13 +217,28 @@ local function driveCharacter(character: Model, origin: CFrame, distance: number
+ 			if enemies then
+ 				table.insert(ignore, enemies)
  			end
++			local decoys = workspace:FindFirstChild("StealthDecoys") -- 은신 분신도 벽이 아님
++			if decoys then
++				table.insert(ignore, decoys)
++			end
  			params.FilterDescendantsInstances = ignore
  			params.RespectCanCollide = true
 +			params.IgnoreWater = true -- 물 표면은 턱·벽이 아님
@@ -502,7 +508,7 @@ index 9f90b40..d1dc2c5 100644
  					stepConn:Disconnect()
  					return
  				end
-@@ -228,6 +244,18 @@ local function driveCharacter(character: Model, origin: CFrame, distance: number
+@@ -228,6 +248,18 @@ local function driveCharacter(character: Model, origin: CFrame, distance: number
  				if hit and hit.Position.Y > feet + 0.25 then
  					root.CFrame += Vector3.new(0, hit.Position.Y - feet + 0.05, 0)
  				end
@@ -521,7 +527,7 @@ index 9f90b40..d1dc2c5 100644
  			end)
  			DashEffects.dust(character, root, dir, 6)
  			local ends = os.clock() + dashTime
-@@ -235,10 +263,6 @@ local function driveCharacter(character: Model, origin: CFrame, distance: number
+@@ -235,10 +267,6 @@ local function driveCharacter(character: Model, origin: CFrame, distance: number
  				return moving and os.clock() < ends
  			end)
  		end
@@ -1699,7 +1705,7 @@ index 3fd03ca..7c4a330 100644
  			local pos = e.cframe.Position
  			local look = root.CFrame.LookVector
 diff --git a/S/Skill/SkillUtil.lua b/S/Skill/SkillUtil.lua
-index 04ccb79..48346e9 100644
+index 04ccb79..9805546 100644
 --- a/S/Skill/SkillUtil.lua
 +++ b/S/Skill/SkillUtil.lua
 @@ -14,6 +14,7 @@ local Skills = require(ReplicatedStorage.Shared.Data.Skills)
@@ -1728,7 +1734,18 @@ index 04ccb79..48346e9 100644
  	-- 레벨 제한(PvpRules): 시전자나 대상이 PVP_MIN_LEVEL 미만이면 이 스킬이 건드리지 않는다 (피해는 DamageDealer가 알림을 띄움)
  	return target ~= nil
  		and (not CombatConfig.PVP_ENABLED or PartyUtil.areAllies(Players:GetPlayerFromCharacter(character), target) or PvpRules.blocked(Players:GetPlayerFromCharacter(character), humanoid.Parent))
-@@ -120,6 +130,7 @@ end
+@@ -106,6 +116,10 @@ local function terrainParams(): RaycastParams
+ 	if enemies then
+ 		table.insert(ignore, enemies)
+ 	end
++	local decoys = workspace:FindFirstChild("StealthDecoys") -- 은신 분신도 벽이 아님
++	if decoys then
++		table.insert(ignore, decoys)
++	end
+ 	for _, dummy in CollectionService:GetTagged("TrainingDummy") do
+ 		table.insert(ignore, dummy)
+ 	end
+@@ -120,6 +134,7 @@ end
  local function wallBetween(from: Vector3, to: Vector3, target: Instance): boolean
  	local params = terrainParams()
  	params:AddToFilter(target)
@@ -1736,7 +1753,7 @@ index 04ccb79..48346e9 100644
  	for _ = 1, 4 do
  		local wall = workspace:Raycast(from, to - from, params)
  		if not wall then
-@@ -136,20 +147,28 @@ local function wallBetween(from: Vector3, to: Vector3, target: Instance): boolea
+@@ -136,20 +151,28 @@ local function wallBetween(from: Vector3, to: Vector3, target: Instance): boolea
  end
  
  -- 돌진 거리: LUNGE_STEP 간격으로 바닥을 따라가며, 턱·계단(DASH_MAX_STEP 이하)은 올라가고 그보다 높은 벽 앞에서 멈춤.
@@ -1767,7 +1784,7 @@ index 04ccb79..48346e9 100644
  		local wall = workspace:Spherecast(body, LUNGE_BODY_RADIUS, facing * stepLen, params)
  		if wall then
  			travelled += math.max(wall.Distance - LUNGE_WALL_GAP, 0)
-@@ -158,8 +177,15 @@ local function lungePath(character: Model, root: BasePart, facing: Vector3, skil
+@@ -158,8 +181,15 @@ local function lungePath(character: Model, root: BasePart, facing: Vector3, skil
  		pos += facing * stepLen
  		travelled += stepLen
  		local down = workspace:Raycast(Vector3.new(pos.X, groundY + maxStep + 0.5, pos.Z), Vector3.new(0, -(maxStep + 40), 0), params)
@@ -1784,6 +1801,36 @@ index 04ccb79..48346e9 100644
  		end
  	end
  	return travelled
+diff --git a/S/Skill/StealthState.lua b/S/Skill/StealthState.lua
+index 865121d..9c8a828 100644
+--- a/S/Skill/StealthState.lua
++++ b/S/Skill/StealthState.lua
+@@ -83,6 +83,7 @@ local function makeDecoy(player: Player, character: Model, at: CFrame?): Model?
+ 			d:Destroy()
+ 		elseif d:IsA("BasePart") then
+ 			d.CanCollide = false
++			d.CollisionGroup = "Enemies" -- 돌진(Lunging 그룹)이 뚫고 지나가게 (Enemy.COLLISION_GROUP)
+ 			d.CanTouch = false
+ 			d.Anchored = false
+ 			d.Massless = true
+@@ -129,6 +130,17 @@ local function makeDecoy(player: Player, character: Model, at: CFrame?): Model?
+ 	end
+ 	clone:PivotTo(CFrame.lookAt(pos, pos + flat.Unit))
+ 	clone.Parent = folder()
++	-- Humanoid 가 몸통의 CanCollide 를 다시 켠다 → 분신에 부딪혀 밀리거나 돌진이 막히지 않게 다시 끈다
++	for _, d in clone:GetDescendants() do
++		if d:IsA("BasePart") then
++			d.CanCollide = false
++			d:GetPropertyChangedSignal("CanCollide"):Connect(function()
++				if d.CanCollide then
++					d.CanCollide = false
++				end
++			end)
++		end
++	end
+ 	decoys[clone] = player
+ 	local last = cloneHumanoid.Health
+ 	cloneHumanoid.HealthChanged:Connect(function(health)
 diff --git a/S/Skill/Weapons/Dagger.lua b/S/Skill/Weapons/Dagger.lua
 index 83a8add..2f9c813 100644
 --- a/S/Skill/Weapons/Dagger.lua
