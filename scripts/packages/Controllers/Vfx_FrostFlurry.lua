@@ -433,7 +433,7 @@ local function stepThorns(run: Run, t: number, hide: number)
 		local d = p.d
 		local a = t - d[1]
 		local ghost = if run.broken then (t - HEAVY) / GHOST else 0 -- 깨지는 순간: 있던 모양이 하얗게 번쩍 남았다 사라짐
-		if a <= 0 or ghost >= 1 or hide >= 1 or not ready(p.beam.Texture) then
+		if a <= 0 or d[1] > (run.cancelAt or math.huge) or ghost >= 1 or hide >= 1 or not ready(p.beam.Texture) then
 			off(p)
 			continue
 		end
@@ -614,6 +614,7 @@ local function step(run: Run, t: number)
 	local rig = run.rig
 	local hide = if run.cancelAt then clamp((t - run.cancelAt) / 0.16, 0, 1) else 0
 	local a0 = t - HEAVY
+	local untilAt = run.cancelAt or math.huge -- 멈춘 뒤의 찌르기는 아무것도 안 그림 (이미 나온 것만 마저 사라짐)
 	if not run.broken then
 		local root = run.character and run.character:FindFirstChild("HumanoidRootPart")
 		if root and root:IsA("BasePart") then
@@ -626,7 +627,7 @@ local function step(run: Run, t: number)
 		-- 찌를 때마다 통째로 움찔, 깨지기 전에는 잘게 떪
 		local kick = 0
 		for _, at in QUICK do
-			if t >= at then
+			if t >= at and at <= untilAt then
 				kick += exp(-(t - at) / 0.045)
 			end
 		end
@@ -638,7 +639,7 @@ local function step(run: Run, t: number)
 	end
 	stepThorns(run, t, hide)
 	for i, at in QUICK do
-		local a = t - at
+		local a = if at <= untilAt then t - at else -1
 		if a >= 0 and not run.cancelAt and once(run, i) then
 			rig.pops[i]:Emit(floor((14 + 8 * i) * run.share))
 			rig.puff:Emit(1)
@@ -683,7 +684,7 @@ local function step(run: Run, t: number)
 	end
 	local b = 0
 	for i, at in QUICK do
-		if t >= at then
+		if t >= at and at <= untilAt then
 			b += (0.35 + 0.15 * i) * exp(-(t - at) / 0.08) + 0.12
 		end
 	end
