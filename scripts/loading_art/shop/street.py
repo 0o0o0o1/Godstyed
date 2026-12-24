@@ -321,7 +321,7 @@ def wet_ground(name, tex, nor, tint, rough, puddles=(), spec=0.5, lo=0.60, hi=0.
     if nm:
         nt.links.new(N.math("MULTIPLY", N.rng(pud, 0.0, 1.0, 1.0, 0.0, smooth=False), N.rng(damp, 0, 1, 1.25, 0.65, smooth=False)), nm.inputs["Strength"])
     # 물 위 아주 작은 물결
-    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Distance"].default_value = 0.05; nt.links.new(N.math("MULTIPLY", pud, 0.05), bp.inputs["Strength"]); nt.links.new(N.noise(1.3, 0.9, 1, 2, 0, 1, smooth=False), bp.inputs["Height"])
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Distance"].default_value = 0.05; nt.links.new(N.math("MULTIPLY", pud, 0.10), bp.inputs["Strength"]); nt.links.new(N.noise(1.3, 0.9, 1, 2, 0, 1, smooth=False), bp.inputs["Height"])
     if nm:
         nt.links.new(nm.outputs[0], bp.inputs["Normal"])
     nt.links.new(bp.outputs[0], b.inputs["Normal"])

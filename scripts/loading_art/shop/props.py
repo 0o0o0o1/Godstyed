@@ -17,7 +17,7 @@ for i in range(11):
     place(RP[rg.choice(cros)], mw, 41.0, -13.2 - i * 4.6, 0.022, rg.choice((90, 270)))
 for n, K, m, x, y, r, s in [("RD_Crack_D", RD2, m2, 20, -44, 20, 1.6), ("RD_Crack_A", RD2, m2, 29, -26, 70, 1.8), ("RD_Pothole_C", RD1, m1, 9, -27, 10, 1.3), ("RD_Crack_C", RD2, m2, 53, -34, 120, 1.9), ("RD_Pothole_B", RD1, m1, 60, -22, 0, 1.3),
                           ("RD_Crack_D", RD2, m2, 12, -52, 45, 1.6), ("RD_Crack_F", RD2, m2, 33, -47, 160, 1.8), ("RD_Crack_A", RD2, m2, 4, -14, 10, 2.0), ("RD_Debris_B", RD2, m2, 32, -15, 40, 1.4), ("RD_Debris_D", RD2, m2, 27, -20, 100, 1.2),
-                          ("RD_Gravel_D", RD2, m2, 50, -15, 0, 1.2), ("RD_Manhole_C", RD1, m1, 17, -33, 0, 0.8), ("RD_Drain_B", RD2, m2, 50, -10.8, 0, 1.0), ("RD_Crack_D", RD2, m2, 8, 22, 0, 2.0), ("RD_Pothole_D", RD1, m1, -8, 34, 0, 1.6), ("RD_Crack_C", RD2, m2, 14, 46, 0, 2.2)]:
+                          ("RD_Gravel_D", RD2, m2, 50, -15, 0, 1.2), ("RD_Drain_B", RD2, m2, 50, -10.8, 0, 1.0), ("RD_Crack_D", RD2, m2, 8, 22, 0, 2.0), ("RD_Pothole_D", RD1, m1, -8, 34, 0, 1.6), ("RD_Crack_C", RD2, m2, 14, 46, 0, 2.2)]:
     place(K[n], m, x, y, 0.028, r, s)
 # 신호등(처진 것): 모퉁이에서 큰길 위로 팔을 뻗음. 소화전.
 k9 = material("k_k9", tex=tx("kit9_c"), nor=tx("kit9_n"), rough=0.45, metal=0.2)
