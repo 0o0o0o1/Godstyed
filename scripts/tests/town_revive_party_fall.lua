@@ -104,6 +104,7 @@ task.spawn(function()
 		check("파티 채팅 채널 사라짐", not channel(id))
 		told = waitSaw(p, tw, "파티를 나갔습니다")
 		check("남은 사람 안내", told ~= nil and sawSince(p, tw, "파티장입니다") == nil, told)
+		task.wait(11) -- 한 번 쓴 포탈은 10초 안에 다시 쓰면 무시됨 (Raid 의 LEAVE_RETRY)
 		check("포탈: 파티가 없어져도 본인은 됨, 나간 사람은 안 됨", use(p, p) and not use(p, q))
 		if not SHORT then
 		check("다시 초대해 파티 맺기", makeParty())
