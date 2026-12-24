@@ -64,7 +64,8 @@ def light(kind, name, energy, color, d=None, loc=None, size=1.0, size_y=None):
 
 light("SUN", "sky_fill", 0.55, (0.50, 0.68, 1.0), d=(0.55, 0.75, -0.62), size=50.0)      # 카메라 뒤 왼쪽의 넓은 푸른 하늘빛 → 앞면이 읽히게
 light("SUN", "sky_fill2", 0.30, (0.45, 0.62, 1.0), d=(-0.8, 0.45, -0.55), size=50.0)
-light("SUN", "red_rimL", 0.85, (1.0, 0.24, 0.10), d=(-0.30, -1.0, -0.10), size=24.0); light("SUN", "red_rimR", 0.45, (1.0, 0.24, 0.10), d=(0.10, -1.0, -0.075), size=22.0)        # 길 끝 붉은 기운이 벽·젖은 길을 스침
+for n_, e_, d_ in (("red_rimL", 0.95, (-0.30, -1.0, -0.10)), ("red_rimR", 0.50, (0.10, -1.0, -0.075))):
+    light("SUN", n_, e_, (1.0, 0.24, 0.10), d=d_, size=24.0).visible_glossy = False      # 물웅덩이에는 진짜 하늘만 비치게        # 길 끝 붉은 기운이 벽·젖은 길을 스침
 WARM = (1.0, 0.56, 0.22)
 for x, y, z, e in HERO_LAMPS:
     light("POINT", "bulb", e, WARM, loc=(x, y, HZ + z), size=0.35)

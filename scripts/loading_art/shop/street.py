@@ -221,7 +221,10 @@ def building(pos, yaw, bays, depth, floors, seed, detail=2, collapse=None, cside
             for y in range(depth):
                 if rng.random() < 0.45:
                     a = y * BAY + 9; e = -0.05 if nm == "l" else 0.05
-                    g.box(M["glass"], (x0 + min(e, 0), a, f * FLOOR + 6.5), (x0 + max(e, 0), a + 6, f * FLOOR + 14.5)); g.box(M["trim"], (x0 - 0.3, a - 0.4, f * FLOOR + 5.9), (x0 + 0.3, a + 6.4, f * FLOOR + 6.5))
+                    g.box(M["glass"], (x0 + min(e, 0), a, f * FLOOR + 6.5), (x0 + max(e, 0), a + 6, f * FLOOR + 14.5)); e *= 3
+                    for A_, B_ in (((a - .15, 6.5), (a + .25, 14.6)), ((a + 5.75, 6.5), (a + 6.15, 14.6)), ((a + 2.85, 6.5), (a + 3.15, 14.6)), ((a, 6.5), (a + 6, 6.8)), ((a, 11.6), (a + 6, 11.9)), ((a, 14.3), (a + 6, 14.7))):
+                        g.box(M["frame"], (x0 + min(e, 0), A_[0], f * FLOOR + A_[1]), (x0 + max(e, 0), B_[0], f * FLOOR + B_[1]))
+                    g.box(M["trim"], (x0 - 0.3, a - 0.4, f * FLOOR + 5.9), (x0 + 0.3, a + 6.4, f * FLOOR + 6.5))
     g.quad(wm, [V((W, D, 0)), V((0, D, 0)), V((0, D, H if not collapse else H - FLOOR)), V((W, D, H if not collapse else H - FLOOR))])
     a, b = (BAY if collapse and cside == 0 else 0), (W - BAY if collapse and cside == 1 else W)
     if b > a:
@@ -318,7 +321,7 @@ def wet_ground(name, tex, nor, tint, rough, puddles=(), spec=0.5, lo=0.60, hi=0.
     if nm:
         nt.links.new(N.math("MULTIPLY", N.rng(pud, 0.0, 1.0, 1.0, 0.0, smooth=False), N.rng(damp, 0, 1, 1.25, 0.65, smooth=False)), nm.inputs["Strength"])
     # 물 위 아주 작은 물결
-    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Distance"].default_value = 0.05; nt.links.new(N.math("MULTIPLY", pud, 0.10), bp.inputs["Strength"]); nt.links.new(N.noise(1.3, 0.9, 1, 2, 0, 1, smooth=False), bp.inputs["Height"])
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Distance"].default_value = 0.05; nt.links.new(N.math("MULTIPLY", pud, 0.05), bp.inputs["Strength"]); nt.links.new(N.noise(1.3, 0.9, 1, 2, 0, 1, smooth=False), bp.inputs["Height"])
     if nm:
         nt.links.new(nm.outputs[0], bp.inputs["Normal"])
     nt.links.new(bp.outputs[0], b.inputs["Normal"])

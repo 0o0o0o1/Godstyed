@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shop_sky as SKY
 D = r"D:\god\exports\loading\shop"
-P = dict(expo=1.95, fog=600.0, fogp=1.25, fogmax=0.93, fogred=0.32, glow=0.16, bloom=0.20, sat=1.05, contrast=1.10, lift=0.0, grain=1.0, vig=0.10, warm=1.0)
+P = dict(expo=1.95, fog=600.0, fogp=1.25, fogmax=0.93, fogred=0.32, glow=0.16, bloom=0.20, sat=1.05, contrast=1.10, lift=0.0, grain=1.0, vig=0.10, cool=0.07)
 CX, HZ, HX = 48.0, 0.98, 36.0
 
 
@@ -66,6 +66,7 @@ def main():
     hi = np.maximum(rgb - 0.9, 0); m = hi.max(-1, keepdims=True); hi = hi * np.minimum(1, 6 / np.maximum(m, 1e-6))
     rgb = rgb + (blur(hi, 4 * u) * .45 + blur(hi, 14 * u) * .35 + blur(hi, 48 * u) * .35) * P["bloom"] * 2
     x = srgb(tone(rgb * P["expo"])); l = (x * [.2126, .7152, .0722]).sum(-1, keepdims=True); x = l + (x - l) * P["sat"]
+    x = x * (1 + (np.array([-0.9, 0.1, 1.5]) * P["cool"]) * np.clip(1 - l * 2.2, 0, 1) * np.clip(1.15 - 3.0 * np.maximum(x[..., :1] - x[..., 2:], 0) / np.maximum(l, .03), 0, 1))      # 어두운 회색만 푸르게 (따뜻한 빛은 그대로)
     x = (x - .40) * P["contrast"] + .40 + P["lift"]
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); q = ((xx / w - .5) ** 2 * 1.3 + (yy / h - .45) ** 2 * 1.0)[..., None]; x = x * (1 - P["vig"] * np.clip(q * 4, 0, 1))
     rn = np.random.default_rng(3); n = rn.normal(0, 1, (h, w, 1)) * 0.75 + rn.normal(0, 1, (h, w, 3)) * 0.35; x = np.clip(x, 0, 1) + n * P["grain"] * 1.6 / 255 * (1 - 0.5 * l)      # 어두운 하늘에 줄무늬가 안 생기게 아주 옅은 알갱이
