@@ -20,6 +20,8 @@ local role, got, ticket = {}, {}, 0
 remote.OnServerEvent:Connect(function(p, id, r) if id == ticket then got[role[p] or p.Name] = r end end)
 local function ready(p) local c = p.Character local h = c and c:FindFirstChildOfClass("Humanoid") return c and h and h.Health > 0 and c:FindFirstChild("HumanoidRootPart") ~= nil end
 local function deg(a, b) return math.deg(a:Angle(b)) end
+-- 다리가 앞뒤로 움직인 폭(도)
+local function sweep(list) local lo, hi = math.huge, -math.huge for _, v in list do local d = math.deg(math.atan2(-v.Z, -v.Y)) lo, hi = math.min(lo, d), math.max(hi, d) end return hi - lo end
 local function mean(list) local s = Vector3.zero for _, v in list do s += v end return s.Unit end
 -- 상대 표본을 lag 초 당겨 본인 표본과 견준 평균 각도 (lag 는 무기와 다리 차이의 합이 가장 작은 것)
 local function gap(x, y, key, lag)
@@ -49,8 +51,8 @@ local function measure(a, label, seconds)
 		local best, lag = math.huge, 0
 		for l = -0.1, 0.4, 0.02 do local g = gap(x, y, "w", l) + gap(x, y, "leg", l) if g < best then best, lag = g, l end end
 		best = gap(x, y, "w", lag)
-		add(("%s %s: 무기 %.0f도 · 왼다리 %.0f도 (%.2f초 늦음, 평균 차이 %.0f) 기울기 본인 %.0f 상대 %.0f%s%s\n    본인 %s\n    상대 %s"):format(
-			best <= 5 and "O" or "X", label, best, gap(x, y, "leg", lag), lag, deg(mean(x.w), mean(y.w)), deg(mean(x.w), Vector3.yAxis), deg(mean(y.w), Vector3.yAxis),
+		add(("%s %s: 무기 %.0f도 · 왼다리 %.0f도 (%.2f초 늦음, 평균 차이 %.0f) 기울기 본인 %.0f 상대 %.0f · 다리 폭 본인 %.0f 상대 %.0f%s%s\n    본인 %s\n    상대 %s"):format(
+			best <= 5 and "O" or "X", label, best, gap(x, y, "leg", lag), lag, deg(mean(x.w), mean(y.w)), deg(mean(x.w), Vector3.yAxis), deg(mean(y.w), Vector3.yAxis), sweep(x.leg), sweep(y.leg),
 			x.phase and (" · 발 %.0f%%"):format(x.phase * 100) or "", (x.attack or y.attack) and " · 공격 섞임" or "", x.text, y.text))
 		return
 	end
