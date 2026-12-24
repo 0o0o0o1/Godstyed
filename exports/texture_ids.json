@@ -1036,7 +1036,10 @@
   "RapierStage": "86115969031336",
   "ShopLampPlace": "89571996809765",
   "TownHeavyWalkTwo": "105643492494855",
-  "PlayStrip": "74098653972700"
+  "PlayStrip": "74098653972700",
+  "RaidTimeUp": "94850838743366",
+  "RaidGold": "137477030614591",
+  "RaidTimeUpTest": "78658175152358"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {

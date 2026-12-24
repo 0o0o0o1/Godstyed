@@ -54,10 +54,12 @@ local function world()
 	function W.resolveDeath(p, outcome)
 		if not W.pendingDeath[p] then return false end
 		W.pendingDeath[p] = nil p.locked = false
-		if outcome == "revive" then W.delay(1, function() p.health = 100 end) return true end
+		if outcome == "revive" then p.reports = {} W.delay(1, function() p.health = 100 end) return true end
 		W.report(p, "killed") p.dropped += p.loot p.loot = 0
 		return true
 	end
+	-- 마을로 / 카운트다운 끝 (Revive.leave → sendDeadToTown)
+	function W.leave(p) if W.resolveDeath(p, "drop") then W.spawn(function() while p.Parent do W.send(p) W.wait(RETRY) end end) end end
 	function W.die(p, delayed)
 		p.health = 0
 		local function died() if W.leaving[p] then return end W.pendingDeath[p] = {} p.locked = true end
@@ -73,7 +75,6 @@ local function world()
 		W.spawn(W.TimeUp.run, {
 			players = function() return table.clone(W.players) end, leaving = W.leaving,
 			isDown = function(p) return W.pendingDeath[p] ~= nil or p.health <= 0 end,
-			lose = function(p) return W.resolveDeath(p, "lost") end,
 			lock = function(p) p.locked = true end, protect = function(p) p.safe = true end,
 			report = function(p) W.report(p, "escaped") end, secure = W.secure, notify = function(p) p.notes += 1 end,
 			send = W.send, spawn = W.spawn, wait = W.wait, retry = RETRY,
@@ -94,8 +95,11 @@ do -- 한 서버에 여러 상태가 섞임
 	check("시간이 끝나면 바로 줍기 잠금·보호", not W.pickup(alive) and alive.safe)
 	W.run(20)
 	check("살아 있는 사람 성공 복귀", won(alive, 3) and alive.notes == 1, show(alive))
-	check("죽어서 고르는 중이면 죽음으로 끝, 안내 없음", lost(down, 4) and down.notes == 0, show(down))
-	check("체력 0 인데 Died 가 늦게 불려도 죽음으로 끝", lost(late0, 2), show(late0))
+	check("고르는 중이면 20초가 지나도 그대로 기다림", down.Parent ~= nil and down.loot == 4 and #down.reports == 0 and down.sends == 0 and W.pendingDeath[down] ~= nil, show(down))
+	check("체력 0 인데 Died 가 늦게 불려도 기다림", late0.Parent ~= nil and late0.loot == 2 and W.pendingDeath[late0] ~= nil, show(late0))
+	W.resolveDeath(down, "revive") W.leave(late0) W.run(20)
+	check("기다렸다 부활하면 전리품 들고 복귀", won(down, 4) and down.notes == 1, show(down))
+	check("기다렸다 마을로 를 고르면 전리품을 잃고 복귀, 안내 없음", lost(late0, 2) and late0.notes == 0, show(late0))
 	check("막 탈출한 사람 두 번 처리 안 됨", won(gone, 5), show(gone))
 	check("오류 없음", #W.errors == 0, W.errors[1])
 end
@@ -103,6 +107,11 @@ do -- 방금 부활을 골라 새 캐릭터를 기다리는 중
 	local W = world() local p = W.join("부활 중", 3)
 	W.die(p) W.resolveDeath(p, "revive") W.timeUp() W.run(20)
 	check("부활을 고른 직후면 전리품 들고 복귀", won(p, 3), show(p))
+end
+do -- 고르는 중에 게임을 끔
+	local W = world() local p = W.join("고르다 나감", 3)
+	W.die(p) W.timeUp() W.run(3) W.resolveDeath(p, "drop") W.quit(p) W.run(20)
+	check("고르다 게임을 끄면 죽음으로 끝, 더 안 보냄", p.dropped == 3 and p.bag == 0 and table.concat(p.reports, ",") == "killed" and p.sends == 0 and #W.errors == 0, show(p))
 end
 do -- 이동 실패가 이어짐 + 그 전 탈출 시도의 잠금 풀기가 나중에 돎
 	local W = world() local p, q = W.join("이동 실패", 3), W.join("탈출 이동 실패", 2)

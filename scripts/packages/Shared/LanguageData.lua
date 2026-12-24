@@ -665,7 +665,7 @@ Items.ForemanRelicChestII.Description | A crane-yellow gang box chained shut on 
 - | %d MIN | %d분
 - | UP TO %d | 최대 %d명
 - | This zone is not open yet. | 아직 열리지 않은 구역입니다.
-- | Die and you lose the loot from this raid. | 죽으면 이번 레이드에서 주운 전리품을 잃습니다.
+- | Die and you lose the loot and gold from this raid. | 죽으면 이번 레이드에서 얻은 전리품과 골드를 잃습니다.
 - | Reach level %d to enter. | 레벨 %d부터 입장할 수 있습니다.
 - | Often | 자주
 - | Sometimes | 가끔
@@ -687,6 +687,9 @@ Items.ForemanRelicChestII.Description | A crane-yellow gang box chained shut on 
 - | Lost Loot | 잃은 전리품
 - | Your equipped gear was kept. | 장착한 장비는 지켰습니다.
 - | Nothing was lost. | 잃은 것이 없습니다.
+- | No items were lost. | 잃은 아이템이 없습니다.
+- | Lost Gold | 잃은 골드
+- | Gold lost: %s. Reviving won't bring it back. | 잃은 골드 %s · 부활해도 돌아오지 않습니다
 - | Missing in Action | 실종
 - | KEPT  ·  SAFE POUCH | 유지  ·  안전 주머니
 - | You made it out alive. | 살아서 빠져나왔습니다.
@@ -716,6 +719,10 @@ Items.ForemanRelicChestII.Description | A crane-yellow gang box chained shut on 
 - | %s's loot | %s의 전리품
 - | %s revived | %s 부활
 - | %s, who you took down, has revived. | 쓰러뜨린 %s 님이 부활했습니다.
+- | %s has revived. Their gold is still in the bag. | %s 님이 부활했습니다. 골드는 가방에 남아 있습니다.
+- | You can't take back your own gold. | 빼앗긴 골드는 되찾을 수 없습니다.
+- | 1 item  ·  %d Gold | 1개  ·  골드 %d
+- | %d items  ·  %d Gold | %d개  ·  골드 %d
 - | 1 item | 1개
 - | %d items | %d개
 - | Open | 열기
@@ -911,7 +918,7 @@ Tutorial.Board.Text | Contracts change every 4 hours and pay extra rewards. Prog
 Tutorial.Depart.Title | Head out on a raid | 레이드에 출발하세요
 Tutorial.Depart.Text | Walk to the raid gate and choose Shop District. | 레이드 관문으로 걸어가 상가 거리를 고르세요.
 Tutorial.Extract.Title | Escape the raid | 레이드에서 탈출하세요
-Tutorial.Extract.Text | Grab loot, then stand in an exit before time runs out. If you die, you lose what you found here. | 전리품을 챙긴 뒤 시간이 끝나기 전에 출구에 서 있으세요. 죽으면 여기서 얻은 것을 잃습니다.
+Tutorial.Extract.Text | Grab loot, then stand in an exit to leave. If time runs out, you still return with your loot. If you die, you lose what you found here. | 전리품을 챙긴 뒤 출구에 서면 탈출합니다. 시간이 다 돼도 전리품을 들고 돌아갑니다. 죽으면 여기서 얻은 것을 잃습니다.
 Tutorial.Archive.Title | Check the Archive | 도감을 확인하세요
 Tutorial.Archive.Text | Everything you find and defeat is recorded here. New entries pay crystals. | 찾은 것과 처치한 것은 모두 도감에 기록됩니다. 새 항목은 크리스탈을 줍니다.
 Tutorial.Archive.RaidText | Escape the raid, then open the Archive in town. | 레이드에서 탈출한 뒤 마을에서 도감을 여세요.
@@ -1085,11 +1092,12 @@ Story.Absorb.TurnIn.2 | Here's an awakening stone for what comes next. I'll teac
 ## UI.Loading
 - | Raid loot is only secured once you extract. | 레이드에서 주운 물건은 탈출해야만 확보됩니다.
 - | Die in a raid and your raid loot drops where you fall. | 레이드에서 죽으면 그 판에서 주운 전리품이 쓰러진 자리에 떨어집니다.
-- | When the timer runs out, you fail to extract. | 시간이 다 되면 탈출에 실패합니다.
+- | Die in a raid and you lose the gold you earned there, even if you revive. | 레이드에서 죽으면 그 판에서 번 골드를 잃습니다. 부활해도 돌아오지 않습니다.
+- | When the timer runs out, you return to town with your loot. | 시간이 다 되면 전리품을 들고 마을로 돌아갑니다.
 - | Gear is locked during a raid. Choose it in Godstayed. | 레이드 중에는 장비를 바꿀 수 없습니다. 신이 머물렀다에서 고르세요.
 - | Deicide Stone is the blood of a god, crystallized into red ore. | 신살석은 붉은 광석으로 굳은 신의 피입니다.
 - | Relics hold a god's memory. Your Sanity pays for every use. | 성유물에는 신의 기억이 깃들어 있습니다. 쓸 때마다 정신력을 치릅니다.
-- | Quit mid-raid and you lose everything you've collected. | 레이드에서 게임을 종료시 획득한 아이템을 모두 잃어버립니다.
+- | Quit mid-raid and you lose everything you've collected. | 레이드 중에 게임을 끄면 얻은 아이템과 골드를 모두 잃습니다.
 - | Relics can be obtained from bosses. | 성유물은 보스에게서 얻을 수 있습니다.
 - | Combine two relics to boost their power. | 성유물 두개를 합성하여 성능을 증가시킬 수 있습니다
 - | Dismantle relics to get relic shards. | 성유물을 분해하여 성유물 조각을 얻을 수 있습니다
@@ -1918,11 +1926,10 @@ Traits.Scavenger.Description | Crates take {value}% less time to open. | 상자�
 - | %s must be level %d to enter. | %s 님은 레벨 %d이 돼야 입장할 수 있습니다.
 - | Exit %s has closed. | 출구 %s이(가) 닫혔습니다.
 - | Exit %s closes in %d sec. | 출구 %s이(가) %d초 뒤 닫힙니다.
-- | %s closes in %d min. Get to an exit! | %s이(가) %d분 뒤 닫힙니다. 출구로 가세요!
+- | %s closes in %d min. You'll return to town with your loot. | %s이(가) %d분 뒤 닫힙니다. 전리품을 들고 마을로 돌아갑니다.
 - | %s closes in %d sec. | %s이(가) %d초 뒤 닫힙니다.
-- | Time's up. You failed to escape. | 시간이 다 됐습니다. 탈출에 실패했습니다.
+- | Time's up. Returning to town with your loot. | 시간이 다 됐습니다. 전리품을 챙겨 마을로 돌아갑니다.
 - | No revives left. | 남은 부활이 없습니다.
-- | Too late to revive. | 부활하기엔 늦었습니다.
 - | Revive is unavailable. | 지금은 부활할 수 없습니다.
 - | Nothing to sell. | 팔 것이 없습니다.
 - | Step into the merchant's zone to sell. | 팔려면 상인 구역으로 들어가세요.
