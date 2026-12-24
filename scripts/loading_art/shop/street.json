@@ -1,0 +1,16 @@
+{"buildings": [
+ {"side": 0, "x": 36, "y": 0, "bays": 2, "depth": 2, "floors": 2, "seed": 71, "collapse": true, "cside": 0, "ivy": 0.9, "kinds": ["open", "shut"], "signs": false},
+ {"side": 0, "x": 91, "y": 2, "bays": 2, "depth": 2, "floors": 3, "seed": 72, "kinds": ["shut", "glass"]},
+ {"side": 1, "y": 54,  "bays": 2, "depth": 2, "floors": 3, "seed": 31, "kinds": ["lit", "glass"]},
+ {"side": 1, "y": 108, "bays": 3, "depth": 2, "floors": 2, "seed": 32, "collapse": true, "cside": 1},
+ {"side": 1, "y": 188, "bays": 4, "depth": 2, "floors": 4, "seed": 33, "detail": 1},
+ {"side": 1, "y": 292, "bays": 3, "depth": 2, "floors": 3, "seed": 34, "detail": 1},
+ {"side": 1, "y": 372, "bays": 4, "depth": 2, "floors": 5, "seed": 35, "detail": 0},
+ {"side": -1, "y": 0,   "bays": 2, "depth": 2, "floors": 3, "seed": 57},
+ {"side": -1, "y": 54,  "bays": 2, "depth": 2, "floors": 2, "seed": 22, "collapse": true, "cside": 1, "ivy": 1.0},
+ {"side": -1, "y": 109, "bays": 3, "depth": 2, "floors": 3, "seed": 23, "kinds": ["shut", "shut", "glass"]},
+ {"side": -1, "y": 188, "bays": 2, "depth": 2, "floors": 2, "seed": 26, "detail": 1},
+ {"side": -1, "y": 244, "bays": 4, "depth": 2, "floors": 4, "seed": 24, "detail": 1},
+ {"side": -1, "y": 350, "bays": 3, "depth": 2, "floors": 3, "seed": 25, "detail": 0},
+ {"side": -1, "y": 430, "bays": 4, "depth": 2, "floors": 5, "seed": 28, "detail": 0}
+]}
