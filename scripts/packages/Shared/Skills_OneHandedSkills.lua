@@ -35,7 +35,7 @@ return {
 		radius = 10, -- 나비가 퍼지는 만큼 (연출: 작은 폭발 5.8, 큰 폭발 9.7)
 		gradeStats = {
 			burstHits = { Uncommon = 6, Rare = 5, Epic = 5, Legendary = 4, Deicide = 3 },
-			radius = { Uncommon = 6, Rare = 6, Epic = 6, Legendary = 6, Deicide = 10 },
+			radius = { Uncommon = 6, Rare = 7, Epic = 8, Legendary = 9, Deicide = 10 },
 		},
 		flinch = 0.4,
 		vfx = "FrostBurst",
