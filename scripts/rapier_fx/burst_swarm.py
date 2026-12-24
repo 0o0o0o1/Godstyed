@@ -6,9 +6,20 @@ PI = math.pi
 def back(x, k=1.9): x = np.clip(x, 0, 1) - 1; return 1 + (k + 1) * x ** 3 + k * x ** 2      # 살짝 넘쳤다 돌아오는 커짐
 
 
+def between(g): return lambda lo, hi: lo if g == 'u' else hi if g == 'd' else lo + (hi - lo) * MID[g]      # 언커먼 값과 데이사이드 값 사이
+def form(g, P, r):                                                  # 가운데 세 등급의 떼 모양 → (태어남, 시작 각도, 도는 각도, 끝 거리, 끝 높이, 시작 거리, 시작 높이).  언커먼 = 그냥 흩어짐, 데이사이드 = 큰 나비에서
+    n = P['n']; i = np.arange(n); U = r.uniform; (R0, R1), (z0, z1) = P['R'], P['top']; sw = U(*P['sweep'], n)
+    if g == 'r':                                                    # 레어: 두 줄기가 꼬이며 솟는 소용돌이 (아래는 좁고 위로 갈수록 넓게)
+        k = (i // 2 + .5) / (n / 2); return .02 + .16 * k + U(0, .015, n), i % 2 * PI + .25 + 4.4 * k - sw + U(-.10, .10, n), sw, R0 + (R1 - R0) * k ** 1.15, z0 + (z1 - z0) * k ** .7, np.full(n, .35), 3.1 + U(-.4, .4, n)
+    if g == 'e':                                                    # 에픽: 좌우로 갈라져 하나는 위로 하나는 아래로 (때린 사람이 보면 X 자, 기운 고리와 같은 결)
+        end = i % 2 * PI + .25 + U(-.95, .95, n); R = R0 + (R1 - R0) * r.permutation((i + .5) / n) ** .8; z = 4.1 + np.where(i // 2 % 2, 1, -1) * (R * .60 * np.cos(end - .25) * np.where(i % 2, -1, 1) + .3); return .02 + .13 * i / n + U(0, .02, n), end - sw, sw, R, np.clip(z, z0, z1) + U(-.25, .25, n), np.full(n, .35), 3.1 + U(-.5, .5, n)
+    a = n - P['second']; k = np.where(i < a, (i + .5) / a, (i - a + .5) / P['second']); two = i >= a      # 레전더리: 먼저 낮고 넓게 → 한 박자 뒤 그 가운데서 높은 기둥
+    b = np.where(two, P['wave'] + .16 * k, .02 + .10 * k) + U(0, .02, n); end = 2.39996 * i + U(-.2, .2, n); R = np.where(two, 1.3 + 3.5 * k, R0 + (R1 - R0) * r.permutation(k * (i < a) + (i >= a) * .5) ** .8); z = np.where(two, 10.4 - 4.4 * k, z0 + (z1 - z0) * U(0, 1, n)); return b, end - sw, sw, R, z, np.where(two, .25, .35), np.where(two, 4.0, 3.1) + U(-.4, .4, n)
+
+
 def build(G, what):
-    g = G['GR']; P = GRADE[g]; big = g == 'd'; r = np.random.default_rng(77 if big else 41); add, raw, card, unit, curl, basis, mtx, glit, shards, MA, EYE = (G[k] for k in 'add raw card unit curl basis mtx glit shards MA EYE'.split()); U = r.uniform
-    if what == 'mist': return mist(G, P, big, r)
+    g = G['GR']; P = GRADE[g]; big = g == 'd'; r = np.random.default_rng(dict(u=41, r=43, e=47, l=53, d=77)[g]); mid = between(g); add, raw, card, unit, curl, basis, mtx, glit, shards, MA, EYE = (G[k] for k in 'add raw card unit curl basis mtx glit shards MA EYE'.split()); U = r.uniform
+    if what == 'mist': return mist(G, P, big, r, mid)
     n = P['n']; idx = np.arange(n)
 
     # ---- 큰 나비 (데이사이드) ----
@@ -21,6 +32,7 @@ def build(G, what):
     S = P['S'][0] + (P['S'][1] - P['S'][0]) * r.random(n) ** 2.1; S[:2 if not big else 4] = P['S'][1] * U(.88, 1.06, 2 if not big else 4); L = U(*P['life'], n); R = P['R'][0] + (P['R'][1] - P['R'][0]) * r.permutation((idx + .5) / n) ** .85; zt = P['top'][0] + (P['top'][1] - P['top'][0]) * r.permutation((idx + .5) / n); rate = U(3.6, 5.6, n) * (.42 / (S + .16)) ** .35; ph0 = r.random(n)
     if big: Z = G['seeds']('c', n, r); b = BIG_BREAK + front(Z[4]) * BIG_D * .8 + U(-.02, .05, n); W0 = big_pt(Z, b) - np.array([0, 9., 0]); r0, a0, z0 = np.hypot(W0[:, 0], W0[:, 1]), np.arctan2(W0[:, 1], W0[:, 0]), W0[:, 2]; R = np.maximum(R, r0 + 1.6); fa = 2.39996 * idx + U(-.3, .3, n); sw = P['sweep'][0] + ((fa - a0 - P['sweep'][0]) % (2 * PI)) / (2 * PI) * (P['sweep'][1] - P['sweep'][0])      # 끝에서 사방으로 고르게 퍼지도록 도는 각도를 나눔
     else: q = idx / n; b = .02 + .13 * q + U(0, .02, n); a0 = 2.39996 * idx + U(-.25, .25, n); sw = U(*P['sweep'], n); r0 = np.full(n, .35); z0 = 3.1 + U(-.5, .5, n)
+    if g in MID: b, a0, sw, R, zt, r0, z0 = form(g, P, r)
     Hh = zt - z0
     def path(i, t):
         u = np.maximum(t - b[i], 0) / L[i]; e = (1 - np.exp(-3.8 * u)) / .978; rr = r0[i] + (R[i] - r0[i]) * e + .5 * u; a = a0[i] + sw[i] * (1 - np.exp(-2.3 * u)) / .9; z = z0[i] + Hh[i] * (1 - np.exp(-2.6 * u)) / .926 + .7 * u * u + .13 * np.sin(2 * PI * (ph0[i] + rate[i] * (t - b[i]) - .3)) * np.minimum(1, u * 5) * (S[i] / .4); return np.stack([rr * np.cos(a), 9 + rr * np.sin(a), np.maximum(z, .75)], -1)
@@ -53,14 +65,17 @@ def build(G, what):
     def tang(k, d): a = unit(np.cross(d, unit(r.normal(0, 1, (k, 3))))); return a, np.cross(d, a)
     def spray(k, t0, speed, size, life, c=CEN, fwd=.35):             # 사방으로 튀는 결정 (찌른 쪽으로 조금 더)
         d = unit(r.normal(0, 1, (k, 3)) * [1, .9, .75] + [0, fwd, .22]); ln = size * (.28 + .95 * r.random(k) ** 2.4); a, b_ = tang(k, d); return dict(t0=t0 + U(0, .03, k), d=d, sp=speed * U(.35, 1., k), ln=ln, w=ln * U(.07, .15, k), life=life * U(.6, 1.15, k), a=a, b=b_, wob=U(-5, 5, k), c=c)
-    def broken(t0, nr, rad, arcs, life, dens, c=CEN, sz=1.):         # 깨진 얼음 고리: 끊긴 호 몇 도막, 조각은 고리 결을 따라 누운 바늘 (바깥으로 뻗은 톱니 금지)
+    def broken(t0, nr, rad, arcs, life, dens, c=CEN, sz=1., thin=1.):         # 깨진 얼음 고리: 끊긴 호 몇 도막, 조각은 고리 결을 따라 누운 바늘 (바깥으로 뻗은 톱니 금지)
         nr = unit(np.array(nr, 'f8')); x = unit(np.cross(nr, [0, 1, .1])); y = np.cross(nr, x); A, W = [], []
         for s0, span in arcs:
             k = int(span / 360 * dens); q = np.sort(r.random(k)); A.append(np.radians(s0 + span * q)); W.append(np.sin(PI * np.clip(q, .04, .96)) ** .6)
-        A, W = np.concatenate(A), np.concatenate(W); k = len(A); ln = sz * (.35 + 1.5 * r.random(k) ** 2.2) * (.45 + .75 * W); return dict(ring=1, t0=t0 + U(0, .02, k), A=A, x=x, y=y, nr=nr, R=rad * (1 + r.normal(0, .055, k)), ln=ln, w=ln * U(.06, .13, k), life=life * U(.7, 1.15, k), skew=r.normal(0, .30, k), lift=r.normal(0, .16, k) * sz, roll=U(0, 6.3, k), wob=U(-4, 4, k), c=c)
-    ICES = [spray(P['shard'], 0., P['ring'] * 5.2, 1.5 if not big else 2.0, .42 if not big else .55), broken(.015, (.12, -.42, .90), P['ring'], [(8, 96), (128, 48), (196, 104), (322, 26)], .40 if not big else .50, 78 if not big else 130, sz=1. if not big else 1.35)]
+        A, W = np.concatenate(A), np.concatenate(W); k = len(A); ln = sz * (.35 + 1.5 * r.random(k) ** 2.2) * (.45 + .75 * W); return dict(ring=1, t0=t0 + U(0, .02, k), A=A, x=x, y=y, nr=nr, R=rad * (1 + r.normal(0, .055, k)), ln=ln, w=ln * U(.06, .13, k) * thin, life=life * U(.7, 1.15, k), skew=r.normal(0, .30, k), lift=r.normal(0, .16, k) * sz, roll=U(0, 6.3, k), wob=U(-4, 4, k), c=c)
+    ICES = [spray(P['shard'], 0., P['ring'] * 5.2, mid(1.5, 2.0), mid(.42, .55)), broken(.015, (.12, -.42, .90), P['ring'], [(8, 96), (128, 48), (196, 104), (322, 26)], mid(.40, .50), mid(78, 130), sz=mid(1., 1.35))]
+    if g == 'r': up = spray(30, 0., 46, 2.3, .52); up['d'] = unit(np.stack([.62 * up['d'][:, 0], .62 * up['d'][:, 1], .75 + .45 * np.abs(up['d'][:, 2])], 1)); up['a'], up['b'] = tang(30, up['d']); up['w'] *= .72; ICES[0] = up; ICES.append(spray(P['shard'] - 30, 0., P['ring'] * 5.2, 1.5, .44))      # 레어: 조각이 거의 다 위로 솟구침
+    if g in 'el': ICES.append(broken(.04, (.72, .06, .69), P['ring'] * (1.2 if g == 'e' else 1.1), [(-40, 112), (86, 46), (146, 112), (272, 34)], .62, 138, np.array([0, 9., 5.2 if g == 'e' else 5.4]), 1.45, .6))      # 에픽부터: 옆으로 가파르게 기운 고리 하나 더 (첫 고리와 엇갈림)
+    if g == 'l': ICES += [broken(P['wave'] + .02, (-.10, -.36, .93), 4.9, [(-20, 90), (96, 62), (190, 100)], .52, 88, np.array([0, 9., 6.8]), 1.3, .7), spray(26, P['wave'], 22, 1.4, .48, np.array([0, 9., 5.4]), 0.)]      # 두 번째 물결: 더 높은 자리에서
     if big: ICES += [broken(BIG_BREAK + .06, (.46, -.70, .52), 5.6, [(30, 70), (140, 105), (285, 40)], .42, 90, np.array([0, 9.3, 5.6]), 1.1), spray(30, BIG_BREAK + .05, 26, 1.3, .5, np.array([0, 9.3, 5.8]), 0.)]
-    ns = 16 if not big else 26; sd = unit(r.normal(0, 1, (ns, 3)) * [1, .8, .8] + [0, .1, .1]); sd[:, 2] = np.maximum(sd[:, 2], -.10); sd = unit(sd); sl = U(.9, 2.6, ns) * (1 if not big else 1.6); sq = U(.6, 1.6, ns)
+    ns = int(mid(16, 26)); sd = unit(r.normal(0, 1, (ns, 3)) * [1, .8, .8] + [0, .1, .1]); sd[:, 2] = np.maximum(sd[:, 2], -.10); sd = unit(sd); sl = U(.9, 2.6, ns) * mid(1, 1.6); sq = U(.6, 1.6, ns)
 
     def fx(t):
         X, F, K, base = [], [], [], 0
@@ -95,18 +110,18 @@ def build(G, what):
     return fx
 
 
-def mist(G, P, big, r):                                             # 찬 김 + 바닥 서리 (빛은 합칠 때 입힘)
-    add, card, mtx, EYE = G['add'], G['card'], G['mtx'], G['EYE']; n = P['mist']; U = r.uniform; a = np.arange(n) * 2.399 + U(-.4, .4, n); R = P['mistR'] * (.35 + .75 * ((np.arange(n) + .5) / n) ** .7); b = U(.0, .16, n) + (.0 if not big else (np.arange(n) % 2) * (BIG_BREAK - .02)); L = U(.85, 1.25, n) * (1. if not big else np.where(np.arange(n) % 2, 1.40, 1.12)); s0 = U(1.5, 2.3, n) * (1 if not big else 1.35); rot = U(0, 6.3, n); vr = U(.2, .7, n); nb = 5 if not big else 8
+def mist(G, P, big, r, mid):                                             # 찬 김 + 바닥 서리 (빛은 합칠 때 입힘)
+    add, card, mtx, EYE = G['add'], G['card'], G['mtx'], G['EYE']; n = P['mist']; U = r.uniform; a = np.arange(n) * 2.399 + U(-.4, .4, n); R = P['mistR'] * (.35 + .75 * ((np.arange(n) + .5) / n) ** .7); b = U(.0, .16, n) + (np.arange(n) % 2) * (BIG_BREAK - .02 if big else P.get('wave', 0.)); L = U(.85, 1.25, n) * (1. if not big else np.where(np.arange(n) % 2, 1.40, 1.12)) * (1.08 if 'wave' in P else 1.); s0 = U(1.5, 2.3, n) * mid(1, 1.35); rot = U(0, 6.3, n); vr = U(.2, .7, n); nb = int(mid(5, 8))
     pa = U(0, 6.3, nb); pz = U(.2, 1.4, nb)
     def fx(t):
         if t > 0:
-            e = min(1, .45 + .55 * (1 - math.exp(-t / .05))); T1 = (1.30 if not big else 2.05); al = min(1, t / .05) * float(np.clip((T1 - t) / .55, 0, 1)); al > .003 and add(G['quad']['floor'], mtx(np.array([0, 9.1, .03]), np.eye(3), P['floor'] * e), (1, 1, 1, 1.25 * al))
+            e = min(1, .45 + .55 * (1 - math.exp(-t / .05))); T1 = TIME[G['GR']][1] - .02; al = min(1, t / .05) * float(np.clip((T1 - t) / .55, 0, 1)); al > .003 and add(G['quad']['floor'], mtx(np.array([0, 9.1, .03]), np.eye(3), P['floor'] * e), (1, 1, 1, 1.25 * al))
         o = []
         for i in range(n):
             q = (t - b[i]) / L[i]
-            if 0 < q < 1: e = 1 - math.exp(-3.4 * q); an = a[i] + .75 * e; s = s0[i] * (.55 + .85 * e); o.append((np.array([R[i] * e * math.cos(an), 9 + R[i] * e * math.sin(an), .35 + s * .42 + .5 * q]), 'mist%d' % (i % 4), s, rot[i] + vr[i] * e, (.02 + (.42 if not big else .32) * q ** 1.6, 0, .62 * min(1, q / .06) * (1 - q) ** (.8 if not big else .7), 1)))
+            if 0 < q < 1: e = 1 - math.exp(-3.4 * q); an = a[i] + .75 * e; s = s0[i] * (.55 + .85 * e); o.append((np.array([R[i] * e * math.cos(an), 9 + R[i] * e * math.sin(an), .35 + s * .42 + .5 * q]), 'mist%d' % (i % 4), s, rot[i] + vr[i] * e, (.02 + mid(.42, .32) * q ** 1.6, 0, .62 * min(1, q / .06) * (1 - q) ** mid(.8, .7), 1)))
         for i in range(nb):                                          # 터지는 순간 솟는 짧은 김
             q = (t - .01 - .01 * i) / .42
-            if 0 < q < 1: e = 1 - math.exp(-4 * q); w = 1.5 * e * (1 if not big else 1.7); o.append((CEN + np.array([w * math.cos(pa[i]), .5 * math.sin(pa[i]), pz[i] * e]), 'mist%d' % ((i + 1) % 4), (1.2 + 1.7 * e) * (1 if not big else 1.6), pa[i] + .8 * e, (.03 + .60 * q, 0, .70 * (1 - q), 1)))
+            if 0 < q < 1: e = 1 - math.exp(-4 * q); w = 1.5 * e * mid(1, 1.7); o.append((CEN + np.array([w * math.cos(pa[i]), .5 * math.sin(pa[i]), pz[i] * e]), 'mist%d' % ((i + 1) % 4), (1.2 + 1.7 * e) * mid(1, 1.6), pa[i] + .8 * e, (.03 + .60 * q, 0, .70 * (1 - q), 1)))
         for p, k, s, ro, c in o: card(k, p, s, ro, c)
     return fx

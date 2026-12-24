@@ -45,7 +45,7 @@ def dump(g):
 
 num = lambda x, d: ('%.*f' % (d, x)).rstrip('0').rstrip('.').replace('-0.', '-.').lstrip('0') or '0'
 L = ['--!strict', '-- 서리 나비 폭발에 쓰는 숫자 (자동으로 뽑음: 저장소 scripts/rapier_fx/burst_export.py. 손으로 고치지 말고 burst_time.py 를 고친 뒤 다시 뽑을 것)', '-- 자리 = (오른쪽, 위, 뒤), 원점 = 맞은 적 발밑, 시각 0 = 터지는 순간. 줄마다 한 개, 칸 뜻은 FrostBurst 의 읽는 곳에 적음', 'return {']
-for g, nm in (('u', 'small'), ('d', 'grand')):
+for g, nm in (('u', 'small'), ('r', 'rare'), ('e', 'epic'), ('l', 'legend'), ('d', 'grand')):
     T, P = dump(g); L.append(f'\t{nm} = {{'); L.append('\t\tset = { ' + ', '.join(f'{k} = {v}' for k, v in P.items()) + ' },')
     for k, (a, d) in T.items(): L.append(f'\t\t{k} = {{ ' + ', '.join('{ ' + ', '.join(num(x, d) if num(x, d) not in ('-', '-0') else '0' for x in r) + ' }' for r in a) + ' },'); print(nm, k, a.shape)
     L.append('\t},')

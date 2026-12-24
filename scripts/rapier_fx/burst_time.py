@@ -6,8 +6,12 @@ DT = .03                                                            # 한 장 = 
 HIT = -.15                                                          # 마지막 찌르기가 닿는 순간 → 나비가 칼을 타고 적에게 (0.15초)
 GRADE = {                                                           # n 나비 수, R 퍼지는 거리(스터드), S 나비 크기(날개 폭 = 약 5배), sweep 도는 각도(라디안), top 끝 높이, life 나비가 사는 시간, gather 모이는 수(= 터지는 횟수)
     'u': dict(n=16, R=(2.4, 5.4), S=(.26, .50), sweep=(1.7, 3.3), top=(1.3, 6.6), life=(.66, .90), gather=6, ring=4.2, shard=34, flash=3.6, dust=260, mist=12, mistR=4.0, floor=3.4),
+    'r': dict(n=22, R=(1.0, 6.2), S=(.26, .50), sweep=(3.0, 3.6), top=(1.4, 9.2), life=(.70, .98), gather=5, ring=4.8, shard=40, flash=4.0, dust=340, mist=14, mistR=4.7, floor=4.0),
+    'e': dict(n=28, R=(2.8, 7.0), S=(.26, .50), sweep=(2.0, 3.2), top=(.9, 7.6), life=(.74, 1.04), gather=5, ring=5.3, shard=48, flash=4.4, dust=440, mist=17, mistR=5.4, floor=4.7),
+    'l': dict(n=36, R=(4.6, 8.1), S=(.26, .52), sweep=(1.8, 3.2), top=(1.1, 3.8), life=(.78, 1.10), gather=4, ring=5.9, shard=56, flash=4.9, dust=560, mist=20, mistR=6.2, floor=5.4, wave=.34, second=17),      # wave = 두 번째 물결이 터지는 때, second = 그때 나오는 나비 수(36마리 가운데)
     'd': dict(n=46, R=(4.6, 9.2), S=(.22, .54), sweep=(1.2, 5.0), top=(1.2, 7.6), life=(.80, 1.20), gather=3, ring=6.8, shard=64, flash=5.6, dust=700, mist=22, mistR=7.0, floor=6.2)}
-TIME = {'u': (-.75, 1.32), 'd': (-.75, 2.07)}                       # 처음·끝 시각
+TIME = {'u': (-.75, 1.32), 'r': (-.75, 1.41), 'e': (-.75, 1.50), 'l': (-.75, 1.80), 'd': (-.75, 2.07)}                       # 처음·끝 시각
+MID = dict(r=.25, e=.5, l=.75)                                       # 가운데 세 등급이 언커먼(0)과 데이사이드(1) 사이 어디쯤인지 (조각 크기·찬 김 두께 같은 자잘한 값)
 BIG_AT, BIG_BREAK, BIG_D, BIG_S = .02, .44, .36, 1.52               # 큰 나비: 나타남, 흩어지기 시작, 흩어지는 시간, 크기(폭 약 8스터드)
 N = {g: int(round((b - a) / DT)) + 1 for g, (a, b) in TIME.items()}
 def tm(g, f): return TIME[g][0] + f * DT
@@ -45,4 +49,4 @@ def big_ang(t):                                                     # 큰 나비
         if t < b: k = (t - a) / (b - a); return x + (y - x) * k * k * (3 - 2 * k)
     return 6.
 def light(g, t):                                                    # 폭발 빛 세기 (몸·바닥에 비치는 푸른 빛)
-    L = lambda t0, a: 0 if t < t0 - 1e-6 else a * (.75 * math.exp(-(t - t0) / .07) + .25 * math.exp(-(t - t0) / .32)); return L(HIT, .16) + L(0, 1.) + (L(BIG_AT, .5) + L(BIG_BREAK, .75) + .30 * ez(t / .1) * (1 - ez((t - .5) / .4)) if g == 'd' else 0)
+    L = lambda t0, a: 0 if t < t0 - 1e-6 else a * (.75 * math.exp(-(t - t0) / .07) + .25 * math.exp(-(t - t0) / .32)); return L(HIT, .16) + L(0, 1.) + (L(BIG_AT, .5) + L(BIG_BREAK, .75) + .30 * ez(t / .1) * (1 - ez((t - .5) / .4)) if g == 'd' else L(GRADE['l']['wave'], .6) if g == 'l' else 0)

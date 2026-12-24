@@ -5,8 +5,11 @@
 --     ~ -0.15        칼 둘레에 모인 나비가 돎 (payload.gather 가 있을 때만)
 --     -0.15 ~ 0      마지막 찌르기가 닿음 → 모인 나비가 모두 적 가슴으로
 --     0              번쩍임 0.09초 + 바늘 빛줄 → 깨진 얼음 고리(끊긴 호)·조각
---     작은 폭발(small)  나비 16마리가 나선으로 퍼지며 날개 끝에서부터 가루로
---     큰 폭발(grand)   큰 나비 한 마리가 날개를 확 펼침 → 0.44초부터 끝에서부터 46마리 떼로 흩어짐
+--     언커먼(small)    나비 16마리가 나선으로 퍼지며 날개 끝에서부터 가루로
+--     레어(rare)       얼음 조각이 위로 솟구치고 22마리가 두 줄기로 꼬이며 솟음 (아래는 좁고 위로 갈수록 넓게)
+--     에픽(epic)       옆으로 기운 얼음 고리가 하나 더 엇갈리고, 28마리가 네 갈래로 갈라짐
+--     레전더리(legend) 기운 고리 + 19마리가 낮고 넓게 → 0.34초에 두 번째 물결: 위쪽 고리·번쩍임과 함께 17마리가 가운데서 솟음
+--     데이사이드(grand) 큰 나비 한 마리가 날개를 확 펼침 → 0.44초부터 끝에서부터 46마리 떼로 흩어짐
 --     끝까지          찬 김과 바닥 서리
 --   날개는 Beam: 주변 빛을 안 받아 밤에도 색이 그대로고, 두 끝 방향으로 진짜 날개처럼 휨. 흩어지는 단계는 그림 띠에 구워 둠(위 → 아래).
 --   켤 때 칼에 스미는 나비·맞힐수록 점점 빛나는 무기 = 아래 Swarm 모듈 (캐릭터 속성 SwarmHits 를 읽음)
@@ -47,13 +50,20 @@ local IMG = {
 }
 
 -- 조정용 (크기·빠르기·나비 수는 견본 숫자라 burst_time.py 에서)
-local LOOK = { Uncommon = "small", Rare = "small", Epic = "small", Legendary = "small", Deicide = "grand" } -- 가운데 등급은 아직 견본이 없어 작은 폭발
+local LOOK = { Uncommon = "small", Rare = "rare", Epic = "epic", Legendary = "legend", Deicide = "grand" } -- 등급 → Data 의 덩어리 이름
 local HIT, BIG_AT, BIG_BREAK, BIG_D, BIG_S = -0.15, 0.02, 0.44, 0.36, 1.52
 local WING_GLOW, BIG_GLOW, SHARD_GLOW = 1.12, 1.45, 1.15 -- 밝기 배율
 local LIGHT_POWER = 1.7
 local FAR = 150 -- 이보다 먼 폭발은 가루·조각을 줄임
 local KEEP, MAX_IDLE = 40, 3 -- 안 쓰는 벌을 두는 시간(초), 등급마다 남겨 두는 수
-local END = { small = 1.35, grand = 2.15 }
+-- 등급마다 다른 값: stop = 벌을 거두는 때, frost = 바닥 서리가 다 사라지는 때, lamp = 등불이 닿는 거리, wide·tall = 터질 때 솟는 김의 넓이·크기, shake = 화면 흔들림
+local KIND = {
+	small = { stop = 1.35, frost = 1.3, lamp = 20, wide = 1.5, tall = 1, shake = 0.34 },
+	rare = { stop = 1.44, frost = 1.39, lamp = 22, wide = 1.76, tall = 1.15, shake = 0.38 },
+	epic = { stop = 1.53, frost = 1.48, lamp = 24, wide = 2.03, tall = 1.3, shake = 0.42 },
+	legend = { stop = 1.85, frost = 1.78, lamp = 26, wide = 2.29, tall = 1.45, shake = 0.46 },
+	grand = { stop = 2.15, frost = 2.05, lamp = 28, wide = 2.55, tall = 1.6, shake = 0.5 },
+}
 
 -- 마을은 화면 전체에 따뜻한 색 보정(255,238,210)이 걸려 파랑이 청록·흰색이 누렇게 보임 → 그만큼 파랗게 당겨 둠
 local WING_TINT, SHARD_TINT = ColorSequence.new(Color3.fromRGB(216, 212, 255)), ColorSequence.new(Color3.fromRGB(188, 216, 255))
@@ -64,6 +74,7 @@ local exp, sin, cos, sqrt, abs, max, min, clamp, floor, pi = math.exp, math.sin,
 local UP = Vector3.yAxis
 local LAMP = V(-0.35, 0.82, 0.45).Unit -- 날개 면의 밝기를 가르는 빛 방향
 local CHEST = V(0, 3.1, 0)
+local WAVE_AT = V(0, 5.6, 0) -- 두 번째 물결이 터지는 자리
 
 local FrostBurst = {}
 
@@ -98,13 +109,15 @@ local function bigFlap(t: number): number -- 큰 나비: 접힘 → 확 펼침 �
 	end
 	return 6
 end
-local function glowAt(grand: boolean, t: number): number -- 폭발 빛 세기
+local function glowAt(grand: boolean, wave: number?, t: number): number -- 폭발 빛 세기
 	local function L(t0: number, a: number): number
 		return if t < t0 then 0 else a * (0.75 * exp(-(t - t0) / 0.07) + 0.25 * exp(-(t - t0) / 0.32))
 	end
 	local v = L(HIT, 0.16) + L(0, 1)
 	if grand then
 		v += L(BIG_AT, 0.5) + L(BIG_BREAK, 0.75) + 0.3 * ease(t / 0.1) * (1 - ease((t - 0.5) / 0.4))
+	elseif wave then
+		v += L(wave, 0.6)
 	end
 	return v
 end
@@ -248,13 +261,16 @@ local function newIce(air: BasePart, k: number, d: { number }, arc: { number }?)
 end
 
 type Rig = {
-	kind: string, grand: boolean, data: any, folder: Folder, base: BasePart, air: BasePart,
+	kind: string, grand: boolean, look: any, wave: number?, data: any, folder: Folder, base: BasePart, air: BasePart,
 	flies: { Fly }, gather: { Fly }, ices: { Ice }, rays: { Ice }, big: { fore: { Wing }, hind: { Wing }, body: Wing }?,
-	burst: { ParticleEmitter }, wingDust: { { e: ParticleEmitter, at: Attachment, d: { number }, fired: boolean } },
+	burst: { ParticleEmitter }, again: { ParticleEmitter }, wingDust: { { e: ParticleEmitter, at: Attachment, d: { number }, fired: boolean } },
 	mist: { { e: ParticleEmitter, at: number, fired: boolean } }, flash: { Flash },
 	floorPart: BasePart, floor: ImageLabel, light: PointLight, offsets: boolean, freed: number, bigOn: boolean,
 }
-local idle: { [string]: { Rig } } = { small = {}, grand = {} }
+local idle: { [string]: { Rig } } = {}
+for kind in KIND do
+	idle[kind] = {}
+end
 
 -- 번쩍임 한 장: 화면을 똑바로 보게 매 장 놓는 Beam (FaceCamera 를 켜면 그림이 좌우로 뒤집힘). (BillboardGui 는 켠 첫 장에 크기 계산이 늦어, 제일 밝은 순간이 반 칸 옆에 찍힘 - 2026-12-24 마을 녹화로 확인)
 type Flash = { beam: Beam, a0: Attachment, a1: Attachment, t0: number, pos: Vector3, size: number, rot: number, near: number }
@@ -268,9 +284,11 @@ end
 local function build(kind: string): Rig
 	local D = DATA[kind]
 	local set = D.set
-	local grand = kind == "grand"
+	local grand, look = kind == "grand", (KIND :: any)[kind]
+	local wave: number? = set.wave -- 두 번째 물결이 터지는 때 (레전더리만)
 	local folder = Instance.new("Folder")
 	folder.Name = "FrostBurstRig"
+	folder:SetAttribute("Kind", kind)
 	local function plate(name: string): BasePart
 		local p = Instance.new("Part")
 		p.Name = name
@@ -281,7 +299,7 @@ local function build(kind: string): Rig
 		return p
 	end
 	local base, air = plate("Ground"), plate("Air")
-	local rig: any = { kind = kind, grand = grand, data = D, folder = folder, base = base, air = air, flies = {}, gather = {}, ices = {}, rays = {}, burst = {}, wingDust = {}, mist = {}, flash = {}, offsets = false, freed = 0, bigOn = false }
+	local rig: any = { kind = kind, grand = grand, look = look, wave = wave, data = D, folder = folder, base = base, air = air, flies = {}, gather = {}, ices = {}, rays = {}, burst = {}, again = {}, wingDust = {}, mist = {}, flash = {}, offsets = false, freed = 0, bigOn = false }
 
 	for i, f in D.fly do
 		rig.flies[i] = newFly(air, f)
@@ -324,9 +342,15 @@ local function build(kind: string): Rig
 	end
 
 	-- 가운데서 터지는 가루 (흰 것·푸른 것)
-	local chest = attach(air, CHEST)
-	for i, tint in { ICE_WHITE, ICE_BLUE } do
-		rig.burst[i] = emitter(chest, { Lifetime = NumberRange.new(0.25, 0.75), Speed = NumberRange.new(set.ring * 0.5, set.ring * 3.2), Drag = 4.6, Acceleration = V(0, -1, 0), Size = dustSize(0.05), Transparency = DUST_FADE, Color = ColorSequence.new(tint), Brightness = 2 })
+	local function pop(at: Vector3, list: { ParticleEmitter }, reach: number)
+		local chest = attach(air, at)
+		for i, tint in { ICE_WHITE, ICE_BLUE } do
+			list[i] = emitter(chest, { Lifetime = NumberRange.new(0.25, 0.75), Speed = NumberRange.new(reach * 0.5, reach * 3.2), Drag = 4.6, Acceleration = V(0, -1, 0), Size = dustSize(0.05), Transparency = DUST_FADE, Color = ColorSequence.new(tint), Brightness = 2 })
+		end
+	end
+	pop(CHEST, rig.burst, set.ring)
+	if wave then
+		pop(WAVE_AT, rig.again, set.ring * 0.75)
 	end
 
 	-- 찬 김: 덩이마다 바깥으로 밀려 나가다 멈춤 (Drag 로 견본의 1 - e^(-3.4q) 와 같은 길)
@@ -354,7 +378,7 @@ local function build(kind: string): Rig
 		puff(m[3], V(0, 0.35 + s * 0.23, 0), V(m[2] * cos(a), 0.6 + s * 0.59, -m[2] * sin(a)), m[4], s * 0.55, s * 1.4, m[6], m[7], 0.57, i)
 	end
 	for i, m in D.puff do
-		local w, z = if grand then 2.55 else 1.5, if grand then 1.6 else 1
+		local w, z = look.wide, look.tall
 		puff(0.01 * i, CHEST, CHEST + V(w * cos(m[1]), m[2], -0.5 * sin(m[1])), 0.42, 1.2 * z, 2.9 * z, m[1], 0.8, 0.6, i + 1)
 	end
 
@@ -362,6 +386,8 @@ local function build(kind: string): Rig
 	table.insert(rig.flash, flashCard(air, 0, CHEST, set.flash, 0, 2.5)) -- 팔이 옆으로 2칸까지 나와 있어 그보다 앞에 (견본 1.7 이면 옆에서 볼 때 팔이 가운데를 덮음)
 	if grand then
 		table.insert(rig.flash, flashCard(air, BIG_BREAK + 0.03, V(0, 6, -0.3), 3.4, 1.2, 1.2))
+	elseif wave then
+		table.insert(rig.flash, flashCard(air, wave, WAVE_AT, 3.2, 0.8, 1.6))
 	end
 
 	-- 바닥 서리
@@ -382,7 +408,7 @@ local function build(kind: string): Rig
 
 	local lamp = Instance.new("PointLight")
 	lamp.Color = Color3.fromRGB(71, 158, 255)
-	lamp.Range = if grand then 28 else 20
+	lamp.Range = look.lamp
 	lamp.Shadows = false
 	lamp.Enabled = false
 	lamp.Parent = attach(air, V(0, 5.2, 0.4))
@@ -810,13 +836,13 @@ local function stepRest(rig: Rig, t: number)
 			m.e:Emit(1)
 		end
 	end
-	local last = if rig.grand then 2.05 else 1.3
+	local last = rig.look.frost
 	if t > 0 then
 		local e = min(1, 0.45 + 0.55 * (1 - exp(-t / 0.05)))
 		rig.floor.Size = UDim2.fromScale(e, e)
 		rig.floor.ImageTransparency = 1 - 0.85 * min(1, t / 0.05) * clamp((last - t) / 0.55, 0, 1)
 	end
-	local b = glowAt(rig.grand, t) * LIGHT_POWER
+	local b = glowAt(rig.grand, rig.wave, t) * LIGHT_POWER
 	rig.light.Enabled = b > 0.02
 	rig.light.Brightness = b
 end
@@ -892,9 +918,9 @@ local function burst(p: any, character: Instance?)
 	local share = if away > FAR or touch then 0.5 else 1
 
 	local lead = p.lead or (max(p.gather or 0, 0) - HIT) -- 터지기 전 시간
-	local life = lead + END[kind]
+	local life = lead + rig.look.stop
 	local ctx = Kit.begin("FrostBurst", life + 0.2, p.timeScale)
-	for _, list in { rig.burst } do
+	for _, list in { rig.burst, rig.again } do
 		for _, e in list do
 			e.TimeScale = ctx.scale
 		end
@@ -913,6 +939,7 @@ local function burst(p: any, character: Instance?)
 
 	local blade = bladeOf(character, air)
 	local fired, broke, done = false, false, false
+	local second = if rig.grand then BIG_BREAK else rig.wave
 	local mine = character ~= nil and Players.LocalPlayer ~= nil and character == Players.LocalPlayer.Character
 	local shake = if mine then 1 else clamp(1 - away / 70, 0, 1) * 0.6
 	local late: number? = nil
@@ -938,11 +965,14 @@ local function burst(p: any, character: Instance?)
 				e:Emit(floor(rig.data.set.dust * 0.45 * dust))
 			end
 			if shake > 0.05 and not p.timeScale then
-				CameraShake.shake((if rig.grand then 0.5 else 0.34) * shake, 0.2)
+				CameraShake.shake(rig.look.shake * shake, 0.2)
 			end
 		end
-		if rig.grand and t >= BIG_BREAK and not broke then
+		if second and t >= second and not broke then -- 큰 나비가 흩어질 때 / 두 번째 물결
 			broke = true
+			for _, e in rig.again do
+				e:Emit(floor(rig.data.set.dust * 0.3 * dust))
+			end
 			if shake > 0.05 and not p.timeScale then
 				CameraShake.shake(0.26 * shake, 0.16)
 			end

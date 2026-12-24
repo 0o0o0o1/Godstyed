@@ -1,13 +1,13 @@
 --!strict
 -- 서리 나비 폭발 눌러 보기 (Studio 플레이에서만, 내 화면에만 보임). 2026-12-24
---   숫자 7 = 언커먼(작은 폭발), 숫자 8 = 데이사이드(큰 나비)
+--   숫자 7 = 언커먼, 8 = 데이사이드(큰 나비), 9 = 레어, 0 = 에픽, - (0 오른쪽) = 레전더리
 --   내 앞 9칸에 회색 허수아비가 서고, 손에 든 무기 둘레에 나비가 모였다가 허수아비에게서 터짐. 허수아비는 4초 뒤 사라짐.
 --   스킬이 실제로 붙으면(피해·맞힌 횟수) 이 모듈은 지워도 됨. FrostBurst 가 Studio 일 때만 불러옴.
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
-local KEYS = { [Enum.KeyCode.Seven] = "Uncommon", [Enum.KeyCode.Eight] = "Deicide" }
+local KEYS = { [Enum.KeyCode.Seven] = "Uncommon", [Enum.KeyCode.Eight] = "Deicide", [Enum.KeyCode.Nine] = "Rare", [Enum.KeyCode.Zero] = "Epic", [Enum.KeyCode.Minus] = "Legendary" }
 local AHEAD = 9
 
 local Preview = {}
@@ -84,7 +84,7 @@ function Preview.start(FrostBurst: any)
 			Preview.show(FrostBurst, grade)
 		end
 	end)
-	print("[서리 나비 폭발] 숫자 7 = 언커먼, 숫자 8 = 데이사이드 (Studio 시험용)")
+	print("[서리 나비 폭발] 숫자 7 = 언커먼, 8 = 데이사이드, 9 = 레어, 0 = 에픽, - = 레전더리 (Studio 시험용)")
 end
 
 return Preview
