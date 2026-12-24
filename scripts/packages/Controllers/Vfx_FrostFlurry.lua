@@ -16,6 +16,7 @@ local os, task = GameClock.os, GameClock.task
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Kit = require(script.Parent.Parent.VfxKit)
@@ -53,6 +54,23 @@ local FAR = 150
 local KEEP, MAX_IDLE = 60, 2
 local SHAKE = { Epic = 0.42, Legendary = 0.55, Deicide = 0.72 }
 local POWER = { Epic = 1, Legendary = 1.18, Deicide = 1.4 } -- 빛·번쩍임 세기
+-- 소리 (2026-12-24 사용자가 고름: 1가 얼음이 돋음 + 2가 유리 와장창, 차오름은 뺌. 직접 만든 소리 scripts/rapier_fx/sound_flurry.py, 설명 docs/handoff/레이피어_소리.md)
+--   찌를 때마다 얼음이 돋는 소리(갈수록 길고 높게), 마지막에 깨지는 소리. 맞으면 바로 뒤에 FrostBurst 의 터지는 소리가 이어짐
+--   때를 미리 아니까 LEAD 만큼 먼저 틀어, 귀에 들리는 때가 번쩍임을 그리는 장과 맞게 함. 찌르는 소리는 파일의 GROW_AT 자리에서 얼음이 돋음(그 앞은 칼바람)
+local SOUNDS = {
+	thrust1 = { id = id(116369366960420), volume = 1, range = 90 },
+	thrust2 = { id = id(117094829115512), volume = 1, range = 95 },
+	thrust3 = { id = id(111451430107983), volume = 1, range = 100 },
+	crash = { id = id(126489550012061), volume = 1, range = 170 }, -- 에픽·레전더리
+	crashGrand = { id = id(73384262854033), volume = 1, range = 190 }, -- 데이사이드: 무게를 더한 것
+}
+local VOICE = { -- 등급마다 크기·빠르기 (빠르기가 낮을수록 굵게)
+	Epic = { thrust = 0.85, thrustSpeed = 1.05, def = SOUNDS.crash, crash = 0.8, crashSpeed = 1.05 },
+	Legendary = { thrust = 0.9, thrustSpeed = 1, def = SOUNDS.crash, crash = 0.85, crashSpeed = 0.97 },
+	Deicide = { thrust = 0.95, thrustSpeed = 0.96, def = SOUNDS.crashGrand, crash = 0.8, crashSpeed = 1 },
+}
+local LEAD, GROW_AT = 0.02, 0.03 -- LEAD = 틀고 나서 들리기까지 (2026-12-25 마을 플레이에서 잼)
+Kit.preloadSounds(SOUNDS)
 -- 마을은 따뜻한 색 보정(255,238,210)이 걸려 있어 그만큼 파랗게 당김
 local ICE_TINT, WING_TINT = ColorSequence.new(Color3.fromRGB(200, 222, 255)), ColorSequence.new(Color3.fromRGB(216, 212, 255))
 local ICE_WHITE, ICE_BLUE = Color3.fromRGB(186, 224, 255), Color3.fromRGB(66, 156, 255)
@@ -373,7 +391,7 @@ local function brighten(p: Piece, glow: number)
 	end
 end
 
-type Run = { rig: Rig, character: Instance?, frame: CFrame, clock: () -> number, broken: boolean, fired: { [any]: boolean }, cancelAt: number?, mine: boolean, share: number, stop: ((boolean) -> ())? }
+type Run = { rig: Rig, character: Instance?, frame: CFrame, clock: () -> number, broken: boolean, fired: { [any]: boolean }, cancelAt: number?, mine: boolean, share: number, stop: ((boolean) -> ())?, voice: { Sound }, cue: number, silent: boolean }
 local runs: { [Instance]: Run } = {}
 
 -- 번쩍임 한 장: 화면을 똑바로 보게 (k = 0~1)
@@ -679,6 +697,49 @@ local function step(run: Run, t: number)
 	rig.light.Brightness = b
 end
 
+---------------------------------------------------------------- 소리
+
+-- 다음에 낼 소리를 그릴 때보다 조금 먼저 틂. 한 장이 늦으면 늦은 만큼 앞을 건너뜀(얼음이 돋는 자리는 안 건너뜀)
+local function stepSound(run: Run, t: number)
+	if run.silent or run.cancelAt then
+		return
+	end
+	local voice = (VOICE :: any)[run.rig.grade]
+	while run.cue <= #QUICK + 1 do
+		local heavy = run.cue > #QUICK
+		local speed = if heavy then voice.crashSpeed else voice.thrustSpeed
+		local before = if heavy then 0 else GROW_AT
+		local late = t - ((if heavy then HEAVY else QUICK[run.cue]) - before / speed - LEAD)
+		if late < 0 then
+			return
+		end
+		local def = if heavy then voice.def else (SOUNDS :: any)["thrust" .. run.cue]
+		run.cue += 1
+		-- 내 것은 화면 전체에, 남의 것은 그 자리에서. 은신한 남의 찌르기는 소리로도 들키지 않게 (깨지는 소리는 터지는 소리처럼 남)
+		if heavy or run.mine or not (run.character and run.character:GetAttribute("Stealthed")) then
+			local at = if run.mine then nil elseif heavy then run.frame * HEART else run.frame.Position
+			table.insert(run.voice, Kit.sound({ id = def.id, volume = def.volume * (if heavy then voice.crash else voice.thrust), speed = speed, range = def.range, startAt = min(late * speed, before) }, at))
+		end
+	end
+end
+local function hush(run: Run) -- 도중에 멈춤: 뚝 끊기지 않게 아주 짧게 줄임
+	for _, s in run.voice do
+		if s.Parent then
+			local tween = TweenService:Create(s, TweenInfo.new(0.07), { Volume = 0 })
+			tween.Completed:Once(function()
+				local holder = s.Parent
+				if holder and holder:IsA("BasePart") then
+					holder:Destroy()
+				else
+					s:Destroy()
+				end
+			end)
+			tween:Play()
+		end
+	end
+	table.clear(run.voice)
+end
+
 ---------------------------------------------------------------- 동작
 
 local function motion(run: Run, character: Model, scale: number)
@@ -736,6 +797,9 @@ local function start(p: any, character: Instance?)
 	local old = character and runs[character]
 	if old then
 		old.cancelAt = old.cancelAt or old.clock()
+		if not old.broken then
+			hush(old)
+		end
 	end
 	local scale = clamp(p.timeScale or 1, 0.02, 1)
 	local began = os.clock()
@@ -743,7 +807,7 @@ local function start(p: any, character: Instance?)
 	local camera = workspace.CurrentCamera
 	local share = if camera and (camera.CFrame.Position - p.origin.Position).Magnitude > FAR then 0.5 elseif UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then 0.6 else 1
 	local run: Run = {
-		rig = rig, character = character, frame = p.origin, broken = false, fired = {}, share = share,
+		rig = rig, character = character, frame = p.origin, broken = false, fired = {}, share = share, voice = {}, cue = 1, silent = p.timeScale ~= nil, -- 느리게 보기는 소리 없이
 		mine = character ~= nil and Players.LocalPlayer ~= nil and character == Players.LocalPlayer.Character,
 		clock = function(): number
 			return (os.clock() - began) * scale
@@ -760,6 +824,7 @@ local function start(p: any, character: Instance?)
 		local t = run.clock()
 		local over = t >= END or (run.cancelAt ~= nil and not run.broken and t > run.cancelAt + 0.8)
 		if not over then
+			stepSound(run, t)
 			local ok, err = pcall(step, run, t)
 			if not ok then
 				warn("[FrostFlurry] " .. tostring(err))
@@ -809,6 +874,7 @@ function FrostFlurry.play(p: any, character: Instance?)
 		local run = character and runs[character]
 		if run and not run.cancelAt and not run.broken then
 			run.cancelAt = run.clock()
+			hush(run)
 			if run.mine then
 				AttackAssist.cancel(character :: Model)
 				AttackSlow.releaseHold()
