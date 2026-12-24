@@ -118,6 +118,9 @@ task.spawn(function()
 		check("접속이 끊기면 사라지고, 돌아오면 다시 맺음", made and gone and again ~= nil and #again == 2)
 		TmpParty._removing(q) for _, x in { p, q } do x:SetAttribute("PartyId", nil) x:SetAttribute("PartySize", nil) x:SetAttribute("FormerPartyId", nil) end
 		end
+		-- 파티가 끊긴 직후에는 서로 공격할 수 없다(PartyUtil) → 남은 보호 시간을 적고 풀어 둔다
+		add(("   파티 끊긴 뒤 공격 보호 %.0f초 남음 → 풀고 시험"):format((p:GetAttribute("FormerPartyUntil") or 0) - workspace:GetServerTimeNow()))
+		for _, x in { p, q } do x:SetAttribute("FormerPartyId", nil) end
 
 		-- 3. 부활
 		local function die(victim, killer)

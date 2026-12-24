@@ -206,11 +206,11 @@ function ReviveFx.play(ground: Vector3, name: string, timeScale: number?)
 	-- 기둥 위로 하늘까지 이어지는 가닥. Beam 은 그림을 다 받기 전에 흰 띠로 보여 기둥과 같은 판으로 만든다
 	local skyHeight = SKY_TOP - SKY_FROM
 	local skyMiddle = ground + Vector3.new(0, SKY_FROM + skyHeight / 2, 0)
-	local sky, skyGui = panel(ctx, "ReviveSky", CFrame.new(skyMiddle), Vector3.new(SKY_WIDE, skyHeight, 0.05), Enum.NormalId.Front, Vector2.new(256, 1024 * skyHeight / TALL), 1.9)
+	local sky, skyGui = panel(ctx, "ReviveSky", CFrame.new(skyMiddle), Vector3.new(SKY_WIDE, skyHeight, 0.05), Enum.NormalId.Front, Vector2.new(256, 1024 * skyHeight / TALL), 1.7)
 	local strands = Instance.new("ImageLabel")
 	strands.BackgroundTransparency = 1
 	strands.Image = IMG.sky
-	strands.ImageColor3 = Color3.fromRGB(255, 208, 140) -- 기둥 윗부분과 같은 짙은 금빛
+	strands.ImageColor3 = Color3.fromRGB(255, 212, 122) -- 기둥 윗부분과 이어지는 금빛 (붉으면 파란 하늘 앞에서 분홍으로 보임)
 	strands.ScaleType = Enum.ScaleType.Tile
 	strands.TileSize = UDim2.new(1, 0, 0, 1024)
 	strands.Size = UDim2.new(1, 0, 1, 1024)
@@ -225,6 +225,8 @@ function ReviveFx.play(ground: Vector3, name: string, timeScale: number?)
 		local flat = Vector3.new(eye.X - middle.X, 0, eye.Z - middle.Z)
 		local thick = math.clamp((eye - ground).Magnitude / FAR, 1, 3)
 		column.Size = Vector3.new(WIDE * thick, TALL, 0.05)
+		-- 낮에는 먼 곳이 안개에 허옇게 묻혀, 멀수록 더 밝게 한다
+		columnGui.Brightness, skyGui.Brightness = 3 * thick, 1.7 * thick
 		if flat.Magnitude > 0.1 then
 			column.CFrame = CFrame.lookAt(middle, middle + flat)
 			sky.CFrame = CFrame.lookAt(skyMiddle, skyMiddle + flat)
@@ -247,7 +249,7 @@ function ReviveFx.play(ground: Vector3, name: string, timeScale: number?)
 				local at = ((1 - u) * canvas + 1024 * slide) / (canvas + 1024)
 				local bottom = math.clamp(u / (0.16 + leave * 0.55), 0, 1)
 				local top = math.clamp((grow * 1.25 - u) / 0.25, 0, 1)
-				local alpha = 0.72 * (1 - leave) * bottom * bottom * top * (1 - u)
+				local alpha = 0.95 * (1 - leave) * bottom * bottom * top * (1 - u)
 				table.insert(points, NumberSequenceKeypoint.new(math.clamp(at, #points * 0.001, 0.999), 1 - alpha))
 			end
 			table.insert(points, NumberSequenceKeypoint.new(1, 1))
