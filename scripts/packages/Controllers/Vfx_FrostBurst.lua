@@ -9,10 +9,12 @@
 --     큰 폭발(grand)   큰 나비 한 마리가 날개를 확 펼침 → 0.44초부터 끝에서부터 46마리 떼로 흩어짐
 --     끝까지          찬 김과 바닥 서리
 --   날개는 Beam: 주변 빛을 안 받아 밤에도 색이 그대로고, 두 끝 방향으로 진짜 날개처럼 휨. 흩어지는 단계는 그림 띠에 구워 둠(위 → 아래).
+--   칼 둘레에 모이는 나비·켤 때 모여드는 나비·마지막 찌르기에 날아드는 나비 = 아래 Swarm 모듈 (캐릭터 속성 SwarmHits 를 읽음)
 --   한 벌(rig)을 만들어 두고 돌려 씀 — 3대마다 터지는 스킬이라 매번 새로 만들면 끊김.
--- payload: { phase = "burst", origin = 때린 사람 CFrame, target = 맞은 자리(가슴), grade = 등급, victim = 맞은 모델?, gather = 칼 둘레에서 도는 시간?, lead = 신호부터 터지기까지?, timeScale? }
+-- payload: { phase = "begin" } = 스킬을 켬 / { phase = "prepare", grade } = 레이피어를 듦 /
+--   { phase = "burst", origin = 때린 사람 CFrame, target = 맞은 자리(가슴), grade = 등급, victim = 맞은 모델?, gather = 칼 둘레에서 도는 시간?, lead = 신호부터 터지기까지?, timeScale? }
 --   게임은 lead = 0 (Skill.SwarmState): 찌르기가 닿았다는 신호가 온 바로 그때 터짐. lead 가 없으면(미리보기) 나비가 날아드는 0.15초부터 나옴
--- 원본: 저장소 scripts/packages/Controllers/Vfx_FrostBurst.lua (Data = Vfx_FrostBurst_Data.lua, Preview = Vfx_FrostBurst_Preview.lua)
+-- 원본: 저장소 scripts/packages/Controllers/Vfx_FrostBurst.lua (Data = Vfx_FrostBurst_Data.lua, Preview = Vfx_FrostBurst_Preview.lua, Swarm = Vfx_FrostBurst_Swarm.lua)
 
 local GameClock = require(game:GetService("ReplicatedStorage").Shared.Util.GameClock) -- 게임 일시정지 동안 멈추는 시간
 local realTask = task -- 그림 받기는 게임이 멈춘 동안에도 계속
@@ -26,6 +28,7 @@ local Kit = require(script.Parent.Parent.VfxKit)
 local CameraShake = require(game:GetService("ReplicatedStorage").Shared.Util.CameraShake)
 local DATA = require(script.Data) :: any
 local seq = Kit.seq
+local swarm: any = nil -- 칼 둘레 나비 (Swarm 모듈, 맨 아래에서 켬)
 
 -- 그림: 저장소 scripts/rapier_fx/game_tex.py, 번호 exports/texture_ids.json RapierFx
 local function id(n: number): string
@@ -519,8 +522,11 @@ local function hold()
 end
 
 -- 미리 불러 두면 첫 폭발에서 끊기지 않고 빠지는 겹도 없음. 그림을 받는 데 몇 초 걸리므로 스킬을 켤 때보다 일찍, 레이피어를 드는 순간이 좋음
-function FrostBurst.prepare(grade: string?)
+function FrostBurst.prepare(grade: string?, character: Instance?)
 	hold()
+	if swarm then
+		swarm.warm(character, grade)
+	end
 	local kind = LOOK[grade or "Uncommon"] or "small"
 	if #idle[kind] == 0 then
 		give(take(kind))
@@ -776,25 +782,27 @@ local function stepIce(rig: Rig, t: number, share: number)
 	end
 end
 
-local function stepRest(rig: Rig, t: number)
+local function drawFlash(f: Flash, k: number, mid: Vector3) -- 번쩍임: 아주 짧게 세 단계 (k = 0~1). mid = 세상 자리
 	local camera = workspace.CurrentCamera
-	for _, f in rig.flash do -- 번쩍임: 아주 짧게 세 단계
-		local k = (t - f.t0) / 0.09
-		local on = k >= 0 and k < 1 and camera ~= nil and ready(IMG.flash)
-		if on then
-			local s = f.size * 2 * (0.62 + 0.6 * sqrt(k))
-			local view = camera.CFrame
-			local a = f.rot + 0.1 * k -- 화면에서 시계 방향으로 돌린 정도
-			local up, right = view.UpVector * cos(a) + view.RightVector * sin(a), view.RightVector * cos(a) - view.UpVector * sin(a)
-			local mid = rig.air.CFrame * f.pos
-			mid += (view.Position - mid).Unit * f.near -- 몸에 묻히지 않게 카메라 쪽으로
-			f.a0.WorldCFrame, f.a1.WorldCFrame = CF(mid + up * (s / 2), -up, -right), CF(mid - up * (s / 2), -up, -right) -- 그림 위 → 아래
-			f.beam.Width0, f.beam.Width1 = s, s
-			f.beam.Transparency = NumberSequence.new(if k < 0.34 then 0 elseif k < 0.67 then 0.15 else 0.62)
-		end
-		if f.beam.Enabled ~= on then
-			f.beam.Enabled = on
-		end
+	local on = k >= 0 and k < 1 and camera ~= nil and ready(IMG.flash)
+	if on then
+		local s = f.size * 2 * (0.62 + 0.6 * sqrt(k))
+		local view = camera.CFrame
+		local a = f.rot + 0.1 * k -- 화면에서 시계 방향으로 돌린 정도
+		local up, right = view.UpVector * cos(a) + view.RightVector * sin(a), view.RightVector * cos(a) - view.UpVector * sin(a)
+		mid += (view.Position - mid).Unit * f.near -- 몸에 묻히지 않게 카메라 쪽으로
+		f.a0.WorldCFrame, f.a1.WorldCFrame = CF(mid + up * (s / 2), -up, -right), CF(mid - up * (s / 2), -up, -right) -- 그림 위 → 아래
+		f.beam.Width0, f.beam.Width1 = s, s
+		f.beam.Transparency = NumberSequence.new(if k < 0.34 then 0 elseif k < 0.67 then 0.15 else 0.62)
+	end
+	if f.beam.Enabled ~= on then
+		f.beam.Enabled = on
+	end
+end
+
+local function stepRest(rig: Rig, t: number)
+	for _, f in rig.flash do
+		drawFlash(f, (t - f.t0) / 0.09, rig.air.CFrame * f.pos)
 	end
 	for _, m in rig.mist do
 		if not m.fired and t >= m.at then
@@ -944,14 +952,38 @@ local function burst(p: any, character: Instance?)
 			give(rig)
 		end
 	end)
+	if swarm and p.lead then -- 게임에서 터짐: 칼 둘레 나비도 여기로 (미리보기는 견본대로 stepGather)
+		swarm.burst(character, at)
+	end
 	return rig
 end
 
 function FrostBurst.play(p: any, character: Instance?)
 	if p.phase == "prepare" then
-		FrostBurst.prepare(p.grade)
+		FrostBurst.prepare(p.grade, character)
+	elseif p.phase == "begin" then
+		hold()
+		if swarm then
+			swarm.cast(character)
+		end
 	elseif p.phase == "burst" then
 		burst(p, character)
+	end
+end
+
+-- 칼 둘레 나비: 켜 두면 스스로 지켜봄 (모든 사람 화면)
+if RunService:IsRunning() then
+	local ok, err = pcall(function()
+		local module: any = require(script.Swarm)
+		module.start({
+			Kit = Kit, DATA = DATA, LOOK = LOOK, IMG = IMG, WING_GLOW = WING_GLOW, ready = ready, back = back, flap = flap, heading = heading,
+			wingBeam = wingBeam, wingCurve = wingCurve, setWing = setWing, setStage = setStage, setRate = setRate, showFly = showFly, newFly = newFly, flashCard = flashCard, drawFlash = drawFlash,
+			emitter = emitter, attach = attach, dustSize = dustSize, DUST_FADE = DUST_FADE, ICE_WHITE = ICE_WHITE, ICE_BLUE = ICE_BLUE,
+		})
+		swarm = module
+	end)
+	if not ok then
+		warn("[FrostBurst] 칼 둘레 나비를 켜지 못함: " .. tostring(err))
 	end
 end
 
