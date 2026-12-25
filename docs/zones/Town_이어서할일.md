@@ -117,7 +117,7 @@
 - 출력 `Workspace.Town2_Warehouse` = Collision 400 · Mesh 81 · Ivy 11 · Props 50. 세우는 순서는 맨 위 "지금 상태". 다음 건물의 본보기: `warehouse_layout.py`·`_build.py`·`_textures.py`·`_mats.py`·`_place.*`·`_ivy*.py`·`_props_build.py`·`_props_place.*`.
 - **새로 쓸 수 있는 소품**: `ServerStorage.Assets.Kit17` (`WP_*` 14가지: 팔레트·짐·손수레·철망 수레·철제 쓰레기 상자·전선 감개·고깔·타이어).
 - 소품 함정: Kit15 `CK_StoveTop` 은 `DR_Burnt` (yaw + 180) 위에 얹는 것 (혼자 놓으면 3.5 뜸). `Town2_Props` 폐차·손상은 CanQuery 꺼짐 → 검사 때 잠깐 켤 것 (`warehouse_props_place.lua` 참고).
-- 로컬 `ROBLOX_API_KEY` 401 (만료) → `upload_luau.py ... --file` 로 rbxmx 만들고 MCP `open_cloud_invoke` (contentType `model/x-rbxm`, 새 버전 = PATCH `/assets/v1/assets/<ID>?updateMask=displayName`).
+- `ROBLOX_API_KEY` 는 **2026-12-26 새로 넣어 다시 됨** (그룹 에셋 읽기·쓰기, 만료 날짜 없음. 60일 안 쓰면 꺼짐 → 열쇠 목록에서 스위치를 껐다 켜기). 또 401 이 나면 → `upload_luau.py ... --file` 로 rbxmx 만들고 MCP `open_cloud_invoke` (contentType `model/x-rbxm`, 새 버전 = PATCH `/assets/v1/assets/<ID>?updateMask=displayName`).
 
 ### ⑦-21 동쪽 램프 입구 (끝 2026-12-20, 사용자 "길이 너무 좁고 차선이 뚝 끊겨 있어")
 - `scripts/town2_ramp_entry.lua` = 에셋 **115849198904349** (`_G.RN_STAGE` 0 되돌리기 / 1 / 2 검사). 새 조각 `Workspace.Town2_RampEntry`, 원래 자리 `ServerStorage.Town2_RampEntryStash`.
