@@ -145,7 +145,13 @@ local function onCharacter(player: Player, character: Model)
 	if not humanoid then
 		return
 	end
-	humanoid.Died:Once(function()
+	-- 죽거나, 죽지 않았는데 몸이 지워졌으면 다시 태어난다 (자동 불러오기를 껐으니 여기서 안 하면 몸 없이 남음)
+	local gone = false
+	local function comeBack()
+		if gone then
+			return
+		end
+		gone = true
 		local delay = Players.RespawnTime
 		if delay > NO_RESPAWN then
 			return
@@ -153,6 +159,12 @@ local function onCharacter(player: Player, character: Model)
 		task.wait(delay)
 		if player.Parent and (player.Character == character or not player.Character) then
 			AvatarBody.spawn(player)
+		end
+	end
+	humanoid.Died:Once(comeBack)
+	character.AncestryChanged:Connect(function()
+		if not character:IsDescendantOf(workspace) then
+			comeBack()
 		end
 	end)
 	-- 자동 불러오기를 끄는 순간에 이미 오고 있던 자기 몸이 늦게 도착했으면 한 번만 다시 부른다.
