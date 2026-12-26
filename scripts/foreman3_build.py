@@ -454,7 +454,6 @@ for i in range(N * 2):
     a, b = rows[i], rows[(i + 1) % (N * 2)]
     bm_.faces.new((a[0], a[1], b[1], b[0]))
 bm_.faces.new([r[0] for r in rows]); bm_.faces.new([r[1] for r in reversed(rows)])
-revolve(LD, [(-0.52, 0.0), (-0.52, 0.56), (-0.80, 0.60), (-0.80, 0.0)], (0, 0.06, 0), (0, 0, 1), 12, 0.05, 2)
 for y in (-0.40, 0.50):
     prism(LP, P_I(0.15, 0.24, 0.045), [(-0.92, y, -0.88), (-0.2, y - 0.02, -0.87), (0.3, y, -0.90), (0.92, y, -0.88)], up=(0, 1, 0), jit=0.012, seed=int(300 + y * 10))
 for x in (-0.80, 0.0, 0.80):
