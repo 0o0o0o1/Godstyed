@@ -404,6 +404,15 @@ function Shots.new(ctx)
 			end
 		end))
 	end
+	-- 샷 2 앞부분: 셔터 코앞, 샷 2 와 같은 쪽
+	local function solveClose()
+		local want = solved.s2.info.side
+		return solve(C + U * riftH * 0.4, candidates({ want, -want }, { 1, 0.3, 2 }, { 0 }, function(side, mul)
+			return function(k)
+				return around(C, side, 11 * mul, riftH * lerp(0.8, 0.64, k), riftH * 0.13)
+			end
+		end))
+	end
 	-- 샷 3: 샷 2 반대쪽 위에서 내려다봄. 보스가 틈을 다 나올 때까지는 틈 앞쪽에 머물고, 그 뒤 옆으로 돎
 	--   (옆에서 보면 틈 판 뒤에 있는 보스가 틈 밖 허공에 비침)
 	local function solve3()
@@ -441,16 +450,24 @@ function Shots.new(ctx)
 			-- 암전 동안 벌써 여기 있음. 화면이 밝아지기 직전에 가림을 한 번 더 봄 (그사이 맵이 불러와짐)
 			if not solved.s2 or (not solved.s2b and now >= T.CUT - 0.1) then
 				solved.s2b = solved.s2 ~= nil
-				solved.s2 = solve2()
+				solved.s2, solved.sc = solve2(), nil
 			end
-			-- 터질 때까지 다가가다, 터지면 밀려났다가 다시 천천히
-			local k = 0.85 * easeInOut((now - T.CUT) / (T.BURST - T.CUT))
-			if now > T.BURST then
-				k = lerp(0.85, 0.5, easeOut((now - T.BURST) / 0.3)) + 0.5 * easeInOut((now - T.BURST - 0.2) / (T.RISE - T.BURST - 0.2))
+			if now < T.BURST then
+				-- 2-가 터지기 전: 낮은 자리에서 셔터를 화면 가득, 조여 들어감. 땅·풀은 카메라가 온 뒤 1초 넘게(약 2.4초까지) 걸려 제 모습이 되므로
+				--   지평선을 아래 검은 띠(화면 1/10) 밑에 둬 땅이 안 보이게 하고, 넓은 샷은 섬광 속에서 컷
+				solved.sc = solved.sc or solveClose()
+				local c = easeInOut((now - T.CUT) / (T.BURST - T.CUT))
+				local eye = spot(solved.sc, c)
+				local fov = fitFov(camera, 42)
+				local ahead = Vector3.new(C.X - eye.X, 0, C.Z - eye.Z).Magnitude
+				local low = Vector3.new(C.X, eye.Y + ahead * math.tan(math.rad(2.5)), C.Z) -- 띠 바로 위에 올 점 (지평선보다 2.5도 위)
+				return eye, aim(eye, low, fov, -0.8), fov, math.rad(1.2 * solved.sc.info.side * (1 - c))
 			end
+			-- 2-나 터지면 넓은 샷: 밀려났다가 다시 천천히 다가감
+			local k = lerp(0.7, 0.35, easeOut((now - T.BURST) / 0.3)) + 0.65 * easeInOut((now - T.BURST - 0.2) / (T.RISE - T.BURST - 0.2))
 			local eye = spot(solved.s2, k)
 			local fov = fitFov(camera, 52)
-			local settle = 1 - easeOut((now - T.CUT) / (T.RISE - T.CUT))
+			local settle = 1 - easeOut((now - T.BURST) / (T.RISE - T.BURST))
 			return eye, aim(eye, C + U * riftH * 0.48, fov, 0), fov, math.rad(2.5 * solved.s2.info.side * settle)
 		elseif now < T.HERO then
 			solved.s3 = solved.s3 or solve3()
