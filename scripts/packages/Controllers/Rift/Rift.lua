@@ -1309,7 +1309,7 @@ function Rift.run(api, pos: Vector3, profile)
 			flash.BackgroundTransparency = 0.15
 			tween(flash, 0.25, { BackgroundTransparency = 1 })
 		end)
-		r.depth.pull = now >= T.BURST + 0.35 and now < T.RISE + 0.25 -- 쇳조각은 보스가 틈을 막기 전까지만
+		r.depth.pull = now >= T.BURST + 0.35 and now < T.RISE -- 쇳조각은 보스가 나오는 컷 전까지만
 		if phase.burst then
 			for _, w in r.smokeWalls do
 				w:update(now - T.BURST)
@@ -1322,6 +1322,9 @@ function Rift.run(api, pos: Vector3, profile)
 		updateRift(r, now)
 
 		once("warmDone", T.RISE, now, warm.clear)
+		once("shardsGone", T.RISE, now, function()
+			r.depth:clearShards() -- 샷이 바뀌는 순간에 치움 (판 앞에 떠 있어 걸어 나오는 보스 몸 앞에 보임)
+		end)
 
 		-- ③ 보스가 비집고 나옴
 		if now >= T.RISE and model == nil then

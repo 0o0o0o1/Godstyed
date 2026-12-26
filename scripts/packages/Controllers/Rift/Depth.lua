@@ -127,6 +127,10 @@ function Depth:off()
 	for _, e in self.embers do
 		e.label.ImageTransparency = 1
 	end
+	self:clearShards()
+end
+
+function Depth:clearShards()
 	for _, s in self.shards do
 		s.part:Destroy()
 	end
