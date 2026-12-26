@@ -13,3 +13,6 @@ exports/*
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# 보스 연출 세션 Studio 잠금
+.studio-lock/
