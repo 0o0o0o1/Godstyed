@@ -398,6 +398,22 @@ HEAD_R = Matrix.Rotation(math.radians(6), 3, 'Y') @ Matrix.Rotation(math.radians
 finish(M_HEAD, lambda p: HEAD_R @ (p * 1.10) + HEAD_C, "Head__")
 
 
+# ---- 틀에 박힌 리벳 (몇 개는 빠져 나감) ----
+def rivets(p, q, n, count, off):
+    p = V(p); q = V(q); n_ = V(n).normalized()
+    for i in range(count):
+        if RND.random() < 0.18:
+            continue
+        c = p.lerp(q, (i + 0.6) / (count + 0.2)) + n_ * off
+        prism(RU, [(math.cos(2 * math.pi * k / 5) * 0.026, math.sin(2 * math.pi * k / 5) * 0.026) for k in range(5)], [c - n_ * 0.03, c + n_ * 0.022], up=(0.3, 0.5, 0.8))
+for sx in (-1, 1):
+    rivets(S(sx, FK), S(sx, FT), (0, -1, 0.1), 8, 0.06)
+    rivets(S(sx, FB), S(sx, FK), (0, -1, -0.4), 5, 0.06)
+    rivets(S(sx, BK), S(sx, BT), (0, 1, 0), 7, 0.06)
+rivets(S(1, FK), S(1, BK), (1, 0, 0), 9, 0.068)
+rivets(S(1, FT), S(1, BT), (1, 0, 0), 8, 0.068)
+rivets(S(-1, BK), S(1, BK), (0, 1, 0), 9, 0.058)
+
 # ---- 운전실 전체: 큰 찌그러짐 → 앞으로 숙이고 왼쪽(+x)으로 기울임 ----
 DENTS = (((1.10, -0.55, -0.05), 0.62, (-0.24, 0.10, 0.05)), ((-1.05, 0.55, 0.0), 0.55, (0.17, -0.08, 0.0)),
          ((0.45, 0.95, 1.95), 0.75, (0.0, -0.20, -0.20)), ((-0.50, -1.0, 2.05), 0.62, (0.02, 0.10, -0.20)),

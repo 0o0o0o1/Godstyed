@@ -1174,7 +1174,8 @@
   "cinderbrand_uncommon": "129218818998220",
   "cinderbrand_rare": "117825692495496",
   "cinderbrand_epic": "104987344420659",
-  "cinderbrand_common": "120608584293992"
+  "cinderbrand_common": "120608584293992",
+  "Foreman3": "77250386369920"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -2375,6 +2376,38 @@
   },
   "RoarWall4": {
    "Id": "124100150277079"
+  }
+ },
+ "Foreman3": {
+  "Cab": {
+   "Color": "112252491880541",
+   "Normal": "93018912194115",
+   "Roughness": "138700918321370",
+   "Metalness": "103011158938021"
+  },
+  "Chassis": {
+   "Color": "88827338544867",
+   "Normal": "96620387621854",
+   "Roughness": "105234886759146",
+   "Metalness": "106758958324232"
+  },
+  "Boom": {
+   "Color": "116594089204601",
+   "Normal": "132756020757358",
+   "Roughness": "118510157389296",
+   "Metalness": "92451907165089"
+  },
+  "Legs": {
+   "Color": "110493274000681",
+   "Normal": "134072470204272",
+   "Roughness": "98445544452534",
+   "Metalness": "126116783177158"
+  },
+  "Man": {
+   "Color": "114012747143240",
+   "Normal": "100704087885905",
+   "Roughness": "70410784013402",
+   "Metalness": "91699198509063"
   }
  }
 }
