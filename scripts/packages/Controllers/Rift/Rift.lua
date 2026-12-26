@@ -60,7 +60,7 @@ local SHARD_W, SHARD_PITCH = 23 * 0.82, 30 * 0.78 / 16
 local SHUTTER_VARIANTS = { "Shop_Shutter_GreyRust", "Shop_Shutter_GreyRust1", "Shop_Shutter_GreyRust2", "Shop_Shutter_GreyRust3" }
 local BURST_SLATS = { "SlatBent", "SlatFolded", "SlatTorn", "SlatTwisted" }
 local SCRAPS = { "Scrap1", "Scrap2", "Scrap3", "Scrap1", "Bolt" }
-local SHUTTER_COLOR = Color3.fromRGB(150, 148, 142) -- 맵 셔터 Shop_Ground_Shutter_Metal 과 같은 색
+local SHUTTER_COLOR = Color3.fromRGB(112, 128, 146) -- 맵 셔터(150,148,142)보다 차갑게: 따뜻한 햇빛을 정면으로 받으면 나무판처럼 보였음 (2026-12-26)
 
 local function shardTemplates(): Instance?
 	local a = ReplicatedStorage:FindFirstChild("Assets")
@@ -241,7 +241,7 @@ local function buildRift(parent: Instance, base: Vector3, L: Vector3, size: Vect
 		local p = shard(src, mesh, sx, sy, 1, "Shop_Shutter_GreyRust3", parent)
 		if p then
 			p.Name = name
-			p.Color = Color3.fromRGB(118, 116, 112) -- 틀은 판보다 어둡게
+			p.Color = Color3.fromRGB(88, 100, 114) -- 틀은 판보다 어둡게
 			p.CFrame = home
 		else
 			p = part(name, { Size = size, CFrame = home, Color = FRAME, Material = Enum.Material.Metal, Transparency = 1, CastShadow = true }, parent)
@@ -914,9 +914,6 @@ function Rift.run(api, pos: Vector3, profile)
 			end
 		end
 		table.clear(bossParts)
-		if model and model.Parent then
-			model:SetAttribute("FxHidden", nil)
-		end
 	end
 	local bossHead = F + U * 17
 
@@ -975,6 +972,7 @@ function Rift.run(api, pos: Vector3, profile)
 	local title = buildTitle(lb.gui, string.upper(workspace:GetAttribute(ATTR.NAME) or "BOSS"), profile.kicker or "BOSS", profile.tagline or "")
 
 	local warm = warmUp(lb.gui, temp)
+	local grade = nil -- 연출 샷 동안의 톤 (profile.grade), 암전 뒤에서 켜고 끔
 	local coverIn, coverAt, backAt = T.CUT - COVER_IN, T.CUT - COVER_AT, T.BACK + BACK_FADE
 	local trauma = 0
 	local fovPunch = 0
@@ -1033,6 +1031,7 @@ function Rift.run(api, pos: Vector3, profile)
 		end
 		if model and model.Parent then
 			model:SetAttribute("Alerted", nil)
+			model:SetAttribute("FxHidden", nil) -- 잔상은 연출 내내 꺼 둠 (재질을 덮음, 2026-12-26)
 		end
 		revealAll()
 		camera.CameraType = Enum.CameraType.Custom
@@ -1051,6 +1050,9 @@ function Rift.run(api, pos: Vector3, profile)
 		end
 		temp:Destroy()
 		lb.gui:Destroy()
+		if grade then
+			grade:Destroy()
+		end
 		-- 균열은 조금 더 남았다 닫힘
 		task.delay(1.5, function()
 			if live == r then
@@ -1079,6 +1081,14 @@ function Rift.run(api, pos: Vector3, profile)
 		end
 		local realDt = math.clamp(now - lastNow, 0, 0.1)
 		lastNow = now
+
+		-- 연출 도중 다른 코드가 켠 화면도 숨김 (끝나면 같이 다시 켬)
+		if phase.hold and now >= (st.nextHide or 0) then
+			st.nextHide = now + 0.1
+			for _, g in api.hideHud() do
+				table.insert(hidden, g)
+			end
+		end
 
 		-- 소리
 		if not musicStarted and now >= music.at then
@@ -1133,6 +1143,9 @@ function Rift.run(api, pos: Vector3, profile)
 		end)
 		once("cover", coverAt, now, function()
 			lb.fade.BackgroundTransparency = 0
+			if profile.grade then -- 세게 하면 틈 속·셔터가 까맣게 뭉개짐
+				grade = create("ColorCorrectionEffect", profile.grade, camera)
+			end
 			for _, s in r.slats do
 				s.part.Transparency = 0
 				if s.groove then
@@ -1262,14 +1275,9 @@ function Rift.run(api, pos: Vector3, profile)
 				model:PivotTo(startPivot:Lerp(finalPivot, k) * CFrame.new(wobble, 0, 0))
 			end
 			-- 판(균열 평면) 뒤 부위는 숨김 → 판을 지나며 나타남. 틈 속은 그림이 불투명이라 안 보이고, 틈 밖으로 비치는 것만 막음
-			local hrp = model:FindFirstChild("HumanoidRootPart")
 			for _, p in if walked then {} else bossParts do
 				local s = (p.Position - C):Dot(L)
 				p.LocalTransparencyModifier = math.clamp(1 - (s + 0.3) / 1.8, 0, 1)
-			end
-			-- 몸 중심이 판을 넘으면 잔상·잔해를 다시 켬
-			if hrp and (hrp.Position - C):Dot(L) > 2 and model:GetAttribute("FxHidden") then
-				model:SetAttribute("FxHidden", nil)
 			end
 			if x >= 1 and not walked and walkTrack and walkTrack.IsPlaying then
 				walkTrack:Stop(0.3)
@@ -1311,6 +1319,9 @@ function Rift.run(api, pos: Vector3, profile)
 			lb.fade.BackgroundTransparency = 0
 			lb.top.Size, lb.bottom.Size = UDim2.fromScale(1, 0), UDim2.fromScale(1, 0)
 			trauma, fovPunch = 0, 0
+			if grade then
+				grade.Enabled = false
+			end
 		end)
 		once("backShow", T.BACK + BACK_HOLD, now, function()
 			tween(lb.fade, math.max(0.1, T.DONE - T.BACK - BACK_HOLD - 0.04), { BackgroundTransparency = 1 }, Enum.EasingStyle.Sine)

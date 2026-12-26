@@ -381,9 +381,6 @@ function Walk:step(now: number, _dt: number)
 	if self.mist and self.mist.Enabled and s > 1 then
 		self.mist.Enabled = false
 	end
-	if s > 4 and model:GetAttribute("FxHidden") then
-		model:SetAttribute("FxHidden", nil) -- 잔상·잔해는 몸이 다 나온 뒤
-	end
 
 	-- 두 손으로 벌림: 안쪽 → 가장자리, 힘주며 떨림
 	local pull = clamp01((t - 0.15) / (PRY - 0.1))
