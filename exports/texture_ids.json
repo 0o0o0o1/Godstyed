@@ -1057,7 +1057,8 @@
   "RiftShots": "100083390047200",
   "RiftRoar": "82286883979342",
   "RiftAll": "95167490862631",
-  "RiftDepthPatch": "128773935545855"
+  "RiftDepthPatch": "128773935545855",
+  "BossAssemble": "89817924711358"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -1177,7 +1178,8 @@
   "cinderbrand_rare": "117825692495496",
   "cinderbrand_epic": "104987344420659",
   "cinderbrand_common": "120608584293992",
-  "Foreman3": "77250386369920"
+  "Foreman3": "77250386369920",
+  "CraneScrap": "77552512373767"
  },
  "WreckHatch": {
   "WreckHatchBurnt": {
@@ -2430,6 +2432,14 @@
   },
   "BurstSpark": {
    "Id": "94129505217977"
+  }
+ },
+ "CraneScrap": {
+  "Scrap": {
+   "Color": "92588993796441",
+   "Normal": "112495940592788",
+   "Roughness": "79765579603679",
+   "Metalness": "75818115007962"
   }
  },
  "BossRiftDepth": {

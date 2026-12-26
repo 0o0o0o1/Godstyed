@@ -13,7 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config.LightingConfig)
 local PlaceConfig = require(ReplicatedStorage.Shared.Config.PlaceConfig)
 
 local BOSS_CLOCK = 21 -- 낮에 보스가 나오면 옮겨 갈 밤 시각
-local BOSS_JUMP_AT = 1.3 -- 등장 연출 시작 뒤 이만큼에 시각을 옮김 (화면이 암전된 1.25~1.6초 사이 → 해가 튀는 것이 안 보임)
+local BOSS_JUMP_BEFORE_CUT = 0.3 -- 등장 연출의 CUT(암전 끝) 이만큼 전에 시각을 옮김 (화면이 암전된 0.35초 사이 → 해가 튀는 것이 안 보임). 상가 1.3초, 공장 0.9초
 local BOSS_RETURN = 5 -- 보스를 잡은 뒤 하루(24시간)를 이 초에 도는 빠르기로 아침까지 흘러감
 
 local LightingService = {}
@@ -120,7 +120,8 @@ local function runDayNight()
 	-- 해·달 자리가 튀는 순간이 등장 연출의 암전 뒤에 숨게
 	local function hiddenNow(): boolean
 		local start = workspace:GetAttribute(BossEventConfig.ATTR.START)
-		return type(start) ~= "number" or workspace:GetServerTimeNow() >= start + BOSS_JUMP_AT
+		local cut = BossEventConfig.profileFor(workspace:GetAttribute(BossEventConfig.ATTR.ID)).T.CUT -- 보스마다 다름
+		return type(start) ~= "number" or workspace:GetServerTimeNow() >= start + cut - BOSS_JUMP_BEFORE_CUT
 	end
 	local function updatePhase()
 		Lighting:SetAttribute("DayPhase", if not bossOut() and isDay(cfg, Lighting.ClockTime) then "Day" else "Night")
