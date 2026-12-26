@@ -1447,6 +1447,7 @@ function Rift.run(api, pos: Vector3, profile)
 			if grade then
 				grade.Enabled = false
 			end
+			call("Roar", "leave")
 		end)
 		once("backShow", T.BACK + BACK_HOLD, now, function()
 			tween(lb.fade, math.max(0.1, T.DONE - T.BACK - BACK_HOLD - 0.04), { BackgroundTransparency = 1 }, Enum.EasingStyle.Sine)

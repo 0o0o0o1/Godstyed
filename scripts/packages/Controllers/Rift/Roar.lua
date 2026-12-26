@@ -7,6 +7,7 @@
 -- 포효: 동작은 그대로 두고 관절 C0 에 덧댐 (얼굴을 카메라 쪽으로, 몸을 두 번 내밀며 떪) + 충격파·땅 먼지·파편·흔들림
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 
 local IMG = require(ReplicatedStorage.Shared.Config.BossEventConfig).IMAGES
@@ -29,6 +30,11 @@ local RIFT_COLOR = Color3.fromRGB(88, 34, 22) -- 틈이 열린 뒤 균열 빛 (�
 local RIFT_BURST_COLOR = Color3.fromRGB(120, 66, 44) -- 터지는 순간의 빛
 local RIFT_RANGE = 34
 local KEY_BRIGHTNESS = 0.9 -- 재질을 읽히게 하는 중립색 빛
+-- 카메라가 멀리 건너뛰면 그 자리의 PointLight·SpotLight 가 연출이 끝나도록 안 그려져 보스가 까맣게 나옴 (상가 1,400 스터드에서 매번, 70 스터드에서는 정상. 2026-12-26)
+-- → 멀 때만 주변광을 올림 (바로 적용되고 재질도 읽힘). 보스가 나올 때 서서히 올리고 암전 뒤에서 되돌림
+local FAR_JUMP = 350
+local FAR_AMBIENT, FAR_OUTDOOR = Color3.fromRGB(130, 112, 94), Color3.fromRGB(210, 182, 150)
+local FAR_TIME = 2 -- 올리는 데 걸리는 초
 
 local AIM = 0.85 -- 얼굴을 카메라로 돌리는 정도 (남는 만큼 원래 젖힘·떨림)
 local AIM_MAX = math.rad(62)
@@ -120,6 +126,9 @@ function Roar:grade(dt: number)
 		rift.light.Range = self.riftFrom.range + (RIFT_RANGE - self.riftFrom.range) * self.riftK
 	end
 	local model = ctx.model
+	if model and model.Parent and not self.left then
+		self:fill(dt)
+	end
 	if not model or not model.Parent or self.graded then
 		return
 	end
@@ -136,6 +145,35 @@ function Roar:grade(dt: number)
 	local from = F + L * 30 - R * 14 + U * 22
 	local p = holder("RoarKey", CFrame.lookAt(from, F + U * 11), Vector3.new(0.2, 0.2, 0.2), ctx.temp)
 	self.key = create("SpotLight", { Color = Color3.fromRGB(255, 240, 222), Face = Enum.NormalId.Front, Angle = 50, Range = 58, Brightness = KEY_BRIGHTNESS, Shadows = false }, p)
+end
+
+-- 멀리서 보는 플레이어: 주변광으로 몸을 밝힘
+function Roar:fill(dt: number)
+	local ctx = self.ctx
+	local amb = self.amb
+	if not amb then
+		if (ctx.savedCf.Position - ctx.F).Magnitude < FAR_JUMP then
+			self.left = true
+			return
+		end
+		amb = { k = 0, Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient }
+		self.amb = amb
+	end
+	if amb.k < 1 then
+		amb.k = math.min(1, amb.k + dt / FAR_TIME)
+		local k = smooth(0, 1, amb.k)
+		Lighting.Ambient = amb.Ambient:Lerp(FAR_AMBIENT, k)
+		Lighting.OutdoorAmbient = amb.OutdoorAmbient:Lerp(FAR_OUTDOOR, k)
+	end
+end
+
+-- 암전 뒤(또는 정리할 때) 주변광 되돌리기
+function Roar:leave()
+	self.left = true
+	if self.amb then
+		Lighting.Ambient, Lighting.OutdoorAmbient = self.amb.Ambient, self.amb.OutdoorAmbient
+		self.amb = nil
+	end
 end
 
 ---------------------------------------------------------------- 자세
@@ -358,6 +396,7 @@ function Roar:cleanup()
 		self.conn:Disconnect()
 		self.conn = nil
 	end
+	self:leave()
 	self:releaseJoints()
 	for _, l in self.lights do
 		if l.inst.Parent then
