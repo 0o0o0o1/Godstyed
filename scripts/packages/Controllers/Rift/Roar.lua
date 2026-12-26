@@ -10,8 +10,23 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local IMG = require(ReplicatedStorage.Shared.Config.BossEventConfig).IMAGES
-local SMOKE_RING = "rbxassetid://124521428851491" -- 바닥 연기 고리 8x8 (VfxKit.SMOKE.ring 과 같음)
-local SMOKE_WISP = "rbxassetid://89179403504248" -- 옆에서 본 낮은 연기 8x8 (VfxKit.SMOKE.wisp)
+-- 먼지 벽 플립북 (2026-12-26, 저장소 scripts/vfx_boss_roar.py 3D 유체 시뮬레이션, 그룹 소유). 두 번 내지르는 것(0초·SURGE)까지 한 장면이라 이음매가 없음
+--   카메라가 낮아 바닥 고리는 안 보였음 → 보스 뒤에 세운 판 하나에 충격파가 땅을 훑으며 먼지를 말아 올리는 모습을 통째로 재생
+local WALL = {
+	"rbxassetid://117609855561518",
+	"rbxassetid://136980591702373",
+	"rbxassetid://75960810220988",
+	"rbxassetid://124100150277079",
+}
+local WALL_CELL = Vector2.new(512, 256) -- 시트 한 장 = 2열 x 4행
+local WALL_CELLS = 32
+local WALL_TIME = 1.7 -- 시뮬레이션 길이 (바꾸면 SURGE 와 어긋남)
+-- 겹 (모두 카메라 쪽을 봄). back = 보스에서 카메라 반대쪽으로 스터드
+local WALL_LAYERS = {
+	{ back = 21, size = Vector2.new(116, 58), alpha = 1, delay = 0 }, -- 큰 벽: 비스듬히 선 균열 판(끝이 뒤로 19)보다 뒤
+	{ back = -8, size = Vector2.new(62, 13), alpha = 0.8, delay = 0.05, flip = true }, -- 발 앞을 훑고 지나가는 낮은 먼지 (납작하게, 다리만 스침)
+}
+local WALL_COLOR = Color3.fromRGB(196, 203, 210) -- 밤의 주황빛을 받아 살구색으로 뜨지 않게
 
 local BODY_LIGHT = 0.3 -- 몸의 빛 색 배율
 local FACE_LIGHT = 0.7 -- 얼굴 빛은 조금만 줄임
@@ -19,7 +34,6 @@ local RIFT_COLOR = Color3.fromRGB(88, 34, 22) -- 틈이 열린 뒤 균열 빛 (�
 local RIFT_BURST_COLOR = Color3.fromRGB(120, 66, 44) -- 터지는 순간의 빛
 local RIFT_RANGE = 34
 local KEY_BRIGHTNESS = 0.9 -- 재질을 읽히게 하는 중립색 빛
-local DUST = Color3.fromRGB(132, 124, 114)
 
 local AIM = 0.85 -- 얼굴을 카메라로 돌리는 정도 (남는 만큼 원래 젖힘·떨림)
 local AIM_MAX = math.rad(62)
@@ -70,10 +84,10 @@ local function holder(name: string, cf: CFrame, size: Vector3, parent: Instance)
 end
 
 function Roar.new(ctx)
-	local self = setmetatable({ ctx = ctx, lights = {}, joints = {}, rings = {}, chips = {} }, Roar)
+	local self = setmetatable({ ctx = ctx, lights = {}, joints = {}, chips = {} }, Roar)
 
 	-- 그림 미리 받기: 화면에 실제로 그려져야 불러와지므로 거의 투명하게 띄워 둠 (첫 실행에 비어 보이지 않게)
-	for i, id in { SMOKE_RING, SMOKE_WISP, IMG.wisp, IMG.glow } do
+	for i, id in { WALL[1], WALL[2], WALL[3], WALL[4], IMG.glow } do
 		create("ImageLabel", {
 			Name = "RoarPreload" .. i,
 			Size = UDim2.fromOffset(4, 4),
@@ -189,38 +203,63 @@ end
 
 ---------------------------------------------------------------- 충격파·먼지·파편
 
--- 바닥 연기 고리 (평평한 판 플립북 + 바깥으로 밀려 나가는 낮은 연기)
-function Roar:groundWave(radius: number, count: number, duration: number)
+-- 먼지 벽: 시트마다 라벨 두 장(이번 칸·다음 칸)을 고정해 두고 투명도로만 섞음 (재생 중 Image 를 바꾸면 비어 보임)
+function Roar:buildWall()
 	local ctx = self.ctx
-	local ground = ctx.F + ctx.U * 0.1
-	local size = radius * 2 / 0.9
-	local p = holder("RoarRing", CFrame.new(ground) * CFrame.Angles(0, math.random() * math.pi * 2, 0), Vector3.new(size, 0.05, size), ctx.temp)
-	local gui = create("SurfaceGui", { Face = Enum.NormalId.Top, LightInfluence = 0.8, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(512, 512), ZOffset = 1 }, p)
-	local label = create("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = SMOKE_RING, ImageColor3 = DUST, ImageTransparency = 0.15, ImageRectSize = Vector2.new(128, 128) }, gui)
-	table.insert(self.rings, { label = label, t = 0, dur = duration })
-	for k = 1, count do
-		local ang = (k + (math.random() - 0.5) * 0.9) / count * math.pi * 2
-		local dir = Vector3.new(math.cos(ang), 0, math.sin(ang))
-		local s = radius * (0.26 + math.random() * 0.2)
-		local from = ground + dir * radius * (0.16 + math.random() * 0.12) + ctx.U * s * 0.36
-		local e = create("ParticleEmitter", {
-			Texture = SMOKE_WISP,
-			FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8,
-			FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
-			Color = ColorSequence.new(DUST),
-			LightEmission = 0,
-			LightInfluence = 0.8,
-			Size = ns({ { 0, s * 0.7 }, { 1, s * 1.3 } }),
-			Transparency = ns({ { 0, 0.2 }, { 0.6, 0.45 }, { 1, 1 } }),
-			Lifetime = NumberRange.new(duration * 0.8, duration * 1.1),
-			Speed = NumberRange.new(radius * 2, radius * 2.9),
-			Drag = 2.6,
-			SpreadAngle = Vector2.new(8, 4),
-			EmissionDirection = Enum.NormalId.Front,
-			Rotation = NumberRange.new(-5, 5),
-			Rate = 0,
-		}, holder("RoarDust", CFrame.lookAt(from, from + dir), Vector3.new(0.2, 0.2, 0.2), ctx.temp))
-		e:Emit(1)
+	local U = ctx.U
+	local cam = ctx.camera.CFrame.Position - ctx.F
+	local toCam = Vector3.new(cam.X, 0, cam.Z).Unit
+	-- 그림 속 주황빛은 왼쪽 = 균열이 보이는 쪽. 균열이 화면 오른쪽이면 좌우로 뒤집음
+	local riftRight = (ctx.C - ctx.F):Dot(ctx.camera.CFrame.RightVector) > 0
+	self.wall = {}
+	for _, info in WALL_LAYERS do
+		local at = ctx.F - toCam * info.back + U * (info.size.Y / 2 - 0.4)
+		local p = holder("RoarWall", CFrame.lookAt(at, at + toCam), Vector3.new(info.size.X, info.size.Y, 0.05), ctx.temp)
+		local gui = create("SurfaceGui", {
+			Face = Enum.NormalId.Front,
+			LightInfluence = 0.7,
+			SizingMode = Enum.SurfaceGuiSizingMode.FixedSize,
+			CanvasSize = Vector2.new(1024, 512),
+			ResetOnSpawn = false,
+		}, p)
+		local flip = riftRight ~= (info.flip == true)
+		local layer = { info = info, flip = flip, sheets = {} }
+		for i, id in WALL do
+			layer.sheets[i] = {}
+			for k = 1, 2 do
+				layer.sheets[i][k] = create("ImageLabel", {
+					BackgroundTransparency = 1,
+					Size = UDim2.fromScale(1, 1),
+					Image = id,
+					ImageColor3 = WALL_COLOR,
+					ImageTransparency = 1,
+					ImageRectSize = if flip then Vector2.new(-WALL_CELL.X, WALL_CELL.Y) else WALL_CELL,
+				}, gui)
+			end
+		end
+		table.insert(self.wall, layer)
+	end
+end
+
+function Roar:updateWall(u: number)
+	for _, layer in self.wall or {} do
+		local x = math.clamp((u - layer.info.delay) / WALL_TIME, 0, 1) * (WALL_CELLS - 1)
+		local cell = math.min(math.floor(x), WALL_CELLS - 2)
+		local f = x - cell
+		for i, pair in layer.sheets do
+			for k, label in pair do
+				-- k = 1 은 짝수 칸, 2 는 홀수 칸을 맡음 → 한 칸이 떠 있는 동안 라벨이 바뀌지 않음
+				local c = if cell % 2 == k - 1 then cell else cell + 1
+				local w = if c == cell then 1 - f else f
+				if c // 8 == i - 1 then
+					local inSheet = c % 8
+					label.ImageRectOffset = Vector2.new((inSheet % 2 + (if layer.flip then 1 else 0)) * WALL_CELL.X, (inSheet // 2) * WALL_CELL.Y)
+					label.ImageTransparency = 1 - layer.info.alpha * w ^ 0.7 -- 두 겹이 겹칠 때 옅어지지 않게 (반반일 때 0.62씩)
+				else
+					label.ImageTransparency = 1
+				end
+			end
+		end
 	end
 end
 
@@ -256,41 +295,6 @@ function Roar:throwChips(count: number)
 	end
 end
 
--- 발밑에서 솟아 몸 뒤·옆으로 밀려 나가는 흙먼지 (아래 이름 띠 위로 보이게 높이 솟음)
-function Roar:dustBurst(count: number, power: number)
-	local ctx = self.ctx
-	for k = 1, count do
-		local ang = (k + math.random() * 0.8) / count * math.pi * 2
-		local dir = Vector3.new(math.cos(ang), 0, math.sin(ang))
-		if dir:Dot(ctx.L) > 0.2 then
-			continue -- 앞쪽 먼지는 몸을 덮으므로 바닥 연기만 (groundWave)
-		end
-		local from = ctx.F + dir * (7 + math.random() * 4) + ctx.U * 2.5
-		local up = 0.35 + math.random() * 0.6
-		local s = power * (0.6 + math.random() * 0.7) -- 크기·빠르기를 들쭉날쭉하게 (고르면 동글동글한 공처럼 보임)
-		local e = create("ParticleEmitter", {
-			Texture = IMG.wisp,
-			FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4,
-			FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
-			Color = ColorSequence.new(DUST),
-			LightEmission = 0,
-			LightInfluence = 0.55,
-			Size = ns({ { 0, 3 * s, s }, { 0.3, 9 * s, 2.5 * s }, { 1, 17 * s, 4 * s } }),
-			Squash = ns({ { 0, -0.5 }, { 1, -0.2 } }), -- 옆으로 퍼진 모양
-			Transparency = ns({ { 0, 0.5 }, { 0.12, 0.45 }, { 0.5, 0.78 }, { 1, 1 } }),
-			Lifetime = NumberRange.new(0.8, 1.4),
-			Speed = NumberRange.new(16 * s, 58 * s),
-			Drag = 3,
-			SpreadAngle = Vector2.new(24, 18),
-			EmissionDirection = Enum.NormalId.Front,
-			Rotation = NumberRange.new(-25, 25),
-			RotSpeed = NumberRange.new(-20, 20),
-			Rate = 0,
-		}, holder("RoarBurst", CFrame.lookAt(from, from + dir + ctx.U * up), Vector3.new(0.2, 0.2, 0.2), ctx.temp))
-		e:Emit(3)
-	end
-end
-
 -- 얼굴에서 카메라 쪽으로 뿜어지는 바람 줄기 (유리 공 일그러짐은 뒤의 균열 그림을 지워서 안 씀)
 function Roar:breath(count: number)
 	local ctx = self.ctx
@@ -316,15 +320,6 @@ function Roar:breath(count: number)
 end
 
 function Roar:updateFx(dt: number)
-	for _, r in self.rings do
-		r.t += dt
-		local i = math.floor(r.t / r.dur * 64)
-		if i >= 64 then
-			r.label.Visible = false
-		else
-			r.label.ImageRectOffset = Vector2.new((i % 8) * 128, (i // 8) * 128)
-		end
-	end
 	local floor = self.ctx.F.Y + 0.25
 	for _, c in self.chips do
 		if not c.rest then
@@ -356,9 +351,8 @@ function Roar:marker(now: number)
 	local ctx = self.ctx
 	ctx.shake(1)
 	ctx.fovPunch(-9)
-	self:groundWave(36, 20, 1.3)
+	self:buildWall()
 	self:throwChips(14)
-	self:dustBurst(16, 1)
 	self:breath(46)
 end
 
@@ -377,13 +371,12 @@ function Roar:step(now: number, dt: number)
 		return
 	end
 	local u = now - self.markAt
+	self:updateWall(u)
 	if u >= SURGE and not self.surged then
 		self.surged = true
 		ctx.shake(0.95)
 		ctx.fovPunch(-5)
-		self:groundWave(26, 12, 1.1)
 		self:throwChips(6)
-		self:dustBurst(12, 0.7)
 		self:breath(30)
 	elseif u < HOLD then
 		ctx.shake(0.62) -- 울부짖는 동안 계속 떨림
@@ -409,7 +402,7 @@ function Roar:cleanup()
 	end
 	table.clear(self.lights)
 	table.clear(self.joints)
-	table.clear(self.rings)
+	self.wall = nil
 	table.clear(self.chips)
 	local model = self.ctx.model
 	if model and model.Parent then
