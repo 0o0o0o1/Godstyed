@@ -775,6 +775,52 @@ end
 
 ---------------------------------------------------------------- 카메라
 
+-- 나뭇잎은 CanQuery 가 꺼져 있어 Spherecast 에 안 잡힘 (2026-12-26, 샷 3 을 나무가 가렸음) → 상자로 직접 잰다.
+-- 0.5초마다 새로 모음 (연출 도중에 맵이 불러와지므로)
+local leafAt, leafList = -1, {}
+local function leavesNear(target: Vector3)
+	if os.clock() - leafAt > 0.5 then
+		leafAt = os.clock()
+		table.clear(leafList)
+		for _, p in workspace:QueryDescendants("MeshPart[CanQuery = false]") do
+			if p.Anchored and p.Transparency < 0.9 and math.min(p.Size.X, p.Size.Y, p.Size.Z) > 2.5 and (p.Position - target).Magnitude < 130 then
+				table.insert(leafList, p)
+			end
+		end
+	end
+	return leafList
+end
+-- target → want 선분이 처음 나뭇잎 상자에 닿는 비율 (안 닿으면 1). target 을 품은 상자(속 빈 건물 등)는 뺌
+local function leafFree(target: Vector3, want: Vector3, params: RaycastParams): number
+	local best = 1
+	for _, p in leavesNear(target) do
+		local a, b = p.CFrame:PointToObjectSpace(target), p.CFrame:PointToObjectSpace(want)
+		local h = p.Size * 0.5 + Vector3.one * 1.5
+		local t0, t1 = 0, 1
+		for _, ax in { "X", "Y", "Z" } do
+			local o, d, e = (a :: any)[ax], (b :: any)[ax] - (a :: any)[ax], (h :: any)[ax]
+			if math.abs(d) < 1e-4 then
+				if math.abs(o) > e then
+					t0 = 2
+				end
+			else
+				local u, v = (-e - o) / d, (e - o) / d
+				t0, t1 = math.max(t0, math.min(u, v)), math.min(t1, math.max(u, v))
+			end
+		end
+		if t0 <= t1 and t0 > 0 and t0 < best then
+			local skip = false
+			for _, x in params.FilterDescendantsInstances do
+				skip = skip or p == x or p:IsDescendantOf(x)
+			end
+			if not skip then
+				best = t0
+			end
+		end
+	end
+	return best
+end
+
 -- target 에서 want 쪽으로 카메라가 설 자리 (막히면 막히기 직전). 두 번째 값 = 트인 비율 (1 = 안 막힘)
 local function clearSpot(target: Vector3, want: Vector3, params: RaycastParams): (Vector3, number)
 	local d = want - target
@@ -794,10 +840,11 @@ local function clearSpot(target: Vector3, want: Vector3, params: RaycastParams):
 			break
 		end
 	end
-	if not hit then
+	local leaf = leafFree(target, want, params)
+	if not hit and leaf >= 1 then
 		return want, 1
 	end
-	local free = math.max(4, hit.Distance - 1.5)
+	local free = math.max(4, math.min(if hit then hit.Distance else len, leaf * len) - 1.5)
 	return target + d.Unit * free, free / len
 end
 
