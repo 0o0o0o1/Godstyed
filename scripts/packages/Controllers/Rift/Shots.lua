@@ -416,12 +416,12 @@ function Shots.new(ctx)
 			end
 		end))
 	end
-	-- 샷 4: 다시 반대쪽, 땅바닥에서 올려다봄
+	-- 샷 4: 다시 반대쪽, 땅바닥에서 올려다봄. 샷 2 와 같은 쪽이라 각도를 크게 벌림 (20도였을 때 샷 2 와 같은 건물이 배경에 나왔음)
 	local function solve4()
 		local want = -(solved.s3 and solved.s3.info.side or -1)
-		return solve(F + U * 9, candidates({ want, -want }, { 1, 0.4, 1.6 }, { 0, 3, 8 }, function(side, mul, lift)
+		return solve(F + U * 9, candidates({ want, -want }, { 1, 0.8, 1.2 }, { 0, 3, 8 }, function(side, mul, lift)
 			return function(k)
-				return around(F, side, 20 * mul, lerp(31, 27, k), 3 + lift)
+				return around(F, side, 44 * mul, lerp(31, 27, k), 3 + lift)
 			end
 		end))
 	end
