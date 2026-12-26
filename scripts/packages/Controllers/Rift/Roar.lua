@@ -16,6 +16,7 @@ local SMOKE_WISP = "rbxassetid://89179403504248" -- 옆에서 본 낮은 연기 
 local BODY_LIGHT = 0.3 -- 몸의 빛 색 배율
 local FACE_LIGHT = 0.7 -- 얼굴 빛은 조금만 줄임
 local RIFT_COLOR = Color3.fromRGB(88, 34, 22) -- 틈이 열린 뒤 균열 빛 (붉은 기만 남김)
+local RIFT_BURST_COLOR = Color3.fromRGB(120, 66, 44) -- 터지는 순간의 빛
 local RIFT_RANGE = 34
 local KEY_BRIGHTNESS = 0.9 -- 재질을 읽히게 하는 중립색 빛
 local DUST = Color3.fromRGB(132, 124, 114)
@@ -81,6 +82,14 @@ function Roar.new(ctx)
 			ImageTransparency = 0.98,
 			Image = id,
 		}, ctx.lb.gui)
+	end
+
+	-- 균열 빛: 땅·풀이 통째로 빨개지던 원인. 터질 때(밝기 7)도 붉은 단색이 되지 않게 처음부터 옅은 색으로.
+	-- 이 빛이 실행마다 늦게 그려져 색이 갑자기 바뀌어 보였음 → 그림자 끔 (늦는 까닭은 추측)
+	local light = ctx.rift and ctx.rift.light
+	if light then
+		light.Color = RIFT_BURST_COLOR
+		light.Shadows = false
 	end
 
 	self.conn = RunService.RenderStepped:Connect(function(dt)
