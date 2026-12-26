@@ -1056,7 +1056,8 @@
   "FlurrySoundTwo": "88060387557098",
   "RiftShots": "100083390047200",
   "RiftRoar": "82286883979342",
-  "RiftAll": "95167490862631"
+  "RiftAll": "95167490862631",
+  "RiftDepthPatch": "128773935545855"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -2430,5 +2431,26 @@
   "BurstSpark": {
    "Id": "94129505217977"
   }
+ },
+ "BossRiftDepth": {
+  "RiftFar": {
+   "Id": "94219560508738"
+  },
+  "RiftRimLoop": {
+   "Id": "107745274487193"
+  },
+  "RiftRimOpen": {
+   "Id": "74012320111629"
+  },
+  "RiftWall1": {
+   "Id": "83057949974661"
+  },
+  "RiftWall2": {
+   "Id": "86930487167098"
+  },
+  "RiftWall3": {
+   "Id": "118627578525944"
+  },
+  "_note": "차원 틈 깊이 겹 (scripts/vfx_boss_rift_depth.py, Controllers.BossEventController.Rift.Depth). 2026-12-26"
  }
 }

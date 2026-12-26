@@ -29,6 +29,7 @@ local IMG = Config.IMAGES
 local player = Players.LocalPlayer
 
 local SheetWall = require(script.SheetWall)
+local Depth = require(script.Depth)
 
 local Rift = {}
 
@@ -192,7 +193,7 @@ local function buildRift(parent: Instance, base: Vector3, L: Vector3, size: Vect
 		Name = "RiftSheet",
 		Face = Enum.NormalId.Front,
 		SizingMode = Enum.SurfaceGuiSizingMode.FixedSize,
-		CanvasSize = Vector2.new(512, 512),
+		CanvasSize = Vector2.new(2048, 2048), -- 깊이 겹이 조금씩 움직일 때 한 칸씩 튀지 않게 촘촘히
 		LightInfluence = 0,
 		Brightness = 1.4,
 		AlwaysOnTop = false,
@@ -203,6 +204,10 @@ local function buildRift(parent: Instance, base: Vector3, L: Vector3, size: Vect
 	r.fbA = create("ImageLabel", { Name = "A", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = SHEET_LOOP, ImageRectSize = Vector2.new(CELL, CELL), ImageTransparency = 1, ZIndex = 1 }, sg)
 	r.fbB = create("ImageLabel", { Name = "B", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = SHEET_LOOP, ImageRectSize = Vector2.new(CELL, CELL), ImageTransparency = 1, ZIndex = 2 }, sg)
 	r.fb = { mode = "hidden", t0 = 0, level = 0 }
+	-- 틈 속 깊이: 카메라에 따라 어긋나는 안쪽 겹 + 빨려 드는 불씨·쇳조각 (Depth 모듈, 틈이 지워질 때 저절로 끝남)
+	r.depth = Depth.new(r, sg, SheetWall.SPARK, function(name: string, scale: number)
+		return shard(shardTemplates(), name, scale, scale, scale, nil, parent)
+	end)
 
 	-- 빛 (열리면 주변이 붉게)
 	r.lightPart = part("RiftLight", { Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CFrame = cf * CFrame.new(0, -H * 0.1, -4) }, parent)
@@ -904,7 +909,8 @@ end
 local function warmUp(gui: ScreenGui, parent: Instance)
 	preload()
 	local w = { items = {}, parts = {} }
-	for _, sheet in { SHEET_OPEN, SHEET_LOOP, SheetWall.FIRE, SheetWall.SPARK, table.unpack(SheetWall.BURST) } do
+	local sheets = table.move(Depth.IMAGES, 1, #Depth.IMAGES, #SheetWall.BURST + 1, table.clone(SheetWall.BURST))
+	for _, sheet in { SHEET_OPEN, SHEET_LOOP, SheetWall.FIRE, SheetWall.SPARK, table.unpack(sheets) } do
 		table.insert(w.items, create("ImageLabel", { Name = "Warm", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = sheet, ImageTransparency = 0.99, ZIndex = 0 }, gui))
 	end
 	local src = shardTemplates()
@@ -957,6 +963,16 @@ local function warmUp(gui: ScreenGui, parent: Instance)
 		table.clear(w.parts)
 	end
 	return w
+end
+
+-- 보스가 나오는 맵에서는 들어온 뒤 틈 그림을 미리 받아 작게 그려 붙들어 둠 (연출 시작 때 받으면 2초 넘게 걸려 첫 등장에 틈 속이 늦음, 2026-12-26)
+if Config.enabledHere() then
+	task.delay(8, function()
+		local gui = create("ScreenGui", { Name = "BossEventHold", ResetOnSpawn = false, DisplayOrder = -100 }, player:WaitForChild("PlayerGui"))
+		for i, id in { SHEET_OPEN, SHEET_LOOP, table.unpack(Depth.IMAGES) } do
+			create("ImageLabel", { Size = UDim2.fromOffset(2, 2), Position = UDim2.fromOffset(i * 2, 0), BackgroundTransparency = 1, Image = id, ImageTransparency = 0.99 }, gui)
+		end
+	end)
 end
 
 -- 나눠 만든 연출 조각 (자식 모듈 Walk·Roar·Shots, 약속: 저장소 docs/handoff/보스연출_나눠하기.md). 없거나 오류가 나면 본체의 기본 동작
@@ -1148,7 +1164,14 @@ function Rift.run(api, pos: Vector3, profile)
 			grade:Destroy()
 		end
 		-- 균열은 조금 더 남았다 닫힘
+		r.depth.pull = false
+		local idle = RunService.RenderStepped:Connect(function()
+			if live == r then
+				updateRift(r, os.clock()) -- 닫히기 전까지 틈 그림이 굳지 않게
+			end
+		end)
 		task.delay(1.5, function()
+			idle:Disconnect()
 			if live == r then
 				Rift.close(1.2)
 			end
@@ -1286,6 +1309,7 @@ function Rift.run(api, pos: Vector3, profile)
 			flash.BackgroundTransparency = 0.15
 			tween(flash, 0.25, { BackgroundTransparency = 1 })
 		end)
+		r.depth.pull = now >= T.BURST + 0.35 and now < T.RISE + 0.25 -- 쇳조각은 보스가 틈을 막기 전까지만
 		if phase.burst then
 			for _, w in r.smokeWalls do
 				w:update(now - T.BURST)

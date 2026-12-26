@@ -9,6 +9,9 @@
 #   가장자리 = 달군 쇠처럼 흰 주황 심 → 주황 → 녹 / 틈에서 공간으로 번지는 가는 금(깨진 유리처럼) / 가장자리에서 튀는 불씨
 # 실행:
 #   D:\blender.exe -b --factory-startup --python-expr "exec(open(r'D:\god\scripts\vfx_sheet_kit.py', encoding='utf-8').read()); exec(open(r'D:\god\scripts\vfx_boss_rift.py', encoding='utf-8').read()); build_rift('open'); render_sheet('RiftOpen', frames=16, cell=256, grid=4); build_rift('loop'); render_sheet('RiftLoop', frames=16, cell=256, grid=4)"
+# 가장자리만 (2026-12-26, 틈 깊이감 — scripts/vfx_boss_rift_depth.py 의 깊이 겹을 덮음): 위 명령에서
+#   build_rift('open', mode='rim'); render_sheet('RiftRimOpen', ...); build_rift('loop', mode='rim'); render_sheet('RiftRimLoop', ...)
+#   build_rift('loop', mode='mask'); render_sheet('RiftMask', frames=1, cell=1024, grid=1)
 import bpy
 import math as pymath
 
@@ -120,8 +123,9 @@ def _clear():
         bpy.data.objects.remove(o, do_unlink=True)
 
 
-def _rift_material():
-    """반환: 재질, 애니메이션 값 소켓들 dict"""
+def _rift_material(mode="full"):
+    """반환: 재질, 애니메이션 값 소켓들 dict
+    mode: full = 틈 속까지 한 장 / rim = 틈 속이 투명한 가장자리만 (깊이 겹을 덮는 맨 위 그림) / mask = 틈 속만 흰색"""
     global N, L
     mat = bpy.data.materials.new("BossRiftMat")
     mat.use_nodes = True
@@ -222,6 +226,12 @@ def _rift_material():
         (mul(crack, heatk), (1.0, 0.5, 0.18)),
         (mul(ember, 1.6), (1.0, 0.7, 0.35)),
     ]
+    # 가장자리만: 틈 속은 안쪽 1.7 스터드까지만 그을려 스며들고 그 뒤는 투명
+    lip = mul(inside, m("POWER", m("SUBTRACT", 1.0, smooth(depth, 0.0, 1.7)), 1.3))
+    if mode == "rim":
+        layers = [layers[0]] + layers[4:]
+    elif mode == "mask":
+        layers = [(inside, (1.0, 1.0, 1.0))]
     rgb = []
     for ch in range(3):
         acc = None
@@ -229,8 +239,8 @@ def _rift_material():
             t = mul(s, col[ch])
             acc = t if acc is None else m("ADD", acc, t)
         rgb.append(acc)
-    alpha = inside
-    for a_ in (rim, tip, mul(scorch, 0.4), mul(halo, 0.35), mul(crack, 0.95), ember):
+    alpha = lip if mode == "rim" else inside
+    for a_ in () if mode == "mask" else (rim, tip, mul(scorch, 0.4), mul(halo, 0.35), mul(crack, 0.95), ember):
         alpha = m("MAXIMUM", alpha, a_)
     alpha = m("MINIMUM", alpha, 1.0)
 
@@ -251,12 +261,12 @@ def _rift_material():
     return mat, {"op": sock(op), "heat": sock(heat), "crackr": sock(crackr), "tz": sock(tz), "tw": sock(tw)}
 
 
-def build_rift(kind="loop", frames=16):
+def build_rift(kind="loop", frames=16, mode="full"):
     _clear()
     sc = vfx_scene("VFX_BossRift_" + kind, ortho_scale=2.0, cam_dir=(0, -1, 0))
     sc.frame_start, sc.frame_end = 1, frames
     sc.cycles.samples = 24
-    mat, k = _rift_material()
+    mat, k = _rift_material(mode)
     bpy.ops.mesh.primitive_plane_add(size=2.0)
     p = bpy.context.active_object
     p.name = "RiftPlane"
