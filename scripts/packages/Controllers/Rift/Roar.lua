@@ -10,16 +10,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local IMG = require(ReplicatedStorage.Shared.Config.BossEventConfig).IMAGES
--- 먼지 벽 플립북 (2026-12-26, 저장소 scripts/vfx_boss_roar.py 3D 유체 시뮬레이션, 그룹 소유). 두 번 내지르는 것(0초·SURGE)까지 한 장면이라 이음매가 없음
---   카메라가 낮아 바닥 고리는 안 보였음 → 보스 뒤에 세운 판 하나에 충격파가 땅을 훑으며 먼지를 말아 올리는 모습을 통째로 재생
-local WALL = {
-	"rbxassetid://117609855561518",
-	"rbxassetid://136980591702373",
-	"rbxassetid://75960810220988",
-	"rbxassetid://124100150277079",
-}
-local WALL_CELL = Vector2.new(512, 256) -- 시트 한 장 = 2열 x 4행
-local WALL_CELLS = 32
+local SheetWall = require(script.Parent.SheetWall)
+
+-- 먼지 벽 (2026-12-26, 저장소 scripts/vfx_boss_roar.py 3D 유체 시뮬레이션). 두 번 내지르는 것(0초·SURGE)까지 한 장면이라 이음매가 없음
+--   카메라가 낮아 바닥 고리는 안 보였음 → 충격파가 땅을 훑으며 먼지를 말아 올리는 모습을 세운 판에 통째로 재생
+local WALL = SheetWall.ROAR
 local WALL_TIME = 1.7 -- 시뮬레이션 길이 (바꾸면 SURGE 와 어긋남)
 -- 겹 (모두 카메라 쪽을 봄). back = 보스에서 카메라 반대쪽으로 스터드
 local WALL_LAYERS = {
@@ -203,63 +198,32 @@ end
 
 ---------------------------------------------------------------- 충격파·먼지·파편
 
--- 먼지 벽: 시트마다 라벨 두 장(이번 칸·다음 칸)을 고정해 두고 투명도로만 섞음 (재생 중 Image 를 바꾸면 비어 보임)
 function Roar:buildWall()
 	local ctx = self.ctx
-	local U = ctx.U
 	local cam = ctx.camera.CFrame.Position - ctx.F
 	local toCam = Vector3.new(cam.X, 0, cam.Z).Unit
 	-- 그림 속 주황빛은 왼쪽 = 균열이 보이는 쪽. 균열이 화면 오른쪽이면 좌우로 뒤집음
 	local riftRight = (ctx.C - ctx.F):Dot(ctx.camera.CFrame.RightVector) > 0
 	self.wall = {}
 	for _, info in WALL_LAYERS do
-		local at = ctx.F - toCam * info.back + U * (info.size.Y / 2 - 0.4)
-		local p = holder("RoarWall", CFrame.lookAt(at, at + toCam), Vector3.new(info.size.X, info.size.Y, 0.05), ctx.temp)
-		local gui = create("SurfaceGui", {
-			Face = Enum.NormalId.Front,
-			LightInfluence = 0.7,
-			SizingMode = Enum.SurfaceGuiSizingMode.FixedSize,
-			CanvasSize = Vector2.new(1024, 512),
-			ResetOnSpawn = false,
-		}, p)
-		local flip = riftRight ~= (info.flip == true)
-		local layer = { info = info, flip = flip, sheets = {} }
-		for i, id in WALL do
-			layer.sheets[i] = {}
-			for k = 1, 2 do
-				layer.sheets[i][k] = create("ImageLabel", {
-					BackgroundTransparency = 1,
-					Size = UDim2.fromScale(1, 1),
-					Image = id,
-					ImageColor3 = WALL_COLOR,
-					ImageTransparency = 1,
-					ImageRectSize = if flip then Vector2.new(-WALL_CELL.X, WALL_CELL.Y) else WALL_CELL,
-				}, gui)
-			end
-		end
-		table.insert(self.wall, layer)
+		table.insert(self.wall, SheetWall.new({
+			ids = WALL,
+			parent = ctx.temp,
+			at = ctx.F - toCam * info.back,
+			facing = toCam,
+			size = info.size,
+			time = WALL_TIME,
+			alpha = info.alpha,
+			delay = info.delay,
+			color = WALL_COLOR,
+			flip = riftRight ~= (info.flip == true),
+		}))
 	end
 end
 
 function Roar:updateWall(u: number)
 	for _, layer in self.wall or {} do
-		local x = math.clamp((u - layer.info.delay) / WALL_TIME, 0, 1) * (WALL_CELLS - 1)
-		local cell = math.min(math.floor(x), WALL_CELLS - 2)
-		local f = x - cell
-		for i, pair in layer.sheets do
-			for k, label in pair do
-				-- k = 1 은 짝수 칸, 2 는 홀수 칸을 맡음 → 한 칸이 떠 있는 동안 라벨이 바뀌지 않음
-				local c = if cell % 2 == k - 1 then cell else cell + 1
-				local w = if c == cell then 1 - f else f
-				if c // 8 == i - 1 then
-					local inSheet = c % 8
-					label.ImageRectOffset = Vector2.new((inSheet % 2 + (if layer.flip then 1 else 0)) * WALL_CELL.X, (inSheet // 2) * WALL_CELL.Y)
-					label.ImageTransparency = 1 - layer.info.alpha * w ^ 0.7 -- 두 겹이 겹칠 때 옅어지지 않게 (반반일 때 0.62씩)
-				else
-					label.ImageTransparency = 1
-				end
-			end
-		end
+		layer:update(u)
 	end
 end
 

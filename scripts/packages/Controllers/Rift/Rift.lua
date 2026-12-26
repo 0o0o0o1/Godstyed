@@ -28,6 +28,8 @@ local ATTR = Config.ATTR
 local IMG = Config.IMAGES
 local player = Players.LocalPlayer
 
+local SheetWall = require(script.SheetWall)
+
 local Rift = {}
 
 local STEEL = Color3.fromRGB(92, 96, 100) -- 상가 셔터 (아연 도금 회색)
@@ -48,6 +50,7 @@ local LOOP_DUR = 2.4 -- 반복 16칸 한 바퀴
 local PLANE_W, PLANE_H = 1.2, 1.06 -- 판 = RIFT_SIZE x 이 비율 (시트를 그린 비율과 같아야 함)
 local COVER_IN, COVER_AT = 0.5, 0.35 -- CUT 이 시간 전부터 암전 / 다 어두워져 카메라를 출현 자리로 (풀·셔터 재질이 암전 뒤에서 준비됨, 2026-12-26)
 local BACK_FADE, BACK_HOLD = 0.15, 0.5 -- BACK 뒤 이만큼에 다 어두워져 내 시점으로 컷 / 이때부터 밝아짐
+local SMOKE_TIME = 1.75 -- 셔터 폭발 연기 길이. BURST 부터 다음 샷(RISE)까지 1.3초보다 길게 = 옅어지는 연기가 컷을 넘어 이어짐
 local TITLE_BAR = 0.25 -- 이름 카드가 들어가는 아래 검은 띠 높이 (화면 비율)
 
 local live = nil -- 남아 있는 균열 { root, ... } (연출 뒤 닫기용)
@@ -76,7 +79,10 @@ local function preload()
 	end
 	preloaded = true
 	task.spawn(function()
-		local list = { SHEET_OPEN, SHEET_LOOP }
+		local list = { SHEET_OPEN, SHEET_LOOP, SheetWall.FIRE, SheetWall.SPARK }
+		for _, ids in { SheetWall.BURST, SheetWall.ROAR } do
+			table.move(ids, 1, #ids, #list + 1, list)
+		end
 		for _, name in SHUTTER_VARIANTS do
 			local v = game:GetService("MaterialService"):FindFirstChild(name, true)
 			if v and v:IsA("MaterialVariant") then
@@ -265,47 +271,69 @@ local function buildRift(parent: Instance, base: Vector3, L: Vector3, size: Vect
 		r.seamParts[i] = part("Seam" .. i, { Material = Enum.Material.Neon, Color = HOT, Transparency = 1, Size = Vector3.new(0.3, 1, 0.3) }, parent)
 	end
 
-	-- 터질 때 불꽃·연기
-	r.burstAtt = create("Attachment", { Name = "Burst", CFrame = CFrame.new(0, 0, -0.8) }, r.void)
+	-- 터질 때 (2026-12-26 전용 그림): 불덩이 = 짧게 번쩍 / 불티 = 날아가는 쇳불 줄기 / 연기 = 양옆·아래로 밀려 나오는 한 장면(가운데 틈은 비어 있어 열리는 모습을 안 가림)
+	r.burstBox = part("BurstBox", { Size = Vector3.new(SW * 0.62, SH * 0.7, 0.4), CFrame = cf * CFrame.new(0, y0 + SH * 0.45, -0.9), Transparency = 1 }, parent)
+	r.fire = create("ParticleEmitter", {
+		Name = "Fire",
+		Texture = SheetWall.FIRE,
+		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4,
+		FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
+		FlipbookBlendFrames = true,
+		EmissionDirection = Enum.NormalId.Front,
+		SpreadAngle = Vector2.new(50, 50),
+		Speed = NumberRange.new(6, 16),
+		Drag = 3,
+		Lifetime = NumberRange.new(0.38, 0.62),
+		Rotation = NumberRange.new(0, 360),
+		RotSpeed = NumberRange.new(-25, 25),
+		Size = ns({ { 0, 13, 4 }, { 1, 21, 5 } }),
+		LightEmission = 0.6, -- 1 이면 검붉게 식는 끝이 안 보임
+		LightInfluence = 0,
+		Brightness = 1.6,
+		Rate = 0,
+		Enabled = true,
+	}, r.burstBox)
 	r.sparks = create("ParticleEmitter", {
 		Name = "Sparks",
-		Texture = IMG.glow,
+		Texture = SheetWall.SPARK,
+		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4,
+		FlipbookMode = Enum.ParticleFlipbookMode.Loop,
+		FlipbookFramerate = NumberRange.new(0, 0), -- 칸이 안 넘어감: 불티마다 다른 모양 하나
+		FlipbookStartRandom = true,
 		Orientation = Enum.ParticleOrientation.VelocityParallel,
 		EmissionDirection = Enum.NormalId.Front,
-		SpreadAngle = Vector2.new(70, 70),
-		Speed = NumberRange.new(40, 110),
-		Acceleration = Vector3.new(0, -70, 0),
-		Drag = 0.8,
-		Lifetime = NumberRange.new(0.6, 1.3),
-		Size = ns({ { 0, 1.2 }, { 1, 0 } }),
-		Squash = ns({ { 0, 2.4 }, { 1, 1 } }),
-		Color = ColorSequence.new(HOT, EDGE),
+		SpreadAngle = Vector2.new(72, 72),
+		Speed = NumberRange.new(30, 120),
+		Acceleration = Vector3.new(0, -75, 0),
+		Drag = 1.1,
+		Lifetime = NumberRange.new(0.55, 1.25),
+		Size = ns({ { 0, 4.5, 2 }, { 0.6, 3.4, 1.5 }, { 1, 0 } }),
+		Transparency = ns({ { 0, 0 }, { 0.75, 0.1 }, { 1, 1 } }),
 		LightEmission = 1,
 		LightInfluence = 0,
 		Brightness = 4,
 		Rate = 0,
 		Enabled = true,
-	}, r.burstAtt)
-	r.smoke = create("ParticleEmitter", {
-		Name = "Smoke",
-		Texture = IMG.wisp,
-		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4,
-		FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
-		EmissionDirection = Enum.NormalId.Front,
-		SpreadAngle = Vector2.new(60, 60),
-		Speed = NumberRange.new(10, 30),
-		Drag = 2.5,
-		Lifetime = NumberRange.new(1.2, 2),
-		Rotation = NumberRange.new(0, 360),
-		RotSpeed = NumberRange.new(-40, 40),
-		Size = ns({ { 0, 8 }, { 1, 22 } }),
-		Transparency = ns({ { 0, 0.3 }, { 1, 1 } }),
-		Color = ColorSequence.new(Color3.fromRGB(90, 60, 55), Color3.fromRGB(40, 20, 20)),
-		LightEmission = 0,
-		LightInfluence = 0.6,
-		Rate = 0,
-		Enabled = true,
-	}, r.burstAtt)
+	}, r.burstBox)
+	r.smokeWalls = {}
+	for _, w in {
+		{ front = 1.6, size = Vector2.new(72, 36), alpha = 1, soft = 0.12 },
+		{ front = 7, size = Vector2.new(84, 11), alpha = 0.7, soft = 0.4, flip = true, delay = 0.08 }, -- 앞바닥으로 깔리는 낮은 연기 (큰 판이 땅과 만나는 선을 덮음)
+	} do
+		table.insert(r.smokeWalls, SheetWall.new({
+			ids = SheetWall.BURST,
+			parent = parent,
+			at = base + L * w.front,
+			facing = L,
+			size = w.size * (W / 23),
+			time = SMOKE_TIME,
+			alpha = w.alpha,
+			soft = w.soft,
+			flip = w.flip,
+			delay = w.delay,
+			influence = 0.6,
+		}))
+	end
 	return r
 end
 
@@ -876,7 +904,7 @@ end
 local function warmUp(gui: ScreenGui, parent: Instance)
 	preload()
 	local w = { items = {}, parts = {} }
-	for _, sheet in { SHEET_OPEN, SHEET_LOOP } do
+	for _, sheet in { SHEET_OPEN, SHEET_LOOP, SheetWall.FIRE, SheetWall.SPARK, table.unpack(SheetWall.BURST) } do
 		table.insert(w.items, create("ImageLabel", { Name = "Warm", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = sheet, ImageTransparency = 0.99, ZIndex = 0 }, gui))
 	end
 	local src = shardTemplates()
@@ -887,6 +915,25 @@ local function warmUp(gui: ScreenGui, parent: Instance)
 			table.insert(w.parts, p)
 			table.insert(w.items, p)
 		end
+	end
+	-- 입자 그림은 라벨로 그려도 준비되지 않아 처음 뿜을 때 0.4초 늦었음 (2026-12-26) → 카메라 앞에서 거의 투명한 입자를 계속 뿜어 둠
+	local fx = part("WarmFx", { Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1 }, parent)
+	table.insert(w.items, fx)
+	for _, id in { SheetWall.FIRE, SheetWall.SPARK } do
+		create("ParticleEmitter", {
+			Texture = id,
+			FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4,
+			FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
+			LockedToPart = true,
+			Speed = NumberRange.new(0),
+			Lifetime = NumberRange.new(0.5),
+			Size = NumberSequence.new(2),
+			Transparency = NumberSequence.new(0.985),
+			Rate = 12,
+		}, fx)
+	end
+	function w.follow(cam: CFrame)
+		fx.CFrame = cam * CFrame.new(0, 0, -6)
 	end
 	function w.place(cam: CFrame, fov: number, covered: boolean)
 		local d = 5
@@ -1229,8 +1276,8 @@ function Rift.run(api, pos: Vector3, profile)
 		once("burst", T.BURST, now, function()
 			burstSlats(r, L)
 			r.seam = 0
-			r.sparks:Emit(90)
-			r.smoke:Emit(12) -- 많으면 틈이 열리는 플립북을 가림
+			r.fire:Emit(8)
+			r.sparks:Emit(110)
 			setMode(r, "open")
 			r.light.Brightness = 7
 			tween(r.light, 1.5, { Brightness = 1.6 }) -- 보스가 분홍으로 하얗게 뜨지 않게 낮게
@@ -1240,6 +1287,9 @@ function Rift.run(api, pos: Vector3, profile)
 			tween(flash, 0.25, { BackgroundTransparency = 1 })
 		end)
 		if phase.burst then
+			for _, w in r.smokeWalls do
+				w:update(now - T.BURST)
+			end
 			-- 터지며 틈이 한 번 더 벌어졌다 자리 잡음
 			local k = clamp01((now - T.BURST) / 0.8)
 			r.open = 1 + 0.18 * math.sin(math.pi * k) * (1 - k * 0.5)
@@ -1378,6 +1428,7 @@ function Rift.run(api, pos: Vector3, profile)
 		---------------- 카메라
 		if not phase.hold then
 			warm.place(camera.CFrame, camera.FieldOfView, false)
+			warm.follow(camera.CFrame)
 			return -- 연출 0초 전(LEAD)에는 내 카메라 그대로
 		end
 		trauma = math.max(0, trauma - realDt * 1.3)
@@ -1454,6 +1505,9 @@ function Rift.run(api, pos: Vector3, profile)
 		cf *= CFrame.Angles(n1 * 0.04 * s, n2 * 0.04 * s, roll + n3 * 0.05 * s)
 		camera.CFrame = cf
 		camera.FieldOfView = math.clamp(fov + fovPunch, 20, 100)
+		if now < T.BURST then
+			warm.follow(cf)
+		end
 		if now < T.CUT then
 			warm.place(cf, camera.FieldOfView, true) -- 위 검은 띠·암전 뒤라 안 보임
 		elseif #warm.parts > 0 then

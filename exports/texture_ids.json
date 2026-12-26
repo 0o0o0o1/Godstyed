@@ -1055,7 +1055,8 @@
   "FlurrySoundProbe": "90187690067452",
   "FlurrySoundTwo": "88060387557098",
   "RiftShots": "100083390047200",
-  "RiftRoar": "82286883979342"
+  "RiftRoar": "82286883979342",
+  "RiftAll": "95167490862631"
  },
  "WreckSedan": {
   "WreckSedanBurnt": {
@@ -2408,6 +2409,26 @@
    "Normal": "100704087885905",
    "Roughness": "70410784013402",
    "Metalness": "91699198509063"
+  }
+ },
+ "BossBurst": {
+  "BurstWall1": {
+   "Id": "104044580351253"
+  },
+  "BurstWall2": {
+   "Id": "118651509341903"
+  },
+  "BurstWall3": {
+   "Id": "125698541382640"
+  },
+  "BurstWall4": {
+   "Id": "87381888271047"
+  },
+  "BurstFire": {
+   "Id": "106403393462921"
+  },
+  "BurstSpark": {
+   "Id": "94129505217977"
   }
  }
 }
