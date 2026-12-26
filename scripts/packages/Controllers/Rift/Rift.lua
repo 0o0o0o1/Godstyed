@@ -1190,7 +1190,8 @@ function Rift.run(api, pos: Vector3, profile)
 		end)
 		once("cover", coverAt, now, function()
 			lb.fade.BackgroundTransparency = 0
-			if profile.grade then -- 세게 하면 틈 속·셔터가 까맣게 뭉개짐
+			-- 낮의 파란 하늘만 누름. 밤은 안개로 이미 잿빛이라 켜면 틈의 붉은빛만 갈색으로 바램 (첫 출현은 늘 밤 20시쯤, 2026-12-26)
+			if profile.grade and game:GetService("Lighting"):GetAttribute("DayPhase") ~= "Night" then
 				grade = create("ColorCorrectionEffect", profile.grade, camera)
 			end
 			for _, s in r.slats do
